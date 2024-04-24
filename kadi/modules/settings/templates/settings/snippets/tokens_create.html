@@ -30,7 +30,7 @@
         </div>
       </div>
     {% else %}
-      {% set help_url = '<a class="text-primary" target="_blank" rel="noopener noreferrer" href="{}">'
+      {% set help_url = '<a href="{}" target="_blank" rel="noopener noreferrer" class="text-primary">'
                         '<strong>{}</strong>'
                         '</a>'
                         .format(url_for("main.help", _anchor="settings"), _("Help")) %}

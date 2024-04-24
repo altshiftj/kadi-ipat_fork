@@ -39,8 +39,8 @@
         <div class="row">
           <div class="col-6">
             {% if prev_file %}
-              <a class="text-break"
-                 href="{{ url_for('records.view_file', record_id=record.id, file_id=prev_file.id) }}"
+              <a href="{{ url_for('records.view_file', record_id=record.id, file_id=prev_file.id) }}"
+                 class="text-break"
                  title="{{ prev_file.name }}">
                 <i class="fa-solid fa-angle-left mr-2"></i>
                 <strong>{% trans %}Previous file{% endtrans %}</strong>
@@ -50,8 +50,8 @@
           </div>
           <div class="col-6 d-flex justify-content-end">
             {% if next_file %}
-              <a class="text-break"
-                 href="{{ url_for('records.view_file', record_id=record.id, file_id=next_file.id) }}"
+              <a href="{{ url_for('records.view_file', record_id=record.id, file_id=next_file.id) }}"
+                 class="text-break"
                  title="{{ next_file.name }}">
                 <strong>{% trans %}Next file{% endtrans %}</strong>
                 <span class="mr-2">({{ next_file.name | truncate(50) }})</span>
@@ -145,10 +145,10 @@
           {% trans %}Note that preview data may be truncated.{% endtrans %}
         </small>
       </div>
-      <em class="text-muted" v-if="initialized && !previewData">
+      <em v-if="initialized && !previewData" class="text-muted">
         <i class="fa-solid fa-eye-slash mr-2"></i> {% trans %}No preview available.{% endtrans %}
       </em>
-      <i class="fa-solid fa-circle-notch fa-spin" v-if="!initialized"></i>
+      <i v-if="!initialized" class="fa-solid fa-circle-notch fa-spin"></i>
     </div>
   </div>
 {% endblock %}

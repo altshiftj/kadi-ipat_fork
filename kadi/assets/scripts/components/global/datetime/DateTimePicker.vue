@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <input class="form-control time-picker-input" ref="input">
+  <input ref="input" class="form-control time-picker-input">
 </template>
 
 <!-- Not scoped on purpose, as the new elements are attached to the body. -->
@@ -61,23 +61,18 @@ import flatpickr from 'flatpickr';
 import 'flatpickr/dist/l10n/de.js';
 
 export default {
-  data() {
-    return {
-      altInput: '',
-      initialValueSet: false,
-      picker: null,
-    };
-  },
   props: {
     initialValue: {
       type: String,
       default: '',
     },
   },
-  methods: {
-    formatDate(date) {
-      return dayjs(date).format('LL LTS');
-    },
+  data() {
+    return {
+      altInput: '',
+      initialValueSet: false,
+      picker: null,
+    };
   },
   mounted() {
     this.$el.addEventListener('change', (e) => {
@@ -132,6 +127,11 @@ export default {
   },
   beforeDestroy() {
     this.picker.destroy();
+  },
+  methods: {
+    formatDate(date) {
+      return dayjs(date).format('LL LTS');
+    },
   },
 };
 </script>

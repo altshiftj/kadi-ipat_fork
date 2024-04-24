@@ -17,16 +17,16 @@
                  @submit="submitShib">
   {{ render_csrf() }}
 
-  <select-field :field="{{ form.idp }}"
-                :enable-search="true"
+  <select-field ref="idpSelection"
                 search-placeholder="{% trans %}Please select your institution{% endtrans %}"
-                @select="shibSelectedIdp = $event"
-                ref="idpSelection">
+                :field="{{ form.idp }}"
+                :enable-search="true"
+                @select="shibSelectedIdp = $event">
   </select-field>
   <div class="d-flex justify-content-between">
     <submit-field :field="{{ form.submit }}"></submit-field>
     <div class="form-check">
-      <input id="save-selection" type="checkbox" class="form-check-input" v-model="shibSaveIdp">
+      <input id="save-selection" v-model="shibSaveIdp" type="checkbox" class="form-check-input">
       <label for="save-selection" class="form-check-label">{% trans %}Save selection{% endtrans %}</label>
     </div>
   </div>

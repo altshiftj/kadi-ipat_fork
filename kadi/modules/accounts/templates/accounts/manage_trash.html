@@ -25,11 +25,11 @@
     {% include "accounts/snippets/view_user_menu.html" %}
 
     <div class="card-body">
-      <dynamic-pagination endpoint="{{ url_for('api.get_trash') }}"
+      <dynamic-pagination ref="pagination"
+                          endpoint="{{ url_for('api.get_trash') }}"
                           placeholder="{% trans %}No deleted resources.{% endtrans %}"
                           :per-page="5"
-                          :enable-filter="true"
-                          ref="pagination">
+                          :enable-filter="true">
         <template #default="props">
           <div class="row mb-3">
             <div class="col-lg-4">
@@ -45,7 +45,7 @@
               </small>
             </div>
           </div>
-          <ul class="list-group" v-if="props.total > 0">
+          <ul v-if="props.total > 0" class="list-group">
             <li class="list-group-item bg-light py-2">
               <div class="row">
                 <span class="col-xl-3">{% trans %}Identifier{% endtrans %}</span>
@@ -53,7 +53,7 @@
                 <span class="col-xl-4">{% trans %}Deleted at{% endtrans %}</span>
               </div>
             </li>
-            <li class="list-group-item py-2" v-for="resource in props.items" :key="`${resource.type}${resource.id}`">
+            <li v-for="resource in props.items" :key="`${resource.type}${resource.id}`" class="list-group-item py-2">
               <div class="row align-items-center">
                 <span class="col-xl-3 mb-2 mb-xl-0">@{$ resource.identifier $}</span>
                 <div class="col-xl-2 mb-2 mb-xl-0">

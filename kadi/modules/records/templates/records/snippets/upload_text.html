@@ -27,9 +27,9 @@
         </button>
       </div>
       <div class="col-md-8">
-        <input class="form-control form-control-sm"
-               placeholder="{% trans %}Filename{% endtrans %}"
-               v-model.trim="fileTypes.text.filename">
+        <input v-model.trim="fileTypes.text.filename"
+               class="form-control form-control-sm"
+               placeholder="{% trans %}Filename{% endtrans %}">
       </div>
     </div>
   </template>

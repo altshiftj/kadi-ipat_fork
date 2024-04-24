@@ -115,15 +115,15 @@
           titleField: kadi.context.title_field,
         };
       },
+      mounted() {
+        this.title = this.titleField.data;
+        kadi.base.tour.initialize('basic', 'new-record');
+      },
       methods: {
         selectTemplate(template) {
           const url = kadi.utils.setSearchParam('template', template.id);
           window.location.href = url;
         },
-      },
-      mounted() {
-        this.title = this.titleField.data;
-        kadi.base.tour.initialize('basic', 'new-record');
       },
     });
   </script>

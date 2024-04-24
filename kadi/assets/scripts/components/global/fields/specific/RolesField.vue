@@ -26,12 +26,12 @@
       <div class="card-body p-2">
         <div v-for="(role, index) in roles" :key="role.id">
           <div class="form-row" :class="{'mb-3': index < roles.length - 1}">
-            <div class="col-md-3 mb-1 mb-md-0" v-if="groupRolesEnabled">
+            <div v-if="groupRolesEnabled" class="col-md-3 mb-1 mb-md-0">
               <div class="input-group input-group-sm">
                 <div class="input-group-prepend">
                   <span class="input-group-text">{{ $t('Type') }}</span>
                 </div>
-                <select class="custom-select" v-model="role.subject_type" @change="role.subject = null">
+                <select v-model="role.subject_type" class="custom-select" @change="role.subject = null">
                   <option v-for="subjectMeta in subjectTypes" :key="subjectMeta[0]" :value="subjectMeta[0]">
                     {{ subjectMeta[1] }}
                   </option>
@@ -43,11 +43,11 @@
                 <div class="input-group-prepend">
                   <span class="input-group-text">{{ getSubjectTitle(role) }}</span>
                 </div>
-                <dynamic-selection container-classes="select2-single-sm"
+                <dynamic-selection :key="role.subject_type"
+                                   container-classes="select2-single-sm"
                                    :endpoint="getSelectionEndpoint(role)"
                                    :initial-values="getInitialSubject(role)"
                                    :placeholder="getSubjectPlaceholder(role)"
-                                   :key="role.subject_type"
                                    @select="selectSubject(role, $event)"
                                    @unselect="role.subject = null">
                 </dynamic-selection>
@@ -58,8 +58,8 @@
                 <div class="input-group-prepend">
                   <span class="input-group-text">{{ $t('Role') }}</span>
                 </div>
-                <select class="custom-select" v-model="role.role">
-                  <option value="" v-if="field.allow_none"></option>
+                <select v-model="role.role" class="custom-select">
+                  <option v-if="field.allow_none" value=""></option>
                   <option v-for="roleMeta in field.roles" :key="roleMeta[0]" :value="roleMeta[0]">
                     {{ roleMeta[1] }}
                   </option>
@@ -71,11 +71,11 @@
                 <button type="button" class="btn btn-light" :title="$t('Add role')" @click="addRole(null, index)">
                   <i class="fa-solid fa-plus"></i>
                 </button>
-                <button type="button"
+                <button v-if="roles.length > 1"
+                        type="button"
                         class="btn btn-light"
                         :title="$t('Remove role')"
-                        @click="removeRole(index)"
-                        v-if="roles.length > 1">
+                        @click="removeRole(index)">
                   <i class="fa-solid fa-xmark"></i>
                 </button>
               </div>
@@ -91,12 +91,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      subjectTypes: [['user', $t('User')], ['group', $t('Group')]],
-      roles: [],
-    };
-  },
   props: {
     field: Object,
     usersEndpoint: String,
@@ -106,6 +100,12 @@ export default {
       type: String,
       default: null,
     },
+  },
+  data() {
+    return {
+      subjectTypes: [['user', $t('User')], ['group', $t('Group')]],
+      roles: [],
+    };
   },
   computed: {
     groupRolesEnabled() {
@@ -126,6 +126,15 @@ export default {
 
       return JSON.stringify(roles);
     },
+  },
+  mounted() {
+    for (const role of this.field.data) {
+      this.addRole(role);
+    }
+
+    if (this.roles.length === 0) {
+      this.addRole();
+    }
   },
   methods: {
     getSubjectTitle(role) {
@@ -178,15 +187,6 @@ export default {
     removeRole(index) {
       this.roles.splice(index, 1);
     },
-  },
-  mounted() {
-    for (const role of this.field.data) {
-      this.addRole(role);
-    }
-
-    if (this.roles.length === 0) {
-      this.addRole();
-    }
   },
 };
 </script>

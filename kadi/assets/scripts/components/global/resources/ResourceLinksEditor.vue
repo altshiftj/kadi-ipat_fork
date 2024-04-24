@@ -15,18 +15,18 @@
 <template>
   <div>
     <confirm-dialog ref="dialog"></confirm-dialog>
-    <dynamic-pagination :endpoint="endpoint"
+    <dynamic-pagination ref="pagination"
+                        :endpoint="endpoint"
                         :placeholder="placeholder"
                         :per-page="perPage"
-                        :enable-filter="enableFilter"
-                        ref="pagination">
+                        :enable-filter="enableFilter">
       <template #default="props">
         <p>
           <strong>{{ title }}</strong>
           <span class="badge-total">{{ props.total }}</span>
         </p>
         <ul class="list-group">
-          <li class="list-group-item py-1" v-for="resource in props.items" :key="resource.id">
+          <li v-for="resource in props.items" :key="resource.id" class="list-group-item py-1">
             <div class="row align-items-center">
               <div class="col-md-10 mb-2 mb-md-0">
                 <a :href="resource._links.view">

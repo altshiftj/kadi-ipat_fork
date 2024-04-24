@@ -22,8 +22,8 @@
           <div class="input-group-prepend">
             <span class="input-group-text">{{ $t('Type') }}</span>
           </div>
-          <select class="custom-select"
-                  v-model="extra.type.value"
+          <select v-model="extra.type.value"
+                  class="custom-select"
                   :class="{'has-error': extra.type.errors.length > 0 && !extra.isDragging}"
                   :disabled="!editingMode || (hasOptions && !extra.editValidation)"
                   @change="changeType">
@@ -37,30 +37,30 @@
           </select>
         </div>
         <div v-show="!extra.isDragging">
-          <div class="invalid-feedback" v-for="error in extra.type.errors" :key="error">{{ error }}</div>
+          <div v-for="error in extra.type.errors" :key="error" class="invalid-feedback">{{ error }}</div>
         </div>
       </div>
       <!-- Key input and additional settings toggle. -->
       <div class="custom-col-4 custom-mb" :class="{'custom-mr': nestedType}">
         <div class="input-group input-group-sm">
-          <tooltip-item class="input-group-prepend" :title="extra.description.value" v-if="extra.description.value">
+          <tooltip-item v-if="extra.description.value" class="input-group-prepend" :title="extra.description.value">
             <span class="input-group-text">
               <i class="fa-solid fa-circle-info text-default"></i>
             </span>
           </tooltip-item>
-          <tooltip-item class="input-group-prepend stretched-link-container"
-                        :title="extra.term.value"
-                        v-if="extra.term.value">
+          <tooltip-item v-if="extra.term.value"
+                        class="input-group-prepend stretched-link-container"
+                        :title="extra.term.value">
             <span class="input-group-text">
-              <a target="_blank"
+              <a v-if="kadi.utils.isHttpUrl(extra.term.value)"
+                 target="_blank"
                  rel="noopener noreferrer"
                  class="stretched-link"
                  tabindex="-1"
-                 :href="extra.term.value"
-                 v-if="kadi.utils.isHttpUrl(extra.term.value)">
+                 :href="extra.term.value">
                 <i class="fa-solid fa-link text-default"></i>
               </a>
-              <i class="fa-solid fa-link text-default" v-else></i>
+              <i v-else class="fa-solid fa-link text-default"></i>
             </span>
           </tooltip-item>
           <div class="input-group-prepend">
@@ -74,101 +74,101 @@
                  :tabindex="(!editingMode || isInList) ? -1 : 0"
                  @change="changeString('key', $event.target.value)">
           <!-- Additional settings toggle. -->
-          <div class="input-group-append" v-if="editingMode">
+          <div v-if="editingMode" class="input-group-append">
             <button type="button"
                     class="input-group-text btn btn-light"
                     tabindex="-1"
                     :class="{'toggle-active': extra.editDetails}"
                     :title="$t('Additional settings')"
                     @click="editDetails">
-              <i class="fa-solid fa-angle-up" v-if="extra.editDetails"></i>
-              <i class="fa-solid fa-angle-down" v-else></i>
+              <i v-if="extra.editDetails" class="fa-solid fa-angle-up"></i>
+              <i v-else class="fa-solid fa-angle-down"></i>
             </button>
           </div>
         </div>
         <div v-show="!extra.isDragging">
-          <div class="invalid-feedback" v-for="error in extra.key.errors" :key="error">{{ error }}</div>
+          <div v-for="error in extra.key.errors" :key="error" class="invalid-feedback">{{ error }}</div>
         </div>
       </div>
       <!-- Value inputs for all different types and validation toggle. -->
       <div class="custom-mb" :class="valueContainerClasses">
         <div class="input-group input-group-sm">
-          <tooltip-item class="input-group-prepend" :title="valueTooltip" v-if="valueTooltip">
+          <tooltip-item v-if="valueTooltip" class="input-group-prepend" :title="valueTooltip">
             <span class="input-group-text">
               <i class="fa-solid fa-circle-info text-default"></i>
             </span>
           </tooltip-item>
           <div class="input-group-prepend">
             <span class="input-group-text">
-              {{ $t('Value') }} <strong class="text-danger" v-if="isRequired">*</strong>
+              {{ $t('Value') }} <strong v-if="isRequired" class="text-danger">*</strong>
             </span>
           </div>
           <!-- Regular input for strings and numeric values. Also shown for nested types in readonly state if no
                template endpoint is supplied. -->
-          <input class="form-control"
+          <input v-if="!hasOptions && !hasTemplateSelection && !['bool', 'date'].includes(extra.type.value)"
+                 class="form-control"
                  :value="valueModel"
                  :class="[valueInputClass, {'has-error': extra.value.errors.length > 0 && !extra.isDragging}]"
                  :readonly="isNestedType"
                  :tabindex="isNestedType ? -1 : 0"
-                 v-if="!hasOptions && !hasTemplateSelection && !['bool', 'date'].includes(extra.type.value)"
                  @change="changeValue($event.target.value)">
           <!-- Boolean input. -->
-          <select class="custom-select"
+          <select v-if="!hasOptions && extra.type.value === 'bool'"
+                  class="custom-select"
                   :value="valueModel"
                   :class="[valueInputClass, {'has-error': extra.value.errors.length > 0 && !extra.isDragging}]"
-                  v-if="!hasOptions && extra.type.value === 'bool'"
                   @change="changeValue($event.target.value)">
             <option value=""></option>
             <option value="true">true</option>
             <option value="false">false</option>
           </select>
           <!-- Date input. -->
-          <input type="hidden" :value="extra.value.value" v-if="extra.type.value === 'date'">
-          <date-time-picker :class="[valueInputClass,
+          <input v-if="extra.type.value === 'date'" type="hidden" :value="extra.value.value">
+          <date-time-picker v-if="extra.type.value === 'date'"
+                            :class="[valueInputClass,
                                      {'has-error': extra.value.errors.length > 0 && !extra.isDragging}]"
                             :initial-value="extra.value.value"
-                            @input="changeValue"
-                            v-if="extra.type.value === 'date'">
+                            @input="changeValue">
           </date-time-picker>
           <!-- Selection to be used if validation options have been specified. -->
-          <select class="custom-select"
+          <select v-if="hasOptions"
+                  class="custom-select"
                   :value="valueModel"
                   :class="[valueInputClass, {'has-error': extra.value.errors.length > 0 && !extra.isDragging}]"
-                  v-if="hasOptions"
                   @change="changeValue($event.target.value)">
             <option value=""></option>
-            <option :value="getOptionValue(option)" v-for="option in extra.validation.value.options" :key="option">
+            <option v-for="option in extra.validation.value.options" :key="option" :value="getOptionValue(option)">
               {{ getOptionValue(option) }}
             </option>
           </select>
           <!-- Template input for nested types, if an endpoint is supplied. -->
-          <dynamic-selection container-classes="select2-single-sm"
+          <dynamic-selection v-if="hasTemplateSelection"
+                             container-classes="select2-single-sm"
                              :class="valueInputClass"
                              :placeholder="$t('Select a template')"
                              :endpoint="templateEndpoint"
                              :reset-on-select="true"
-                             @select="selectTemplate"
-                             v-if="hasTemplateSelection">
+                             @select="selectTemplate">
           </dynamic-selection>
           <!-- Validation toggle. -->
-          <div class="input-group-append" v-if="editingMode && !isNestedType">
+          <div v-if="editingMode && !isNestedType" class="input-group-append">
             <button type="button"
                     class="input-group-text btn btn-light"
                     tabindex="-1"
                     :class="{'toggle-active': extra.editValidation}"
                     :title="$t('Validation')"
                     @click="editValidation">
-              <i class="fa-solid fa-angle-up" v-if="extra.editValidation"></i>
-              <i class="fa-solid fa-angle-down" v-else></i>
+              <i v-if="extra.editValidation" class="fa-solid fa-angle-up"></i>
+              <i v-else class="fa-solid fa-angle-down"></i>
             </button>
           </div>
         </div>
         <div v-show="!extra.isDragging">
-          <div class="invalid-feedback" v-for="error in extra.value.errors" :key="error">{{ error }}</div>
+          <div v-for="error in extra.value.errors" :key="error" class="invalid-feedback">{{ error }}</div>
         </div>
       </div>
       <!-- Unit input for numeric values. -->
-      <div class="custom-col-2 custom-mb" :class="{'custom-mr': nestedType}" v-show="isNumericType">
+      <div v-show="isNumericType" class="custom-col-2 custom-mb" :class="{'custom-mr': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend">
             <span class="input-group-text">{{ $t('Unit') }}</span>
@@ -179,11 +179,11 @@
                  @change="changeString('unit', $event.target.value)">
         </div>
         <div v-show="!extra.isDragging">
-          <div class="invalid-feedback" v-for="error in extra.unit.errors" :key="error">{{ error }}</div>
+          <div v-for="error in extra.unit.errors" :key="error" class="invalid-feedback">{{ error }}</div>
         </div>
       </div>
       <!-- Buttons for adding, removing or duplicating extras and sort handle. -->
-      <div class="custom-col-2" :class="{'custom-mr': nestedType}" v-if="editingMode || isInList">
+      <div v-if="editingMode || isInList" class="custom-col-2" :class="{'custom-mr': nestedType}">
         <div class="btn-group btn-group-sm w-100">
           <button type="button"
                   class="btn btn-light"
@@ -199,12 +199,12 @@
                   @click="$emit('remove-extra')">
             <i class="fa-solid fa-xmark"></i>
           </button>
-          <button type="button"
+          <button v-if="editingMode"
+                  type="button"
                   class="btn btn-light"
                   tabindex="-1"
                   :title="$t('Duplicate extra')"
-                  @click="$emit('duplicate-extra')"
-                  v-if="editingMode">
+                  @click="$emit('duplicate-extra')">
             <i class="fa-solid fa-copy"></i>
           </button>
           <span class="btn btn-light disabled sort-handle" tabindex="-1" :title="$t('Move extra')">
@@ -214,7 +214,7 @@
       </div>
     </div>
     <!-- Additional settings inputs. -->
-    <div class="mt-1 mr-1" v-show="editingMode && extra.editDetails && !extra.isDragging">
+    <div v-show="editingMode && extra.editDetails && !extra.isDragging" class="mt-1 mr-1">
       <div class="card">
         <div class="mx-2">
           <div class="form-row align-items-center my-2">
@@ -229,7 +229,7 @@
                         :class="{'has-error': extra.description.errors.length > 0}"
                         @change="changeString('description', $event.target.value)">
               </textarea>
-              <div class="invalid-feedback" v-for="error in extra.description.errors" :key="error">{{ error }}</div>
+              <div v-for="error in extra.description.errors" :key="error" class="invalid-feedback">{{ error }}</div>
             </div>
           </div>
           <div class="form-row align-items-center my-2">
@@ -242,14 +242,14 @@
                        :value="extra.term.value"
                        :class="{'has-error': extra.term.errors.length > 0}"
                        @change="changeString('term', $event.target.value)">
-                <div class="input-group-append" v-if="enableTermSearch">
+                <div v-if="enableTermSearch" class="input-group-append">
                   <button type="button" class="btn btn-light" @click="$emit('show-term-search', extra)">
                     <i class="fa-solid fa-search"></i> {{ $t('Find term') }}
                   </button>
                 </div>
               </div>
-              <div class="invalid-feedback" v-for="error in extra.term.errors" :key="error">{{ error }}</div>
-              <small class="form-text text-muted" v-if="extra.term.errors.length === 0">
+              <div v-for="error in extra.term.errors" :key="error" class="invalid-feedback">{{ error }}</div>
+              <small v-if="extra.term.errors.length === 0" class="form-text text-muted">
                 {{ $t('An IRI specifying an existing term that the metadatum should represent.') }}
               </small>
             </div>
@@ -258,20 +258,20 @@
       </div>
     </div>
     <!-- Validation instructions for non-nested values. -->
-    <div class="mt-1 mr-1" v-show="editingMode && extra.editValidation && !isNestedType && !extra.isDragging">
+    <div v-show="editingMode && extra.editValidation && !isNestedType && !extra.isDragging" class="mt-1 mr-1">
       <extras-editor-item-validation :class="{'has-error': extra.validation.errors.length > 0}"
                                      :type="extra.type.value"
                                      :convert-value="convertValue"
                                      :initial-validation="extra.validation.value"
                                      @validate="validate">
       </extras-editor-item-validation>
-      <div class="invalid-feedback" v-for="error in extra.validation.errors" :key="error">{{ error }}</div>
+      <div v-for="error in extra.validation.errors" :key="error" class="invalid-feedback">{{ error }}</div>
     </div>
     <!-- Nested values. -->
-    <div class="card mt-1 pl-3 py-2 extras"
-         :class="{'even': depth % 2 == 0, 'nested': depth > 0}"
-         v-show="!extra.isDragging"
-         v-if="isNestedType">
+    <div v-show="!extra.isDragging"
+         v-if="isNestedType"
+         class="card mt-1 pl-3 py-2 extras"
+         :class="{'even': depth % 2 == 0, 'nested': depth > 0}">
       <extras-editor-items :extras="extra.value.value"
                            :template-endpoint="templateEndpoint"
                            :enable-term-search="enableTermSearch"
@@ -350,11 +350,6 @@
 <!-- eslint-disable vue/no-mutating-props -->
 <script>
 export default {
-  data() {
-    return {
-      prevType: null,
-    };
-  },
   props: {
     extra: Object,
     index: Number,
@@ -363,6 +358,11 @@ export default {
     editingMode: Boolean,
     nestedType: String,
     depth: Number,
+  },
+  data() {
+    return {
+      prevType: null,
+    };
   },
   computed: {
     keyModel: {
@@ -455,6 +455,18 @@ export default {
     hasTemplateSelection() {
       return this.templateEndpoint && this.isNestedType;
     },
+  },
+  mounted() {
+    this.prevType = this.extra.type.value;
+
+    if (this.extra.description.errors.length > 0 || this.extra.term.errors.length > 0) {
+      this.extra.editDetails = true;
+    }
+    if (this.extra.validation.errors.length > 0) {
+      this.extra.editValidation = true;
+    }
+
+    this.$el.addEventListener('keydown', this.keydownHandler);
   },
   methods: {
     clampRangeValue(value) {
@@ -620,18 +632,6 @@ export default {
         }
       }
     },
-  },
-  mounted() {
-    this.prevType = this.extra.type.value;
-
-    if (this.extra.description.errors.length > 0 || this.extra.term.errors.length > 0) {
-      this.extra.editDetails = true;
-    }
-    if (this.extra.validation.errors.length > 0) {
-      this.extra.editValidation = true;
-    }
-
-    this.$el.addEventListener('keydown', this.keydownHandler);
   },
 };
 </script>

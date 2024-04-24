@@ -13,8 +13,8 @@
  # limitations under the License. #}
 
 <nav id="base-navbar" class="navbar navbar-expand navbar-dark bg-primary flex-column flex-md-row">
-  <a class="navbar-brand mr-4"
-     href="{{ url_for('main.index') }}"
+  <a href="{{ url_for('main.index') }}"
+     class="navbar-brand mr-4"
      title="{% trans %}Home{% endtrans %}{% if user_active %} ({% trans %}Shift{% endtrans %}+H){% endif %}">
     {% include "snippets/base/logo.html" %}
   </a>
@@ -44,7 +44,7 @@
     {% if user_active %}
       {% if any([can_create_records, can_create_collections, can_create_templates, can_create_groups]) %}
         <li class="nav-item dropdown align-self-center mr-2">
-          <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
+          <a data-toggle="dropdown" href="#" class="nav-link dropdown-toggle">
             <i class="fa-solid fa-lg fa-square-plus"></i>
           </a>
           <div class="dropdown-menu dropdown-menu-left dropdown-menu-md-right dropdown-menu-xl-left mt-3">
@@ -52,17 +52,17 @@
               <strong>{% trans %}New resource{% endtrans %}</strong>
             </div>
             {% if can_create_records %}
-              <a class="dropdown-item" href="{{ url_for('records.new_record') }}">
+              <a href="{{ url_for('records.new_record') }}" class="dropdown-item">
                 {% trans %}Record{% endtrans %}
               </a>
             {% endif %}
             {% if can_create_collections %}
-              <a class="dropdown-item" href="{{ url_for('collections.new_collection') }}">
+              <a href="{{ url_for('collections.new_collection') }}" class="dropdown-item">
                 {% trans %}Collection{% endtrans %}
               </a>
             {% endif %}
             {% if can_create_groups %}
-              <a class="dropdown-item" href="{{ url_for('groups.new_group') }}">
+              <a href="{{ url_for('groups.new_group') }}" class="dropdown-item">
                 {% trans %}Group{% endtrans %}
               </a>
             {% endif %}
@@ -70,10 +70,10 @@
               <div class="dropdown-header">
                 <strong>{% trans %}New template{% endtrans %}</strong>
               </div>
-              <a class="dropdown-item" href="{{ url_for('templates.new_template', type='record') }}">
+              <a href="{{ url_for('templates.new_template', type='record') }}" class="dropdown-item">
                 {% trans %}Record{% endtrans %}
               </a>
-              <a class="dropdown-item" href="{{ url_for('templates.new_template', type='extras') }}">
+              <a href="{{ url_for('templates.new_template', type='extras') }}" class="dropdown-item">
                 {% trans %}Extras{% endtrans %}
               </a>
             {% endif %}
@@ -82,8 +82,8 @@
       {% endif %}
 
       <li id="base-quick-search" class="nav-item align-self-center d-flex d-md-none d-xl-flex ml-2 mr-4">
-        <quick-search endpoint="{{ url_for('api.quick_search') }}" v-cloak></quick-search>
-        <div id="base-quick-search-placeholder" class="input-group input-group-sm" data-placeholder>
+        <quick-search v-cloak endpoint="{{ url_for('api.quick_search') }}"></quick-search>
+        <div id="base-quick-search-placeholder" data-placeholder class="input-group input-group-sm">
           <div class="input-group-prepend">
             <span class="btn">
               <i class="fa-solid fa-magnifying-glass fa-sm"></i>
@@ -94,41 +94,41 @@
       </li>
 
       <li id="base-help-item" class="nav-item dropdown align-self-center mr-2">
-        <help-item help-url="{{ url_for('main.help') }}"
+        <help-item v-cloak
+                   help-url="{{ url_for('main.help') }}"
                    about-url="{{ url_for('main.about') }}"
-                   news-url="{{ const.URL_RTD_STABLE }}/HISTORY.html"
-                   v-cloak>
+                   news-url="{{ const.URL_RTD_STABLE }}/HISTORY.html">
         </help-item>
-        <a class="nav-link dropdown-toggle" data-placeholder>
+        <a data-placeholder class="nav-link dropdown-toggle">
           <i class="fa-regular fa-lg fa-circle-question"></i>
         </a>
       </li>
 
       <li class="nav-item dropdown align-self-center">
-        <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
+        <a data-toggle="dropdown" href="#" class="nav-link dropdown-toggle">
           <i class="fa-solid fa-lg fa-user"></i>
         </a>
         <div class="dropdown-menu dropdown-menu-right mt-3">
-          <a class="dropdown-item" href="{{ url_for('accounts.view_user', id=current_user.id) }}">
+          <a href="{{ url_for('accounts.view_user', id=current_user.id) }}" class="dropdown-item">
             <i class="fa-solid fa-user"></i> {% trans %}Profile{% endtrans %}
           </a>
-          <a class="dropdown-item" href="{{ url_for('accounts.view_resources', id=current_user.id) }}">
+          <a href="{{ url_for('accounts.view_resources', id=current_user.id) }}" class="dropdown-item">
             <i class="fa-solid fa-database"></i> {% trans %}Resources{% endtrans %}
           </a>
-          <a class="dropdown-item" href="{{ url_for('accounts.manage_trash') }}">
+          <a href="{{ url_for('accounts.manage_trash') }}" class="dropdown-item">
             <i class="fa-solid fa-trash"></i> {% trans %}Trash{% endtrans %}
           </a>
           <div class="dropdown-divider"></div>
-          <a class="dropdown-item" href="{{ url_for('settings.edit_profile') }}">
+          <a href="{{ url_for('settings.edit_profile') }}" class="dropdown-item">
             <i class="fa-solid fa-gear"></i> {% trans %}Settings{% endtrans %}
           </a>
           {% if current_user.is_sysadmin %}
-            <a class="dropdown-item" href="{{ url_for('sysadmin.view_information') }}">
+            <a href="{{ url_for('sysadmin.view_information') }}" class="dropdown-item">
               <i class="fa-solid fa-screwdriver-wrench"></i> {% trans %}Sysadmin{% endtrans %}
             </a>
           {% endif %}
           <div class="dropdown-divider"></div>
-          <a class="dropdown-item" href="{{ url_for('accounts.logout') }}">
+          <a href="{{ url_for('accounts.logout') }}" class="dropdown-item">
             <i class="fa-solid fa-arrow-right-from-bracket"></i> {% trans %}Logout{% endtrans %}
           </a>
         </div>

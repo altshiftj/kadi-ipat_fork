@@ -16,13 +16,16 @@
   <div class="form-group" :class="{'required': field.validation.required}">
     <label class="form-control-label" :for="field.id">{{ field.label }}</label>
     <slot :errors="errors" :has-error="hasError"></slot>
-    <div class="invalid-feedback" v-for="error in errors" :key="error">{{ error }}</div>
-    <small class="form-text text-muted" v-if="errors.length === 0">{{ field.description }}</small>
+    <div v-for="error in errors" :key="error" class="invalid-feedback">{{ error }}</div>
+    <small v-if="errors.length === 0" class="form-text text-muted">{{ field.description }}</small>
   </div>
 </template>
 
 <script>
 export default {
+  props: {
+    field: Object,
+  },
   data() {
     return {
       errors: [],
@@ -34,13 +37,28 @@ export default {
       minLengthWarning: null,
     };
   },
-  props: {
-    field: Object,
-  },
   computed: {
     hasError() {
       return this.errors.length > 0;
     },
+  },
+  mounted() {
+    this.field.errors.forEach((error) => this.errors.push(error));
+
+    // This requires the messages set via server-side validation to be the same.
+    if (this.field.validation.min && this.field.validation.max) {
+      const message = $t('Field must be between {{minLength}} and {{maxLength}} characters long.', {
+        minLength: this.field.validation.min,
+        maxLength: this.field.validation.max,
+      });
+      this.initializeData('minMaxLengthInvalid', 'minMaxLengthWarning', message);
+    } else if (this.field.validation.max) {
+      const message = $t('Field cannot be longer than {{length}} characters.', {length: this.field.validation.max});
+      this.initializeData('maxLengthInvalid', 'maxLengthWarning', message);
+    } else if (this.field.validation.min) {
+      const message = $t('Field must be at least {{length}} characters long.', {length: this.field.validation.min});
+      this.initializeData('minLengthInvalid', 'minLengthWarning', message);
+    }
   },
   methods: {
     initializeData(invalidFlagVar, warningMessageVar, message) {
@@ -102,24 +120,6 @@ export default {
     removeError(message) {
       kadi.utils.removeFromArray(this.errors, message);
     },
-  },
-  mounted() {
-    this.field.errors.forEach((error) => this.errors.push(error));
-
-    // This requires the messages set via server-side validation to be the same.
-    if (this.field.validation.min && this.field.validation.max) {
-      const message = $t('Field must be between {{minLength}} and {{maxLength}} characters long.', {
-        minLength: this.field.validation.min,
-        maxLength: this.field.validation.max,
-      });
-      this.initializeData('minMaxLengthInvalid', 'minMaxLengthWarning', message);
-    } else if (this.field.validation.max) {
-      const message = $t('Field cannot be longer than {{length}} characters.', {length: this.field.validation.max});
-      this.initializeData('maxLengthInvalid', 'maxLengthWarning', message);
-    } else if (this.field.validation.min) {
-      const message = $t('Field must be at least {{length}} characters long.', {length: this.field.validation.min});
-      this.initializeData('minLengthInvalid', 'minLengthWarning', message);
-    }
   },
 };
 </script>

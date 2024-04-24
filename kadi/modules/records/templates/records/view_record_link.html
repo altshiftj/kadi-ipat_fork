@@ -45,7 +45,7 @@
             <br>
             <small>
               {% if is_http_url(record_link.term) %}
-                <a href="{{ record_link.term }}" target="_blank" rel="noopener noreferrer" v-trim-ws>
+                <a v-trim-ws href="{{ record_link.term }}" target="_blank" rel="noopener noreferrer">
                   <i class="fa-solid fa-arrow-up-right-from-square d-inline mr-1"></i>
                   <span>{{ record_link.term }}</span>
                 </a>

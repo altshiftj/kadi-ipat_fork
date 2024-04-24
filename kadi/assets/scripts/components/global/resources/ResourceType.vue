@@ -13,9 +13,9 @@
    - limitations under the License. -->
 
 <template>
-  <span class="badge badge-primary font-weight-normal elevated" v-if="type">
+  <span v-if="type" class="badge badge-primary font-weight-normal elevated">
     <span v-if="isTemplate">{{ kadi.utils.capitalize(type) }}</span>
-    <span :title="type" v-else>{{ kadi.utils.truncate(type, 20) }}</span>
+    <span v-else :title="type">{{ kadi.utils.truncate(type, 20) }}</span>
   </span>
 </template>
 

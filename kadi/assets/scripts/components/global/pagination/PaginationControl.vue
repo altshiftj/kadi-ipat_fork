@@ -13,31 +13,31 @@
    - limitations under the License. -->
 
 <template>
-  <div class="input-group input-group-sm" v-if="totalPages > 1">
+  <div v-if="totalPages > 1" class="input-group input-group-sm">
     <div class="input-group-prepend">
-      <button type="button" class="btn btn-light" @click="page = 1" :disabled="page === 1">
+      <button type="button" class="btn btn-light" :disabled="page === 1" @click="page = 1">
         <i class="fa-solid fa-angles-left"></i>
       </button>
     </div>
     <div class="input-group-prepend">
-      <button type="button" class="btn btn-light" @click="page--" :disabled="page === 1">
+      <button type="button" class="btn btn-light" :disabled="page === 1" @click="page--">
         <i class="fa-solid fa-angle-left"></i>
       </button>
     </div>
     <div class="input-group-prepend">
       <span class="input-group-text bg-light text-primary">{{ $t('Page') }}</span>
     </div>
-    <input class="input form-control" v-model.number="page">
+    <input v-model.number="page" class="input form-control">
     <div class="input-group-append">
       <span class="input-group-text bg-light text-primary">{{ $t('of') }} {{ totalPages }}</span>
     </div>
     <div class="input-group-append">
-      <button type="button" class="btn btn-light" @click="page++" :disabled="page === totalPages">
+      <button type="button" class="btn btn-light" :disabled="page === totalPages" @click="page++">
         <i class="fa-solid fa-angle-right"></i>
       </button>
     </div>
     <div class="input-group-append">
-      <button type="button" class="btn btn-light" @click="page = totalPages" :disabled="page === totalPages">
+      <button type="button" class="btn btn-light" :disabled="page === totalPages" @click="page = totalPages">
         <i class="fa-solid fa-angles-right"></i>
       </button>
     </div>
@@ -56,12 +56,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      page: 1,
-      prevPage: 1,
-    };
-  },
   props: {
     total: Number,
     perPage: Number,
@@ -69,6 +63,12 @@ export default {
       type: Number,
       default: null,
     },
+  },
+  data() {
+    return {
+      page: 1,
+      prevPage: 1,
+    };
   },
   computed: {
     totalPages() {

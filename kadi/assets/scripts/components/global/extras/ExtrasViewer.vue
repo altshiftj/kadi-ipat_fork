@@ -14,31 +14,31 @@
 
 <template>
   <div>
-    <div class="row align-items-center" :class="{'mb-2': showToolbar}" v-if="!nestedType">
+    <div v-if="!nestedType" class="row align-items-center" :class="{'mb-2': showToolbar}">
       <div class="col-sm-6 mb-2 mb-sm-0">
         <slot></slot>
       </div>
-      <div class="col-sm-6 d-sm-flex justify-content-end" v-if="showToolbar">
+      <div v-if="showToolbar" class="col-sm-6 d-sm-flex justify-content-end">
         <div class="btn-group btn-group-sm">
-          <button type="button"
+          <button v-if="hasNestedType"
+                  type="button"
                   class="btn btn-light"
                   :title="$t('Collapse all')"
-                  @click="collapseExtras(true)"
-                  v-if="hasNestedType">
+                  @click="collapseExtras(true)">
             <i class="fa-regular fa-lg fa-square-minus"></i>
           </button>
-          <button type="button"
+          <button v-if="hasNestedType"
+                  type="button"
                   class="btn btn-light"
                   :title="$t('Expand all')"
-                  @click="collapseExtras(false)"
-                  v-if="hasNestedType">
+                  @click="collapseExtras(false)">
             <i class="fa-regular fa-lg fa-square-plus"></i>
           </button>
           <clipboard-button class="btn btn-light" :content="serializedExtras" :show-tooltip="false"></clipboard-button>
-          <button type="button"
+          <button v-if="hasNullValues"
+                  type="button"
                   class="btn btn-light"
-                  @click="hideNullValues_ = !hideNullValues_"
-                  v-if="hasNullValues">
+                  @click="hideNullValues_ = !hideNullValues_">
             <span v-if="hideNullValues_">
               <i class="fa-solid fa-eye"></i> {{ $t('Show null values') }}
             </span>
@@ -50,21 +50,21 @@
       </div>
     </div>
     <ul class="list-group" :class="{'mb-2': depth > 0}">
-      <li class="list-group-item extra py-1 pl-3 pr-0"
-          :class="{'odd': depth % 2 == 1, 'nested': depth > 0}"
-          v-for="(extra, index) in filteredExtras"
-          :key="extra.id">
+      <li v-for="(extra, index) in filteredExtras"
+          :key="extra.id"
+          class="list-group-item extra py-1 pl-3 pr-0"
+          :class="{'odd': depth % 2 == 1, 'nested': depth > 0}">
         <div class="row align-items-center"
              :class="{'mb-1': kadi.utils.isNestedType(extra.type) && extra.value.length > 0 && !extra.isCollapsed}">
           <!-- Key. -->
           <div class="col-md-4">
             <span v-if="!kadi.utils.isNestedType(extra.type)">{{ extra.key || `(${index + 1})` }}</span>
-            <collapse-item show-icon-class=""
-                           hide-icon-class=""
+            <collapse-item v-if="kadi.utils.isNestedType(extra.type)"
                            :id="extra.id"
+                           show-icon-class=""
+                           hide-icon-class=""
                            :is-collapsed="extra.isCollapsed"
-                           @collapse="extra.isCollapsed = $event"
-                           v-if="kadi.utils.isNestedType(extra.type)">
+                           @collapse="extra.isCollapsed = $event">
               <strong>{{ extra.key || `(${index + 1})` }}</strong>
             </collapse-item>
           </div>
@@ -75,13 +75,13 @@
                 <em>null</em>
               </span>
               <span v-else>
-                <local-timestamp :timestamp="extra.value" v-if="extra.type === 'date'"></local-timestamp>
-                <a class="text-primary"
+                <local-timestamp v-if="extra.type === 'date'" :timestamp="extra.value"></local-timestamp>
+                <a v-else-if="extra.validation && extra.validation.iri && kadi.utils.isHttpUrl(extra.value)"
+                   v-trim-ws
+                   class="text-primary"
                    target="_blank"
                    rel="noopener noreferrer"
-                   :href="extra.value"
-                   v-else-if="extra.validation && extra.validation.iri && kadi.utils.isHttpUrl(extra.value)"
-                   v-trim-ws>
+                   :href="extra.value">
                   <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>
                   <span>{{ extra.value }}</span>
                 </a>
@@ -89,12 +89,12 @@
               </span>
               <span class="text-muted">{{ extra.unit }}</span>
             </div>
-            <collapse-item show-icon-class=""
-                           hide-icon-class=""
+            <collapse-item v-if="kadi.utils.isNestedType(extra.type) && extra.isCollapsed && extra.value.length > 0"
                            :id="extra.id"
+                           show-icon-class=""
+                           hide-icon-class=""
                            :is-collapsed="extra.isCollapsed"
-                           @collapse="extra.isCollapsed = $event"
-                           v-if="kadi.utils.isNestedType(extra.type) && extra.isCollapsed && extra.value.length > 0">
+                           @collapse="extra.isCollapsed = $event">
               <strong>[...]</strong>
             </collapse-item>
           </div>
@@ -104,21 +104,21 @@
           </div>
           <!-- Edit link and additional information toggle. -->
           <div class="col-md-1 d-md-flex justify-content-end">
-            <button type="button"
+            <button v-if="extra.description || extra.term || extra.validation"
+                    type="button"
                     class="float-md-right mr-3 mr-md-0"
                     :title="$t('Toggle additional information')"
                     :class="toggleClasses"
-                    @click="extra.showDetails = !extra.showDetails"
-                    v-if="extra.description || extra.term || extra.validation">
-              <i class="fa-solid fa-angle-up" v-if="extra.showDetails"></i>
-              <i class="fa-solid fa-angle-down" v-else></i>
+                    @click="extra.showDetails = !extra.showDetails">
+              <i v-if="extra.showDetails" class="fa-solid fa-angle-up"></i>
+              <i v-else class="fa-solid fa-angle-down"></i>
               <span class="d-md-none">{{ $t('Toggle additional information') }}</span>
               <br>
             </button>
-            <a :title="$t('Edit extra')"
+            <a v-if="editEndpoint"
+               :title="$t('Edit extra')"
                :class="toggleClasses"
-               :href="getEditLink(extra, index)"
-               v-if="editEndpoint">
+               :href="getEditLink(extra, index)">
               <i class="fa-solid fa-pencil"></i>
               <span class="d-md-none">{{ $t('Edit extra') }}</span>
             </a>
@@ -137,18 +137,18 @@
               </div>
             </div>
             <div v-if="extra.term">
-              <hr class="my-1" v-if="extra.description">
+              <hr v-if="extra.description" class="my-1">
               <div class="row my-2 my-sm-0">
                 <small class="col-sm-4">
                   <em>{{ $t('Term IRI') }}</em>
                 </small>
                 <small class="col-sm-8">
-                  <a class="text-primary"
+                  <a v-if="kadi.utils.isHttpUrl(extra.term)"
+                     v-trim-ws
+                     class="text-primary"
                      target="_blank"
                      rel="noopener noreferrer"
-                     :href="extra.term"
-                     v-if="kadi.utils.isHttpUrl(extra.term)"
-                     v-trim-ws>
+                     :href="extra.term">
                     <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>
                     <span>{{ extra.term }}</span>
                   </a>
@@ -157,8 +157,8 @@
               </div>
             </div>
             <div v-if="extra.validation">
-              <hr class="my-1" v-if="extra.description || extra.term">
-              <div class="row my-2 my-sm-0" v-for="(value, key) in extra.validation" :key="key">
+              <hr v-if="extra.description || extra.term" class="my-1">
+              <div v-for="(value, key) in extra.validation" :key="key" class="row my-2 my-sm-0">
                 <small class="col-sm-4">
                   <em>{{ $t('Validation') }} ({{ validationKeys[key] || key }})</em>
                 </small>
@@ -201,20 +201,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      extras_: this.extras,
-      serializedExtras: '',
-      hasNullValues: false,
-      hideNullValues_: this.hideNullValues,
-      validationKeys: {
-        required: $t('Required'),
-        range: $t('Range'),
-        options: $t('Options'),
-        iri: 'IRI',
-      },
-    };
-  },
   props: {
     extras: Array,
     editEndpoint: {
@@ -247,6 +233,20 @@ export default {
       default: 0,
     },
   },
+  data() {
+    return {
+      extras_: this.extras,
+      serializedExtras: '',
+      hasNullValues: false,
+      hideNullValues_: this.hideNullValues,
+      validationKeys: {
+        required: $t('Required'),
+        range: $t('Range'),
+        options: $t('Options'),
+        iri: 'IRI',
+      },
+    };
+  },
   computed: {
     toggleClasses() {
       return 'btn btn-sm text-primary py-0 px-0 px-md-2 mx-1';
@@ -275,6 +275,26 @@ export default {
     hideNullValues() {
       this.hideNullValues_ = this.hideNullValues;
     },
+  },
+  created() {
+    if (!this.nestedType) {
+      // Only perform a deep copy on the top component level.
+      this.extras_ = kadi.utils.deepClone(this.extras);
+
+      this.visitExtras(this.extras_, (extra) => {
+        extra.id = kadi.utils.randomAlnum();
+        extra.isNull = this.isNull(extra);
+
+        if (extra.isNull && !this.hasNullValues) {
+          this.hasNullValues = true;
+        }
+
+        this.$set(extra, 'showDetails', false);
+        this.$set(extra, 'isCollapsed', false);
+      });
+    }
+
+    this.serializedExtras = JSON.stringify(this.extras, null, 2);
   },
   methods: {
     visitExtras(extras, callback) {
@@ -351,26 +371,6 @@ export default {
 
       return extra.value === null;
     },
-  },
-  created() {
-    if (!this.nestedType) {
-      // Only perform a deep copy on the top component level.
-      this.extras_ = kadi.utils.deepClone(this.extras);
-
-      this.visitExtras(this.extras_, (extra) => {
-        extra.id = kadi.utils.randomAlnum();
-        extra.isNull = this.isNull(extra);
-
-        if (extra.isNull && !this.hasNullValues) {
-          this.hasNullValues = true;
-        }
-
-        this.$set(extra, 'showDetails', false);
-        this.$set(extra, 'isCollapsed', false);
-      });
-    }
-
-    this.serializedExtras = JSON.stringify(this.extras, null, 2);
   },
 };
 </script>

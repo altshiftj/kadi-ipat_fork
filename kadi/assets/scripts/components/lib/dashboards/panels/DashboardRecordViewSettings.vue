@@ -50,7 +50,7 @@
     </div>
 
     <div class="form-group">
-      <input class="form-control" v-model="settings_.queryString" :placeholder="$t('Current search')"/>
+      <input v-model="settings_.queryString" class="form-control" :placeholder="$t('Current search')"/>
     </div>
   </div>
 </template>

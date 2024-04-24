@@ -13,18 +13,18 @@
    - limitations under the License. -->
 
 <template>
-  <extras-selector-items :extras="extras_" ref="items"></extras-selector-items>
+  <extras-selector-items ref="items" :extras="extras_"></extras-selector-items>
 </template>
 
 <script>
 export default {
+  props: {
+    extras: Array,
+  },
   data() {
     return {
       extras_: this.extras,
     };
-  },
-  props: {
-    extras: Array,
   },
   watch: {
     extras_: {
@@ -33,6 +33,9 @@ export default {
       },
       deep: true,
     },
+  },
+  created() {
+    this.initializeExtras(this.extras_);
   },
   methods: {
     initializeExtras(extras) {
@@ -69,9 +72,6 @@ export default {
 
       return filter;
     },
-  },
-  created() {
-    this.initializeExtras(this.extras_);
   },
 };
 </script>

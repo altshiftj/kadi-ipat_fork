@@ -14,7 +14,7 @@
 
 <template>
   <div :id="containerId" ref="container">
-    <div class="card toolbar" ref="toolbar">
+    <div ref="toolbar" class="card toolbar">
       <div class="card-body px-1 py-0">
         <button type="button"
                 class="btn btn-link text-primary my-1"
@@ -25,13 +25,13 @@
         </button>
         <span class="separator d-none d-lg-inline"></span>
         <span v-for="tool in toolbar" :key="tool.label">
-          <span class="separator d-none d-lg-inline" v-if="tool === '|'"></span>
-          <button type="button"
+          <span v-if="tool === '|'" class="separator d-none d-lg-inline"></span>
+          <button v-else
+                  type="button"
                   :class="toolbarBtnClasses"
                   :title="getToolTitle(tool)"
                   :disabled="previewActive"
-                  @click="tool.handler"
-                  v-else>
+                  @click="tool.handler">
             <i :class="tool.icon"></i>
           </button>
         </span>
@@ -71,7 +71,7 @@
                 @click="redo">
           <i class="fa-solid fa-rotate-right"></i>
         </button>
-        <div class="mb-2" v-if="linkSelectionActive" key="link">
+        <div v-if="linkSelectionActive" key="link" class="mb-2">
           <hr class="mt-0 mb-2">
           <div class="form-row">
             <div class="col-md-4 mb-2 mb-md-0">
@@ -94,7 +94,7 @@
             </div>
           </div>
         </div>
-        <div class="mb-2" v-if="imageSelectionActive" key="image">
+        <div v-if="imageSelectionActive" key="image" class="mb-2">
           <hr class="mt-0 mb-2">
           <dynamic-selection container-classes="select2-single-sm"
                              :disabled="previewActive"
@@ -108,19 +108,19 @@
       </div>
     </div>
     <div v-show="!previewActive">
-      <textarea class="form-control editor"
+      <textarea :id="id"
+                ref="editor"
+                v-model="input"
+                class="form-control editor"
                 spellcheck="false"
-                :id="id"
                 :name="name"
                 :required="required"
                 :rows="rows"
                 :class="{'has-error': hasError, 'non-resizable': !resizable}"
-                v-model="input"
                 @keydown.tab="handleTab"
                 @keydown.tab.prevent
                 @keydown.enter="handleEnter"
-                @keydown.enter.prevent
-                ref="editor">
+                @keydown.enter.prevent>
       </textarea>
       <div class="card bg-light footer">
         <small class="text-muted">
@@ -137,7 +137,7 @@
       </div>
     </div>
     <div v-show="previewActive">
-      <div class="card preview-container" tabindex="-1" ref="preview">
+      <div ref="preview" class="card preview-container" tabindex="-1">
         <div class="card-body preview-content">
           <markdown-renderer :input="input"></markdown-renderer>
         </div>
@@ -204,6 +204,44 @@ import undoRedoMixin from 'scripts/components/mixins/undo-redo-mixin';
 
 export default {
   mixins: [undoRedoMixin],
+  props: {
+    id: {
+      type: String,
+      default: 'markdown-editor',
+    },
+    name: {
+      type: String,
+      default: 'markdown-editor',
+    },
+    required: {
+      type: Boolean,
+      default: false,
+    },
+    initialValue: {
+      type: String,
+      default: '',
+    },
+    rows: {
+      type: Number,
+      default: 8,
+    },
+    autosize: {
+      type: Boolean,
+      default: true,
+    },
+    linkEndpoint: {
+      type: String,
+      default: null,
+    },
+    imageEndpoint: {
+      type: String,
+      default: null,
+    },
+    hasError: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       containerId: kadi.utils.randomAlnum(),
@@ -301,44 +339,6 @@ export default {
       ],
     };
   },
-  props: {
-    id: {
-      type: String,
-      default: 'markdown-editor',
-    },
-    name: {
-      type: String,
-      default: 'markdown-editor',
-    },
-    required: {
-      type: Boolean,
-      default: false,
-    },
-    initialValue: {
-      type: String,
-      default: '',
-    },
-    rows: {
-      type: Number,
-      default: 8,
-    },
-    autosize: {
-      type: Boolean,
-      default: true,
-    },
-    linkEndpoint: {
-      type: String,
-      default: null,
-    },
-    imageEndpoint: {
-      type: String,
-      default: null,
-    },
-    hasError: {
-      type: Boolean,
-      default: false,
-    },
-  },
   computed: {
     toolbarBtnClasses() {
       return 'btn btn-link text-primary my-1';
@@ -353,6 +353,22 @@ export default {
         this.saveCheckpoint();
       }, 500);
     },
+  },
+  mounted() {
+    if (this.autosize && this.$refs.editor.scrollHeight > this.$refs.editor.clientHeight) {
+      this.$refs.editor.style.height = `${Math.min(window.innerHeight - 200, this.$refs.editor.scrollHeight + 5)}px`;
+    }
+
+    new ResizeObserver((entries) => {
+      if (!this.previewActive && !kadi.utils.isFullscreen()) {
+        this.prevEditorHeight = entries[0].borderBoxSize[0].blockSize;
+      }
+    }).observe(this.$refs.editor);
+
+    this.saveCheckpoint();
+
+    this.$el.addEventListener('keydown', this.keydownHandler);
+    this.$el.addEventListener('fullscreenchange', this.resizeView);
   },
   methods: {
     toggleFullscreen() {
@@ -902,22 +918,6 @@ export default {
         }
       }
     },
-  },
-  mounted() {
-    if (this.autosize && this.$refs.editor.scrollHeight > this.$refs.editor.clientHeight) {
-      this.$refs.editor.style.height = `${Math.min(window.innerHeight - 200, this.$refs.editor.scrollHeight + 5)}px`;
-    }
-
-    new ResizeObserver((entries) => {
-      if (!this.previewActive && !kadi.utils.isFullscreen()) {
-        this.prevEditorHeight = entries[0].borderBoxSize[0].blockSize;
-      }
-    }).observe(this.$refs.editor);
-
-    this.saveCheckpoint();
-
-    this.$el.addEventListener('keydown', this.keydownHandler);
-    this.$el.addEventListener('fullscreenchange', this.resizeView);
   },
 };
 </script>

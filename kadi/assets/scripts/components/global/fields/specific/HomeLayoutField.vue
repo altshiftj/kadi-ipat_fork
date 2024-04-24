@@ -18,10 +18,10 @@
     <div class="card">
       <div class="card-body p-2">
         <vue-draggable handle=".sort-handle" :list="currentLayout" :force-fallback="true">
-          <div class="border rounded bg-light p-2"
-               :class="{'mb-2': index < currentLayout.length - 1}"
-               v-for="(resourceConfig, index) in currentLayout"
-               :key="resourceConfig.resource">
+          <div v-for="(resourceConfig, index) in currentLayout"
+               :key="resourceConfig.resource"
+               class="border rounded bg-light p-2"
+               :class="{'mb-2': index < currentLayout.length - 1}">
             <div class="form-row">
               <div class="col-sm-6 mb-2 mb-sm-0">
                 <button type="button" class="btn btn-sm btn-light disabled sort-handle">
@@ -47,7 +47,7 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">{{ $t('Creator') }}</span>
                   </div>
-                  <select class="custom-select" v-model="resourceConfig.creator">
+                  <select v-model="resourceConfig.creator" class="custom-select">
                     <option v-for="creator in creatorTypes" :key="creator.key" :value="creator.key">
                       {{ creator.title }}
                     </option>
@@ -59,7 +59,7 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">{{ $t('Visibility') }}</span>
                   </div>
-                  <select class="custom-select" v-model="resourceConfig.visibility">
+                  <select v-model="resourceConfig.visibility" class="custom-select">
                     <option v-for="visibility in visibilityTypes" :key="visibility.key" :value="visibility.key">
                       {{ visibility.title }}
                     </option>
@@ -68,10 +68,10 @@
               </div>
               <div class="col-md-4 d-flex align-items-center">
                 <div class="form-check">
-                  <input type="checkbox"
-                         class="form-check-input"
-                         :id="`permissions-${index}-${suffix}`"
-                         v-model="resourceConfig.explicit_permissions">
+                  <input :id="`permissions-${index}-${suffix}`"
+                         v-model="resourceConfig.explicit_permissions"
+                         type="checkbox"
+                         class="form-check-input">
                   <label class="form-check-label" :for="`permissions-${index}-${suffix}`">
                     <span v-if="resourceConfig.resource === 'group'">
                       {{ $t('Only consider groups with membership') }}
@@ -103,6 +103,9 @@ export default {
   components: {
     VueDraggable,
   },
+  props: {
+    field: Object,
+  },
   data() {
     return {
       suffix: kadi.utils.randomAlnum(),
@@ -125,9 +128,6 @@ export default {
       defaultResourceOrder: ['record', 'collection', 'template', 'group'],
       defaultResourceConfig: {max_items: 0, creator: 'any', visibility: 'all', explicit_permissions: false},
     };
-  },
-  props: {
-    field: Object,
   },
   computed: {
     serializedLayout() {

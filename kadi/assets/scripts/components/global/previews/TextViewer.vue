@@ -14,7 +14,7 @@
 
 <template>
   <div>
-    <div class="mb-2" v-if="encoding">
+    <div v-if="encoding" class="mb-2">
       <small class="text-muted">{{ $t('Detected encoding') }}: {{ encoding.toUpperCase() }}</small>
     </div>
     <div :class="{'card bg-light': showBorder}">

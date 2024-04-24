@@ -14,9 +14,9 @@
 
 <template>
   <div :class="{'card': showBorder}">
-    <div class="card-header py-2" v-if="title">{{ title }}</div>
+    <div v-if="title" class="card-header py-2">{{ title }}</div>
     <div :class="{'card-body p-3': showBorder}">
-      <select class="custom-select custom-select-sm" v-model="value">
+      <select v-model="value" class="custom-select custom-select-sm">
         <option v-for="choice in choices" :key="choice[0]" :value="choice[0]">{{ choice[1] }}</option>
       </select>
     </div>
@@ -26,12 +26,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      value: null,
-      initialized: false,
-    };
-  },
   props: {
     param: String,
     choices: Array,
@@ -44,25 +38,18 @@ export default {
       default: true,
     },
   },
+  data() {
+    return {
+      value: null,
+      initialized: false,
+    };
+  },
   watch: {
     value() {
       if (this.initialized) {
         this.setSearchParam();
         this.$emit('search');
       }
-    },
-  },
-  methods: {
-    setSearchParam() {
-      let url = null;
-
-      if (this.value !== this.choices[0][0]) {
-        url = kadi.utils.setSearchParam(this.param, this.value);
-      } else {
-        url = kadi.utils.removeSearchParam(this.param);
-      }
-
-      kadi.utils.replaceState(url);
     },
   },
   async mounted() {
@@ -84,6 +71,19 @@ export default {
     // Skip first potential change.
     await this.$nextTick();
     this.initialized = true;
+  },
+  methods: {
+    setSearchParam() {
+      let url = null;
+
+      if (this.value !== this.choices[0][0]) {
+        url = kadi.utils.setSearchParam(this.param, this.value);
+      } else {
+        url = kadi.utils.removeSearchParam(this.param);
+      }
+
+      kadi.utils.replaceState(url);
+    },
   },
 };
 </script>

@@ -26,31 +26,31 @@
             <span class="badge-total">{{ paginationProps.total }}</span>
           </p>
         </div>
-        <div class="col-md-6 col-xl-4 mb-3 mb-md-2 d-flex justify-content-end"
-             v-if="paginationProps.totalUnfiltered > 0">
-          <div class="flex-grow-1 mr-2" v-if="enableSort && paginationProps.total > 1">
+        <div v-if="paginationProps.totalUnfiltered > 0"
+             class="col-md-6 col-xl-4 mb-3 mb-md-2 d-flex justify-content-end">
+          <div v-if="enableSort && paginationProps.total > 1" class="flex-grow-1 mr-2">
             <div class="input-group input-group-sm">
               <div class="input-group-prepend">
                 <label class="input-group-text" :for="`sort-${id}`">{{ $t('Sort by') }}</label>
               </div>
-              <select class="custom-select" :id="`sort-${id}`" v-model="sort">
+              <select :id="`sort-${id}`" v-model="sort" class="custom-select">
                 <option v-for="option in sortOptions" :key="option[0]" :value="option[0]">{{ option[1] }}</option>
               </select>
             </div>
           </div>
           <div v-if="paginationProps.total > 0">
             <button class="btn btn-sm btn-light" :title="$t('Change layout')" @click="changeView">
-              <i class="fa-solid fa-table" v-if="listView"></i>
-              <i class="fa-solid fa-list-ul" v-else></i>
+              <i v-if="listView" class="fa-solid fa-table"></i>
+              <i v-else class="fa-solid fa-list-ul"></i>
             </button>
           </div>
         </div>
       </div>
-      <ul class="list-group" v-if="listView">
-        <li class="list-group-item list-group-item-action py-1" v-for="item in paginationProps.items" :key="item.id">
+      <ul v-if="listView" class="list-group">
+        <li v-for="item in paginationProps.items" :key="item.id" class="list-group-item list-group-item-action py-1">
           <a class="text-default stretched-link" :href="item._links.view">
             <div class="form-row align-items-center">
-              <div class="col-md-4 order-1" v-trim-ws>
+              <div v-trim-ws class="col-md-4 order-1">
                 <small>
                   <resource-visibility :visibility="item.visibility"></resource-visibility>
                 </small>
@@ -73,7 +73,7 @@
           </a>
         </li>
       </ul>
-      <card-deck :items="paginationProps.items" v-else>
+      <card-deck v-else :items="paginationProps.items">
         <template #default="props">
           <div class="card-body py-2">
             <a class="text-default stretched-link" :href="props.item._links.view">
@@ -81,10 +81,10 @@
                              :type="props.item.type"
                              :is-template="Boolean(props.item.data)">
               </resource-type>
-              <img class="img-max-75 img-thumbnail float-right ml-3"
+              <img v-if="props.item._links.image"
+                   class="img-max-75 img-thumbnail float-right ml-3"
                    loading="lazy"
-                   :src="props.item._links.image"
-                   v-if="props.item._links.image">
+                   :src="props.item._links.image">
               <basic-resource-info :resource="props.item" :show-description="showDescription"></basic-resource-info>
             </a>
           </div>
@@ -101,24 +101,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      id: kadi.utils.randomAlnum(),
-      viewStorageKey: 'resource_view_list_layout',
-      listView: false,
-      sort: '-last_modified',
-      sortOptions: [
-        ['-last_modified', $t('Last modified (newest first)')],
-        ['last_modified', $t('Last modified (oldest first)')],
-        ['-created_at', $t('Created at (newest first)')],
-        ['created_at', $t('Created at (oldest first)')],
-        ['title', $t('Title (ascending)')],
-        ['-title', $t('Title (descending)')],
-        ['identifier', $t('Identifier (ascending)')],
-        ['-identifier', $t('Identifier (descending)')],
-      ],
-    };
-  },
   props: {
     title: String,
     placeholder: String,
@@ -140,6 +122,35 @@ export default {
       default: true,
     },
   },
+  data() {
+    return {
+      id: kadi.utils.randomAlnum(),
+      viewStorageKey: 'resource_view_list_layout',
+      listView: false,
+      sort: '-last_modified',
+      sortOptions: [
+        ['-last_modified', $t('Last modified (newest first)')],
+        ['last_modified', $t('Last modified (oldest first)')],
+        ['-created_at', $t('Created at (newest first)')],
+        ['created_at', $t('Created at (oldest first)')],
+        ['title', $t('Title (ascending)')],
+        ['-title', $t('Title (descending)')],
+        ['identifier', $t('Identifier (ascending)')],
+        ['-identifier', $t('Identifier (descending)')],
+      ],
+    };
+  },
+  mounted() {
+    if (window.localStorage.getItem(this.viewStorageKey)) {
+      this.listView = true;
+    }
+
+    window.addEventListener('resourceviewlayout', (e) => {
+      if (this.id !== e.detail.id) {
+        this.listView = e.detail.listView;
+      }
+    });
+  },
   methods: {
     changeView() {
       this.listView = !this.listView;
@@ -154,17 +165,6 @@ export default {
         window.localStorage.removeItem(this.viewStorageKey);
       }
     },
-  },
-  mounted() {
-    if (window.localStorage.getItem(this.viewStorageKey)) {
-      this.listView = true;
-    }
-
-    window.addEventListener('resourceviewlayout', (e) => {
-      if (this.id !== e.detail.id) {
-        this.listView = e.detail.listView;
-      }
-    });
   },
 };
 </script>

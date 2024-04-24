@@ -26,35 +26,35 @@
         <nav id="help-navbar"
              class="navbar flex-column align-items-stretch overflow-auto vh-75 bg-light border-right">
           <nav class="nav nav-pills flex-column">
-            <a class="nav-link my-1" href="#login">
+            <a href="#login" class="nav-link my-1">
               <strong>{% trans %}Login{% endtrans %}</strong>
             </a>
-            <a class="nav-link my-1" href="#navigation">
+            <a href="#navigation" class="nav-link my-1">
               <strong>{% trans %}Navigation{% endtrans %}</strong>
             </a>
-            <a class="nav-link my-1" href="#records">
+            <a href="#records" class="nav-link my-1">
               <strong>{% trans %}Records{% endtrans %}</strong>
             </a>
-            <a class="nav-link my-1" href="#collections">
+            <a href="#collections" class="nav-link my-1">
               <strong>{% trans %}Collections{% endtrans %}</strong>
             </a>
-            <a class="nav-link my-1" href="#templates">
+            <a href="#templates" class="nav-link my-1">
               <strong>{% trans %}Templates{% endtrans %}</strong>
             </a>
-            <a class="nav-link my-1" href="#users">
+            <a href="#users" class="nav-link my-1">
               <strong>{% trans %}Users{% endtrans %}</strong>
             </a>
-            <a class="nav-link my-1" href="#groups">
+            <a href="#groups" class="nav-link my-1">
               <strong>{% trans %}Groups{% endtrans %}</strong>
             </a>
-            <a class="nav-link my-1" href="#settings">
+            <a href="#settings" class="nav-link my-1">
               <strong>{% trans %}Settings{% endtrans %}</strong>
             </a>
           </nav>
         </nav>
       </div>
       <div class="col-12 col-lg-9">
-        <div class="overflow-auto vh-75" data-spy="scroll" data-target="#help-navbar" data-offset="200">
+        <div data-spy="scroll" data-target="#help-navbar" data-offset="200" class="overflow-auto vh-75">
           <div class="mx-3 mt-3 ml-lg-0">
             {% include "main/snippets/help/login.html" %}
             <hr>

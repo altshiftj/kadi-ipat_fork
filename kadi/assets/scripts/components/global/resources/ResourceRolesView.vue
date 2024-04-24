@@ -29,10 +29,10 @@
           <div class="card-body py-2">
             <a :is="getLink(props.item) ? 'a' : 'div'" :href="getLink(props.item)" :class="getLinkClass(props.item)">
               <div v-if="props.item.user">
-                <img class="img-max-75 img-thumbnail float-right ml-3"
+                <img v-if="hasImage(props.item)"
+                     class="img-max-75 img-thumbnail float-right ml-3"
                      loading="lazy"
-                     :src="props.item.user._links.image"
-                     v-if="hasImage(props.item)">
+                     :src="props.item.user._links.image">
                 <div class="d-flow-root">
                   <strong :title="props.item.user.displayname">
                     {{ kadi.utils.truncate(props.item.user.displayname, 50) }}
@@ -43,18 +43,18 @@
                 <small class="text-muted">{{ $t('Account type') }}: {{ props.item.user.identity.identity_name }}</small>
               </div>
               <div v-if="props.item.group">
-                <img class="img-max-75 img-thumbnail float-right ml-3"
+                <img v-if="hasImage(props.item)"
+                     class="img-max-75 img-thumbnail float-right ml-3"
                      loading="lazy"
-                     :src="props.item.group._links.image"
-                     v-if="hasImage(props.item)">
+                     :src="props.item.group._links.image">
                 <basic-resource-info :resource="props.item.group"></basic-resource-info>
               </div>
             </a>
           </div>
           <div class="card-footer d-flex justify-content-between align-items-center py-1">
             <strong class="text-primary">{{ kadi.utils.capitalize(props.item.role.name) }}</strong>
-            <span class="badge badge-light border font-weight-normal"
-                  v-if="props.item.user && creator === props.item.user.id">
+            <span v-if="props.item.user && creator === props.item.user.id"
+                  class="badge badge-light border font-weight-normal">
               {{ $t('Creator') }}
             </span>
           </div>

@@ -14,15 +14,15 @@
 
 /** Mixin to add common functionality to dashboard settings Vue components. */
 export default {
-  data() {
-    return {
-      settings_: {},
-    };
-  },
   props: {
     id: String,
     settings: Object,
     endpoints: Object,
+  },
+  data() {
+    return {
+      settings_: {},
+    };
   },
   watch: {
     id() {

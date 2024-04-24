@@ -19,10 +19,10 @@
         <i class="fa-solid fa-eye"></i> {{ $t('Load preview') }}
       </button>
     </div>
-    <div class="card" v-else>
+    <div v-else class="card">
       <div class="card-body p-1">
         <div v-if="!loading">
-          <div class="table-responsive max-vh-75 mb-3" v-if="currentSheet.length > 0">
+          <div v-if="currentSheet.length > 0" class="table-responsive max-vh-75 mb-3">
             <table class="sheet-table table table-sm table-bordered table-hover mb-0">
               <thead class="bg-light text-center">
                 <tr>
@@ -38,18 +38,18 @@
               </tbody>
             </table>
           </div>
-          <em class="text-muted ml-1" v-if="currentSheet.length === 0">{{ $t('No content.') }}</em>
+          <em v-if="currentSheet.length === 0" class="text-muted ml-1">{{ $t('No content.') }}</em>
         </div>
         <div class="overflow-auto ws-nowrap">
-          <span class="sheet-nav btn btn-sm btn-light"
-                :class="{'active': name === currentSheetName}"
-                v-for="name in sheetNames"
+          <span v-for="name in sheetNames"
                 :key="name"
+                class="sheet-nav btn btn-sm btn-light"
+                :class="{'active': name === currentSheetName}"
                 @click="loadSheet(name)">
             {{ name }}
           </span>
         </div>
-        <div class="text-muted ml-1" v-if="loading">
+        <div v-if="loading" class="text-muted ml-1">
           <i class="fa-solid fa-circle-notch fa-spin mr-1"></i> {{ $t('Loading workbook...') }}
         </div>
       </div>
@@ -80,6 +80,11 @@
 import xlsx from 'xlsx';
 
 export default {
+  props: {
+    sheetUrl: String,
+    fileSize: Number,
+    maxFileSize: Number,
+  },
   data() {
     return {
       workbook: null,
@@ -91,10 +96,10 @@ export default {
       forceLoad: false,
     };
   },
-  props: {
-    sheetUrl: String,
-    fileSize: Number,
-    maxFileSize: Number,
+  mounted() {
+    if (this.fileSize <= this.maxFileSize) {
+      this.loadWorkbook();
+    }
   },
   methods: {
     async loadWorkbook() {
@@ -135,11 +140,6 @@ export default {
       this.currentSheet = this.sheets[name];
       this.currentSheetName = name;
     },
-  },
-  mounted() {
-    if (this.fileSize <= this.maxFileSize) {
-      this.loadWorkbook();
-    }
   },
 };
 </script>;

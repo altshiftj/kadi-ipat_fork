@@ -19,8 +19,8 @@
         <i class="fa-solid fa-eye"></i> {{ $t('Load preview') }}
       </button>
     </div>
-    <div ref="container" v-else>
-      <div class="card toolbar" ref="toolbar">
+    <div v-else ref="container">
+      <div ref="toolbar" class="card toolbar">
         <div class="card-body px-1 py-0">
           <button type="button"
                   :class="toolbarBtnClasses"
@@ -43,28 +43,28 @@
                   @click="toggleFullscreen">
             <i class="fa-solid fa-expand"></i>
           </button>
-          <input type="range"
+          <input v-model.number="opacity"
+                 type="range"
                  class="align-middle mx-3"
                  :disabled="loading"
-                 :title="$t('Opacity')"
-                 v-model.number="opacity">
-          <div class="input-group input-group-sm d-md-inline-flex w-auto my-1 mr-0 mr-md-2"
-               v-if="colorByOptions.length > 1">
+                 :title="$t('Opacity')">
+          <div v-if="colorByOptions.length > 1"
+               class="input-group input-group-sm d-md-inline-flex w-auto my-1 mr-0 mr-md-2">
             <div class="input-group-prepend">
               <span class="input-group-text">{{ $t('Field data') }}</span>
             </div>
-            <select class="custom-select" v-model="selectedColor">
+            <select v-model="selectedColor" class="custom-select">
               <option v-for="option in colorByOptions" :key="option.value" :value="option.value">
                 {{ option.label }}
               </option>
             </select>
           </div>
-          <div class="input-group input-group-sm d-md-inline-flex w-auto my-1"
-               v-if="componentOptions.length > 0">
+          <div v-if="componentOptions.length > 0"
+               class="input-group input-group-sm d-md-inline-flex w-auto my-1">
             <div class="input-group-prepend">
               <span class="input-group-text">{{ $t('Components') }}</span>
             </div>
-            <select class="custom-select" v-model="selectedComponent">
+            <select v-model="selectedComponent" class="custom-select">
               <option v-for="option in componentOptions" :key="option.value" :value="option.value">
                 {{ option.label }}
               </option>
@@ -72,11 +72,11 @@
           </div>
         </div>
       </div>
-      <div class="render-container bg-light" ref="renderContainer">
-        <div class="text-muted ml-3 my-2" v-if="error">
+      <div ref="renderContainer" class="render-container bg-light">
+        <div v-if="error" class="text-muted ml-3 my-2">
           <i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ error }}
         </div>
-        <div class="text-muted ml-3 my-2" v-else-if="loading">
+        <div v-else-if="loading" class="text-muted ml-3 my-2">
           <i class="fa-solid fa-circle-notch fa-spin mr-1"></i> {{ $t('Loading model...') }}
         </div>
       </div>
@@ -112,6 +112,11 @@ import HttpDataAccessHelper from '@kitware/vtk.js/IO/Core/DataAccessHelper/HttpD
 import WebGLUtil from 'three/examples/jsm/capabilities/WebGL.js';
 
 export default {
+  props: {
+    url: String,
+    fileSize: Number,
+    maxFileSize: Number,
+  },
   data() {
     return {
       outputData: null,
@@ -131,11 +136,6 @@ export default {
       error: '',
     };
   },
-  props: {
-    url: String,
-    fileSize: Number,
-    maxFileSize: Number,
-  },
   computed: {
     toolbarBtnClasses() {
       return 'btn btn-link text-primary my-1';
@@ -152,6 +152,19 @@ export default {
       this.modelActor.getProperty().setOpacity(this.opacity / 100);
       this.renderView();
     },
+  },
+  mounted() {
+    if (!WebGLUtil.isWebGLAvailable()) {
+      this.error = $t('WebGL not available.');
+      return;
+    }
+
+    if (this.fileSize <= this.maxFileSize) {
+      this.loadFile();
+    }
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.resizeView);
   },
   methods: {
     toggleWireframe() {
@@ -365,19 +378,6 @@ export default {
 
       window.addEventListener('resize', this.resizeView);
     },
-  },
-  mounted() {
-    if (!WebGLUtil.isWebGLAvailable()) {
-      this.error = $t('WebGL not available.');
-      return;
-    }
-
-    if (this.fileSize <= this.maxFileSize) {
-      this.loadFile();
-    }
-  },
-  beforeDestroy() {
-    window.removeEventListener('resize', this.resizeView);
   },
 };
 </script>

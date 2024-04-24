@@ -48,7 +48,7 @@
 <div v-show="visualizeLinks">
   <div class="row mb-3">
     <div class="col-md-6 mb-2 mb-md-0">
-      <select class="custom-select custom-select-sm" v-model="linkDirection">
+      <select v-model="linkDirection" class="custom-select custom-select-sm">
         <option value="">{% trans %}All links{% endtrans %}</option>
         <option value="out">{% trans %}Outgoing links{% endtrans %}</option>
         <option value="in">{% trans %}Incoming links{% endtrans %}</option>
@@ -57,20 +57,20 @@
     <div class="col-md-6">
       <div class="input-group input-group-sm">
         <input id="link-filter"
+               v-model="linkFilter"
                class="form-control"
-               placeholder="{% trans %}Filter by identifier{% endtrans %}"
-               v-model="linkFilter">
+               placeholder="{% trans %}Filter by identifier{% endtrans %}">
         <clear-button input-id="link-filter" :input="linkFilter" @clear-input="linkFilter = ''"></clear-button>
       </div>
     </div>
   </div>
-  <record-links-graph endpoint="{{ url_for('api.get_record_links_graph', id=record.id) }}"
+  <record-links-graph v-if="renderLinksGraph"
+                      endpoint="{{ url_for('api.get_record_links_graph', id=record.id) }}"
                       :start-record="{{ record.id }}"
                       :initial-depth="linkDepth"
                       :direction="linkDirection"
                       :filter="linkFilter"
                       :is-rendered="currentTab === 'links' && visualizeLinks"
-                      @update-depth="updateLinkDepth"
-                      v-if="renderLinksGraph">
+                      @update-depth="updateLinkDepth">
   </record-links-graph>
 </div>

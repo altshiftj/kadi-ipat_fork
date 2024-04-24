@@ -14,7 +14,7 @@
 
 <template>
   <div>
-    <div class="mb-2" v-if="encoding && !isNested">
+    <div v-if="encoding && !isNested" class="mb-2">
       <small class="text-muted">{{ $t('Detected encoding') }}: {{ encoding.toUpperCase() }}</small>
     </div>
     <div :class="{'card bg-light max-vh-75 overflow-auto px-3 py-2': !isNested}">
@@ -26,23 +26,23 @@
                 <pre class="d-inline">{{ index_or_key }}:</pre>
               </strong>
             </collapse-item>
-            <pre class="d-inline" v-if="kadi.utils.isArray(item.value) && item.value.length === 0">[]</pre>
-            <pre class="d-inline"
-                 v-else-if="kadi.utils.isObject(item.value) && Object.keys(item.value).length === 0">{}</pre>
-            <json-viewer class="ml-4" :id="item.id" :json="item.value" :is-nested="true" v-else></json-viewer>
+            <pre v-if="kadi.utils.isArray(item.value) && item.value.length === 0" class="d-inline">[]</pre>
+            <pre v-else-if="kadi.utils.isObject(item.value) && Object.keys(item.value).length === 0"
+                 class="d-inline">{}</pre>
+            <json-viewer v-else :id="item.id" class="ml-4" :json="item.value" :is-nested="true"></json-viewer>
           </div>
           <div v-else>
             <strong>
               <pre class="d-inline">{{ index_or_key }}:</pre>
             </strong>
-            <pre class="d-inline text-muted" v-if="item.value === null">null</pre>
-            <pre class="d-inline" v-else>{{ JSON.stringify(item.value) }}</pre>
+            <pre v-if="item.value === null" class="d-inline text-muted">null</pre>
+            <pre v-else class="d-inline">{{ JSON.stringify(item.value) }}</pre>
           </div>
         </div>
       </div>
       <div v-if="!isNestedValue(data)">
-        <pre class="d-inline text-muted" v-if="data === null">null</pre>
-        <pre class="d-inline" v-else>{{ JSON.stringify(data) }}</pre>
+        <pre v-if="data === null" class="d-inline text-muted">null</pre>
+        <pre v-else class="d-inline">{{ JSON.stringify(data) }}</pre>
       </div>
     </div>
   </div>
@@ -50,11 +50,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      data: null,
-    };
-  },
   props: {
     json: null,
     encoding: {
@@ -66,10 +61,10 @@ export default {
       default: false,
     },
   },
-  methods: {
-    isNestedValue(value) {
-      return kadi.utils.isArray(value) || kadi.utils.isObject(value);
-    },
+  data() {
+    return {
+      data: null,
+    };
   },
   mounted() {
     if (kadi.utils.isArray(this.json)) {
@@ -87,6 +82,11 @@ export default {
     } else {
       this.data = this.json;
     }
+  },
+  methods: {
+    isNestedValue(value) {
+      return kadi.utils.isArray(value) || kadi.utils.isObject(value);
+    },
   },
 };
 </script>

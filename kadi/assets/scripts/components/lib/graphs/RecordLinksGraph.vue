@@ -14,7 +14,7 @@
 
 <template>
   <div ref="container">
-    <div class="card toolbar" ref="toolbar">
+    <div ref="toolbar" class="card toolbar">
       <div class="card-body px-1 py-0">
         <button type="button"
                 :title="$t('Toggle forces')"
@@ -73,10 +73,10 @@
                 @click="depth++">
           <i class="fa-solid fa-angle-right"></i>
         </button>
-        <i class="fa-solid fa-circle-notch fa-spin text-muted ml-3" v-if="loading"></i>
+        <i v-if="loading" class="fa-solid fa-circle-notch fa-spin text-muted ml-3"></i>
       </div>
     </div>
-    <div class="card graph" ref="graphContainer"></div>
+    <div ref="graphContainer" class="card graph"></div>
   </div>
 </template>
 
@@ -103,14 +103,6 @@ import graphMixin from 'scripts/components/mixins/graph-mixin';
 
 export default {
   mixins: [graphMixin],
-  data() {
-    return {
-      depth: null,
-      minDepth: 1,
-      maxDepth: 3,
-      updateTimeoutHandle: null,
-    };
-  },
   props: {
     startRecord: Number,
     initialDepth: {
@@ -121,6 +113,14 @@ export default {
       type: String,
       default: '',
     },
+  },
+  data() {
+    return {
+      depth: null,
+      minDepth: 1,
+      maxDepth: 3,
+      updateTimeoutHandle: null,
+    };
   },
   watch: {
     depth() {
@@ -137,6 +137,21 @@ export default {
     isRendered() {
       this.resizeView(this.$refs.container, this.$refs.toolbar);
     },
+  },
+  created() {
+    this.depth = kadi.utils.clamp(this.initialDepth, this.minDepth, this.maxDepth);
+  },
+  mounted() {
+    this.createContainers(this.$refs.graphContainer);
+    this.createSimulation();
+
+    this.resizeCallback();
+    this.updateData();
+
+    window.addEventListener('resize', this.resizeCallback);
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.resizeCallback);
   },
   methods: {
     getStartNode() {
@@ -199,21 +214,6 @@ export default {
         this.forceDisabled = false;
       }
     },
-  },
-  created() {
-    this.depth = kadi.utils.clamp(this.initialDepth, this.minDepth, this.maxDepth);
-  },
-  mounted() {
-    this.createContainers(this.$refs.graphContainer);
-    this.createSimulation();
-
-    this.resizeCallback();
-    this.updateData();
-
-    window.addEventListener('resize', this.resizeCallback);
-  },
-  beforeDestroy() {
-    window.removeEventListener('resize', this.resizeCallback);
   },
 };
 </script>

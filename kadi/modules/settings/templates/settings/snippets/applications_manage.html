@@ -20,7 +20,7 @@
       <strong>{% trans %}Registered applications{% endtrans %}</strong>
       <span class="badge-total">{$ props.total $}</span>
     </p>
-    <ul class="list-group" v-if="props.total > 0">
+    <ul v-if="props.total > 0" class="list-group">
       <li class="list-group-item py-2 bg-light">
         <div class="row">
           <div class="col-md-2">{% trans %}Name{% endtrans %}</div>
@@ -29,7 +29,7 @@
           <div class="col-md-4">{% trans %}Scopes{% endtrans %}</div>
         </div>
       </li>
-      <li class="list-group-item" v-for="application in props.items" :key="application.id">
+      <li v-for="application in props.items" :key="application.id" class="list-group-item">
         <div class="row align-items-center mb-2">
           <div class="col-md-2 mb-2 mb-md-0">
             <strong>{$ application.client_name $}</strong>
@@ -57,7 +57,7 @@
         </div>
         <small>
           <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>
-          <a :href="application._links.authorize" target="_blank" rel="noopener noreferrer">
+          <a target="_blank" rel="noopener noreferrer" :href="application._links.authorize">
             <strong>{% trans %}Example authorization request{% endtrans %}</strong>
           </a>
         </small>
@@ -66,16 +66,16 @@
   </template>
 </dynamic-pagination>
 <hr>
-<dynamic-pagination endpoint="{{ url_for('api.get_authorized_applications') }}"
+<dynamic-pagination ref="pagination"
+                    endpoint="{{ url_for('api.get_authorized_applications') }}"
                     placeholder="{% trans %}No applications.{% endtrans %}"
-                    :per-page="5"
-                    ref="pagination">
+                    :per-page="5">
   <template #default="props">
     <p>
       <strong>{% trans %}Authorized applications{% endtrans %}</strong>
       <span class="badge-total">{$ props.total $}</span>
     </p>
-    <ul class="list-group" v-if="props.total > 0">
+    <ul v-if="props.total > 0" class="list-group">
       <li class="list-group-item py-2 bg-light">
         <div class="row">
           <div class="col-md-2">{% trans %}Name{% endtrans %}</div>
@@ -83,13 +83,13 @@
           <div class="col-md-4">{% trans %}Scopes{% endtrans %}</div>
         </div>
       </li>
-      <li class="list-group-item" v-for="application in props.items" :key="application.id">
+      <li v-for="application in props.items" :key="application.id" class="list-group-item">
         <div class="row align-items-center">
           <div class="col-md-2 mb-2 mb-md-0">
             <strong>{$ application.client.client_name $}</strong>
           </div>
           <div class="col-md-5 mb-2 mb-md-0">
-            <a :href="application.client.client_uri" target="_blank" rel="noopener noreferrer">
+            <a target="_blank" rel="noopener noreferrer" :href="application.client.client_uri">
               <i class="fa-solid fa-arrow-up-right-from-square fa-sm mr-1"></i>
               <strong>{$ application.client.client_uri $}</strong>
             </a>

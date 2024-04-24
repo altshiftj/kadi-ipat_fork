@@ -41,7 +41,7 @@
     {% snippet "templates/snippets/base_template_data_form.html", template_type=template.type, form=form %}
     {% snippet "snippets/resources/submit_edit.html", resource=template, form=form, delete_text=_("Delete template") %}
   </submission-form>
-  <form action="{{ url_for('templates.delete_template', id=template.id) }}" method="post" ref="delete">
+  <form ref="delete" action="{{ url_for('templates.delete_template', id=template.id) }}" method="post">
     {{ render_csrf() }}
   </form>
 {% endblock %}
@@ -55,6 +55,9 @@
           titleField: kadi.context.title_field,
         };
       },
+      mounted() {
+        this.title = this.titleField.data;
+      },
       methods: {
         async deleteResource() {
           const msg = $t('Are you sure you want to move this template to the trash?');
@@ -64,9 +67,6 @@
             this.$refs.delete.submit();
           }
         },
-      },
-      mounted() {
-        this.title = this.titleField.data;
       },
     });
   </script>

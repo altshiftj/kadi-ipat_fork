@@ -29,23 +29,18 @@ import markdownitSup from 'markdown-it-sup';
 import markdownitTexmath from 'markdown-it-texmath';
 
 export default {
+  props: {
+    input: String,
+  },
   data() {
     return {
       renderer: null,
       result: '',
     };
   },
-  props: {
-    input: String,
-  },
   watch: {
     input() {
       this.render();
-    },
-  },
-  methods: {
-    render() {
-      this.result = this.renderer.render(this.input);
     },
   },
   mounted() {
@@ -114,6 +109,11 @@ export default {
     };
 
     this.render();
+  },
+  methods: {
+    render() {
+      this.result = this.renderer.render(this.input);
+    },
   },
 };
 </script>

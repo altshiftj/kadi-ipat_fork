@@ -16,8 +16,8 @@
   <div>
     <div ref="container">
       <confirm-dialog ref="confirmDialog"></confirm-dialog>
-      <confirm-dialog :accept-text="$t('Insert')" :cancel-text="$t('Cancel')" ref="textDialog"></confirm-dialog>
-      <div class="card toolbar" ref="toolbar">
+      <confirm-dialog ref="textDialog" :accept-text="$t('Insert')" :cancel-text="$t('Cancel')"></confirm-dialog>
+      <div ref="toolbar" class="card toolbar">
         <div class="card-body px-1 py-0">
           <button type="button"
                   :title="$t('Pen')"
@@ -60,27 +60,27 @@
           </button>
           <span class="color-picker" :title="$t('Color')" :style="{backgroundColor: color}" @click="pickColor">
           </span>
-          <input class="color-input" type="color" v-model="color" ref="colorInput">
-          <span class="d-inline-block mr-2" :title="$t('Text size')" v-if="tool === 'text'">
-            <input type="range" class="range-input" min="10" max="50" step="2" v-model.number="textSize">
+          <input ref="colorInput" v-model="color" class="color-input" type="color">
+          <span v-if="tool === 'text'" class="d-inline-block mr-2" :title="$t('Text size')">
+            <input v-model.number="textSize" type="range" class="range-input" min="10" max="50" step="2">
             <strong class="range-input-display-container">{{ textSize }}px</strong>
           </span>
-          <span class="d-inline-block mr-2" :title="$t('Stroke width')" v-else>
-            <input type="range" class="range-input" min="1" max="31" step="2" v-model.number="strokeWidth">
+          <span v-else class="d-inline-block mr-2" :title="$t('Stroke width')">
+            <input v-model.number="strokeWidth" type="range" class="range-input" min="1" max="31" step="2">
             <span class="range-input-display-container">
               <span class="stroke-width-display" :style="{'width': strokeWidth + 'px', 'height': strokeWidth + 'px'}">
               </span>
             </span>
           </span>
           <span class="d-inline-block my-1">
-            <input class="form-control form-control-sm size-input"
+            <input v-model.number="width"
+                   class="form-control form-control-sm size-input"
                    :title="$t('Width')"
-                   v-model.number="width"
                    @change="updateCanvasSize">
             <i class="fa-solid fa-xmark fa-sm text-muted"></i>
-            <input class="form-control form-control-sm size-input"
+            <input v-model.number="height"
+                   class="form-control form-control-sm size-input"
                    :title="$t('Height')"
-                   v-model.number="height"
                    @change="updateCanvasSize">
           </span>
           <button type="button" :title="$t('Reset canvas size')" :class="toolbarBtnClasses" @click="resetCanvasSize">
@@ -89,7 +89,8 @@
         </div>
       </div>
       <div ref="canvasContainer">
-        <canvas class="canvas"
+        <canvas ref="canvas"
+                class="canvas"
                 @mousedown="mouseDown"
                 @mousemove="mouseMove"
                 @mouseup="pointerUp"
@@ -97,11 +98,10 @@
                 @touchstart.prevent="touchStart"
                 @touchmove.prevent="touchMove"
                 @touchend.prevent="pointerUp"
-                @touchcancel.prevent="pointerUp"
-                ref="canvas">
+                @touchcancel.prevent="pointerUp">
         </canvas>
       </div>
-      <svg class="d-none" :height="strokeWidth + 2" :width="strokeWidth + 2" ref="colorCursor">
+      <svg ref="colorCursor" class="d-none" :height="strokeWidth + 2" :width="strokeWidth + 2">
         <circle stroke="black"
                 stroke-width="1px"
                 :cx="(strokeWidth / 2) + 1"
@@ -110,7 +110,7 @@
                 :fill="tool === 'pen' ? color : 'white'">
         </circle>
       </svg>
-      <svg class="d-none" :height="fontSize" width="7" ref="textCursor">
+      <svg ref="textCursor" class="d-none" :height="fontSize" width="7">
         <line stroke="black" stroke-width="1px" x1="3" y1="0" x2="3" :y2="fontSize"></line>
         <line stroke="black" stroke-width="3px" x1="0" y1="0" x2="6" y2="0"></line>
         <line stroke="black" stroke-width="3px" x1="0" :y1="fontSize" x2="6" :y2="fontSize"></line>
@@ -198,6 +198,20 @@
 
 <script>
 export default {
+  props: {
+    imageUrl: {
+      type: String,
+      default: null,
+    },
+    unsavedChanges: {
+      type: Boolean,
+      default: false,
+    },
+    isRendered: {
+      type: Boolean,
+      default: true,
+    },
+  },
   data() {
     return {
       canvas: null, // Visible canvas.
@@ -222,20 +236,6 @@ export default {
       drawing: false,
       unsavedChanges_: false,
     };
-  },
-  props: {
-    imageUrl: {
-      type: String,
-      default: null,
-    },
-    unsavedChanges: {
-      type: Boolean,
-      default: false,
-    },
-    isRendered: {
-      type: Boolean,
-      default: true,
-    },
   },
   computed: {
     toolbarBtnClasses() {
@@ -282,6 +282,35 @@ export default {
         this.height = this.maxSize;
       }
     },
+  },
+  mounted() {
+    this.canvas = this.$refs.canvas;
+    // Enabling 'willReadFrequently' seems to get rid of blank pixels sometimes appearing when drawing.
+    this.ctx = this.canvas.getContext('2d', {willReadFrequently: true});
+    this.memCanvas = document.createElement('canvas');
+    this.memCtx = this.memCanvas.getContext('2d');
+
+    this.resizeVisibleCanvas();
+    // The initial size of the actual canvas is based on the visible canvas.
+    this.width = this.memCanvas.width = this.canvas.width;
+    this.height = this.memCanvas.height = this.canvas.height;
+
+    this.clearCanvas();
+    this.updateTextSize();
+    this.updateCursor();
+
+    if (this.imageUrl) {
+      this.loadImage(this.imageUrl);
+    }
+
+    window.addEventListener('resize', this.resizeVisibleCanvas);
+    window.addEventListener('paste', this.pasteImage);
+    window.addEventListener('beforeunload', this.beforeUnload);
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.resizeVisibleCanvas);
+    window.removeEventListener('paste', this.pasteImage);
+    window.removeEventListener('beforeunload', this.beforeUnload);
   },
   methods: {
     enabledToolClasses(tool) {
@@ -660,35 +689,6 @@ export default {
       }
       return null;
     },
-  },
-  mounted() {
-    this.canvas = this.$refs.canvas;
-    // Enabling 'willReadFrequently' seems to get rid of blank pixels sometimes appearing when drawing.
-    this.ctx = this.canvas.getContext('2d', {willReadFrequently: true});
-    this.memCanvas = document.createElement('canvas');
-    this.memCtx = this.memCanvas.getContext('2d');
-
-    this.resizeVisibleCanvas();
-    // The initial size of the actual canvas is based on the visible canvas.
-    this.width = this.memCanvas.width = this.canvas.width;
-    this.height = this.memCanvas.height = this.canvas.height;
-
-    this.clearCanvas();
-    this.updateTextSize();
-    this.updateCursor();
-
-    if (this.imageUrl) {
-      this.loadImage(this.imageUrl);
-    }
-
-    window.addEventListener('resize', this.resizeVisibleCanvas);
-    window.addEventListener('paste', this.pasteImage);
-    window.addEventListener('beforeunload', this.beforeUnload);
-  },
-  beforeDestroy() {
-    window.removeEventListener('resize', this.resizeVisibleCanvas);
-    window.removeEventListener('paste', this.pasteImage);
-    window.removeEventListener('beforeunload', this.beforeUnload);
   },
 };
 </script>

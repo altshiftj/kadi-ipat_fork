@@ -15,22 +15,22 @@
 <template>
   <div>
     <div class="input-group input-group-sm mb-2">
-      <input class="form-control" :id="filterId" :placeholder="$t('Filter rows')" v-model.trim="filter">
+      <input :id="filterId" v-model.trim="filter" class="form-control" :placeholder="$t('Filter rows')">
       <clear-button :input-id="filterId" :input="filter" @clear-input="filter = ''"></clear-button>
     </div>
-    <small class="text-muted" v-if="encoding">{{ $t('Detected encoding') }}: {{ encoding.toUpperCase() }}</small>
+    <small v-if="encoding" class="text-muted">{{ $t('Detected encoding') }}: {{ encoding.toUpperCase() }}</small>
     <div class="table-responsive max-vh-75 mt-2">
       <table class="table table-sm table-bordered table-hover">
-        <thead class="bg-light" v-if="hasHeader">
+        <thead v-if="hasHeader" class="bg-light">
           <tr>
             <th v-for="(value, index) in headerRow" :key="index">
               <div class="cursor-pointer d-flex justify-content-between" @click="sortRow(index)">
                 <strong>
                   <pre class="d-inline">{{ value }}</pre>
                 </strong>
-                <span class="ml-2" v-if="sort.index === index">
-                  <i class="fa-solid fa-angle-up" v-if="sort.direction === 'desc'"></i>
-                  <i class="fa-solid fa-angle-down" v-if="sort.direction === 'asc'"></i>
+                <span v-if="sort.index === index" class="ml-2">
+                  <i v-if="sort.direction === 'desc'" class="fa-solid fa-angle-up"></i>
+                  <i v-if="sort.direction === 'asc'" class="fa-solid fa-angle-down"></i>
                 </span>
               </div>
             </th>
@@ -50,6 +50,17 @@
 
 <script>
 export default {
+  props: {
+    rows: Array,
+    encoding: {
+      type: String,
+      default: null,
+    },
+    hasHeader: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       filter: '',
@@ -63,17 +74,6 @@ export default {
       filterId: kadi.utils.randomAlnum(),
     };
   },
-  props: {
-    rows: Array,
-    encoding: {
-      type: String,
-      default: null,
-    },
-    hasHeader: {
-      type: Boolean,
-      default: false,
-    },
-  },
   watch: {
     rows() {
       this.initRows();
@@ -81,6 +81,9 @@ export default {
     filter() {
       this.updateDisplayedRows();
     },
+  },
+  mounted() {
+    this.initRows();
   },
   methods: {
     initRows() {
@@ -138,9 +141,6 @@ export default {
 
       this.updateDisplayedRows();
     },
-  },
-  mounted() {
-    this.initRows();
   },
 };
 </script>

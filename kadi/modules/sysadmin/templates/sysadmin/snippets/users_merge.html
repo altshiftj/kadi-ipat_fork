@@ -25,7 +25,7 @@
   </div>
 </div>
 <hr>
-<submission-form @submit="mergeUsers" ref="merge">
+<submission-form ref="merge" @submit="mergeUsers">
   {{ render_csrf() }}
 
   <dynamic-select-field endpoint="{{ url_for('api.select_users') }}"
@@ -40,7 +40,7 @@
                         @select="secondaryUserInfo = $event.body"
                         @unselect="secondaryUserInfo = null">
   </dynamic-select-field>
-  <div class="mt-2 mb-3" v-if="primaryUserInfo && secondaryUserInfo">
+  <div v-if="primaryUserInfo && secondaryUserInfo" class="mt-2 mb-3">
     <div class="row">
       <div class="col-md-5">
         <div class="card bg-light">

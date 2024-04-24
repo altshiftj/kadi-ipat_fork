@@ -17,17 +17,17 @@
     <div :class="{'mt-3 mr-4': depth === 0}">
       <ul :style="listWidth">
         <li v-for="entry in entries_" :key="entry.id">
-          <div class="entry d-flex justify-content-between px-1" v-if="!entry.is_dir">
+          <div v-if="!entry.is_dir" class="entry d-flex justify-content-between px-1">
             <div class="text-break">
               <i class="fa-solid fa-file"></i> {{ entry.name }}
             </div>
             <small class="size text-right">{{ kadi.utils.filesize(entry.size) }}</small>
           </div>
           <div v-if="entry.is_dir">
-            <collapse-item class="px-1"
+            <collapse-item :id="entry.id"
+                           class="px-1"
                            show-icon-class="fa-solid fa-folder"
-                           hide-icon-class="fa-solid fa-folder-open"
-                           :id="entry.id">
+                           hide-icon-class="fa-solid fa-folder-open">
               <strong>{{ entry.name }}</strong>
             </collapse-item>
             <archive-viewer :id="entry.id" :entries="entry.children" :depth="depth + 1"></archive-viewer>
@@ -51,17 +51,17 @@
 
 <script>
 export default {
-  data() {
-    return {
-      entries_: [],
-    };
-  },
   props: {
     entries: Array,
     depth: {
       type: Number,
       default: 0,
     },
+  },
+  data() {
+    return {
+      entries_: [],
+    };
   },
   computed: {
     listWidth() {

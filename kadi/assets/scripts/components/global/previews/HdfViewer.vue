@@ -19,33 +19,33 @@
         <li v-for="entry in entries_" :key="entry.id">
           <div class="entry d-flex justify-content-between px-1">
             <div>
-              <div class="text-break" v-if="!entry.is_group">
+              <div v-if="!entry.is_group" class="text-break">
                 <i class="fa-solid fa-file"></i> {{ entry.name }}
               </div>
-              <collapse-item show-icon-class="fa-solid fa-folder"
-                             hide-icon-class="fa-solid fa-folder-open"
+              <collapse-item v-else
                              :id="entry.id"
-                             v-else>
+                             show-icon-class="fa-solid fa-folder"
+                             hide-icon-class="fa-solid fa-folder-open">
                 <strong class="text-break">{{ entry.name }}</strong>
               </collapse-item>
             </div>
-            <collapse-item :id="`${entry.id}-details`" :is-collapsed="true" v-if="hasDetails(entry)">
+            <collapse-item v-if="hasDetails(entry)" :id="`${entry.id}-details`" :is-collapsed="true">
               {{ $t('Details') }}
             </collapse-item>
           </div>
           <div :id="`${entry.id}-details`">
-            <div class="card card-body py-2 my-2" v-if="entry.meta">
+            <div v-if="entry.meta" class="card card-body py-2 my-2">
               <strong>{{ $t('Object info') }}</strong>
               <hr class="my-1">
-              <div class="row mb-2 mb-md-0" v-for="attr in metaAttrs" :key="attr[1]">
+              <div v-for="attr in metaAttrs" :key="attr[1]" class="row mb-2 mb-md-0">
                 <div class="col-md-4">{{ attr[1] }}</div>
                 <div class="col-md-8">{{ entry.meta[attr[0]] }}</div>
               </div>
             </div>
-            <div class="card card-body py-2 my-2" v-if="hasAttrs(entry)">
+            <div v-if="hasAttrs(entry)" class="card card-body py-2 my-2">
               <strong>{{ $t('Attributes') }}</strong>
               <hr class="my-1">
-              <div class="row mb-2 mb-md-0" v-for="(value, prop) in entry.attrs" :key="prop">
+              <div v-for="(value, prop) in entry.attrs" :key="prop" class="row mb-2 mb-md-0">
                 <div class="col-md-4">{{ prop }}</div>
                 <div class="col-md-8">{{ value }}</div>
               </div>
@@ -69,6 +69,13 @@
 
 <script>
 export default {
+  props: {
+    entries: Array,
+    depth: {
+      type: Number,
+      default: 0,
+    },
+  },
   data() {
     return {
       entries_: [],
@@ -82,17 +89,16 @@ export default {
       ],
     };
   },
-  props: {
-    entries: Array,
-    depth: {
-      type: Number,
-      default: 0,
-    },
-  },
   computed: {
     listWidth() {
       return `min-width: ${Math.max(500 - (50 * this.depth), 300)}px`;
     },
+  },
+  mounted() {
+    this.entries.forEach((entry) => {
+      entry.id = kadi.utils.randomAlnum();
+      this.entries_.push(entry);
+    });
   },
   methods: {
     hasAttrs(entry) {
@@ -101,12 +107,6 @@ export default {
     hasDetails(entry) {
       return this.hasAttrs(entry) || entry.meta;
     },
-  },
-  mounted() {
-    this.entries.forEach((entry) => {
-      entry.id = kadi.utils.randomAlnum();
-      this.entries_.push(entry);
-    });
   },
 };
 </script>

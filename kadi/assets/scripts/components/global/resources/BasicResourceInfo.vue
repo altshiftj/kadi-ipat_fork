@@ -14,7 +14,7 @@
 
 <template>
   <div>
-    <div class="d-flow-root" v-trim-ws>
+    <div v-trim-ws class="d-flow-root">
       <small>
         <resource-visibility :visibility="resource.visibility"></resource-visibility>
       </small>
@@ -22,10 +22,10 @@
     </div>
     <small class="text-break">@{{ resource.identifier }}</small>
     <div v-if="showDescription">
-      <small class="text-muted" v-if="resource.plain_description">
+      <small v-if="resource.plain_description" class="text-muted">
         {{ kadi.utils.truncate(resource.plain_description, 100) }}
       </small>
-      <small class="text-muted" v-else>
+      <small v-else class="text-muted">
         <em>{{ $t('No description.') }}</em>
       </small>
     </div>

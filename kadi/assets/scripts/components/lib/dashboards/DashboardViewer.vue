@@ -28,17 +28,17 @@
         <button type="button" class="btn btn-sm btn-primary" :disabled="!isEditable" @click="newDashboard">
           <i class="fa-solid fa-plus"></i> {{ $t('New') }}
         </button>
-        <button type="button"
+        <button v-if="dashboard"
+                type="button"
                 class="btn btn-sm btn-light"
                 :disabled="!isEditable"
-                v-if="dashboard"
                 @click="enterEditMode">
           <i class="fa-solid fa-pencil"></i> {{ $t('Edit') }}
         </button>
-        <button type="button"
+        <button v-if="dashboard"
+                type="button"
                 class="btn btn-sm btn-danger"
                 :disabled="!isEditable"
-                v-if="dashboard"
                 @click="deleteDashboard">
           <i class="fa-solid fa-trash"></i> {{ $t('Delete') }}
         </button>
@@ -55,9 +55,9 @@
       </div>
     </div>
 
-    <div class="row" v-if="inEditMode && dashboard">
+    <div v-if="inEditMode && dashboard" class="row">
       <div class="col-md-10 mb-2 mb-md-0">
-        <button type="button" class="btn btn-sm btn-primary" @click="saveDashboard" :disabled="!unsavedChanges_">
+        <button type="button" class="btn btn-sm btn-primary" :disabled="!unsavedChanges_" @click="saveDashboard">
           <i class="fa-solid fa-floppy-disk"></i> {{ $t('Save') }}
         </button>
         <button type="button" class="btn btn-sm btn-primary" @click="dashboard.layout.addRow()">
@@ -70,7 +70,7 @@
           <div class="input-group-prepend">
             <span class="input-group-text">{{ $t('Name') }}</span>
           </div>
-          <input class="form-control" v-model="dashboard.name">
+          <input v-model="dashboard.name" class="form-control">
         </div>
       </div>
     </div>
@@ -83,16 +83,16 @@
           :disabled="!inEditMode">
 
       <grid-row v-for="(row, index) in dashboard.layout.rows"
-                :key="row.id"
                 :id="row.id"
-                :disabled="!inEditMode"
+                :key="row.id"
                 :columns="row.columns"
+                :disabled="!inEditMode"
                 :class="{'mb-4': index < dashboard.layout.rows.length - 1}"
                 @remove-row="removeRow(row)">
 
         <grid-column v-for="(column, columnIndex) in row.columns"
-                     :key="column.id"
                      :id="column.id"
+                     :key="column.id"
                      :size="column.size"
                      :same-height="false">
 
@@ -162,6 +162,21 @@ export default {
     GridColumn,
     GridRow,
   },
+  props: {
+    selectEndpoint: String,
+    uploadEndpoint: String,
+    linkEndpoint: String,
+    imageEndpoint: String,
+    selectRecordTemplateEndpoint: String,
+    newRecordEndpoint: String,
+    recordsEndpoint: String,
+    selectSavedSearchEndpoint: String,
+    loadSavedSearchEndpoint: String,
+    unsavedChanges: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       dashboard: null,
@@ -192,19 +207,23 @@ export default {
       },
     };
   },
-  props: {
-    selectEndpoint: String,
-    uploadEndpoint: String,
-    linkEndpoint: String,
-    imageEndpoint: String,
-    selectRecordTemplateEndpoint: String,
-    newRecordEndpoint: String,
-    recordsEndpoint: String,
-    selectSavedSearchEndpoint: String,
-    loadSavedSearchEndpoint: String,
-    unsavedChanges: {
-      type: Boolean,
-      default: false,
+  computed: {
+    isEditable() {
+      return this.uploadProvider !== null;
+    },
+    endpoints() {
+      return {
+        image: this.imageEndpoint,
+        link: this.linkEndpoint,
+        selectRecordTemplate: this.selectRecordTemplateEndpoint,
+        newRecord: this.newRecordEndpoint,
+        records: this.recordsEndpoint,
+        selectSavedSearch: this.selectSavedSearchEndpoint,
+        loadSavedSearch: this.loadSavedSearchEndpoint,
+      };
+    },
+    settingsComponent() {
+      return this.editedPanel ? this.availablePanels[this.editedPanel.type].settingsComponent : null;
     },
   },
   watch: {
@@ -224,24 +243,12 @@ export default {
       deep: true,
     },
   },
-  computed: {
-    isEditable() {
-      return this.uploadProvider !== null;
-    },
-    endpoints() {
-      return {
-        image: this.imageEndpoint,
-        link: this.linkEndpoint,
-        selectRecordTemplate: this.selectRecordTemplateEndpoint,
-        newRecord: this.newRecordEndpoint,
-        records: this.recordsEndpoint,
-        selectSavedSearch: this.selectSavedSearchEndpoint,
-        loadSavedSearch: this.loadSavedSearchEndpoint,
-      };
-    },
-    settingsComponent() {
-      return this.editedPanel ? this.availablePanels[this.editedPanel.type].settingsComponent : null;
-    },
+  mounted() {
+    this.initUploadProvider();
+    window.addEventListener('beforeunload', this.beforeUnload);
+  },
+  beforeDestroy() {
+    window.removeEventListener('beforeunload', this.beforeUnload);
   },
   methods: {
     initUploadProvider() {
@@ -408,13 +415,6 @@ export default {
       }
       return null;
     },
-  },
-  mounted() {
-    this.initUploadProvider();
-    window.addEventListener('beforeunload', this.beforeUnload);
-  },
-  beforeDestroy() {
-    window.removeEventListener('beforeunload', this.beforeUnload);
   },
 };
 </script>

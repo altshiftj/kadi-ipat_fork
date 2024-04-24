@@ -13,15 +13,15 @@
    - limitations under the License. -->
 
 <template>
-  <base-field :field="field" ref="base">
+  <base-field ref="base" :field="field">
     <template #default="props">
-      <input type="password"
-             :id="field.id"
+      <input :id="field.id"
+             v-model="input"
+             type="password"
              :name="field.name"
              :required="field.validation.required"
              :disabled="disabled"
-             :class="[{'has-error': props.hasError}, classes]"
-             v-model="input">
+             :class="[{'has-error': props.hasError}, classes]">
       <slot></slot>
     </template>
   </base-field>
@@ -29,11 +29,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      input: '',
-    };
-  },
   props: {
     field: Object,
     disabled: {
@@ -44,6 +39,11 @@ export default {
       type: String,
       default: 'form-control',
     },
+  },
+  data() {
+    return {
+      input: '',
+    };
   },
   watch: {
     input() {

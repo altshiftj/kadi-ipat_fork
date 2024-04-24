@@ -15,7 +15,7 @@
 <template>
   <card-deck :items="resources" :max-cards="2">
     <template #default="props">
-      <div class="card-header py-1" v-if="props.item.pretty_type">
+      <div v-if="props.item.pretty_type" class="card-header py-1">
         <strong>{{ props.item.pretty_type }}</strong>
       </div>
       <div class="card-body py-3">
@@ -24,11 +24,11 @@
                          :type="props.item.type"
                          :is-template="Boolean(props.item.data)">
           </resource-type>
-          <img class="img-max-100 img-thumbnail float-right ml-3"
+          <img v-if="props.item._links.image"
+               class="img-max-100 img-thumbnail float-right ml-3"
                loading="lazy"
-               :src="props.item._links.image"
-               v-if="props.item._links.image">
-          <div class="d-flow-root" v-trim-ws>
+               :src="props.item._links.image">
+          <div v-trim-ws class="d-flow-root">
             <small>
               <resource-visibility :visibility="props.item.visibility"></resource-visibility>
             </small>
@@ -36,10 +36,10 @@
           </div>
           <span>@{{ props.item.identifier }}</span>
           <div class="mt-2">
-            <span class="text-muted" v-if="props.item.plain_description">
+            <span v-if="props.item.plain_description" class="text-muted">
               {{ kadi.utils.truncate(props.item.plain_description, 150) }}
             </span>
-            <em class="text-muted" v-else>{{ $t('No description.') }}</em>
+            <em v-else class="text-muted">{{ $t('No description.') }}</em>
           </div>
         </a>
       </div>

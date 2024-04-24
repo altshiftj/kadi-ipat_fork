@@ -13,19 +13,19 @@
    - limitations under the License. -->
 
 <template>
-  <div class="dropdown" :id="`dropdown-${id}`" :class="{'active': dropdownActive}">
+  <div :id="`dropdown-${id}`" class="dropdown" :class="{'active': dropdownActive}">
     <div class="input-group input-group-sm responsive-width" @click="showDropdown">
       <div class="input-group-prepend">
         <button type="button" class="btn toggle-btn" :title="$t('Toggle search mode')" @click.stop="toggleSearchMode">
-          <i class="fa-solid fa-magnifying-glass fa-sm" v-if="searchByQuery"></i>
-          <i class="fa-solid fa-hashtag fa-sm" v-else></i>
+          <i v-if="searchByQuery" class="fa-solid fa-magnifying-glass fa-sm"></i>
+          <i v-else class="fa-solid fa-hashtag fa-sm"></i>
         </button>
       </div>
-      <input class="form-control custom-input"
-             :placeholder="searchByQuery ? $t('Quick search') : $t('Find persistent ID')"
+      <input ref="input"
              v-model.trim="input"
-             ref="input">
-      <div class="input-group-append" v-if="input">
+             class="form-control custom-input"
+             :placeholder="searchByQuery ? $t('Quick search') : $t('Find persistent ID')">
+      <div v-if="input" class="input-group-append">
         <button type="button"
                 class="btn btn-sm clear-btn"
                 :class="{'dropdown-active': dropdownActive}"
@@ -36,10 +36,10 @@
     </div>
     <div class="dropdown-menu responsive-width" :class="{'d-block': dropdownActive}">
       <div v-if="initialized">
-        <div class="px-2 my-1" v-if="items.length === 0">
+        <div v-if="items.length === 0" class="px-2 my-1">
           <strong class="font-identifier text-muted">{{ $t('No results.') }}</strong>
         </div>
-        <div v-for="(item, index) in items" :key="item._links.view" v-else>
+        <div v-for="(item, index) in items" v-else :key="item._links.view">
           <a class="dropdown-item text-default p-2" :href="item._links.view">
             <span class="badge badge-light border font-weight-normal float-right ml-3">{{ item.pretty_type }}</span>
             <div class="d-flow-root">
@@ -50,10 +50,10 @@
               {{ $t('Last modified') }} <from-now :timestamp="item.last_modified"></from-now>
             </div>
           </a>
-          <div class="dropdown-divider m-0" v-if="index < items.length - 1"></div>
+          <div v-if="index < items.length - 1" class="dropdown-divider m-0"></div>
         </div>
       </div>
-      <i class="fa-solid fa-circle-notch fa-spin p-2" v-if="!initialized"></i>
+      <i v-if="!initialized" class="fa-solid fa-circle-notch fa-spin p-2"></i>
     </div>
   </div>
 </template>
@@ -148,6 +148,9 @@
 
 <script>
 export default {
+  props: {
+    endpoint: String,
+  },
   data() {
     return {
       id: kadi.utils.randomAlnum(),
@@ -159,9 +162,6 @@ export default {
       searchTimeoutHandle: null,
     };
   },
-  props: {
-    endpoint: String,
-  },
   watch: {
     input() {
       if (!this.searchByQuery) {
@@ -170,6 +170,12 @@ export default {
 
       this.search();
     },
+  },
+  mounted() {
+    document.addEventListener('click', this.outsideClickHandler);
+  },
+  beforeDestroy() {
+    document.removeEventListener('click', this.outsideClickHandler);
   },
   methods: {
     outsideClickHandler(event) {
@@ -228,12 +234,6 @@ export default {
 
       this.searchTimeoutHandle = window.setTimeout(_search, 300);
     },
-  },
-  mounted() {
-    document.addEventListener('click', this.outsideClickHandler);
-  },
-  beforeDestroy() {
-    document.removeEventListener('click', this.outsideClickHandler);
   },
 };
 </script>

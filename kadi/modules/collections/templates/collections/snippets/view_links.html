@@ -38,7 +38,7 @@
   <div class="row align-items-center mt-3">
     <div class="col-md-6 col-xl-8 mb-2 mb-md-0">
       <div class="form-check">
-        <input type="checkbox" class="form-check-input" id="child-collections" v-model="includeChildCollections">
+        <input id="child-collections" v-model="includeChildCollections" type="checkbox" class="form-check-input">
         <label class="form-check-label" for="child-collections">
           {% trans %}Include child collections{% endtrans %}
         </label>
@@ -60,14 +60,14 @@
 <div v-show="visualizeLinks">
   <div class="input-group input-group-sm mb-3">
     <input id="link-filter"
+           v-model="linkFilter"
            class="form-control"
-           placeholder="{% trans %}Filter by identifier{% endtrans %}"
-           v-model="linkFilter">
+           placeholder="{% trans %}Filter by identifier{% endtrans %}">
     <clear-button input-id="link-filter" :input="linkFilter" @clear-input="linkFilter = ''"></clear-button>
   </div>
-  <collection-links-graph endpoint="{{ url_for('api.get_collection_links_graph', id=collection.id) }}"
+  <collection-links-graph v-if="renderLinksGraph"
+                          endpoint="{{ url_for('api.get_collection_links_graph', id=collection.id) }}"
                           :filter="linkFilter"
-                          :is-rendered="currentTab === 'links' && visualizeLinks"
-                          v-if="renderLinksGraph">
+                          :is-rendered="currentTab === 'links' && visualizeLinks">
   </collection-links-graph>
 </div>

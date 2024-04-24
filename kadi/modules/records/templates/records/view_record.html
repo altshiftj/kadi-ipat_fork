@@ -22,10 +22,10 @@
 {% block content %}
   <confirm-dialog ref="dialog"></confirm-dialog>
   <div data-tour="record" class="card">
-    <nav-tabs :tabs="['overview', 'files', 'links', 'permissions', 'revisions'
+    <nav-tabs ref="navTabs"
+              :tabs="['overview', 'files', 'links', 'permissions', 'revisions'
                       {% if config['EXPERIMENTAL_FEATURES'] %}, 'dashboard'{% endif %}]"
-              @change-tab="changeTab"
-              ref="navTabs">
+              @change-tab="changeTab">
       <template #overview-head>
         <strong>{% trans %}Overview{% endtrans %}</strong>
       </template>

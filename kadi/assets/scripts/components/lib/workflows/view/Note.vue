@@ -14,11 +14,11 @@
 
 <template>
   <div class="node" :class="selected()" :title="node.name">
-    <textarea class="content form-control"
-              spellcheck="false"
+    <textarea ref="textarea"
               v-model="text"
-              @pointerdown.stop
-              ref="textarea">
+              class="content form-control"
+              spellcheck="false"
+              @pointerdown.stop>
     </textarea>
   </div>
 </template>

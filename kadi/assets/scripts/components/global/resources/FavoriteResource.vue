@@ -18,22 +18,22 @@
           :title="title"
           :disabled="disableFavorite"
           @click="toggleFavorite">
-    <i class="fa-solid fa-star" v-if="isFavorite_"></i>
-    <i class="fa-regular fa-star" v-else></i>
+    <i v-if="isFavorite_" class="fa-solid fa-star"></i>
+    <i v-else class="fa-regular fa-star"></i>
   </button>
 </template>
 
 <script>
 export default {
+  props: {
+    isFavorite: Boolean,
+    favoriteEndpoint: String,
+  },
   data() {
     return {
       isFavorite_: this.isFavorite,
       disableFavorite: false,
     };
-  },
-  props: {
-    isFavorite: Boolean,
-    favoriteEndpoint: String,
   },
   computed: {
     title() {

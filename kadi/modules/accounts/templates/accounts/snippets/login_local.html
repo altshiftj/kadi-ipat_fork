@@ -20,7 +20,7 @@
   <submit-field :field="{{ form.submit }}"></submit-field>
 
   {% if allow_registration() %}
-    <a class="btn btn-light" href="{{ url_for('accounts.local_provider_register') }}">
+    <a href="{{ url_for('accounts.local_provider_register') }}" class="btn btn-light">
       {% trans %}Register{% endtrans %}
     </a>
   {% endif %}

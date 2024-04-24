@@ -47,8 +47,8 @@
 import {Item} from 'rete-context-menu-plugin';
 
 export default {
-  extends: Item,
   name: 'Item',
+  extends: Item,
   methods: {
     onClick(e) {
       e.stopPropagation();

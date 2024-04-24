@@ -13,14 +13,14 @@
    - limitations under the License. -->
 
 <template>
-  <div class="context-menu"
-       v-if="visible"
+  <div v-if="visible"
+       ref="menu"
+       class="context-menu"
        :style="style"
        @mouseleave.prevent
        @mouseover.prevent
        @contextmenu.prevent
-       @wheel.stop
-       ref="menu">
+       @wheel.stop>
     <search v-if="searchBar" v-model="filter" @search="onSearch"></search>
     <item v-for="item in filtered" :key="item.title" :item="item" :args="args" :delay="delay / 2"></item>
   </div>
@@ -48,8 +48,8 @@ import Item from 'Item.vue';
 import Search from 'Search.vue';
 
 export default {
-  extends: Menu,
   components: {Item, Search},
+  extends: Menu,
   data() {
     return {
       maxItems: 5,

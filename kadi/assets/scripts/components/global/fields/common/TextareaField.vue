@@ -13,17 +13,17 @@
    - limitations under the License. -->
 
 <template>
-  <base-field :field="field" ref="base">
+  <base-field ref="base" :field="field">
     <template #default="props">
-      <textarea spellcheck="false"
-                :id="field.id"
+      <textarea :id="field.id"
+                v-model="data"
+                spellcheck="false"
                 :name="field.name"
                 :required="field.validation.required"
                 :disabled="disabled"
                 :placeholder="placeholder"
                 :rows="rows"
-                :class="[{'has-error': props.hasError}, classes]"
-                v-model="data">
+                :class="[{'has-error': props.hasError}, classes]">
       </textarea>
     </template>
   </base-field>
@@ -31,11 +31,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      data: this.field.data,
-    };
-  },
   props: {
     field: Object,
     disabled: {
@@ -54,6 +49,11 @@ export default {
       type: String,
       default: 'form-control',
     },
+  },
+  data() {
+    return {
+      data: this.field.data,
+    };
   },
   watch: {
     data() {

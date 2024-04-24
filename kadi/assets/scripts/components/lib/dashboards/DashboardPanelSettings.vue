@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="modal" tabindex="-1" ref="modalDialog">
+  <div ref="modalDialog" class="modal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-xl">
       <div class="modal-content">
         <div class="modal-header">
@@ -27,19 +27,19 @@
             <form>
               <div class="form-group">
                 <label>{{ $t('Title') }}</label>
-                <input class="form-control" v-model="panel_.title">
+                <input v-model="panel_.title" class="form-control">
               </div>
               <div class="form-group">
                 <label>{{ $t('Subtitle') }}</label>
-                <input class="form-control" v-model="panel_.subtitle">
+                <input v-model="panel_.subtitle" class="form-control">
               </div>
             </form>
 
             <div v-if="component">
               <hr>
               <component :is="component"
-                         :key="panel_.id"
                          :id="panel_.id"
+                         :key="panel_.id"
                          :settings="panel_.settings"
                          :endpoints="endpoints"
                          @settings-updated="onSettingsUpdated">
@@ -66,20 +66,23 @@ export default {
     DashboardMarkdownSettings,
     DashboardRecordViewSettings,
   },
-  data() {
-    return {
-      panel_: {},
-    };
-  },
   props: {
     panel: Object,
     endpoints: Object,
     component: String,
   },
+  data() {
+    return {
+      panel_: {},
+    };
+  },
   watch: {
     panel() {
       this.panel_ = kadi.utils.deepClone(this.panel);
     },
+  },
+  beforeDestroy() {
+    $(this.$refs.modalDialog).modal('dispose');
   },
   methods: {
     show() {
@@ -88,9 +91,6 @@ export default {
     onSettingsUpdated(newSettings) {
       this.panel_.settings = newSettings;
     },
-  },
-  beforeDestroy() {
-    $(this.$refs.modalDialog).modal('dispose');
   },
 };
 </script>

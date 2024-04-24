@@ -119,24 +119,16 @@ import VueRenderPlugin from 'rete-vue-render-plugin';
 
 export default {
   extends: VueRenderPlugin.Socket,
-  data() {
-    return {
-      id: kadi.utils.randomAlnum(),
-      compatible: true,
-    };
-  },
   props: {
     editor: Object,
     used: Boolean,
     multi: Boolean,
   },
-  methods: {
-    mouseenter() {
-      this.editor.trigger('socketenter', {id: this.id, socket: this.socket, type: this.type});
-    },
-    mouseleave() {
-      this.editor.trigger('socketleave');
-    },
+  data() {
+    return {
+      id: kadi.utils.randomAlnum(),
+      compatible: true,
+    };
   },
   mounted() {
     this.editor.on('socketenter', ({id, socket, type}) => {
@@ -151,6 +143,14 @@ export default {
       }
     });
     this.editor.on('socketleave', () => this.compatible = true);
+  },
+  methods: {
+    mouseenter() {
+      this.editor.trigger('socketenter', {id: this.id, socket: this.socket, type: this.type});
+    },
+    mouseleave() {
+      this.editor.trigger('socketleave');
+    },
   },
 };
 </script>

@@ -25,12 +25,12 @@
   </a>
 </div>
 <hr>
-<dynamic-pagination endpoint="{{ url_for('api.get_files', id=record.id) }}"
+<dynamic-pagination ref="filesPagination"
+                    endpoint="{{ url_for('api.get_files', id=record.id) }}"
                     placeholder="{% trans %}No files.{% endtrans %}"
                     :args="{sort: sortFiles}"
                     :enable-filter="true"
-                    :per-page="5"
-                    ref="filesPagination">
+                    :per-page="5">
   <template #default="props">
     <div class="row align-items-center">
       <div class="col-md-6 col-xl-8">
@@ -39,18 +39,18 @@
           <span class="badge-total">{$ props.total $}</span>
         </p>
       </div>
-      <div class="col-md-6 col-xl-4 mb-3 mb-md-2" v-if="props.totalUnfiltered > 0">
+      <div v-if="props.totalUnfiltered > 0" class="col-md-6 col-xl-4 mb-3 mb-md-2">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend">
             <label class="input-group-text" for="sort-files">{% trans %}Sort by{% endtrans %}</label>
           </div>
-          <select id="sort-files" class="custom-select" v-model="sortFiles">
+          <select id="sort-files" v-model="sortFiles" class="custom-select">
             <option v-for="option in sortFileOptions" :key="option[0]" :value="option[0]">{$ option[1] $}</option>
           </select>
         </div>
       </div>
     </div>
-    <div class="card card-action mb-3" v-for="(file, index) in props.items" :key="file.id">
+    <div v-for="(file, index) in props.items" :key="file.id" class="card card-action mb-3">
       <a :href="file._links.view">
         <div class="card-body py-3">
           <div class="form-row align-items-center">

@@ -16,8 +16,8 @@
   <div>
     <div class="card-header">
       <ul class="nav nav-tabs nav-fill card-header-tabs">
-        <li class="nav-item" v-for="tab in tabs" :key="tab">
-          <span class="nav-link px-2" :data-target="`#${tab}-tab`" @click="changeTab(tab)" :ref="`${tab}-trigger`">
+        <li v-for="tab in tabs" :key="tab" class="nav-item">
+          <span :ref="`${tab}-trigger`" class="nav-link px-2" :data-target="`#${tab}-tab`" @click="changeTab(tab)">
             <slot :name="`${tab}-head`"></slot>
           </span>
         </li>
@@ -25,7 +25,7 @@
     </div>
     <div class="card-body">
       <div class="tab-content">
-        <div class="tab-pane" :id="`${tab}-tab`" v-for="tab in tabs" :key="tab">
+        <div v-for="tab in tabs" :id="`${tab}-tab`" :key="tab" class="tab-pane">
           <div v-if="loadedTabs.includes(tab)">
             <slot :name="`${tab}-body`"></slot>
           </div>
@@ -37,11 +37,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      loadedTabs: [],
-    };
-  },
   props: {
     tabs: Array,
     preload: {
@@ -53,17 +48,10 @@ export default {
       default: 'tab',
     },
   },
-  methods: {
-    changeTab(tab) {
-      if (!this.tabs.includes(tab)) {
-        return;
-      }
-
-      const url = kadi.utils.setSearchParam(this.tabParam, tab);
-      kadi.utils.replaceState(url);
-
-      $(this.$refs[`${tab}-trigger`]).tab('show');
-    },
+  data() {
+    return {
+      loadedTabs: [],
+    };
   },
   mounted() {
     // Preloaded tabs should be rendered immediately, even if they are not shown yet.
@@ -93,6 +81,18 @@ export default {
     }
 
     $(this.$refs[`${currentTab}-trigger`]).tab('show');
+  },
+  methods: {
+    changeTab(tab) {
+      if (!this.tabs.includes(tab)) {
+        return;
+      }
+
+      const url = kadi.utils.setSearchParam(this.tabParam, tab);
+      kadi.utils.replaceState(url);
+
+      $(this.$refs[`${tab}-trigger`]).tab('show');
+    },
   },
 };
 </script>

@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <base-field :field="field" ref="base">
+  <base-field ref="base" :field="field">
     <template #default="props">
       <markdown-editor :id="field.id"
                        :name="field.name"
@@ -31,11 +31,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      data: this.field.data,
-    };
-  },
   props: {
     field: Object,
     linkEndpoint: {
@@ -50,6 +45,11 @@ export default {
       type: Number,
       default: 8,
     },
+  },
+  data() {
+    return {
+      data: this.field.data,
+    };
   },
   watch: {
     data() {

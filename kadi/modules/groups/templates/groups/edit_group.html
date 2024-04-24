@@ -53,7 +53,7 @@
 
     {% snippet "snippets/resources/submit_edit.html", resource=group, form=form, delete_text=_("Delete group") %}
   </submission-form>
-  <form id="delete-group" action="{{ url_for('groups.delete_group', id=group.id) }}" method="post" ref="delete">
+  <form id="delete-group" ref="delete" action="{{ url_for('groups.delete_group', id=group.id) }}" method="post">
     {{ render_csrf() }}
   </form>
 {% endblock %}
@@ -68,6 +68,9 @@
           removeImage: false,
         };
       },
+      mounted() {
+        this.title = this.titleField.data;
+      },
       methods: {
         async deleteResource() {
           const msg = $t('Are you sure you want to move this group to the trash?');
@@ -77,9 +80,6 @@
             this.$refs.delete.submit();
           }
         },
-      },
-      mounted() {
-        this.title = this.titleField.data;
       },
     });
   </script>

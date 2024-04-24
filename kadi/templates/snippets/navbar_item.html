@@ -14,8 +14,8 @@
 
 <li {% if tour_id %}data-tour="{{ tour_id }}"{% endif %}
     class="nav-item {% if request.base_url.startswith(url) %}active{% endif %}">
-  <a class="nav-link py-2 py-md-0"
-     href="{{ url }}"
+  <a href="{{ url }}"
+     class="nav-link py-2 py-md-0"
      title="{% if key %}{{ '{} ({}+{})'.format(title, _('Shift'), key) }}{% else %}{{ title }}{% endif %}">
     {{ title }}
 

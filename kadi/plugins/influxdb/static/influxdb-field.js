@@ -13,14 +13,14 @@
  * limitations under the License. */
 
 Vue.component('InfluxdbField', {
+  props: {
+    field: Object,
+    influxdbs: Object,
+  },
   data() {
     return {
       preferences: [],
     };
-  },
-  props: {
-    field: Object,
-    influxdbs: Object,
   },
   computed: {
     serializedPreferences() {

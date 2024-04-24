@@ -14,7 +14,7 @@
 
 <template>
   <div ref="container">
-    <div class="card toolbar" ref="toolbar">
+    <div ref="toolbar" class="card toolbar">
       <div class="card-body px-1 py-0">
         <button type="button"
                 :title="$t('Toggle forces')"
@@ -58,10 +58,10 @@
                 @click="toggleFullscreen">
           <i class="fa-solid fa-expand"></i>
         </button>
-        <i class="fa-solid fa-circle-notch fa-spin text-muted ml-3" v-if="loading"></i>
+        <i v-if="loading" class="fa-solid fa-circle-notch fa-spin text-muted ml-3"></i>
       </div>
     </div>
-    <div class="card graph" ref="graphContainer"></div>
+    <div ref="graphContainer" class="card graph"></div>
   </div>
 </template>
 
@@ -100,6 +100,42 @@ export default {
     isRendered() {
       this.resizeView(this.$refs.container, this.$refs.toolbar);
     },
+  },
+  mounted() {
+    this.createContainers(this.$refs.graphContainer);
+    this.createSimulation();
+
+    // Force the position of records to their collection coordinates.
+    const foorceCoordinate = (d, coordinate) => {
+      let result = 0;
+
+      if (d._type === this.types.record) {
+        const node = this.nodes.find((node) => node.id === d.collection);
+        result = node[`f${coordinate}`];
+      }
+
+      return result || 0;
+    };
+
+    const forceX = d3
+      .forceX()
+      .strength(this.coordinateStrength)
+      .x((d) => foorceCoordinate(d, this.forces.x));
+
+    const forceY = d3
+      .forceY()
+      .strength(this.coordinateStrength)
+      .y((d) => foorceCoordinate(d, this.forces.y));
+
+    this.simulation.force(this.forces.x, forceX).force(this.forces.y, forceY);
+
+    this.resizeCallback();
+    this.updateData(this.endpoint);
+
+    window.addEventListener('resize', this.resizeCallback);
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.resizeCallback);
   },
   methods: {
     getStartNode() {
@@ -303,42 +339,6 @@ export default {
         this.forceDisabled = false;
       }
     },
-  },
-  mounted() {
-    this.createContainers(this.$refs.graphContainer);
-    this.createSimulation();
-
-    // Force the position of records to their collection coordinates.
-    const foorceCoordinate = (d, coordinate) => {
-      let result = 0;
-
-      if (d._type === this.types.record) {
-        const node = this.nodes.find((node) => node.id === d.collection);
-        result = node[`f${coordinate}`];
-      }
-
-      return result || 0;
-    };
-
-    const forceX = d3
-      .forceX()
-      .strength(this.coordinateStrength)
-      .x((d) => foorceCoordinate(d, this.forces.x));
-
-    const forceY = d3
-      .forceY()
-      .strength(this.coordinateStrength)
-      .y((d) => foorceCoordinate(d, this.forces.y));
-
-    this.simulation.force(this.forces.x, forceX).force(this.forces.y, forceY);
-
-    this.resizeCallback();
-    this.updateData(this.endpoint);
-
-    window.addEventListener('resize', this.resizeCallback);
-  },
-  beforeDestroy() {
-    window.removeEventListener('resize', this.resizeCallback);
   },
 };
 </script>

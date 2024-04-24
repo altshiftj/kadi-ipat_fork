@@ -16,10 +16,10 @@
   <div>
     <confirm-dialog ref="dialog"></confirm-dialog>
     <div class="card bg-light">
-      <div class="card-header py-2" v-if="currentSearch">
-        <div class="form-row align-items-center" v-if="state !== 'edit'">
+      <div v-if="currentSearch" class="card-header py-2">
+        <div v-if="state !== 'edit'" class="form-row align-items-center">
           <div class="col-8">
-            <tooltip-item class="mr-1" :title="$t('Unsaved changes')" v-if="unsavedChanges">
+            <tooltip-item v-if="unsavedChanges" class="mr-1" :title="$t('Unsaved changes')">
               <i class="fa-solid fa-triangle-exclamation"></i>
             </tooltip-item>
             {{ $t('Current search') }}:
@@ -44,8 +44,8 @@
             </div>
           </div>
         </div>
-        <div class="input-group input-group-sm" v-else>
-          <input class="form-control" v-model.trim="editSearchName">
+        <div v-else class="input-group input-group-sm">
+          <input v-model.trim="editSearchName" class="form-control">
           <div class="input-group-append">
             <button type="button" class="btn btn-light fixed-btn" :title="$t('Back')" @click="finishEditing">
               <i class="fa-solid fa-angle-left"></i>
@@ -67,7 +67,7 @@
         </div>
       </div>
       <div class="card-body py-3">
-        <div class="form-row" v-if="state !== 'save'">
+        <div v-if="state !== 'save'" class="form-row">
           <div class="col-9">
             <dynamic-selection container-classes="select2-single-sm"
                                :endpoint="selectEndpoint"
@@ -88,8 +88,8 @@
             </button>
           </div>
         </div>
-        <div class="input-group input-group-sm" v-else>
-          <input class="form-control" :placeholder="$t('Name')" v-model.trim="newSearchName">
+        <div v-else class="input-group input-group-sm">
+          <input v-model.trim="newSearchName" class="form-control" :placeholder="$t('Name')">
           <div class="input-group-append">
             <button type="button" class="btn btn-light fixed-btn" :title="$t('Back')" @click="finishSaving">
               <i class="fa-solid fa-angle-left"></i>
@@ -116,16 +116,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      currentSearch: null,
-      unsavedChanges: false,
-      newSearchName: '',
-      editSearchName: '',
-      state: null,
-      deleting: false,
-    };
-  },
   props: {
     objectType: String,
     selectEndpoint: String,
@@ -140,6 +130,16 @@ export default {
       default: () => ['page'],
     },
   },
+  data() {
+    return {
+      currentSearch: null,
+      unsavedChanges: false,
+      newSearchName: '',
+      editSearchName: '',
+      state: null,
+      deleting: false,
+    };
+  },
   watch: {
     currentSearch() {
       let url = null;
@@ -152,6 +152,18 @@ export default {
 
       kadi.utils.replaceState(url);
     },
+  },
+  mounted() {
+    window.addEventListener('replacestate', this.onReplaceState);
+
+    const id = kadi.utils.getSearchParam(this.savedSearchParam);
+
+    if (id) {
+      this.loadSearch(id, false);
+    }
+  },
+  beforeDestroy() {
+    window.removeEventListener('replacestate', this.onReplaceState);
   },
   methods: {
     onReplaceState() {
@@ -278,18 +290,6 @@ export default {
         kadi.base.flashDanger(errorMsg, {request: error.request});
       }
     },
-  },
-  mounted() {
-    window.addEventListener('replacestate', this.onReplaceState);
-
-    const id = kadi.utils.getSearchParam(this.savedSearchParam);
-
-    if (id) {
-      this.loadSearch(id, false);
-    }
-  },
-  beforeDestroy() {
-    window.removeEventListener('replacestate', this.onReplaceState);
   },
 };
 </script>

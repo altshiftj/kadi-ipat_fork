@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <input type="checkbox" class="align-middle" v-model="value" @pointerdown.stop>
+  <input v-model="value" type="checkbox" class="align-middle" @pointerdown.stop>
 </template>
 
 <script>

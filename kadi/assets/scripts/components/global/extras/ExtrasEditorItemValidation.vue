@@ -20,10 +20,10 @@
           <small>{{ $t('Required') }}</small>
         </div>
         <div class="col-md-10">
-          <input type="checkbox" class="align-middle" v-model="required">
+          <input v-model="required" type="checkbox" class="align-middle">
         </div>
       </div>
-      <div class="form-row align-items-center my-2" v-if="isNumericType">
+      <div v-if="isNumericType" class="form-row align-items-center my-2">
         <div class="col-md-2 text-muted">
           <small>{{ $t('Range') }}</small>
         </div>
@@ -48,16 +48,16 @@
           </div>
         </div>
       </div>
-      <div class="form-row align-items-center my-2" v-if="['str', 'int', 'float'].includes(type)">
+      <div v-if="['str', 'int', 'float'].includes(type)" class="form-row align-items-center my-2">
         <div class="col-md-2 text-muted">
           <small>{{ $t('Options') }}</small>
         </div>
         <div class="col-md-10">
           <vue-draggable handle=".sort-handle" :list="options" :force-fallback="true" @end="endDrag">
-            <div class="form-row"
-                 :class="{'mb-md-1 mb-3': index < options.length - 1}"
-                 v-for="(option, index) in options"
-                 :key="option.id">
+            <div v-for="(option, index) in options"
+                 :key="option.id"
+                 class="form-row"
+                 :class="{'mb-md-1 mb-3': index < options.length - 1}">
               <div class="col-md-10 mb-1 mb-md-0">
                 <input class="form-control form-control-sm"
                        :value="getOptionValue(option)"
@@ -68,11 +68,11 @@
                   <button type="button" class="btn btn-light" tabindex="-1" @click="addOption(null, index)">
                     <i class="fa-solid fa-plus"></i>
                   </button>
-                  <button type="button"
+                  <button v-if="options.length > 1"
+                          type="button"
                           class="btn btn-light"
                           tabindex="-1"
-                          @click="removeOption(index)"
-                          v-if="options.length > 1">
+                          @click="removeOption(index)">
                     <i class="fa-solid fa-xmark"></i>
                   </button>
                   <span class="btn btn-light disabled sort-handle" tabindex="-1">
@@ -85,12 +85,12 @@
           <small class="form-text text-muted">{{ $t('Possible values of this metadatum.') }}</small>
         </div>
       </div>
-      <div class="form-row align-items-center my-2" v-if="type === 'str'">
+      <div v-if="type === 'str'" class="form-row align-items-center my-2">
         <div class="col-md-2 text-muted">
           <small>IRI</small>
         </div>
         <div class="col-md-10">
-          <input type="checkbox" class="align-middle" v-model="iri">
+          <input v-model="iri" type="checkbox" class="align-middle">
           <small class="form-text text-muted">{{ $t('Whether the value of this metadatum represents an IRI.') }}</small>
         </div>
       </div>
@@ -105,6 +105,14 @@ export default {
   components: {
     VueDraggable,
   },
+  props: {
+    type: String,
+    convertValue: Function,
+    initialValidation: {
+      type: Object,
+      default: () => ({}),
+    },
+  },
   data() {
     return {
       initialized: false,
@@ -116,14 +124,6 @@ export default {
       },
       options: [],
     };
-  },
-  props: {
-    type: String,
-    convertValue: Function,
-    initialValidation: {
-      type: Object,
-      default: () => ({}),
-    },
   },
   computed: {
     isNumericType() {
@@ -147,6 +147,38 @@ export default {
     iri() {
       this.updateValidation();
     },
+  },
+  async mounted() {
+    this.addOption();
+
+    // This initialization is enough, since the whole component is re-rendered anyways when e.g. using the undo/redo
+    // functionality.
+    if (this.initialValidation) {
+      this.required = this.initialValidation.required || false;
+      this.iri = this.initialValidation.iri || false;
+
+      const range = this.initialValidation.range;
+
+      if (range) {
+        for (const prop of ['min', 'max']) {
+          this.range[prop] = range[prop];
+        }
+      }
+
+      const options = this.initialValidation.options;
+
+      if (options && options.length > 0) {
+        this.removeOption(0);
+
+        for (const option of this.initialValidation.options) {
+          this.addOption(option);
+        }
+      }
+    }
+
+    // Skip first potential change.
+    await this.$nextTick();
+    this.initialized = true;
   },
   methods: {
     updateValidation() {
@@ -243,38 +275,6 @@ export default {
         this.updateValidation();
       }
     },
-  },
-  async mounted() {
-    this.addOption();
-
-    // This initialization is enough, since the whole component is re-rendered anyways when e.g. using the undo/redo
-    // functionality.
-    if (this.initialValidation) {
-      this.required = this.initialValidation.required || false;
-      this.iri = this.initialValidation.iri || false;
-
-      const range = this.initialValidation.range;
-
-      if (range) {
-        for (const prop of ['min', 'max']) {
-          this.range[prop] = range[prop];
-        }
-      }
-
-      const options = this.initialValidation.options;
-
-      if (options && options.length > 0) {
-        this.removeOption(0);
-
-        for (const option of this.initialValidation.options) {
-          this.addOption(option);
-        }
-      }
-    }
-
-    // Skip first potential change.
-    await this.$nextTick();
-    this.initialized = true;
   },
 };
 </script>

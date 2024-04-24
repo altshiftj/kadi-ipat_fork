@@ -32,6 +32,9 @@ export default {
   components: {
     NotificationToast,
   },
+  props: {
+    endpoint: String,
+  },
   data() {
     return {
       notifications: [],
@@ -43,8 +46,22 @@ export default {
       pollTimeoutHandle: null,
     };
   },
-  props: {
-    endpoint: String,
+  mounted() {
+    this.title = document.title;
+    this.currentTimeout = this.minTimeout;
+
+    if (document.hasFocus()) {
+      this.pollNotifications();
+    }
+
+    window.addEventListener('blur', this.onBlur);
+    window.addEventListener('focus', this.onFocus);
+    window.addEventListener('beforeunload', this.onBeforeUnload);
+  },
+  beforeDestroy() {
+    window.removeEventListener('blur', this.onBlur);
+    window.removeEventListener('focus', this.onFocus);
+    window.removeEventListener('beforeunload', this.onBeforeUnload);
   },
   methods: {
     disablePolling() {
@@ -111,23 +128,6 @@ export default {
     onBeforeUnload() {
       this.disablePolling();
     },
-  },
-  mounted() {
-    this.title = document.title;
-    this.currentTimeout = this.minTimeout;
-
-    if (document.hasFocus()) {
-      this.pollNotifications();
-    }
-
-    window.addEventListener('blur', this.onBlur);
-    window.addEventListener('focus', this.onFocus);
-    window.addEventListener('beforeunload', this.onBeforeUnload);
-  },
-  beforeDestroy() {
-    window.removeEventListener('blur', this.onBlur);
-    window.removeEventListener('focus', this.onFocus);
-    window.removeEventListener('beforeunload', this.onBeforeUnload);
   },
 };
 </script>

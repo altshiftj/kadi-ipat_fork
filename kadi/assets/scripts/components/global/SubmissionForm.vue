@@ -13,24 +13,18 @@
    - limitations under the License. -->
 
 <template>
-  <form :action="action"
+  <form ref="form"
+        :action="action"
         :method="method"
         :enctype="enctype"
         @change="onChange"
-        @submit="onSubmit"
-        ref="form">
+        @submit="onSubmit">
     <slot></slot>
   </form>
 </template>
 
 <script>
 export default {
-  data() {
-    return {
-      isSubmitted: false,
-      unsavedChanges: false,
-    };
-  },
   props: {
     action: {
       type: String,
@@ -48,6 +42,22 @@ export default {
       type: Boolean,
       default: true,
     },
+  },
+  data() {
+    return {
+      isSubmitted: false,
+      unsavedChanges: false,
+    };
+  },
+  mounted() {
+    if (this.checkDirty) {
+      window.addEventListener('beforeunload', this.beforeUnload);
+    }
+  },
+  beforeDestroy() {
+    if (this.checkDirty) {
+      window.removeEventListener('beforeunload', this.beforeUnload);
+    }
   },
   methods: {
     beforeUnload(e) {
@@ -74,16 +84,6 @@ export default {
       // To avoid problems when the form also contains a field called 'submit'.
       HTMLFormElement.prototype.submit.call(this.$refs.form);
     },
-  },
-  mounted() {
-    if (this.checkDirty) {
-      window.addEventListener('beforeunload', this.beforeUnload);
-    }
-  },
-  beforeDestroy() {
-    if (this.checkDirty) {
-      window.removeEventListener('beforeunload', this.beforeUnload);
-    }
   },
 };
 </script>

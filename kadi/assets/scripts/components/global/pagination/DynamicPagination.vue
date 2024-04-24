@@ -15,18 +15,18 @@
 <template>
   <div>
     <slot :items="items" :total="total" :total-unfiltered="totalUnfiltered"></slot>
-    <em class="text-muted" v-if="initialized && total === 0">{{ placeholder }}</em>
-    <i class="fa-solid fa-circle-notch fa-spin" v-if="!initialized"></i>
-    <div class="row" :class="{'mt-4': total > perPage || enableFilter}" v-show="initialized && totalUnfiltered > 0">
-      <div :class="{'col-md-6 col-xl-8 mb-2 mb-md-0': enableFilter, 'col-md-12': !enableFilter}"
-           v-show="total > perPage">
-        <pagination-control :total="total" :per-page="perPage" @update-page="onUpdatePage" ref="pagination">
-          <i class="fa-solid fa-circle-notch fa-spin ml-4 align-self-center" v-if="loading"></i>
+    <em v-if="initialized && total === 0" class="text-muted">{{ placeholder }}</em>
+    <i v-if="!initialized" class="fa-solid fa-circle-notch fa-spin"></i>
+    <div v-show="initialized && totalUnfiltered > 0" class="row" :class="{'mt-4': total > perPage || enableFilter}">
+      <div v-show="total > perPage"
+           :class="{'col-md-6 col-xl-8 mb-2 mb-md-0': enableFilter, 'col-md-12': !enableFilter}">
+        <pagination-control ref="pagination" :total="total" :per-page="perPage" @update-page="onUpdatePage">
+          <i v-if="loading" class="fa-solid fa-circle-notch fa-spin ml-4 align-self-center"></i>
         </pagination-control>
       </div>
-      <div class="col-md-6 col-xl-4" v-if="enableFilter">
+      <div v-if="enableFilter" class="col-md-6 col-xl-4">
         <div class="input-group input-group-sm">
-          <input class="form-control" :id="filterId" :placeholder="filterPlaceholder" v-model.trim="filter">
+          <input :id="filterId" v-model.trim="filter" class="form-control" :placeholder="filterPlaceholder">
           <clear-button :input-id="filterId" :input="filter" @clear-input="filter = ''"></clear-button>
         </div>
       </div>
@@ -36,19 +36,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      items: [],
-      total: 0,
-      totalUnfiltered: 0,
-      page: 1,
-      filter: '',
-      filterId: kadi.utils.randomAlnum(),
-      initialized: false,
-      loading: false,
-      updateTimeoutHandle: null,
-    };
-  },
   props: {
     endpoint: String,
     args: {
@@ -72,6 +59,19 @@ export default {
       default: $t('Filter'),
     },
   },
+  data() {
+    return {
+      items: [],
+      total: 0,
+      totalUnfiltered: 0,
+      page: 1,
+      filter: '',
+      filterId: kadi.utils.randomAlnum(),
+      initialized: false,
+      loading: false,
+      updateTimeoutHandle: null,
+    };
+  },
   watch: {
     endpoint() {
       this.resetPage();
@@ -85,6 +85,9 @@ export default {
     filter() {
       this.resetPage();
     },
+  },
+  mounted() {
+    this.updateData(true);
   },
   methods: {
     onUpdatePage(page) {
@@ -136,9 +139,6 @@ export default {
     update() {
       this.updateData(true);
     },
-  },
-  mounted() {
-    this.updateData(true);
   },
 };
 </script>

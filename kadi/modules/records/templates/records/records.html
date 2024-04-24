@@ -19,7 +19,7 @@
   <div class="row">
     <div class="col-xl-4">
       {% if can_create_records %}
-        <a data-tour="new-record" class="btn btn-primary btn-block mb-4" href="{{ url_for('records.new_record') }}">
+        <a data-tour="new-record" href="{{ url_for('records.new_record') }}" class="btn btn-primary btn-block mb-4">
           <i class="fa-solid fa-square-plus"></i> {% trans %}Create new record{% endtrans %}
         </a>
       {% endif %}
@@ -108,7 +108,7 @@
       </div>
     </div>
     <div class="col-xl-8">
-      <search-resources endpoint="{{ url_for('api.get_records') }}" ref="search"></search-resources>
+      <search-resources ref="search" endpoint="{{ url_for('api.get_records') }}"></search-resources>
     </div>
   </div>
 {% endblock %}
@@ -116,13 +116,13 @@
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
+      mounted() {
+        kadi.base.tour.initialize('basic', 'records');
+      },
       methods: {
         search() {
           this.$refs.search.search();
         },
-      },
-      mounted() {
-        kadi.base.tour.initialize('basic', 'records');
       },
     });
   </script>

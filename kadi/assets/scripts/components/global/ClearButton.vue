@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="input-group-append" v-if="input">
+  <div v-if="input" class="input-group-append">
     <button type="button" class="btn clear-btn" @click="clearInput">
       <i class="fa-solid fa-xmark"></i>
     </button>

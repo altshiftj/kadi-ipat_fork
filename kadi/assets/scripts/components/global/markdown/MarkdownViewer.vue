@@ -25,12 +25,12 @@
           </span>
         </button>
       </div>
-      <div class="col-lg-6 d-lg-flex justify-content-end align-items-end" v-if="encoding">
+      <div v-if="encoding" class="col-lg-6 d-lg-flex justify-content-end align-items-end">
         <small class="text-muted">{{ $t('Detected encoding') }}: {{ encoding.toUpperCase() }}</small>
       </div>
     </div>
     <div class="card bg-light" :class="{'max-vh-75 overflow-auto': showMarkdown}">
-      <div class="card-body" v-show="showMarkdown">
+      <div v-show="showMarkdown" class="card-body">
         <markdown-renderer :input="lines.join('\n')"></markdown-renderer>
       </div>
       <div v-show="!showMarkdown">
@@ -42,17 +42,17 @@
 
 <script>
 export default {
-  data() {
-    return {
-      showMarkdown: true,
-    };
-  },
   props: {
     lines: Array,
     encoding: {
       type: String,
       default: null,
     },
+  },
+  data() {
+    return {
+      showMarkdown: true,
+    };
   },
 };
 </script>

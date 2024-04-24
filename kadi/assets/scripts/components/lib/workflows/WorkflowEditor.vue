@@ -16,7 +16,7 @@
   <div ref="container">
     <confirm-dialog ref="dialog"></confirm-dialog>
     <div v-if="toolsEndpoint">
-      <div class="modal" tabindex="-1" ref="toolDialog">
+      <div ref="toolDialog" class="modal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-xl">
           <div class="modal-content">
             <div class="modal-header">
@@ -32,14 +32,14 @@
                                   :per-page="5"
                                   :enable-filter="true">
                 <template #default="props">
-                  <ul class="list-group" v-if="props.total > 0">
+                  <ul v-if="props.total > 0" class="list-group">
                     <li class="list-group-item bg-light py-2">
                       <div class="row">
                         <div class="col-lg-5">Tool</div>
                         <div class="col-lg-5">File</div>
                       </div>
                     </li>
-                    <li class="list-group-item py-2" v-for="item in props.items" :key="item.id">
+                    <li v-for="item in props.items" :key="item.id" class="list-group-item py-2">
                       <div class="row align-items-center">
                         <div class="col-lg-5 mb-2 mb-lg-0">
                           <div v-if="item.tool">
@@ -79,7 +79,7 @@
         </div>
       </div>
     </div>
-    <div class="card toolbar" ref="toolbar">
+    <div ref="toolbar" class="card toolbar">
       <div class="card-body px-1 py-0">
         <button type="button" title="Reset view" :class="toolbarBtnClasses" @click="resetView">
           <i class="fa-solid fa-eye"></i>
@@ -87,12 +87,12 @@
         <button type="button" title="Toggle fullscreen" :class="toolbarBtnClasses" @click="toggleFullscreen">
           <i class="fa-solid fa-expand"></i>
         </button>
-        <button type="button" title="Reset editor" :class="toolbarBtnClasses" v-if="editable" @click="resetEditor">
+        <button v-if="editable" type="button" title="Reset editor" :class="toolbarBtnClasses" @click="resetEditor">
           <i class="fa-solid fa-broom"></i>
         </button>
       </div>
     </div>
-    <div class="card editor-container" :class="{'bg-light': !editable}" ref="editorContainer">
+    <div ref="editorContainer" class="card editor-container" :class="{'bg-light': !editable}">
       <div ref="editor"></div>
     </div>
     <slot :editor="editor"></slot>
@@ -136,17 +136,6 @@ import userOutputComponents from 'scripts/lib/workflows/components/user-output-c
 import 'styles/workflows/workflow-editor.scss';
 
 export default {
-  data() {
-    return {
-      version: 'kadi@0.1.0',
-      editor: null,
-      area: null,
-      unsavedChanges_: false,
-      menuItems: {},
-      currX: 0,
-      currY: 0,
-    };
-  },
   props: {
     editable: {
       type: Boolean,
@@ -169,6 +158,17 @@ export default {
       default: true,
     },
   },
+  data() {
+    return {
+      version: 'kadi@0.1.0',
+      editor: null,
+      area: null,
+      unsavedChanges_: false,
+      menuItems: {},
+      currX: 0,
+      currY: 0,
+    };
+  },
   computed: {
     toolbarBtnClasses() {
       return 'btn btn-link text-primary my-1';
@@ -186,94 +186,6 @@ export default {
     },
     isRendered() {
       this.resizeView(false);
-    },
-  },
-  methods: {
-    resetView() {
-      this.area.zoomAt(this.editor);
-    },
-    toggleFullscreen() {
-      kadi.utils.toggleFullscreen(this.$refs.container);
-    },
-    async resetEditor() {
-      const input = await this.$refs.dialog.open('Are you sure you want to reset the editor?');
-
-      if (!input.status) {
-        return;
-      }
-
-      this.editor.clear();
-      this.unsavedChanges_ = false;
-    },
-    resizeView(resetView = true) {
-      if (!this.isRendered) {
-        return;
-      }
-
-      const toolbar = this.$refs.toolbar;
-      const editorContainer = this.$refs.editorContainer;
-
-      if (kadi.utils.isFullscreen()) {
-        const toolbarHeight = Math.round(toolbar.getBoundingClientRect().height);
-
-        editorContainer.style.height = `calc(100vh - ${toolbarHeight - 1}px)`;
-        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0';
-      } else {
-        const containerWidth = Math.round(editorContainer.getBoundingClientRect().width);
-        const containerHeight = Math.round(window.innerHeight / window.innerWidth * containerWidth);
-
-        editorContainer.style.height = `${containerHeight}px`;
-        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0.25rem';
-      }
-
-      this.editor.view.resize();
-
-      if (resetView) {
-        this.resetView();
-      }
-    },
-    async loadWorkflow(url) {
-      try {
-        const response = await axios.get(url);
-
-        try {
-          if (!await this.editor.fromFlow(response.data)) {
-            kadi.base.flashWarning('Could not fully reconstruct workflow.');
-          }
-        } catch (error) {
-          console.error(error);
-          kadi.base.flashDanger('Error parsing workflow data.');
-        } finally {
-          this.resetView();
-        }
-      } catch (error) {
-        kadi.base.flashDanger('Error loading workflow.', {request: error.request});
-      }
-    },
-    addTool(tool) {
-      const componentName = ToolComponent.nameFromTool(tool);
-
-      // Register the tool node if it is missing.
-      if (!this.editor.components.has(componentName)) {
-        this.editor.register(new ToolComponent(tool));
-      }
-
-      this.addNode(this.editor.components.get(componentName));
-    },
-    async addNode(component) {
-      const node = await component.createNode();
-
-      node.position[0] = this.currX;
-      node.position[1] = this.currY;
-
-      this.editor.addNode(node);
-    },
-    beforeUnload(e) {
-      if (this.unsavedChanges_) {
-        e.preventDefault();
-        return '';
-      }
-      return null;
     },
   },
   mounted() {
@@ -393,6 +305,94 @@ export default {
     window.removeEventListener('beforeunload', this.beforeUnload);
 
     $(this.$refs.toolDialog).modal('dispose');
+  },
+  methods: {
+    resetView() {
+      this.area.zoomAt(this.editor);
+    },
+    toggleFullscreen() {
+      kadi.utils.toggleFullscreen(this.$refs.container);
+    },
+    async resetEditor() {
+      const input = await this.$refs.dialog.open('Are you sure you want to reset the editor?');
+
+      if (!input.status) {
+        return;
+      }
+
+      this.editor.clear();
+      this.unsavedChanges_ = false;
+    },
+    resizeView(resetView = true) {
+      if (!this.isRendered) {
+        return;
+      }
+
+      const toolbar = this.$refs.toolbar;
+      const editorContainer = this.$refs.editorContainer;
+
+      if (kadi.utils.isFullscreen()) {
+        const toolbarHeight = Math.round(toolbar.getBoundingClientRect().height);
+
+        editorContainer.style.height = `calc(100vh - ${toolbarHeight - 1}px)`;
+        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0';
+      } else {
+        const containerWidth = Math.round(editorContainer.getBoundingClientRect().width);
+        const containerHeight = Math.round(window.innerHeight / window.innerWidth * containerWidth);
+
+        editorContainer.style.height = `${containerHeight}px`;
+        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0.25rem';
+      }
+
+      this.editor.view.resize();
+
+      if (resetView) {
+        this.resetView();
+      }
+    },
+    async loadWorkflow(url) {
+      try {
+        const response = await axios.get(url);
+
+        try {
+          if (!await this.editor.fromFlow(response.data)) {
+            kadi.base.flashWarning('Could not fully reconstruct workflow.');
+          }
+        } catch (error) {
+          console.error(error);
+          kadi.base.flashDanger('Error parsing workflow data.');
+        } finally {
+          this.resetView();
+        }
+      } catch (error) {
+        kadi.base.flashDanger('Error loading workflow.', {request: error.request});
+      }
+    },
+    addTool(tool) {
+      const componentName = ToolComponent.nameFromTool(tool);
+
+      // Register the tool node if it is missing.
+      if (!this.editor.components.has(componentName)) {
+        this.editor.register(new ToolComponent(tool));
+      }
+
+      this.addNode(this.editor.components.get(componentName));
+    },
+    async addNode(component) {
+      const node = await component.createNode();
+
+      node.position[0] = this.currX;
+      node.position[1] = this.currY;
+
+      this.editor.addNode(node);
+    },
+    beforeUnload(e) {
+      if (this.unsavedChanges_) {
+        e.preventDefault();
+        return '';
+      }
+      return null;
+    },
   },
 };
 </script>

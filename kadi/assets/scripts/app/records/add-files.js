@@ -54,6 +54,31 @@ kadi.base.newVue({
       },
     };
   },
+  mounted() {
+    this.uploadProvider = new UploadProvider(
+      kadi.context.upload_endpoint,
+      this.onUploadReplace,
+      this.onUploadSuccess,
+      this.onUploadError,
+    );
+
+    const fileType = kadi.context.file_type;
+    const currentFile = kadi.context.current_file;
+
+    if (fileType !== null && fileType in this.fileTypes) {
+      const fileMeta = this.fileTypes[fileType];
+
+      fileMeta.filename = currentFile.name;
+      fileMeta.currentFile = currentFile;
+      fileMeta.fileUrl = currentFile._links.download;
+
+      // Wait until the content of the previous tab has loaded, as some components rely on the DOM to initialize their
+      // size correctly.
+      this.$nextTick(() => this.$refs.navTabs.changeTab(fileType));
+    }
+
+    kadi.base.tour.initialize('basic', 'files');
+  },
   methods: {
     changeTab(tab) {
       this.currentTab = tab;
@@ -149,30 +174,5 @@ kadi.base.newVue({
       const file = new File([JSON.stringify(editor.toFlow())], filename);
       this.uploadFile(file, 'workflow');
     },
-  },
-  mounted() {
-    this.uploadProvider = new UploadProvider(
-      kadi.context.upload_endpoint,
-      this.onUploadReplace,
-      this.onUploadSuccess,
-      this.onUploadError,
-    );
-
-    const fileType = kadi.context.file_type;
-    const currentFile = kadi.context.current_file;
-
-    if (fileType !== null && fileType in this.fileTypes) {
-      const fileMeta = this.fileTypes[fileType];
-
-      fileMeta.filename = currentFile.name;
-      fileMeta.currentFile = currentFile;
-      fileMeta.fileUrl = currentFile._links.download;
-
-      // Wait until the content of the previous tab has loaded, as some components rely on the DOM to initialize their
-      // size correctly.
-      this.$nextTick(() => this.$refs.navTabs.changeTab(fileType));
-    }
-
-    kadi.base.tour.initialize('basic', 'files');
   },
 });

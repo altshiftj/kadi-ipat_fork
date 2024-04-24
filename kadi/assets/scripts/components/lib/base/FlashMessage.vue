@@ -15,19 +15,13 @@
 <template>
   <div v-if="active">
     <div class="alert fade show" :class="`alert-${type}`">
-      <i class="fa" :class="`fa-${icon}`" v-if="icon"></i> {{ message }}
+      <i v-if="icon" class="fa" :class="`fa-${icon}`"></i> {{ message }}
     </div>
   </div>
 </template>
 
 <script>
 export default {
-  data() {
-    return {
-      icon: null,
-      active: true,
-    };
-  },
   props: {
     message: String,
     type: {
@@ -38,6 +32,12 @@ export default {
       type: Number,
       default: 5_000,
     },
+  },
+  data() {
+    return {
+      icon: null,
+      active: true,
+    };
   },
   mounted() {
     if (this.type === 'info') {

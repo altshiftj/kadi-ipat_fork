@@ -18,18 +18,18 @@
       <div class="row my-2 my-md-0">
         <div class="col-md-10">
           <div class="form-check">
-            <input type="checkbox"
+            <input :id="`checkbox-${extra.id}`"
+                   type="checkbox"
                    class="form-check-input"
-                   :id="`checkbox-${extra.id}`"
                    :checked="extra.checked"
                    :disabled="extra.disabled"
                    @click="checkExtra(extra, $event.target.checked)">
-            <label class="form-check-label key"
-                   :for="`checkbox-${extra.id}`"
-                   v-if="!kadi.utils.isNestedType(extra.type)">
+            <label v-if="!kadi.utils.isNestedType(extra.type)"
+                   class="form-check-label key"
+                   :for="`checkbox-${extra.id}`">
               {{ extra.key || `(${index + 1})` }}
             </label>
-            <collapse-item show-icon-class="" hide-icon-class="" :id="extra.id" :is-collapsed="true" v-else>
+            <collapse-item v-else :id="extra.id" show-icon-class="" hide-icon-class="" :is-collapsed="true">
               <strong class="key" :class="{'text-muted': extra.disabled}">{{ extra.key || `(${index + 1})` }}</strong>
             </collapse-item>
           </div>
@@ -38,7 +38,7 @@
           <small class="text-muted">{{ kadi.utils.capitalize(kadi.utils.prettyTypeName(extra.type)) }}</small>
         </div>
       </div>
-      <div :id="extra.id" v-if="kadi.utils.isNestedType(extra.type)">
+      <div v-if="kadi.utils.isNestedType(extra.type)" :id="extra.id">
         <extras-selector-items class="border-dotted pl-5 ml-2" :extras="extra.value"></extras-selector-items>
       </div>
     </div>

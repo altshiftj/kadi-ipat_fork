@@ -13,18 +13,18 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card" v-show="items.length > 0" v-if="kadi.globals.user_active">
+  <div v-show="items.length > 0" v-if="kadi.globals.user_active" class="card">
     <div class="card-header border-bottom-0 py-1">
-      <collapse-item class="text-default stretched-link"
-                     :id="id"
+      <collapse-item :id="id"
+                     class="text-default stretched-link"
                      :is-collapsed="collapsed"
                      @collapse="collapsed = $event">
         <strong>{{ $t('Recently visited') }}</strong>
       </collapse-item>
     </div>
-    <div class="card-body items" :id="id">
+    <div :id="id" class="card-body items">
       <div class="list-group list-group-flush">
-        <div class="list-group-item list-group-item-action" v-for="item in items" :key="item.id">
+        <div v-for="item in items" :key="item.id" class="list-group-item list-group-item-action">
           <a class="text-default stretched-link" :href="item.endpoint">
             <span class="badge badge-light border font-weight-normal float-right ml-3">
               {{ itemTypes[item.type] || item.type }}
@@ -69,6 +69,12 @@
 
 <script>
 export default {
+  props: {
+    maxItems: {
+      type: Number,
+      default: 5,
+    },
+  },
   data() {
     return {
       items: [],
@@ -85,12 +91,6 @@ export default {
       },
     };
   },
-  props: {
-    maxItems: {
-      type: Number,
-      default: 5,
-    },
-  },
   watch: {
     collapsed() {
       if (this.collapsed) {
@@ -99,6 +99,33 @@ export default {
         window.localStorage.removeItem(this.collapseStorageKey);
       }
     },
+  },
+  created() {
+    if (kadi.globals.user_active) {
+      if (window.localStorage.getItem(this.collapseStorageKey)) {
+        this.collapsed = true;
+      } else {
+        this.collapsed = false;
+      }
+    }
+  },
+  mounted() {
+    if (!kadi.globals.user_active) {
+      // Simply clear all items for non-active users.
+      this.clearItems();
+    } else {
+      try {
+        const items = JSON.parse(window.localStorage.getItem(this.itemsStorageKey));
+
+        for (const item of items) {
+          this.addItem(item.type, item.title, item.identifier, item.endpoint, item.timestamp);
+        }
+      } catch {
+        this.clearItems();
+      }
+
+      this.initialized = true;
+    }
   },
   methods: {
     addItem(type, title, identifier, endpoint, timestamp = null) {
@@ -146,33 +173,6 @@ export default {
     clearItems() {
       window.localStorage.removeItem(this.itemsStorageKey);
     },
-  },
-  created() {
-    if (kadi.globals.user_active) {
-      if (window.localStorage.getItem(this.collapseStorageKey)) {
-        this.collapsed = true;
-      } else {
-        this.collapsed = false;
-      }
-    }
-  },
-  mounted() {
-    if (!kadi.globals.user_active) {
-      // Simply clear all items for non-active users.
-      this.clearItems();
-    } else {
-      try {
-        const items = JSON.parse(window.localStorage.getItem(this.itemsStorageKey));
-
-        for (const item of items) {
-          this.addItem(item.type, item.title, item.identifier, item.endpoint, item.timestamp);
-        }
-      } catch {
-        this.clearItems();
-      }
-
-      this.initialized = true;
-    }
   },
 };
 </script>

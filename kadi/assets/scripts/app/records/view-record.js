@@ -58,6 +58,30 @@ kadi.base.newVue({
       kadi.utils.replaceState(url);
     },
   },
+  created() {
+    const visualizeLinks = kadi.utils.getSearchParam(this.visualizeLinksParam);
+
+    if (visualizeLinks === 'true') {
+      this.visualizeLinks = true;
+    }
+
+    const linkDepth = kadi.utils.getSearchParam(this.linkDepthParam);
+
+    if (linkDepth) {
+      this.linkDepth = Number.parseInt(linkDepth, 10) || 1;
+    }
+  },
+  mounted() {
+    window.addEventListener('tourprogress', this.onTourProgress);
+
+    const record = kadi.context.record;
+    kadi.base.visitItem('record', record.title, record.identifier, `/records/${record.id}`);
+
+    kadi.base.tour.initialize('basic', 'record');
+  },
+  beforeDestroy() {
+    window.removeEventListener('tourprogress', this.onTourProgress);
+  },
   methods: {
     changeTab(tab) {
       this.currentTab = tab;
@@ -115,29 +139,5 @@ kadi.base.newVue({
         this.$refs.navTabs.changeTab(progress.step);
       }
     },
-  },
-  created() {
-    const visualizeLinks = kadi.utils.getSearchParam(this.visualizeLinksParam);
-
-    if (visualizeLinks === 'true') {
-      this.visualizeLinks = true;
-    }
-
-    const linkDepth = kadi.utils.getSearchParam(this.linkDepthParam);
-
-    if (linkDepth) {
-      this.linkDepth = Number.parseInt(linkDepth, 10) || 1;
-    }
-  },
-  mounted() {
-    window.addEventListener('tourprogress', this.onTourProgress);
-
-    const record = kadi.context.record;
-    kadi.base.visitItem('record', record.title, record.identifier, `/records/${record.id}`);
-
-    kadi.base.tour.initialize('basic', 'record');
-  },
-  beforeDestroy() {
-    window.removeEventListener('tourprogress', this.onTourProgress);
   },
 });

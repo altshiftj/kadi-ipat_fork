@@ -13,23 +13,23 @@
    - limitations under the License. -->
 
 <template>
-  <base-field :field="field" ref="base">
+  <base-field ref="base" :field="field">
     <template #default="props">
       <div class="input-group">
         <input :id="field.id"
+               ref="input"
+               v-model="identifier"
                :name="field.name"
                :required="field.validation.required"
                :class="[{'has-error': props.hasError}, classes]"
-               :readonly="!editIdentifier"
-               v-model="identifier"
-               ref="input">
-        <div class="input-group-append" v-if="input !== null">
+               :readonly="!editIdentifier">
+        <div v-if="input !== null" class="input-group-append">
           <button type="button"
                   class="input-group-text btn btn-light"
                   :title="editIdentifier ? $t('Revert to default') : $t('Edit identifier')"
                   @click="toggleEdit">
-            <i class="fa-solid fa-pencil" v-if="!editIdentifier"></i>
-            <i class="fa-solid fa-rotate" v-if="editIdentifier"></i>
+            <i v-if="!editIdentifier" class="fa-solid fa-pencil"></i>
+            <i v-if="editIdentifier" class="fa-solid fa-rotate"></i>
           </button>
         </div>
       </div>
@@ -39,13 +39,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      identifier: this.field.data,
-      editIdentifier: false,
-      checkIdentifierHandle: null,
-    };
-  },
   props: {
     field: Object,
     input: {
@@ -64,6 +57,13 @@ export default {
       type: Number,
       default: null,
     },
+  },
+  data() {
+    return {
+      identifier: this.field.data,
+      editIdentifier: false,
+      checkIdentifierHandle: null,
+    };
   },
   watch: {
     input() {
@@ -88,6 +88,22 @@ export default {
         this.checkIdentifierHandle = window.setTimeout(this.checkIdentifier, 500);
       }
     },
+  },
+  mounted() {
+    // Listen to the custom event of the submission form component.
+    window.addEventListener('submitted', this.onSubmitted);
+
+    const hasIdentifier = this.identifier !== '';
+
+    if (hasIdentifier || this.input === null) {
+      this.editIdentifier = true;
+    }
+    if (hasIdentifier && this.checkIdentifierEndpoint) {
+      this.checkIdentifier();
+    }
+  },
+  beforeDestroy() {
+    window.removeEventListener('submitted', this.onSubmitted);
   },
   methods: {
     toggleEdit() {
@@ -143,22 +159,6 @@ export default {
       // Clear the timeout, as the resource might have been created already once the request is actually sent.
       window.clearTimeout(this.checkIdentifierHandle);
     },
-  },
-  mounted() {
-    // Listen to the custom event of the submission form component.
-    window.addEventListener('submitted', this.onSubmitted);
-
-    const hasIdentifier = this.identifier !== '';
-
-    if (hasIdentifier || this.input === null) {
-      this.editIdentifier = true;
-    }
-    if (hasIdentifier && this.checkIdentifierEndpoint) {
-      this.checkIdentifier();
-    }
-  },
-  beforeDestroy() {
-    window.removeEventListener('submitted', this.onSubmitted);
   },
 };
 </script>

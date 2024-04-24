@@ -56,16 +56,16 @@
   </div>
 </submission-form>
 <hr>
-<dynamic-pagination endpoint="{{ url_for('api.get_group_role_rules', id=group.id) }}"
+<dynamic-pagination ref="pagination"
+                    endpoint="{{ url_for('api.get_group_role_rules', id=group.id) }}"
                     placeholder="{% trans %}No rules.{% endtrans %}"
-                    :per-page="5"
-                    ref="pagination">
+                    :per-page="5">
   <template #default="props">
     <p>
       <strong>{% trans %}Rules{% endtrans %}</strong>
       <span class="badge-total">{$ props.total $}</span>
     </p>
-    <ul class="list-group" v-if="props.total > 0">
+    <ul v-if="props.total > 0" class="list-group">
       <li class="list-group-item py-2 bg-light">
         <div class="row">
           <div class="col-md-4">{% trans %}Condition{% endtrans %}</div>
@@ -73,7 +73,7 @@
           <div class="col-md-3">{% trans %}Created at{% endtrans %}</div>
         </div>
       </li>
-      <li class="list-group-item" v-for="rule in props.items" :key="rule.id">
+      <li v-for="rule in props.items" :key="rule.id" class="list-group-item">
         <div class="row align-items-center">
           <div class="col-md-4 mb-2 mb-md-0">
             <div v-if="rule.type === 'username'">

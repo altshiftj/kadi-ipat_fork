@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="modal" tabindex="-1" ref="modalDialog" @change.stop>
+  <div ref="modalDialog" class="modal" tabindex="-1" @change.stop>
     <div class="modal-dialog modal-dialog-centered modal-xl">
       <div class="modal-content">
         <div class="modal-header">
@@ -24,18 +24,18 @@
         </div>
         <div class="modal-body">
           <div class="input-group input-group-sm mb-3">
-            <input id="query-input" class="form-control" :placeholder="$t('Search for terms')" v-model="query">
+            <input id="query-input" v-model="query" class="form-control" :placeholder="$t('Search for terms')">
             <clear-button input-id="query-input" :input="query" @clear-input="query = ''"></clear-button>
           </div>
-          <dynamic-pagination :endpoint="endpoint"
+          <dynamic-pagination v-if="initialized"
+                              :endpoint="endpoint"
                               :placeholder="$t('No terms.')"
                               :per-page="5"
-                              :args="{query}"
-                              v-if="initialized">
+                              :args="{query}">
             <template #default="props">
               <div v-if="props.total > 0">
                 <ul class="list-group">
-                  <li class="list-group-item py-2" v-for="item in props.items" :key="item.id">
+                  <li v-for="item in props.items" :key="item.id" class="list-group-item py-2">
                     <div class="row align-items-center">
                       <div class="col-lg-10 mb-2 mb-lg-0">
                         <div v-html="item.body"></div>
@@ -66,14 +66,17 @@
 
 <script>
 export default {
+  props: {
+    endpoint: String,
+  },
   data() {
     return {
       query: '',
       initialized: false,
     };
   },
-  props: {
-    endpoint: String,
+  beforeDestroy() {
+    $(this.$refs.modalDialog).modal('dispose');
   },
   methods: {
     showDialog(initialQuery = '') {
@@ -84,9 +87,6 @@ export default {
     addTerm(term) {
       this.$emit('select-term', term);
     },
-  },
-  beforeDestroy() {
-    $(this.$refs.modalDialog).modal('dispose');
   },
 };
 </script>

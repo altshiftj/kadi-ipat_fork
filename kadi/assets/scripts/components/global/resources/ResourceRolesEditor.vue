@@ -15,27 +15,27 @@
 <template>
   <div>
     <confirm-dialog ref="dialog"></confirm-dialog>
-    <dynamic-pagination :endpoint="endpoint"
+    <dynamic-pagination ref="pagination"
+                        :endpoint="endpoint"
                         :placeholder="placeholder"
                         :per-page="perPage"
-                        :enable-filter="enableFilter"
-                        ref="pagination">
+                        :enable-filter="enableFilter">
       <template #default="props">
         <p>
           <strong>{{ title }}</strong>
           <span class="badge-total">{{ props.total }}</span>
         </p>
         <ul class="list-group">
-          <li class="list-group-item py-1"
-              v-for="subject in props.items"
-              :key="subject.user ? subject.user.id : subject.group.id">
+          <li v-for="subject in props.items"
+              :key="subject.user ? subject.user.id : subject.group.id"
+              class="list-group-item py-1">
             <div class="row align-items-center">
-              <div class="col-md-7 mb-2 mb-md-0" v-if="subject.user">
+              <div v-if="subject.user" class="col-md-7 mb-2 mb-md-0">
                 <identity-popover :user="subject.user"></identity-popover>
                 <br>
                 <small>@{{ subject.user.identity.username }}</small>
               </div>
-              <div class="col-md-7 mb-2 mb-md-0" v-if="subject.group">
+              <div v-if="subject.group" class="col-md-7 mb-2 mb-md-0">
                 <a :is="subject.group._links ? 'a' : 'div'"
                    :href="subject.group._links ? subject.group._links.view : ''"
                    :class="{'text-muted': !subject.group._links}">
@@ -47,8 +47,8 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">{{ $t('Role') }}</span>
                   </div>
-                  <select class="custom-select"
-                          v-model="subject.role.name"
+                  <select v-model="subject.role.name"
+                          class="custom-select"
                           :disabled="subject.disabled"
                           @change="changeRole(subject)">
                     <option v-for="role in roles" :key="role.name" :value="role.name">

@@ -49,6 +49,17 @@ kadi.base.newVue({
       kadi.utils.replaceState(url);
     },
   },
+  created() {
+    const visualizeLinks = kadi.utils.getSearchParam(this.visualizeLinksParam);
+
+    if (visualizeLinks === 'true') {
+      this.visualizeLinks = true;
+    }
+  },
+  mounted() {
+    const collection = kadi.context.collection;
+    kadi.base.visitItem('collection', collection.title, collection.identifier, `/collections/${collection.id}`);
+  },
   methods: {
     changeTab(tab) {
       this.currentTab = tab;
@@ -63,16 +74,5 @@ kadi.base.newVue({
 
       kadi.utils.replaceState(url);
     },
-  },
-  created() {
-    const visualizeLinks = kadi.utils.getSearchParam(this.visualizeLinksParam);
-
-    if (visualizeLinks === 'true') {
-      this.visualizeLinks = true;
-    }
-  },
-  mounted() {
-    const collection = kadi.context.collection;
-    kadi.base.visitItem('collection', collection.title, collection.identifier, `/collections/${collection.id}`);
   },
 });

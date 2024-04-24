@@ -260,7 +260,6 @@ module.exports = [
       'yield-star-spacing': 'error',
       'yoda': 'error',
       'vue/attribute-hyphenation': 'error',
-      'vue/attributes-order': 'off',
       'vue/block-order': [
         'error',
         {
@@ -311,7 +310,6 @@ module.exports = [
       'vue/no-spaces-around-equal-signs-in-attribute': 'error',
       'vue/no-template-shadow': 'error',
       'vue/no-v-html': 'off',
-      'vue/order-in-components': 'off',
       'vue/padding-line-between-blocks': 'error',
       'vue/prop-name-casing': 'error',
       'vue/require-default-prop': 'off',

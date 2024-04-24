@@ -17,7 +17,7 @@
     <div v-for="(query, index) in queries" :key="query.id">
       <div class="form-row mb-4 mb-xl-2">
         <div class="col-xl-1 mb-1 mb-xl-0 d-flex justify-content-center">
-          <popover-toggle class="w-100" toggle-class="btn btn-sm btn-block btn-light text-muted" v-if="index === 0">
+          <popover-toggle v-if="index === 0" class="w-100" toggle-class="btn btn-sm btn-block btn-light text-muted">
             <template #toggle>
               <i class="help-icon fa-regular fa-circle-question"></i> {{ $t('Help') }}
             </template>
@@ -29,7 +29,7 @@
               {{ $t('Note that keys inside of nested metadata entries are indexed in the form of "key_1.key_2". In case of list entries, keys are replaced by the corresponding index in the list instead, starting at 1.') }}
             </template>
           </popover-toggle>
-          <select class="custom-select custom-select-sm" v-model="query.link" v-if="index > 0">
+          <select v-if="index > 0" v-model="query.link" class="custom-select custom-select-sm">
             <option v-for="link in links" :key="link[0]" :value="link[0]">{{ link[1] }}</option>
           </select>
         </div>
@@ -38,7 +38,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">{{ $t('Type') }}</span>
             </div>
-            <select class="custom-select custom-select-sm" v-model="query.type">
+            <select v-model="query.type" class="custom-select custom-select-sm">
               <option value=""></option>
               <option v-for="type in types" :key="type[0]" :value="type[0]">{{ type[1] }}</option>
             </select>
@@ -49,7 +49,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">{{ $t('Key') }}</span>
             </div>
-            <input class="form-control" v-model="query.key" @keydown.enter="search">
+            <input v-model="query.key" class="form-control" @keydown.enter="search">
             <div class="input-group-append">
               <button type="button"
                       class="btn btn-light"
@@ -61,12 +61,12 @@
             </div>
           </div>
         </div>
-        <div class="col-xl-5 mb-1 mb-xl-0" v-if="query.type === 'str'">
+        <div v-if="query.type === 'str'" class="col-xl-5 mb-1 mb-xl-0">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
               <span class="input-group-text">{{ $t('Value') }}</span>
             </div>
-            <input class="form-control" v-model="query.str" @keydown.enter="search">
+            <input v-model="query.str" class="form-control" @keydown.enter="search">
             <div class="input-group-append">
               <button type="button"
                       class="btn btn-light"
@@ -78,43 +78,43 @@
             </div>
           </div>
         </div>
-        <div class="col-xl-3 mb-1 mb-xl-0" v-if="query.type === 'numeric'">
+        <div v-if="query.type === 'numeric'" class="col-xl-3 mb-1 mb-xl-0">
           <div class="d-flex justify-content-between">
             <div class="input-group input-group-sm mr-1">
               <div class="input-group-prepend">
                 <span class="input-group-text">&ge;</span>
               </div>
-              <input class="form-control" v-model="query.numeric.min" @keydown.enter="search">
+              <input v-model="query.numeric.min" class="form-control" @keydown.enter="search">
             </div>
             <div class="input-group input-group-sm ml-1">
               <div class="input-group-prepend">
                 <span class="input-group-text">&le;</span>
               </div>
-              <input class="form-control" v-model="query.numeric.max" @keydown.enter="search">
+              <input v-model="query.numeric.max" class="form-control" @keydown.enter="search">
             </div>
           </div>
         </div>
-        <div class="col-xl-2 mb-1 mb-xl-0" v-if="query.type === 'numeric'">
+        <div v-if="query.type === 'numeric'" class="col-xl-2 mb-1 mb-xl-0">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
               <span class="input-group-text">{{ $t('Unit') }}</span>
             </div>
-            <input class="form-control" v-model="query.numeric.unit" @keydown.enter="search">
+            <input v-model="query.numeric.unit" class="form-control" @keydown.enter="search">
           </div>
         </div>
-        <div class="col-xl-5 mb-1 mb-xl-0" v-if="query.type === 'bool'">
+        <div v-if="query.type === 'bool'" class="col-xl-5 mb-1 mb-xl-0">
           <div class="input-group input-group-sm">
             <div class="input-group-prepend">
               <span class="input-group-text">{{ $t('Value') }}</span>
             </div>
-            <select class="custom-select" v-model="query.bool">
+            <select v-model="query.bool" class="custom-select">
               <option value=""></option>
               <option value="true">true</option>
               <option value="false">false</option>
             </select>
           </div>
         </div>
-        <div class="col-xl-5 mb-1 mb-xl-0" v-if="query.type === 'date'">
+        <div v-if="query.type === 'date'" class="col-xl-5 mb-1 mb-xl-0">
           <div class="d-flex justify-content-between">
             <div class="input-group input-group-sm mr-1">
               <div class="input-group-prepend">
@@ -134,11 +134,11 @@
           <button type="button" class="btn btn-light" :title="$t('Add search field')" @click="addQuery(null, index)">
             <i class="fa-solid fa-plus"></i>
           </button>
-          <button type="button"
+          <button v-if="queries.length > 1"
+                  type="button"
                   class="btn btn-light"
                   :title="$t('Remove search field')"
-                  @click="removeQuery(index)"
-                  v-if="queries.length > 1">
+                  @click="removeQuery(index)">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -159,15 +159,15 @@
 
 <script>
 export default {
+  props: {
+    queryString: String,
+  },
   data() {
     return {
       queries: [],
       links: [['and', $t('AND')], ['or', $t('OR')]],
       types: [['str', 'String'], ['numeric', $t('Numeric')], ['bool', 'Boolean'], ['date', 'Date']],
     };
-  },
-  props: {
-    queryString: String,
   },
   watch: {
     queries: {
@@ -223,6 +223,19 @@ export default {
       },
       deep: true,
     },
+  },
+  mounted() {
+    try {
+      const queries = JSON.parse(this.queryString);
+
+      if (kadi.utils.isArray(queries) && queries.length > 0) {
+        queries.forEach((query) => this.addQuery(query));
+      } else {
+        this.addQuery();
+      }
+    } catch {
+      this.addQuery();
+    }
   },
   methods: {
     toggleQuotation(query, prop) {
@@ -282,19 +295,6 @@ export default {
     search() {
       this.$emit('search');
     },
-  },
-  mounted() {
-    try {
-      const queries = JSON.parse(this.queryString);
-
-      if (kadi.utils.isArray(queries) && queries.length > 0) {
-        queries.forEach((query) => this.addQuery(query));
-      } else {
-        this.addQuery();
-      }
-    } catch {
-      this.addQuery();
-    }
   },
 };
 </script>

@@ -30,6 +30,17 @@ export default {
       param: 'per_page',
     };
   },
+  beforeMount() {
+    this.value = this.min;
+
+    if (kadi.utils.hasSearchParam(this.param)) {
+      let value = kadi.utils.getSearchParam(this.param);
+      value = Number.parseInt(value, 10) || this.min;
+
+      this.value = kadi.utils.clamp(value, this.min, this.max);
+      this.setSearchParam();
+    }
+  },
   methods: {
     change() {
       this.setSearchParam();
@@ -46,17 +57,6 @@ export default {
 
       kadi.utils.replaceState(url);
     },
-  },
-  beforeMount() {
-    this.value = this.min;
-
-    if (kadi.utils.hasSearchParam(this.param)) {
-      let value = kadi.utils.getSearchParam(this.param);
-      value = Number.parseInt(value, 10) || this.min;
-
-      this.value = kadi.utils.clamp(value, this.min, this.max);
-      this.setSearchParam();
-    }
   },
 };
 </script>

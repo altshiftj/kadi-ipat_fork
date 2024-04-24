@@ -45,11 +45,11 @@
     </div>
     <div class="form-row align-items-center">
       <div class="col-md-3">
-        <button type="button"
+        <button v-if="editingMode || nestedType === 'list'"
+                type="button"
                 class="btn btn-sm btn-link text-primary p-0 mt-2"
                 tabindex="-1"
-                @click="addExtra(null, null, true)"
-                v-if="editingMode || nestedType === 'list'">
+                @click="addExtra(null, null, true)">
           <i class="fa-solid fa-plus mr-1"></i> {{ $t('Add extra') }}
         </button>
       </div>
@@ -68,11 +68,6 @@ export default {
   components: {
     VueDraggable,
   },
-  data() {
-    return {
-      draggableGroup: kadi.utils.randomAlnum(),
-    };
-  },
   props: {
     extras: Array,
     templateEndpoint: String,
@@ -90,6 +85,11 @@ export default {
       type: Number,
       default: 0,
     },
+  },
+  data() {
+    return {
+      draggableGroup: kadi.utils.randomAlnum(),
+    };
   },
   methods: {
     newExtra(extraToCopy = null, copyErrors = true, copyValues = true) {

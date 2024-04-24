@@ -21,13 +21,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      initialized: false,
-      isCollapsed_: this.isCollapsed,
-      prevDisplay: 'block',
-    };
-  },
   props: {
     id: String,
     isCollapsed: {
@@ -42,6 +35,13 @@ export default {
       type: String,
       default: 'fa-solid fa-angle-up',
     },
+  },
+  data() {
+    return {
+      initialized: false,
+      isCollapsed_: this.isCollapsed,
+      prevDisplay: 'block',
+    };
   },
   computed: {
     iconClass() {
@@ -63,6 +63,15 @@ export default {
         this.collapseItem('show');
       }
     },
+  },
+  mounted() {
+    if (this.isCollapsed_) {
+      this.collapseItem('hide');
+    } else {
+      this.collapseItem('show');
+    }
+
+    this.initialized = true;
   },
   methods: {
     collapseItem(collapse = null) {
@@ -96,15 +105,6 @@ export default {
         this.$emit('collapse', this.isCollapsed_);
       }
     },
-  },
-  mounted() {
-    if (this.isCollapsed_) {
-      this.collapseItem('hide');
-    } else {
-      this.collapseItem('show');
-    }
-
-    this.initialized = true;
   },
 };
 </script>

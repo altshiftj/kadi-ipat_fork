@@ -14,13 +14,13 @@
 
 <template>
   <span v-trim-ws>
-    <a tabindex="-1" data-toggle="popover" class="cursor-pointer" :class="toggleClass" ref="toggle">
+    <a ref="toggle" tabindex="-1" data-toggle="popover" class="cursor-pointer" :class="toggleClass">
       <slot name="toggle"></slot>
     </a>
-    <span class="d-none" ref="popoverContent">
+    <span ref="popoverContent" class="d-none">
       <slot name="content"></slot>
     </span>
-    <span class="d-none" ref="popoverTitle">
+    <span ref="popoverTitle" class="d-none">
       <slot name="title">
         <strong v-if="title">{{ title }}</strong>
       </slot>

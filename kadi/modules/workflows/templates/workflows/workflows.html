@@ -27,7 +27,7 @@
   <div class="row">
     {% if can_create_records %}
       <div class="col-lg-4 mb-4 mb-lg-0">
-        <a class="btn btn-primary btn-block" href="{{ url_for('records.new_record', redirect='workflow') }}">
+        <a href="{{ url_for('records.new_record', redirect='workflow') }}" class="btn btn-primary btn-block">
           <i class="fa-solid fa-square-plus"></i> {% trans %}Create new record{% endtrans %}
         </a>
       </div>
@@ -37,9 +37,9 @@
     {% endif %}
         <div class="input-group">
           <input id="filter-input"
+                 v-model="filter"
                  class="form-control"
-                 placeholder="Filter by filename or record identifier"
-                 v-model="filter">
+                 placeholder="Filter by filename or record identifier">
           <clear-button input-id="filter-input" :input="filter" @clear-input="filter = ''"></clear-button>
         </div>
       </div>

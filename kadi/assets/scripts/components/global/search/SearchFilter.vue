@@ -16,17 +16,17 @@
   <div class="card">
     <div class="card-header py-2 d-flex justify-content-between align-items-center">
       {{ title }}
-      <button type="button" class="btn btn-link text-muted p-0" v-if="items.length > 0" @click="clearItems">
+      <button v-if="items.length > 0" type="button" class="btn btn-link text-muted p-0" @click="clearItems">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
     <div class="card-body p-3">
-      <div class="mb-3" v-if="items.length > 0">
+      <div v-if="items.length > 0" class="mb-3">
         <h5 class="d-inline">
-          <span class="filter-item badge badge-light border font-weight-normal m-1"
-                :title="item.text"
-                v-for="item in items"
-                :key="item.id">
+          <span v-for="item in items"
+                :key="item.id"
+                class="filter-item badge badge-light border font-weight-normal m-1"
+                :title="item.text">
             {{ kadi.utils.truncate(item.text, 20) }}
             <button type="button" class="btn btn-link text-muted p-0 ml-2" @click="removeItem(item)">
               <i class="fa-solid fa-xmark fa-sm"></i>
@@ -59,11 +59,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      items: [],
-    };
-  },
   props: {
     param: String,
     endpoint: String,
@@ -73,6 +68,23 @@ export default {
       type: Array,
       default: null,
     },
+  },
+  data() {
+    return {
+      items: [],
+    };
+  },
+  mounted() {
+    // Always prefer the given initial values.
+    if (this.initialValues !== null) {
+      for (const value of this.initialValues) {
+        this.addItem({id: value[0], text: value[1]}, false);
+      }
+    } else if (kadi.utils.hasSearchParam(this.param)) {
+      for (const param of kadi.utils.getSearchParam(this.param, true)) {
+        this.addItem({id: param, text: param}, false);
+      }
+    }
   },
   methods: {
     clearItems() {
@@ -114,18 +126,6 @@ export default {
 
       this.$emit('search');
     },
-  },
-  mounted() {
-    // Always prefer the given initial values.
-    if (this.initialValues !== null) {
-      for (const value of this.initialValues) {
-        this.addItem({id: value[0], text: value[1]}, false);
-      }
-    } else if (kadi.utils.hasSearchParam(this.param)) {
-      for (const param of kadi.utils.getSearchParam(this.param, true)) {
-        this.addItem({id: param, text: param}, false);
-      }
-    }
   },
 };
 </script>

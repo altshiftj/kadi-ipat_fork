@@ -75,14 +75,14 @@
         <div class="form-row">
           <div class="col-xl-2 order-1 order-xl-1">
             <div class="container-fluid pr-xl-0">
-              <div id="base-flash-messages" v-cloak>
+              <div v-cloak id="base-flash-messages">
                 {% for category, message in get_flashed_messages(with_categories=true) %}
                   <flash-message class="mb-4" message="{{ message }}" type="{{ category }}"></flash-message>
                 {% endfor %}
                 <flash-messages ref="component"></flash-messages>
               </div>
-              <div id="base-recently-visited" v-cloak>
-                <recently-visited class="mb-4" ref="component"></recently-visited>
+              <div v-cloak id="base-recently-visited">
+                <recently-visited ref="component" class="mb-4"></recently-visited>
               </div>
             </div>
           </div>
@@ -96,7 +96,7 @@
               {% if show_broadcast %}
                 {% set broadcast_message = get_sys_config(const.SYS_CONFIG_BROADCAST_MESSAGE) %}
 
-                <div id="base-broadcast-message" v-cloak>
+                <div v-cloak id="base-broadcast-message">
                   <broadcast-message class="mb-4"
                                      message="{{ broadcast_message }}"
                                      hash="{{ hash_value(broadcast_message, alg='md5') }}">
@@ -114,15 +114,15 @@
               {% endif %}
 
               {# As most pages use Vue, the container below is inserted into every page. #}
-              <div id="base-content" v-cloak>
+              <div v-cloak id="base-content">
                 {% block content %}{% endblock %}
               </div>
             </div>
           </div>
 
           <div class="col-xl-2 order-2 order-xl-3">
-            <div id="base-notification-manager" class="container-fluid pl-xl-0" v-cloak>
-              <notification-manager endpoint="{{ url_for('api.get_notifications') }}" ref="component">
+            <div v-cloak id="base-notification-manager" class="container-fluid pl-xl-0">
+              <notification-manager ref="component" endpoint="{{ url_for('api.get_notifications') }}">
               </notification-manager>
             </div>
           </div>

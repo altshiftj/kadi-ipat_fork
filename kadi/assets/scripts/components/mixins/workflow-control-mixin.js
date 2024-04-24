@@ -32,15 +32,6 @@ export default {
       this.$emit('change-value');
     },
   },
-  methods: {
-    // Convenience method for updating a value from the outside.
-    updateValue(value) {
-      this.value = value;
-    },
-    convertValue() {
-      // Can be overridden for custom conversion and validation logic.
-    },
-  },
   /* eslint-disable no-undefined */
   mounted() {
     this.value = this.getData(this.ikey);
@@ -56,4 +47,13 @@ export default {
     this.putData(this.ikey, this.value);
   },
   /* eslint-enable no-undefined */
+  methods: {
+    // Convenience method for updating a value from the outside.
+    updateValue(value) {
+      this.value = value;
+    },
+    convertValue() {
+      // Can be overridden for custom conversion and validation logic.
+    },
+  },
 };

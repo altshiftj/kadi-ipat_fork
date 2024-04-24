@@ -12,6 +12,6 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<revision-items title="{% trans %}Revisions{% endtrans %}"
-                endpoint="{{ url_for('api.get_template_revisions', id=template.id) }}">
+<revision-items endpoint="{{ url_for('api.get_template_revisions', id=template.id) }}"
+                title="{% trans %}Revisions{% endtrans %}">
 </revision-items>

@@ -20,16 +20,16 @@
       </button>
     </div>
     <div v-else>
-      <div class="border bg-light text-center" v-if="previewType === 'image'">
+      <div v-if="previewType === 'image'" class="border bg-light text-center">
         <a :is="isDataUrl ? 'span' : 'a'" target="_blank" rel="noopener noreferrer" :href="isDataUrl ? '' : url">
           <img class="img-fluid" :src="url">
         </a>
       </div>
-      <iframe class="w-100 vh-75 border rounded"
+      <iframe v-if="previewType === 'pdf'"
+              class="w-100 vh-75 border rounded"
               frameborder="0"
               allowfullscreen
-              :src="url"
-              v-if="previewType === 'pdf'">
+              :src="url">
       </iframe>
     </div>
   </div>
@@ -37,16 +37,16 @@
 
 <script>
 export default {
-  data() {
-    return {
-      forceLoad: false,
-    };
-  },
   props: {
     previewType: String,
     url: String,
     fileSize: Number,
     maxFileSize: Number,
+  },
+  data() {
+    return {
+      forceLoad: false,
+    };
   },
   computed: {
     isDataUrl() {

@@ -14,7 +14,7 @@
 
 <template>
   <div class="input-group" @pointerdown.stop>
-    <input class="form-control input" :title="value" v-model="value">
+    <input v-model="value" class="form-control input" :title="value">
     <div class="input-group-append">
       <button type="button" class="btn btn-light" title="Revert to default" @click="value = defaultFormat">
         <i class="fa-solid fa-rotate"></i>
@@ -34,13 +34,13 @@ import workflowControlMixn from 'scripts/components/mixins/workflow-control-mixi
 
 export default {
   mixins: [workflowControlMixn],
+  props: {
+    defaultValue: String,
+  },
   data() {
     return {
       defaultFormat: '',
     };
-  },
-  props: {
-    defaultValue: String,
   },
   methods: {
     updateDefaultFormat(defaultFormat) {

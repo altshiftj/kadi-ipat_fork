@@ -15,23 +15,18 @@
 <template>
   <div class="form-group">
     <div class="form-check">
-      <input type="checkbox" :id="field.id" :name="field.name" :disabled="disabled" :class="classes" v-model="data">
+      <input :id="field.id" v-model="data" type="checkbox" :name="field.name" :disabled="disabled" :class="classes">
       <label class="form-check-label" :for="field.id">
         <slot>{{ field.label }}</slot>
       </label>
     </div>
-    <div class="invalid-feedback mt-0" v-for="error in field.errors" :key="error">{{ error }}</div>
-    <small class="form-text text-muted mt-0" v-if="field.errors.length === 0">{{ field.description }}</small>
+    <div v-for="error in field.errors" :key="error" class="invalid-feedback mt-0">{{ error }}</div>
+    <small v-if="field.errors.length === 0" class="form-text text-muted mt-0">{{ field.description }}</small>
   </div>
 </template>
 
 <script>
 export default {
-  data() {
-    return {
-      data: this.field.data,
-    };
-  },
   props: {
     field: Object,
     disabled: {
@@ -42,6 +37,11 @@ export default {
       type: String,
       default: 'form-check-input',
     },
+  },
+  data() {
+    return {
+      data: this.field.data,
+    };
   },
   watch: {
     data() {

@@ -66,7 +66,7 @@
             </div>
             {% if allow_registration() %}
               <div class="col-lg-6">
-                <a class="btn btn-block btn-light" href="{{ url_for('accounts.local_provider_register') }}">
+                <a href="{{ url_for('accounts.local_provider_register') }}" class="btn btn-block btn-light">
                   {% trans %}Register{% endtrans %}
                 </a>
               </div>

@@ -18,12 +18,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      fromNow: '',
-      title: '',
-    };
-  },
   props: {
     timestamp: String,
     refreshInterval: {
@@ -31,10 +25,20 @@ export default {
       default: 60_000,
     },
   },
+  data() {
+    return {
+      fromNow: '',
+      title: '',
+    };
+  },
   watch: {
     timestamp() {
       this.updateTimestamp();
     },
+  },
+  mounted() {
+    this.updateTimestamp();
+    setInterval(() => this.updateTimestamp(), this.refreshInterval);
   },
   methods: {
     updateTimestamp() {
@@ -43,10 +47,6 @@ export default {
       this.fromNow = date.fromNow();
       this.title = date.format('LL LTS');
     },
-  },
-  mounted() {
-    this.updateTimestamp();
-    setInterval(() => this.updateTimestamp(), this.refreshInterval);
   },
 };
 </script>

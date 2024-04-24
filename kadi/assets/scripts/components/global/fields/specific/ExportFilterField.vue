@@ -29,11 +29,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      filter: {},
-    };
-  },
   props: {
     field: Object,
     resourceType: String,
@@ -53,6 +48,11 @@ export default {
       type: Boolean,
       default: false,
     },
+  },
+  data() {
+    return {
+      filter: {},
+    };
   },
 };
 </script>

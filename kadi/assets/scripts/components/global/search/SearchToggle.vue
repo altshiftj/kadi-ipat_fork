@@ -16,7 +16,7 @@
   <div :class="{'card bg-light': showBorder}">
     <div class="d-flex align-items-center" :class="{'card-body py-2': showBorder}">
       <div class="form-check">
-        <input :id="id" type="checkbox" class="form-check-input" v-model="value">
+        <input :id="id" v-model="value" type="checkbox" class="form-check-input">
         <label :for="id" class="form-check-label">{{ label }}</label>
       </div>
     </div>
@@ -25,13 +25,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      id: kadi.utils.randomAlnum(),
-      value: false,
-      initialized: false,
-    };
-  },
   props: {
     label: String,
     param: String,
@@ -40,25 +33,19 @@ export default {
       default: true,
     },
   },
+  data() {
+    return {
+      id: kadi.utils.randomAlnum(),
+      value: false,
+      initialized: false,
+    };
+  },
   watch: {
     value() {
       if (this.initialized) {
         this.setSearchParam();
         this.$emit('search');
       }
-    },
-  },
-  methods: {
-    setSearchParam() {
-      let url = null;
-
-      if (this.value) {
-        url = kadi.utils.setSearchParam(this.param, this.value);
-      } else {
-        url = kadi.utils.removeSearchParam(this.param);
-      }
-
-      kadi.utils.replaceState(url);
     },
   },
   async mounted() {
@@ -75,6 +62,19 @@ export default {
     // Skip first potential change.
     await this.$nextTick();
     this.initialized = true;
+  },
+  methods: {
+    setSearchParam() {
+      let url = null;
+
+      if (this.value) {
+        url = kadi.utils.setSearchParam(this.param, this.value);
+      } else {
+        url = kadi.utils.removeSearchParam(this.param);
+      }
+
+      kadi.utils.replaceState(url);
+    },
   },
 };
 </script>

@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="toast mw-100" data-animation="false" data-autohide="false" data-delay="0" ref="toast">
+  <div ref="toast" class="toast mw-100" data-animation="false" data-autohide="false" data-delay="0">
     <div class="toast-header bg-primary">
       <span class="mr-auto">{{ title }}</span>
       <button type="button" class="ml-2 close text-white" @click="dismiss">
@@ -49,6 +49,12 @@ export default {
     timestamp: String,
     dismissEndpoint: String,
   },
+  mounted() {
+    $(this.$refs.toast).toast('show');
+  },
+  beforeDestroy() {
+    $(this.$refs.toast).toast('dispose');
+  },
   methods: {
     async dismiss() {
       try {
@@ -60,12 +66,6 @@ export default {
         kadi.base.flashDanger($t('Error dismissing notification.'), {request: error.request});
       }
     },
-  },
-  mounted() {
-    $(this.$refs.toast).toast('show');
-  },
-  beforeDestroy() {
-    $(this.$refs.toast).toast('dispose');
   },
 };
 </script>

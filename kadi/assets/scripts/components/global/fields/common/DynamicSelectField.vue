@@ -16,14 +16,14 @@
   <base-field :field="field">
     <template #default="props">
       <div class="input-group">
-        <dynamic-selection :endpoint="endpoint"
+        <dynamic-selection :id="field.id"
+                           :endpoint="endpoint"
                            :placeholder="placeholder"
                            :initial-values="initialValues"
                            :multiple="multiple"
                            :tags="tags"
                            :max-input-length="maxInputLength_"
                            :container-classes="containerClasses"
-                           :id="field.id"
                            :name="field.name"
                            :required="field.validation.required"
                            :disabled="disabled"
@@ -39,12 +39,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      initialValues: null,
-      maxInputLength_: null,
-    };
-  },
   props: {
     field: Object,
     endpoint: String,
@@ -73,17 +67,11 @@ export default {
       default: '',
     },
   },
-  methods: {
-    selectItem(item) {
-      this.$emit('select', item);
-      // Dispatch a custom 'change' event as well.
-      this.$el.dispatchEvent(new Event('change', {bubbles: true}));
-    },
-    unselectItem(item) {
-      this.$emit('unselect', item);
-      // Dispatch a custom 'change' event as well.
-      this.$el.dispatchEvent(new Event('change', {bubbles: true}));
-    },
+  data() {
+    return {
+      initialValues: null,
+      maxInputLength_: null,
+    };
   },
   beforeMount() {
     this.initialValues = this.field.data;
@@ -104,6 +92,18 @@ export default {
     if (!this.maxInputLength && this.field.validation.max) {
       this.maxInputLength_ = this.field.validation.max;
     }
+  },
+  methods: {
+    selectItem(item) {
+      this.$emit('select', item);
+      // Dispatch a custom 'change' event as well.
+      this.$el.dispatchEvent(new Event('change', {bubbles: true}));
+    },
+    unselectItem(item) {
+      this.$emit('unselect', item);
+      // Dispatch a custom 'change' event as well.
+      this.$el.dispatchEvent(new Event('change', {bubbles: true}));
+    },
   },
 };
 </script>

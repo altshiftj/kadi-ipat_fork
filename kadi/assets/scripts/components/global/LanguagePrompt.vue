@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card bg-light" v-if="showLangPrompt">
+  <div v-if="showLangPrompt" class="card bg-light">
     <div class="card-body py-3">
       <div class="row align-items-center">
         <div class="col-lg-9">
@@ -37,14 +37,22 @@ import localeCookieMixin from 'scripts/components/mixins/locale-cookie-mixin';
 
 export default {
   mixins: [localeCookieMixin],
+  props: {
+    preferredLocale: String,
+  },
   data() {
     return {
       storageKey: 'hide_lang_prompt',
       showLangPrompt: false,
     };
   },
-  props: {
-    preferredLocale: String,
+  mounted() {
+    const hasLocaleCookie = Boolean(Cookies.get(this.cookieName));
+    const promptDismissed = Boolean(window.localStorage.getItem(this.storageKey));
+
+    if (!hasLocaleCookie && !promptDismissed && this.preferredLocale !== kadi.globals.locale) {
+      this.showLangPrompt = true;
+    }
   },
   methods: {
     acceptPrompt() {
@@ -55,14 +63,6 @@ export default {
       this.showLangPrompt = false;
       window.localStorage.setItem(this.storageKey, 'true');
     },
-  },
-  mounted() {
-    const hasLocaleCookie = Boolean(Cookies.get(this.cookieName));
-    const promptDismissed = Boolean(window.localStorage.getItem(this.storageKey));
-
-    if (!hasLocaleCookie && !promptDismissed && this.preferredLocale !== kadi.globals.locale) {
-      this.showLangPrompt = true;
-    }
   },
 };
 </script>

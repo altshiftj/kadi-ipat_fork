@@ -28,17 +28,17 @@
 
 <script>
 export default {
-  data() {
-    return {
-      data: this.field.data,
-    };
-  },
   props: {
     field: Object,
     classes: {
       type: String,
       default: '',
     },
+  },
+  data() {
+    return {
+      data: this.field.data,
+    };
   },
   watch: {
     data() {

@@ -20,7 +20,7 @@
           <div class="h5 mb-0 font-weight-bold">
             {{ panel.title }}
           </div>
-          <div class="text-muted mb-1" v-if="panel.subtitle">
+          <div v-if="panel.subtitle" class="text-muted mb-1">
             {{ panel.subtitle }}
           </div>
         </div>
@@ -87,11 +87,6 @@ export default {
     DashboardMarkdown,
     DashboardRecordView,
   },
-  data() {
-    return {
-      selectedType: null,
-    };
-  },
   props: {
     endpoints: Object,
     editMode: Boolean,
@@ -99,6 +94,11 @@ export default {
     row: Object,
     panel: Object,
     availablePanels: Object,
+  },
+  data() {
+    return {
+      selectedType: null,
+    };
   },
   methods: {
     selectPanel() {

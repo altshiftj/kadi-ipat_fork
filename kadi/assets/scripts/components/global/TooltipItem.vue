@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <span data-toggle="tooltip" ref="tooltip">
+  <span ref="tooltip" data-toggle="tooltip">
     <slot></slot>
   </span>
 </template>

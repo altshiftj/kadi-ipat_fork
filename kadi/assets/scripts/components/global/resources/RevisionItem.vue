@@ -42,7 +42,7 @@
         <span class="col-md-9">{{ revision.id }}</span>
       </div>
       <!-- If we don't have a link to the object itself, we probably don't care about the ID anyways. -->
-      <div class="row mb-2" v-if="revision._links.view_object">
+      <div v-if="revision._links.view_object" class="row mb-2">
         <span class="col-md-3">{{ $t('Object ID') }}</span>
         <a class="col-md-9" :href="revision._links.view_object">
           <strong>{{ revision.object_id }}</strong>
@@ -51,8 +51,8 @@
       <div class="row mb-2">
         <span class="col-md-3">{{ $t('User') }}</span>
         <span class="col-md-9">
-          <identity-popover :user="revision.user" v-if="revision.user"></identity-popover>
-          <em class="text-muted" v-else>{{ $t('No user.') }}</em>
+          <identity-popover v-if="revision.user" :user="revision.user"></identity-popover>
+          <em v-else class="text-muted">{{ $t('No user.') }}</em>
         </span>
       </div>
       <div class="row">
@@ -77,7 +77,7 @@
           </div>
         </div>
       </div>
-      <em class="text-muted" v-if="showDiff && !hasDiff()">{{ $t('No changes.') }}</em>
+      <em v-if="showDiff && !hasDiff()" class="text-muted">{{ $t('No changes.') }}</em>
       <div v-for="(value, prop) in revision.data" :key="prop">
         <div v-if="!showDiff || hasDiff(prop)">
           <div class="row mt-3">
@@ -85,18 +85,18 @@
               <strong>{{ revisionProp(prop) }}</strong>
             </div>
             <div class="col-md-9">
-              <clipboard-button class="btn-sm float-right py-0 m-1 ml-2"
-                                :content="revisionClipboardValue(value)"
-                                v-if="!showDiff">
+              <clipboard-button v-if="!showDiff"
+                                class="btn-sm float-right py-0 m-1 ml-2"
+                                :content="revisionClipboardValue(value)">
               </clipboard-button>
               <div class="bg-light rounded p-2">
-                <pre class="mb-0 py-2" v-if="showDiff"><!--
+                <pre v-if="showDiff" class="mb-0 py-2"><!--
                --><div v-for="(part, partIndex) in getDiff(prop)"
-                       :class="{'font-italic': part.value === null}"
-                       :key="partIndex"><!--
-                 --><span class="mb-0 diff-add" v-if="part.added">{{ revisionValue(part.value) }}</span><!--
-                 --><span class="mb-0 diff-delete" v-else-if="part.removed">{{ revisionValue(part.value) }}</span><!--
-                 --><span class="mb-0" v-else>{{ revisionValue(part.value) }}</span><!--
+                       :key="partIndex"
+                       :class="{'font-italic': part.value === null}"><!--
+                 --><span v-if="part.added" class="mb-0 diff-add">{{ revisionValue(part.value) }}</span><!--
+                 --><span v-else-if="part.removed" class="mb-0 diff-delete">{{ revisionValue(part.value) }}</span><!--
+                 --><span v-else class="mb-0">{{ revisionValue(part.value) }}</span><!--
                --></div><!--
              --></pre>
                 <div v-else>
@@ -108,7 +108,7 @@
         </div>
       </div>
     </div>
-    <i class="fa-solid fa-circle-notch fa-spin" v-if="loading"></i>
+    <i v-if="loading" class="fa-solid fa-circle-notch fa-spin"></i>
   </div>
 </template>
 
@@ -130,6 +130,14 @@ pre {
 import {diffJson} from 'diff';
 
 export default {
+  props: {
+    endpoint: String,
+    latestRevision: Number,
+    compareLatest: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       revision: null,
@@ -138,13 +146,8 @@ export default {
       compareLatest_: this.compareLatest,
     };
   },
-  props: {
-    endpoint: String,
-    latestRevision: Number,
-    compareLatest: {
-      type: Boolean,
-      default: false,
-    },
+  mounted() {
+    this.loadRevision();
   },
   methods: {
     revisionProp(prop) {
@@ -209,9 +212,6 @@ export default {
     toggleDiff() {
       this.showDiff = !this.showDiff;
     },
-  },
-  mounted() {
-    this.loadRevision();
   },
 };
 </script>

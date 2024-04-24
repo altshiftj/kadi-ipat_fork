@@ -14,7 +14,7 @@
 
 <template>
   <div class="input-group" @pointerdown.stop>
-    <input class="form-control input" :title="value" v-model.number="value">
+    <input v-model.number="value" class="form-control input" :title="value">
     <div class="input-group-append">
       <button type="button" class="btn btn-light" title="Remove port" @click="value--">
         <i class="fa-solid fa-minus"></i>

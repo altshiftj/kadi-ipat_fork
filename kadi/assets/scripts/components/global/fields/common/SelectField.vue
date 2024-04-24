@@ -16,12 +16,12 @@
   <base-field :field="field">
     <template #default="props">
       <select :id="field.id"
+              ref="select"
+              v-model="input"
               :name="field.name"
               :required="field.validation.required"
               :disabled="disabled"
-              :class="[{'has-error': props.hasError}, enableSearch ? 'select2-hidden-accessible' : classes]"
-              v-model="input"
-              ref="select">
+              :class="[{'has-error': props.hasError}, enableSearch ? 'select2-hidden-accessible' : classes]">
         <option v-for="choice in field.choices" :key="choice[0]" :value="choice[0]">{{ choice[1] }}</option>
       </select>
     </template>
@@ -30,13 +30,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      select: null,
-      input: null,
-      initialValueSet: false,
-    };
-  },
   props: {
     field: Object,
     disabled: {
@@ -64,6 +57,13 @@ export default {
       default: null,
     },
   },
+  data() {
+    return {
+      select: null,
+      input: null,
+      initialValueSet: false,
+    };
+  },
   watch: {
     input() {
       // Ignore the change event triggered by the initial value.
@@ -74,25 +74,6 @@ export default {
       } else {
         this.initialValueSet = true;
       }
-    },
-  },
-  methods: {
-    selectValue(value) {
-      for (const choice of this.field.choices) {
-        if (choice[0] === value) {
-          this.input = value;
-
-          if (this.select) {
-            this.select.val(this.input);
-            this.select.trigger('change');
-          }
-
-          return;
-        }
-      }
-
-      // Fall back to the first option value.
-      this.selectValue(this.field.choices[0][0]);
     },
   },
   mounted() {
@@ -128,6 +109,25 @@ export default {
     if (this.enableSearch) {
       $(this.$refs.select).select2('destroy');
     }
+  },
+  methods: {
+    selectValue(value) {
+      for (const choice of this.field.choices) {
+        if (choice[0] === value) {
+          this.input = value;
+
+          if (this.select) {
+            this.select.val(this.input);
+            this.select.trigger('change');
+          }
+
+          return;
+        }
+      }
+
+      // Fall back to the first option value.
+      this.selectValue(this.field.choices[0][0]);
+    },
   },
 };
 </script>

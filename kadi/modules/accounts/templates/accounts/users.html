@@ -17,9 +17,9 @@
 {% block content %}
   <div class="input-group">
     <input id="filter-input"
+           v-model="filter"
            class="form-control"
-           placeholder="{% trans %}Filter by display name or username{% endtrans %}"
-           v-model="filter">
+           placeholder="{% trans %}Filter by display name or username{% endtrans %}">
     <clear-button input-id="filter-input" :input="filter" @clear-input="filter = ''"></clear-button>
   </div>
   <br>
@@ -32,10 +32,10 @@
         <template #default="props">
           <div class="card-body">
             <a class="text-default stretched-link" :href="props.item._links.view">
-              <img class="img-max-75 img-thumbnail float-right ml-3"
+              <img v-if="props.item._links.image"
+                   class="img-max-75 img-thumbnail float-right ml-3"
                    loading="lazy"
-                   :src="props.item._links.image"
-                   v-if="props.item._links.image">
+                   :src="props.item._links.image">
               <div class="d-flow-root">
                 <span class="h5 font-weight-bold elevated" :title="props.item.displayname">
                   {$ kadi.utils.truncate(props.item.displayname, 50) $}
@@ -48,7 +48,7 @@
               </div>
             </a>
           </div>
-          <div class="card-footer py-1" v-if="props.item.created_at">
+          <div v-if="props.item.created_at" class="card-footer py-1">
             <small class="text-muted">
               {% trans %}Member since{% endtrans %} <from-now :timestamp="props.item.created_at"></from-now>
             </small>

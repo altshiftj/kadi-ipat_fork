@@ -15,21 +15,21 @@
 <template>
   <div class="card">
     <div class="card-body filter-container">
-      <div class="form-check my-2" v-if="showRecordsFilter">
-        <input type="checkbox" class="form-check-input" :id="`records-${suffix}`" v-model="filter.records">
+      <div v-if="showRecordsFilter" class="form-check my-2">
+        <input :id="`records-${suffix}`" v-model="filter.records" type="checkbox" class="form-check-input">
         <label class="form-check-label" :for="`records-${suffix}`">{{ $t('Exclude records') }}</label>
       </div>
-      <div class="my-2" v-if="showExportFilter">
+      <div v-if="showExportFilter" class="my-2">
         <div class="mb-2">{{ $t('Include export data') }}</div>
         <div class="card bg-light">
           <div class="card-body">
-            <div class="form-check"
-                 v-for="exportMeta in [['json', 'JSON'], ['rdf', 'RDF (Turtle)'], ['pdf', 'PDF']]"
-                 :key="exportMeta[0]">
-              <input type="checkbox"
-                     class="form-check-input"
-                     :id="`export-type-${exportMeta[0]}-${suffix}`"
-                     v-model="filter.crateExportData[exportMeta[0]]">
+            <div v-for="exportMeta in [['json', 'JSON'], ['rdf', 'RDF (Turtle)'], ['pdf', 'PDF']]"
+                 :key="exportMeta[0]"
+                 class="form-check">
+              <input :id="`export-type-${exportMeta[0]}-${suffix}`"
+                     v-model="filter.crateExportData[exportMeta[0]]"
+                     type="checkbox"
+                     class="form-check-input">
               <label class="form-check-label" :for="`export-type-${exportMeta[0]}-${suffix}`">
                 {{ exportMeta[1] }}
               </label>
@@ -37,32 +37,32 @@
           </div>
         </div>
       </div>
-      <div class="form-check my-2" v-if="showUserFilter">
-        <input type="checkbox" class="form-check-input" :id="`user-${suffix}`" v-model="filter.user">
+      <div v-if="showUserFilter" class="form-check my-2">
+        <input :id="`user-${suffix}`" v-model="filter.user" type="checkbox" class="form-check-input">
         <label class="form-check-label" :for="`user-${suffix}`">{{ $t('Exclude user information') }}</label>
       </div>
-      <div class="my-2" v-if="showLinksFilter">
+      <div v-if="showLinksFilter" class="my-2">
         <label class="form-control-label" :for="`links-${suffix}`">{{ $t('Exclude record links') }}</label>
-        <select class="custom-select custom-select-sm" :id="`links-${suffix}`" v-model="filter.links">
+        <select :id="`links-${suffix}`" v-model="filter.links" class="custom-select custom-select-sm">
           <option value=""></option>
           <option value="out">{{ $t('Outgoing') }}</option>
           <option value="in">{{ $t('Incoming') }}</option>
           <option value="both">{{ $t('Both') }}</option>
         </select>
       </div>
-      <div class="my-2" v-if="showExtrasFormatFilter">
+      <div v-if="showExtrasFormatFilter" class="my-2">
         <label class="form-control-label" :for="`format-${suffix}`">{{ $t('Extra metadata format') }}</label>
-        <select class="custom-select custom-select-sm" :id="`format-${suffix}`" v-model="filter.extrasFormat">
+        <select :id="`format-${suffix}`" v-model="filter.extrasFormat" class="custom-select custom-select-sm">
           <option value="standard">{{ $t('Standard') }}</option>
           <option value="plain">{{ $t('Plain') }}</option>
         </select>
       </div>
-      <div class="my-2" v-if="showExtrasFilter">
+      <div v-if="showExtrasFilter" class="my-2">
         <div class="row mb-2">
           <div class="col-md-6 mb-2 mb-md-0">{{ $t('Exclude extra metadata') }}</div>
-          <div class="col-md-6 d-md-flex justify-content-end" v-if="showExtrasPropagationFilter">
+          <div v-if="showExtrasPropagationFilter" class="col-md-6 d-md-flex justify-content-end">
             <div class="form-check">
-              <input type="checkbox" class="form-check-input" :id="`propagate-${suffix}`" v-model="filter.propagate">
+              <input :id="`propagate-${suffix}`" v-model="filter.propagate" type="checkbox" class="form-check-input">
               <label class="form-check-label" :for="`propagate-${suffix}`">{{ $t('Apply to linked records') }}</label>
             </div>
           </div>
@@ -86,24 +86,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      suffix: kadi.utils.randomAlnum(),
-      filter: {
-        user: this.defaultUserFilter,
-        records: false,
-        links: '',
-        extrasFormat: 'standard',
-        extras: {},
-        propagate: false,
-        crateExportData: {
-          json: true,
-          rdf: true,
-          pdf: false,
-        },
-      },
-    };
-  },
   props: {
     resourceType: String,
     exportType: {
@@ -122,6 +104,24 @@ export default {
       type: Boolean,
       default: false,
     },
+  },
+  data() {
+    return {
+      suffix: kadi.utils.randomAlnum(),
+      filter: {
+        user: this.defaultUserFilter,
+        records: false,
+        links: '',
+        extrasFormat: 'standard',
+        extras: {},
+        propagate: false,
+        crateExportData: {
+          json: true,
+          rdf: true,
+          pdf: false,
+        },
+      },
+    };
   },
   computed: {
     showRecordsFilter() {
@@ -153,6 +153,9 @@ export default {
       },
       deep: true,
     },
+  },
+  mounted() {
+    this.updateFilter();
   },
   methods: {
     updateFilter() {
@@ -191,9 +194,6 @@ export default {
 
       this.$emit('filter', filter);
     },
-  },
-  mounted() {
-    this.updateFilter();
   },
 };
 </script>

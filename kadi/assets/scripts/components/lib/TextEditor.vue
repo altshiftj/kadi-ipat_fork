@@ -14,8 +14,8 @@
 
 <template>
   <div>
-    <div class="bg-white" ref="container">
-      <div class="card toolbar" ref="toolbar">
+    <div ref="container" class="bg-white">
+      <div ref="toolbar" class="card toolbar">
         <div class="card-body px-1 py-0">
           <button type="button"
                   class="btn btn-link text-primary my-1"
@@ -39,7 +39,7 @@
           </button>
         </div>
       </div>
-      <div class="editor" ref="editor"></div>
+      <div ref="editor" class="editor"></div>
       <div class="card bg-light footer">
         <small class="text-muted">{{ $t('Note that text files are always handled using UTF-8 encoding.') }}</small>
       </div>
@@ -88,15 +88,6 @@ import {detectNewlineGraceful} from 'detect-newline';
 import detectIndent from 'detect-indent';
 
 export default {
-  data() {
-    return {
-      editor: null,
-      indentCompartment: null,
-      newline: 'unix',
-      indentation: 'space',
-      unsavedChanges_: false,
-    };
-  },
   props: {
     textUrl: {
       type: String,
@@ -111,6 +102,15 @@ export default {
       default: true,
     },
   },
+  data() {
+    return {
+      editor: null,
+      indentCompartment: null,
+      newline: 'unix',
+      indentation: 'space',
+      unsavedChanges_: false,
+    };
+  },
   watch: {
     textUrl() {
       this.loadTextFile(this.textUrl);
@@ -124,6 +124,27 @@ export default {
     isRendered() {
       this.resizeView();
     },
+  },
+  mounted() {
+    this.editor = new EditorView({
+      state: this.createEditorState(),
+      parent: this.$refs.editor,
+    });
+
+    this.resizeView();
+
+    if (this.textUrl) {
+      this.loadTextFile(this.textUrl);
+    }
+
+    window.addEventListener('resize', this.resizeView);
+    window.addEventListener('beforeunload', this.beforeUnload);
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.resizeView);
+    window.removeEventListener('beforeunload', this.beforeUnload);
+
+    this.editor.destroy();
   },
   methods: {
     toggleFullscreen() {
@@ -251,27 +272,6 @@ export default {
       }
       return null;
     },
-  },
-  mounted() {
-    this.editor = new EditorView({
-      state: this.createEditorState(),
-      parent: this.$refs.editor,
-    });
-
-    this.resizeView();
-
-    if (this.textUrl) {
-      this.loadTextFile(this.textUrl);
-    }
-
-    window.addEventListener('resize', this.resizeView);
-    window.addEventListener('beforeunload', this.beforeUnload);
-  },
-  beforeDestroy() {
-    window.removeEventListener('resize', this.resizeView);
-    window.removeEventListener('beforeunload', this.beforeUnload);
-
-    this.editor.destroy();
   },
 };
 </script>

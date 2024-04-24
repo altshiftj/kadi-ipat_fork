@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card bg-info text-white" v-if="showBroadcastMsg">
+  <div v-if="showBroadcastMsg" class="card bg-info text-white">
     <div class="card-body">
       <button type="button" class="close ml-4" @click="dismissBroadcast">
         <i class="fa-solid fa-xmark fa-xs"></i>
@@ -25,22 +25,15 @@
 
 <script>
 export default {
+  props: {
+    message: String,
+    hash: String,
+  },
   data() {
     return {
       storageKey: 'hide_broadcast_msg',
       showBroadcastMsg: false,
     };
-  },
-  props: {
-    message: String,
-    hash: String,
-  },
-  methods: {
-    dismissBroadcast() {
-      // Store the hash of the broadcast message in the local storage when dismissing it.
-      window.localStorage.setItem(this.storageKey, this.hash);
-      this.showBroadcastMsg = false;
-    },
   },
   mounted() {
     // If the broadcast message is not empty, check if it changed since the last time it was dismissed based on its
@@ -51,6 +44,13 @@ export default {
       window.localStorage.removeItem(this.storageKey);
       this.showBroadcastMsg = true;
     }
+  },
+  methods: {
+    dismissBroadcast() {
+      // Store the hash of the broadcast message in the local storage when dismissing it.
+      window.localStorage.setItem(this.storageKey, this.hash);
+      this.showBroadcastMsg = false;
+    },
   },
 };
 </script>

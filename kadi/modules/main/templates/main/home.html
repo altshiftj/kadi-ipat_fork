@@ -54,20 +54,20 @@
           <div class="col-lg-5 mb-2 mb-lg-0">
             <div class="form-row mb-2">
               <div :class="{'col-xl-6': tourActive, 'col-xl-12': !tourActive}">
-                <button type="button" class="btn btn-sm btn-block btn-primary" @click="startTour" v-if="!tourActive">
+                <button v-if="!tourActive" type="button" class="btn btn-sm btn-block btn-primary" @click="startTour">
                   <i class="fa-solid fa-lightbulb"></i> {% trans %}Start interactive tour{% endtrans %}
                 </button>
-                <button type="button" class="btn btn-sm btn-block btn-primary" @click="continueTour" v-if="tourActive">
+                <button v-else type="button" class="btn btn-sm btn-block btn-primary" @click="continueTour">
                   <i class="fa-solid fa-play"></i> {% trans %}Continue tour{% endtrans %}
                 </button>
               </div>
-              <div class="col-xl-6" v-if="tourActive">
+              <div v-if="tourActive" class="col-xl-6">
                 <button type="button" class="btn btn-sm btn-block btn-light mt-2 mt-xl-0" @click="startTour">
                   <i class="fa-solid fa-rotate"></i> {% trans %}Restart tour{% endtrans %}
                 </button>
               </div>
             </div>
-            <a class="btn btn-sm btn-light btn-block" href="{{ url_for('main.help') }}">
+            <a href="{{ url_for('main.help') }}" class="btn btn-sm btn-light btn-block">
               <i class="fa-regular fa-circle-question"></i> {% trans %}Check out the help page{% endtrans %}
             </a>
           </div>
@@ -82,8 +82,8 @@
     </div>
   {% endif %}
 
-  <div :class="{'mb-4': kadi.context.saved_searches.length > 0 || kadi.context.latest_resources.length > 0}"
-       v-if="kadi.context.favorite_resources.length > 0">
+  <div v-if="kadi.context.favorite_resources.length > 0"
+       :class="{'mb-4': kadi.context.saved_searches.length > 0 || kadi.context.latest_resources.length > 0}">
     <div class="d-flex justify-content-between">
       <h4 class="mb-3">
         <strong>{% trans %}Favorites{% endtrans %}</strong>
@@ -95,7 +95,7 @@
     <resource-index-view :resources="kadi.context.favorite_resources"></resource-index-view>
   </div>
 
-  <div :class="{'mb-4': kadi.context.latest_resources.length > 0}" v-if="kadi.context.saved_searches.length > 0">
+  <div v-if="kadi.context.saved_searches.length > 0" :class="{'mb-4': kadi.context.latest_resources.length > 0}">
     <div class="d-flex justify-content-between">
       <h4 class="mb-3">
         <strong>{% trans %}Saved searches{% endtrans %}</strong>
@@ -147,6 +147,9 @@
           tourActive: false,
         };
       },
+      mounted() {
+        this.tourActive = kadi.base.tour.hasProgress('basic');
+      },
       methods: {
         startTour() {
           kadi.base.tour.start('basic');
@@ -155,9 +158,6 @@
         continueTour() {
           kadi.base.tour.continue();
         },
-      },
-      mounted() {
-        this.tourActive = kadi.base.tour.hasProgress('basic');
       },
     });
   </script>

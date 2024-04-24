@@ -13,28 +13,28 @@
    - limitations under the License. -->
 
 <template>
-  <div class="card" ref="container">
+  <div ref="container" class="card">
     <div class="card-header py-2">
       <div class="d-flex justify-content-between align-items-center">
         <span v-if="initialized">{{ searchResultsText }}</span>
         <span v-else>{{ $t('Loading...') }}</span>
-        <i class="fa-solid fa-circle-notch fa-spin" v-if="loading"></i>
+        <i v-if="loading" class="fa-solid fa-circle-notch fa-spin"></i>
       </div>
     </div>
     <div class="card-body results">
       <div class="list-group list-group-flush">
-        <div class="list-group-item list-group-item-action text-body p-0"
-             v-for="resource in resources"
-             :key="resource.id">
+        <div v-for="resource in resources"
+             :key="resource.id"
+             class="list-group-item list-group-item-action text-body p-0">
           <a class="text-default" :href="resource._links.view">
             <div class="result">
-              <img class="img-max-100 img-thumbnail float-sm-left mr-sm-3 mb-2"
+              <img v-if="resource._links.image"
+                   class="img-max-100 img-thumbnail float-sm-left mr-sm-3 mb-2"
                    loading="lazy"
-                   :src="resource._links.image"
-                   v-if="resource._links.image">
+                   :src="resource._links.image">
               <div class="d-flow-root">
                 <div class="row mb-2 mb-sm-0">
-                  <div class="col-sm-7" v-trim-ws>
+                  <div v-trim-ws class="col-sm-7">
                     <small>
                       <resource-visibility :visibility="resource.visibility"></resource-visibility>
                     </small>
@@ -65,10 +65,10 @@
                   <div :class="{'col-sm-8': hasExtras(resource), 'col-sm-12': !hasExtras(resource)}">
                     {{ $t('Created by') }} <identity-popover :user="resource.creator"></identity-popover>
                   </div>
-                  <div class="col-sm-4 mt-2 mt-sm-0 d-flex justify-content-sm-end align-items-end"
-                       v-if="hasExtras(resource)">
-                    <collapse-item class="text-default"
-                                   :id="`extras-${resource.id}`"
+                  <div v-if="hasExtras(resource)"
+                       class="col-sm-4 mt-2 mt-sm-0 d-flex justify-content-sm-end align-items-end">
+                    <collapse-item :id="`extras-${resource.id}`"
+                                   class="text-default"
                                    :is-collapsed="true"
                                    @collapse="renderExtras(resource)">
                       {{ $t('Extra metadata') }}
@@ -78,22 +78,22 @@
               </div>
             </div>
           </a>
-          <div class="mx-2 mb-2" :id="`extras-${resource.id}`" v-if="hasExtras(resource)">
-            <extras-viewer :extras="resource.extras" :show-toolbar="false" v-if="renderedExtras[resource.id]">
+          <div v-if="hasExtras(resource)" :id="`extras-${resource.id}`" class="mx-2 mb-2">
+            <extras-viewer v-if="renderedExtras[resource.id]" :extras="resource.extras" :show-toolbar="false">
             </extras-viewer>
           </div>
         </div>
-        <div class="list-group-item" v-if="!loading && resources.length === 0">
+        <div v-if="!loading && resources.length === 0" class="list-group-item">
           <em class="text-muted">{{ $t('No results.') }}</em>
         </div>
       </div>
       <div class="border-top justify-content-center" :class="{'d-flex': total > perPage, 'd-none': total <= perPage}">
         <div class="py-3">
-          <pagination-control :total="total"
+          <pagination-control ref="pagination"
+                              :total="total"
                               :per-page="perPage"
                               :max-pages="100"
-                              @update-page="updatePage"
-                              ref="pagination">
+                              @update-page="updatePage">
           </pagination-control>
         </div>
       </div>
@@ -113,6 +113,9 @@
 
 <script>
 export default {
+  props: {
+    endpoint: String,
+  },
   data() {
     return {
       resources: [],
@@ -126,14 +129,14 @@ export default {
       searchTimeoutHandle: null,
     };
   },
-  props: {
-    endpoint: String,
-  },
   computed: {
     searchResultsText() {
       const resultsText = this.total === 1 ? $t('result found') : $t('results found');
       return `${this.total} ${resultsText}`;
     },
+  },
+  mounted() {
+    this.search(false);
   },
   methods: {
     hasExtras(resource) {
@@ -191,9 +194,6 @@ export default {
       window.clearTimeout(this.searchTimeoutHandle);
       this.searchTimeoutHandle = window.setTimeout(_updateData, 500);
     },
-  },
-  mounted() {
-    this.search(false);
   },
 };
 </script>

@@ -12,12 +12,12 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<dynamic-pagination endpoint="{{ url_for('api.get_users') }}"
+<dynamic-pagination ref="pagination"
+                    endpoint="{{ url_for('api.get_users') }}"
                     placeholder="{% trans %}No users.{% endtrans %}"
                     :args="{inactive: !active, sysadmins}"
                     :per-page="5"
-                    :enable-filter="true"
-                    ref="pagination">
+                    :enable-filter="true">
   <template #default="props">
     <div class="mb-2 d-flex justify-content-between align-items-center">
       <div>
@@ -56,13 +56,13 @@
           <div class="row align-items-center">
             <div class="col-xl-3">
               <div class="form-check">
-                <input type="checkbox" id="active" class="form-check-input" v-model="active">
+                <input id="active" v-model="active" type="checkbox" class="form-check-input">
                 <label class="form-check-label" for="active">{% trans %}Show active users only{% endtrans %}</label>
               </div>
             </div>
             <div class="col-xl-3">
               <div class="form-check">
-                <input type="checkbox" id="sysadmins" class="form-check-input" v-model="sysadmins">
+                <input id="sysadmins" v-model="sysadmins" type="checkbox" class="form-check-input">
                 <label class="form-check-label" for="sysadmins">{% trans %}Show sysadmins only{% endtrans %}</label>
               </div>
             </div>
@@ -75,7 +75,7 @@
           </div>
         </div>
       </div>
-      <div class="card mb-3" v-for="user in props.items" :key="user.id">
+      <div v-for="user in props.items" :key="user.id" class="card mb-3">
         <div class="card-body py-2">
           <div class="row align-items-center">
             <div class="col-xl-3 mb-2 mb-xl-0">
@@ -92,7 +92,7 @@
               <a :href="`mailto:${user.identity.email}`">
                 <strong>{$ user.identity.email $}</strong>
               </a>
-              <span class="badge badge-light border font-weight-normal" v-if="user.identity.email_confirmed">
+              <span v-if="user.identity.email_confirmed" class="badge badge-light border font-weight-normal">
                 {% trans %}Confirmed{% endtrans %}
               </span>
             </div>
@@ -111,11 +111,11 @@
           <div class="row align-items-center">
             <div class="col-xl-3 mb-2 mb-xl-0">
               <div class="form-check">
-                <input type="checkbox"
-                       class="form-check-input"
-                       :id="`${user.id}_state`"
-                       :disabled="user.disabled || user.id === {{ current_user.id }}"
+                <input :id="`${user.id}_state`"
                        v-model="user.state === 'active'"
+                       type="checkbox"
+                       class="form-check-input"
+                       :disabled="user.disabled || user.id === {{ current_user.id }}"
                        @change="toggleUserProperty(user, false)">
                 <label class="form-check-label" :for="`${user.id}_state`">
                   {% trans %}Active{% endtrans %}
@@ -124,11 +124,11 @@
             </div>
             <div class="col-xl-3 mb-2 mb-xl-0">
               <div class="form-check">
-                <input type="checkbox"
-                       class="form-check-input"
-                       :id="`${user.id}_sysadmin`"
-                       :disabled="user.disabled || user.id === {{ current_user.id }}"
+                <input :id="`${user.id}_sysadmin`"
                        v-model="user.is_sysadmin"
+                       type="checkbox"
+                       class="form-check-input"
+                       :disabled="user.disabled || user.id === {{ current_user.id }}"
                        @change="toggleUserProperty(user, true)">
                 <label class="form-check-label" :for="`${user.id}_sysadmin`">
                   {% trans %}Sysadmin{% endtrans %}
@@ -140,8 +140,8 @@
                 <div class="input-group-prepend">
                   <span class="input-group-text">{% trans %}System role{% endtrans %}</span>
                 </div>
-                <select class="custom-select"
-                        v-model="user.system_role"
+                <select v-model="user.system_role"
+                        class="custom-select"
                         :disabled="user.disabled"
                         @change="changeRole(user)">
                   {% for role in sorted(list(const.SYSTEM_ROLES)) %}

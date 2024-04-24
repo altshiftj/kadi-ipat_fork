@@ -19,7 +19,7 @@
   <div class="row">
     <div class="col-xl-4">
       {% if can_create_collections %}
-        <a class="btn btn-primary btn-block mb-4" href="{{ url_for('collections.new_collection') }}">
+        <a href="{{ url_for('collections.new_collection') }}" class="btn btn-primary btn-block mb-4">
           <i class="fa-solid fa-square-plus"></i> {% trans %}Create new collection{% endtrans %}
         </a>
       {% endif %}
@@ -78,7 +78,7 @@
       </div>
     </div>
     <div class="col-xl-8">
-      <search-resources endpoint="{{ url_for('api.get_collections') }}" ref="search"></search-resources>
+      <search-resources ref="search" endpoint="{{ url_for('api.get_collections') }}"></search-resources>
     </div>
   </div>
 {% endblock %}

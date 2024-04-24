@@ -14,16 +14,16 @@
 
 <template>
   <div>
-    <div class="mb-4" :id="extrasId" v-if="extrasSearch">
+    <div v-if="extrasSearch" :id="extrasId" class="mb-4">
       <search-extras :query-string="extras" @change="extras = $event" @search="search"></search-extras>
     </div>
     <div class="form-row">
       <div class="mb-2 mb-xl-0" :class="{'col-xl-6': extrasSearch, 'col-xl-8': !extrasSearch}">
         <div class="input-group">
-          <input class="form-control"
-                 :id="queryId"
-                 :placeholder="$t('Search title, identifier and description')"
+          <input :id="queryId"
                  v-model="query"
+                 class="form-control"
+                 :placeholder="$t('Search title, identifier and description')"
                  @keydown.enter="search">
           <clear-button :input="query" :input-id="queryId" @clear-input="query = ''"></clear-button>
           <div class="input-group-append">
@@ -45,14 +45,14 @@
           <div class="input-group-prepend">
             <label class="input-group-text" :for="sortId">{{ $t('Sort by') }}</label>
           </div>
-          <select class="custom-select" :id="sortId" v-model="sort">
+          <select :id="sortId" v-model="sort" class="custom-select">
             <option v-for="option in sortOptions" :key="option[0]" :value="option[0]">{{ option[1] }}</option>
           </select>
         </div>
       </div>
-      <div class="col-xl-2" v-if="extrasSearch">
-        <collapse-item class="btn btn-block btn-light"
-                       :id="extrasId"
+      <div v-if="extrasSearch" class="col-xl-2">
+        <collapse-item :id="extrasId"
+                       class="btn btn-block btn-light"
                        :is-collapsed="!extrasSearchActive"
                        :title="$t('Search extra metadata')"
                        @collapse="extrasSearchActive = !$event">
@@ -65,6 +65,12 @@
 
 <script>
 export default {
+  props: {
+    extrasSearch: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       query: '',
@@ -94,12 +100,6 @@ export default {
       initialized: false,
     };
   },
-  props: {
-    extrasSearch: {
-      type: Boolean,
-      default: false,
-    },
-  },
   watch: {
     sort() {
       if (this.initialized) {
@@ -107,6 +107,39 @@ export default {
         this.$emit('search');
       }
     },
+  },
+  async beforeMount() {
+    if (kadi.utils.hasSearchParam(this.queryParam)) {
+      this.query = kadi.utils.getSearchParam(this.queryParam);
+      this.prevQuery = this.query;
+
+      this.setSearchParam(this.query, this.queryParam, this.query);
+    }
+
+    if (kadi.utils.hasSearchParam(this.extrasParam)) {
+      this.extras = kadi.utils.getSearchParam(this.extrasParam);
+      this.prevExtras = this.extras;
+      this.prevExtrasSearchActive = this.extrasSearchActive = true;
+
+      this.setSearchParam(this.extrasSearchActive, this.extrasParam, this.extras);
+    }
+
+    if (kadi.utils.hasSearchParam(this.sortParam)) {
+      const sort = kadi.utils.getSearchParam(this.sortParam);
+
+      for (const option of this.sortOptions) {
+        if (option[0] === sort) {
+          this.sort = sort;
+          break;
+        }
+      }
+
+      this.setSearchParam(this.sort !== this.sortOptions[0][0], this.sortParam, this.sort);
+    }
+
+    // Skip first potential change.
+    await this.$nextTick();
+    this.initialized = true;
   },
   methods: {
     toggleQuotation() {
@@ -144,39 +177,6 @@ export default {
       this.prevExtras = this.extras;
       this.prevExtrasSearchActive = this.extrasSearchActive;
     },
-  },
-  async beforeMount() {
-    if (kadi.utils.hasSearchParam(this.queryParam)) {
-      this.query = kadi.utils.getSearchParam(this.queryParam);
-      this.prevQuery = this.query;
-
-      this.setSearchParam(this.query, this.queryParam, this.query);
-    }
-
-    if (kadi.utils.hasSearchParam(this.extrasParam)) {
-      this.extras = kadi.utils.getSearchParam(this.extrasParam);
-      this.prevExtras = this.extras;
-      this.prevExtrasSearchActive = this.extrasSearchActive = true;
-
-      this.setSearchParam(this.extrasSearchActive, this.extrasParam, this.extras);
-    }
-
-    if (kadi.utils.hasSearchParam(this.sortParam)) {
-      const sort = kadi.utils.getSearchParam(this.sortParam);
-
-      for (const option of this.sortOptions) {
-        if (option[0] === sort) {
-          this.sort = sort;
-          break;
-        }
-      }
-
-      this.setSearchParam(this.sort !== this.sortOptions[0][0], this.sortParam, this.sort);
-    }
-
-    // Skip first potential change.
-    await this.$nextTick();
-    this.initialized = true;
   },
 };
 </script>

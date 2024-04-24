@@ -26,7 +26,7 @@
       </template>
       <template #content>
         <span class="row">
-          <span class="col-4" v-if="user._links.image">
+          <span v-if="user._links.image" class="col-4">
             <img class="img-max-75 img-thumbnail" :src="user._links.image">
           </span>
           <span :class="{'col-8': user._links.image, 'col-12': !user._links.image}">

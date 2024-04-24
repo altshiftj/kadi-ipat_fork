@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <dynamic-pagination :endpoint="endpoint" :placeholder="$t('No revisions.')" ref="pagination">
+  <dynamic-pagination ref="pagination" :endpoint="endpoint" :placeholder="$t('No revisions.')">
     <template #default="props">
       <p v-if="title">
         <strong>{{ title }}</strong>
@@ -58,6 +58,17 @@
 
 <script>
 export default {
+  props: {
+    endpoint: String,
+    title: {
+      type: String,
+      default: '',
+    },
+    activeState: {
+      type: String,
+      default: 'active',
+    },
+  },
   data() {
     return {
       revisionType: {
@@ -87,17 +98,6 @@ export default {
         },
       },
     };
-  },
-  props: {
-    endpoint: String,
-    title: {
-      type: String,
-      default: '',
-    },
-    activeState: {
-      type: String,
-      default: 'active',
-    },
   },
   methods: {
     getRevisionType(revision) {

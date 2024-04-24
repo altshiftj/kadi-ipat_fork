@@ -13,17 +13,17 @@
    - limitations under the License. -->
 
 <template>
-  <base-field :field="field" ref="base">
+  <base-field ref="base" :field="field">
     <template #default="props">
       <div class="input-group">
         <slot name="prepend"></slot>
         <input :id="field.id"
+               v-model="data"
                :name="field.name"
                :required="field.validation.required"
                :disabled="disabled"
                :placeholder="placeholder"
-               :class="[{'has-error': props.hasError}, classes]"
-               v-model="data">
+               :class="[{'has-error': props.hasError}, classes]">
         <slot name="append"></slot>
       </div>
     </template>
@@ -32,11 +32,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      data: this.field.data,
-    };
-  },
   props: {
     field: Object,
     input: {
@@ -55,6 +50,11 @@ export default {
       type: String,
       default: 'form-control',
     },
+  },
+  data() {
+    return {
+      data: this.field.data,
+    };
   },
   watch: {
     input() {

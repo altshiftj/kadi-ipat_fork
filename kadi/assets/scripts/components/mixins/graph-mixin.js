@@ -15,6 +15,17 @@ import * as d3 from 'd3';
 
 /** Mixin to add common functionality to graph visualization Vue components. */
 export default {
+  props: {
+    endpoint: String,
+    filter: {
+      type: String,
+      default: '',
+    },
+    isRendered: {
+      type: Boolean,
+      default: true,
+    },
+  },
   data() {
     return {
       suffix: kadi.utils.randomAlnum(),
@@ -89,17 +100,6 @@ export default {
              0.422-0.422,1.107,0,1.53 L5.72,7.657L5.723,7.654z`,
       },
     };
-  },
-  props: {
-    endpoint: String,
-    filter: {
-      type: String,
-      default: '',
-    },
-    isRendered: {
-      type: Boolean,
-      default: true,
-    },
   },
   computed: {
     toolbarBtnClasses() {

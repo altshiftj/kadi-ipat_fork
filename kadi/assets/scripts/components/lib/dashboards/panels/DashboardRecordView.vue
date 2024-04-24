@@ -47,11 +47,6 @@ export default {
       perPage: 6,
     };
   },
-  watch: {
-    queryString() {
-      this.updatePerPage();
-    },
-  },
   computed: {
     template() {
       return this.settings.template;
@@ -82,6 +77,14 @@ export default {
       return url.toString();
     },
   },
+  watch: {
+    queryString() {
+      this.updatePerPage();
+    },
+  },
+  created() {
+    this.updatePerPage();
+  },
   methods: {
     updatePerPage() {
       const params = new URLSearchParams(this.queryString);
@@ -91,9 +94,6 @@ export default {
         this.perPage = Math.max(1, perPage);
       }
     },
-  },
-  created() {
-    this.updatePerPage();
   },
 };
 </script>

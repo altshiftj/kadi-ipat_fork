@@ -28,9 +28,9 @@
   {% snippet "records/snippets/back_to_record.html", record=record, file=current_file, tab="files" %}
 
   <div data-tour="add-files" class="card">
-    <nav-tabs :tabs="['files', 'image', 'text'{% if config['WORKFLOW_FEATURES'] %}, 'workflow'{% endif %}]"
-              @change-tab="changeTab"
-              ref="navTabs">
+    <nav-tabs ref="navTabs"
+              :tabs="['files', 'image', 'text'{% if config['WORKFLOW_FEATURES'] %}, 'workflow'{% endif %}]"
+              @change-tab="changeTab">
       <template #files-head>
         <strong>{% trans %}Upload files{% endtrans %}</strong>
       </template>

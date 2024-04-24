@@ -18,16 +18,16 @@
     <div class="card">
       <div class="card-body px-3 pt-3 pb-2">
         <div class="d-lg-flex justify-content-between">
-          <div :class="{'mt-4 mt-lg-0': index > 0}" v-for="(actions, object, index) in scopes" :key="object">
-            <input type="checkbox"
-                   :id="object"
+          <div v-for="(actions, object, index) in scopes" :key="object" :class="{'mt-4 mt-lg-0': index > 0}">
+            <input :id="object"
+                   type="checkbox"
                    :checked="objectScopesChecked(object)"
                    @click="checkObjectScopes(object, $event)">
             <label :for="object">
               <strong>{{ kadi.utils.capitalize(object) }}</strong>
             </label>
             <div v-for="action in actions" :key="getScopeValue(object, action)">
-              <input type="checkbox" :id="getScopeValue(object, action)" v-model="scopesModel[object][action].checked">
+              <input :id="getScopeValue(object, action)" v-model="scopesModel[object][action].checked" type="checkbox">
               <label :for="getScopeValue(object, action)">{{ action }}</label>
             </div>
           </div>
@@ -65,24 +65,6 @@ export default {
       return checkedScopes.join(' ');
     },
   },
-  methods: {
-    getScopeValue(object, action) {
-      return `${object}.${action}`;
-    },
-    objectScopesChecked(object) {
-      for (const actionModel of Object.values(this.scopesModel[object])) {
-        if (!actionModel.checked) {
-          return false;
-        }
-      }
-      return true;
-    },
-    checkObjectScopes(object, e) {
-      for (const actionModel of Object.values(this.scopesModel[object])) {
-        actionModel.checked = e.target.checked;
-      }
-    },
-  },
   created() {
     const initialScopes = this.field.data.split(' ');
     const scopesModel = {};
@@ -102,6 +84,24 @@ export default {
     }
 
     this.scopesModel = scopesModel;
+  },
+  methods: {
+    getScopeValue(object, action) {
+      return `${object}.${action}`;
+    },
+    objectScopesChecked(object) {
+      for (const actionModel of Object.values(this.scopesModel[object])) {
+        if (!actionModel.checked) {
+          return false;
+        }
+      }
+      return true;
+    },
+    checkObjectScopes(object, e) {
+      for (const actionModel of Object.values(this.scopesModel[object])) {
+        actionModel.checked = e.target.checked;
+      }
+    },
   },
 };
 </script>

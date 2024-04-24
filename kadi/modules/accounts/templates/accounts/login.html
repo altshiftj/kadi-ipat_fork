@@ -27,19 +27,19 @@
           <div class="col-xl-6 d-flex justify-content-between">
             <div class="nav nav-pills nav-vertical flex-column w-75">
               {% for form in forms %}
-                <span class="nav-link"
+                <span ref="{{ form._provider }}-trigger"
                       data-target="#{{ form._provider }}-tab"
-                      @click="changeTab('{{ form._provider }}')"
-                      ref="{{ form._provider }}-trigger">
+                      class="nav-link"
+                      @click="changeTab('{{ form._provider }}')">
                   {{ config["AUTH_PROVIDERS"][form._provider]["title"] }}
                 </span>
               {% endfor %}
             </div>
             <span>
-              <a class="text-muted"
-                 href="{{ url_for('main.help', _anchor='login') }}"
+              <a href="{{ url_for('main.help', _anchor='login') }}"
                  target="_blank"
-                 rel="noopener noreferrer">
+                 rel="noopener noreferrer"
+                 class="text-muted">
                 <i class="fa-regular fa-circle-question"></i> {% trans %}Help{% endtrans %}
               </a>
             </span>
@@ -76,26 +76,6 @@
           shibSelectedIdp: null,
         };
       },
-      methods: {
-        changeTab(tab) {
-          const url = kadi.utils.setSearchParam(this.tabParam, tab);
-          kadi.utils.replaceState(url);
-
-          $(this.$refs[`${tab}-trigger`]).tab('show');
-        },
-        async submitOIDC(e) {
-          this.oidcProvider = e.currentTarget.dataset.provider;
-          await this.$nextTick();
-          this.$refs.oidcForm.submit();
-        },
-        submitShib() {
-          if (this.shibSaveIdp && this.shibSelectedIdp) {
-            window.localStorage.setItem(this.shibStorageKey, this.shibSelectedIdp);
-          } else {
-            window.localStorage.removeItem(this.shibStorageKey);
-          }
-        },
-      },
       mounted() {
         let currentTab = this.tabs[0];
         const currentParam = kadi.utils.getSearchParam(this.tabParam);
@@ -115,6 +95,26 @@
           this.$nextTick(() => this.$refs.idpSelection.selectValue(idp));
           this.shibSaveIdp = true;
         }
+      },
+      methods: {
+        changeTab(tab) {
+          const url = kadi.utils.setSearchParam(this.tabParam, tab);
+          kadi.utils.replaceState(url);
+
+          $(this.$refs[`${tab}-trigger`]).tab('show');
+        },
+        async submitOIDC(e) {
+          this.oidcProvider = e.currentTarget.dataset.provider;
+          await this.$nextTick();
+          this.$refs.oidcForm.submit();
+        },
+        submitShib() {
+          if (this.shibSaveIdp && this.shibSelectedIdp) {
+            window.localStorage.setItem(this.shibStorageKey, this.shibSelectedIdp);
+          } else {
+            window.localStorage.removeItem(this.shibStorageKey);
+          }
+        },
       },
     });
   </script>

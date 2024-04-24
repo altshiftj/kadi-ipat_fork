@@ -18,7 +18,7 @@
       <div class="col-lg-4">
         <nav class="nav nav-pills nav-vertical flex-column">
           {% for name, config in plugin_configs.items() %}
-            <a class="nav-link {{ 'active' if name == current_plugin }}" href="#{{ name }}" data-toggle="tab">
+            <a data-toggle="tab" href="#{{ name }}" class="nav-link {{ 'active' if name == current_plugin }}">
               {{ config.title }}
             </a>
           {% endfor %}
@@ -27,7 +27,7 @@
       <div class="col-lg-8 border-top border-lg-top-0 border-lg-left mt-4 mt-lg-0">
         <div class="tab-content mt-4 mt-lg-0">
           {% for name, config in plugin_configs.items() %}
-            <div class="tab-pane {{ 'show active' if name == current_plugin }}" id="{{ name }}">
+            <div id="{{ name }}" class="tab-pane {{ 'show active' if name == current_plugin }}">
               <submission-form action="?tab=plugins&amp;plugin={{ name }}">
                 {{ render_csrf() }}
                 {{ config.get_template() | safe }}

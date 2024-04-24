@@ -16,7 +16,7 @@
   <div>
     <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
       <i class="fa-regular fa-lg fa-circle-question"></i>
-      <span id="notification-toggle" class="notification" v-if="showNotification"></span>
+      <span v-if="showNotification" id="notification-toggle" class="notification"></span>
     </a>
     <div class="dropdown-menu dropdown-menu-right mt-3">
       <a class="dropdown-item" :href="helpUrl">
@@ -27,7 +27,7 @@
       </a>
       <a class="dropdown-item" target="_blank" rel="noopener noreferrer" :href="newsUrl" @click="dismissNotification">
         <i class="fa-solid fa-rocket"></i> {{ $t("What's new") }}
-        <span id="notification-item" class="notification" v-if="showNotification"></span>
+        <span v-if="showNotification" id="notification-item" class="notification"></span>
       </a>
     </div>
   </div>
@@ -59,23 +59,16 @@
 
 <script>
 export default {
-  data() {
-    return {
-      storageKey: 'hide_version_notification',
-      showNotification: false,
-    };
-  },
   props: {
     helpUrl: String,
     aboutUrl: String,
     newsUrl: String,
   },
-  methods: {
-    dismissNotification() {
-      // Store the current version in the local storage when dismissing the notification.
-      window.localStorage.setItem(this.storageKey, kadi.globals.version);
-      this.showNotification = false;
-    },
+  data() {
+    return {
+      storageKey: 'hide_version_notification',
+      showNotification: false,
+    };
   },
   mounted() {
     // Check if the version changed since the last time the notification was dismissed. If it did, show the notification
@@ -84,6 +77,13 @@ export default {
       window.localStorage.removeItem(this.storageKey);
       this.showNotification = true;
     }
+  },
+  methods: {
+    dismissNotification() {
+      // Store the current version in the local storage when dismissing the notification.
+      window.localStorage.setItem(this.storageKey, kadi.globals.version);
+      this.showNotification = false;
+    },
   },
 };
 </script>

@@ -38,9 +38,9 @@
         </div>
       </template>
     </popover-toggle>
-    <submission-form enctype="multipart/form-data" :check-dirty="false" ref="form">
+    <submission-form ref="form" enctype="multipart/form-data" :check-dirty="false">
       <input class="input" :name="importTypeName" :value="importType">
-      <input type="file" class="input" :name="importDataName" :accept="accept" @change="changeFile" ref="input">
+      <input ref="input" type="file" class="input" :name="importDataName" :accept="accept" @change="changeFile">
       <slot></slot>
     </submission-form>
   </div>
@@ -55,15 +55,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      importTypes: {
-        json: ['application/json'],
-      },
-      importType: '',
-      accept: '',
-    };
-  },
   props: {
     maxSize: Number,
     importTypeName: {
@@ -74,6 +65,15 @@ export default {
       type: String,
       default: 'import_data',
     },
+  },
+  data() {
+    return {
+      importTypes: {
+        json: ['application/json'],
+      },
+      importType: '',
+      accept: '',
+    };
   },
   methods: {
     async openInput(type) {

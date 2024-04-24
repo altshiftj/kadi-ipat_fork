@@ -13,10 +13,10 @@
    - limitations under the License. -->
 
 <template>
-  <div tabindex="-1" ref="editor">
+  <div ref="editor" tabindex="-1">
     <div class="form-row align-items-center">
       <div class="col-md-3 mb-2 mb-md-0">
-        <collapse-item class="text-default" :id="id">{{ label }}</collapse-item>
+        <collapse-item :id="id" class="text-default">{{ label }}</collapse-item>
       </div>
       <div class="col-md-9 d-md-flex justify-content-end">
         <div class="btn-group btn-group-sm mr-1 mr-md-2">
@@ -36,22 +36,22 @@
                   @click="redo">
             <i class="fa-solid fa-rotate-right"></i>
           </button>
-          <button type="button"
+          <button v-if="editingMode_"
+                  type="button"
                   class="btn btn-light"
                   tabindex="-1"
                   :title="$t('Paste extras')"
                   :disabled="treeView"
-                  @click="showPasteDialog"
-                  v-if="editingMode_">
+                  @click="showPasteDialog">
             <i class="fa-solid fa-paste"></i>
           </button>
-          <button type="button"
+          <button v-if="editingMode_"
+                  type="button"
                   class="btn btn-light"
                   tabindex="-1"
                   :title="$t('Reset editor')"
                   :disabled="treeView"
-                  @click="resetEditor"
-                  v-if="editingMode_">
+                  @click="resetEditor">
             <i class="fa-solid fa-rotate"></i>
           </button>
           <button type="button"
@@ -79,15 +79,15 @@
       </div>
     </div>
     <div :id="id" class="mt-2">
-      <div class="pt-1" v-show="!treeView">
-        <extras-editor-items :extras="extras"
+      <div v-show="!treeView" class="pt-1">
+        <extras-editor-items ref="extras"
+                             :extras="extras"
                              :template-endpoint="templateEndpoint"
                              :enable-term-search="Boolean(termsEndpoint)"
                              :editing-mode="editingMode_"
                              @show-term-search="showTermSearch($event)"
-                             @save-checkpoint="saveCheckpoint"
-                             ref="extras">
-          <div class="form-row align-items-center mt-2" v-if="templateEndpoint">
+                             @save-checkpoint="saveCheckpoint">
+          <div v-if="templateEndpoint" class="form-row align-items-center mt-2">
             <div class="offset-md-5 col-md-7 offset-xl-7 col-xl-5">
               <dynamic-selection container-classes="select2-single-sm"
                                  :placeholder="$t('Select a template')"
@@ -99,7 +99,7 @@
           </div>
         </extras-editor-items>
       </div>
-      <div class="pt-1" v-show="treeView">
+      <div v-show="treeView" class="pt-1">
         <div class="card text-break overflow-auto">
           <div class="card-body py-1">
             <extras-editor-tree-view :extras="extras" @focus-extra="focusExtra"></extras-editor-tree-view>
@@ -108,9 +108,9 @@
       </div>
     </div>
     <input type="hidden" :name="name" :value="serializedExtras">
-    <term-search :endpoint="termsEndpoint" @select-term="selectTerm" ref="termSearch" v-if="termsEndpoint">
+    <term-search v-if="termsEndpoint" ref="termSearch" :endpoint="termsEndpoint" @select-term="selectTerm">
     </term-search>
-    <div class="modal" tabindex="-1" ref="pasteDialog" @change.stop>
+    <div ref="pasteDialog" class="modal" tabindex="-1" @change.stop>
       <div class="modal-dialog modal-dialog-centered modal-xl">
         <div class="modal-content">
           <div class="modal-header">
@@ -120,18 +120,18 @@
             </button>
           </div>
           <div class="modal-body">
-            <textarea class="form-control form-control-sm paste-area-body"
+            <textarea v-model.trim="pastedExtras"
+                      class="form-control form-control-sm paste-area-body"
                       spellcheck="false"
                       rows="20"
-                      :class="{'has-error': pastedExtrasError}"
-                      v-model.trim="pastedExtras">
+                      :class="{'has-error': pastedExtrasError}">
             </textarea>
             <div class="card bg-light paste-area-footer">
               <small class="text-muted">
                 {{ $t('Note that only the metadata format used by Kadi4Mat is currently supported.') }}
               </small>
             </div>
-            <div class="invalid-feedback" v-if="pastedExtrasError">{{ pastedExtrasError }}</div>
+            <div v-if="pastedExtrasError" class="invalid-feedback">{{ pastedExtrasError }}</div>
             <div class="row mt-2">
               <div class="col-6">
                 <button type="button" class="btn btn-sm btn-primary" :disabled="!pastedExtras" @click="pasteExtras">
@@ -175,17 +175,6 @@ import undoRedoMixin from 'scripts/components/mixins/undo-redo-mixin';
 
 export default {
   mixins: [undoRedoMixin],
-  data() {
-    return {
-      extras: [],
-      numInitialFields: 3,
-      currentExtra: null,
-      pastedExtras: '',
-      pastedExtrasError: '',
-      treeView: false,
-      editingMode_: this.editingMode,
-    };
-  },
   props: {
     id: {
       type: String,
@@ -220,10 +209,71 @@ export default {
       default: true,
     },
   },
+  data() {
+    return {
+      extras: [],
+      numInitialFields: 3,
+      currentExtra: null,
+      pastedExtras: '',
+      pastedExtrasError: '',
+      treeView: false,
+      editingMode_: this.editingMode,
+    };
+  },
   computed: {
     serializedExtras() {
       return JSON.stringify(this.serializeExtras(this.extras));
     },
+  },
+  mounted() {
+    if (this.initialValues.length > 0) {
+      this.$refs.extras.addExtras(this.initialValues, false);
+    } else {
+      this.initializeFields();
+    }
+
+    this.saveCheckpoint(false);
+
+    if (this.editExtraKeys.length > 0) {
+      let extra = null;
+      let previousType = null;
+      let currentExtras = this.extras;
+
+      for (const key of this.editExtraKeys) {
+        // Try to use the key as an index instead for list values.
+        if (previousType === 'list') {
+          const index = Number.parseInt(key, 10);
+          if (window.isNaN(index) || index < 0 || index >= currentExtras.length) {
+            break;
+          }
+          extra = currentExtras[index];
+        } else {
+          const result = currentExtras.find((extra) => extra.key.value === key);
+          if (!result) {
+            break;
+          }
+          extra = result;
+        }
+
+        previousType = extra.type.value;
+        currentExtras = extra.value.value;
+
+        // In case we can't continue with any nested values, just break out of the loop, even if not all keys were
+        // processed yet.
+        if (!kadi.utils.isArray(currentExtras)) {
+          break;
+        }
+      }
+
+      if (extra) {
+        this.focusExtra(extra);
+      }
+    }
+
+    this.$el.addEventListener('keydown', this.keydownHandler);
+  },
+  beforeDestroy() {
+    $(this.$refs.pasteDialog).modal('dispose');
   },
   methods: {
     serializeExtras(extras, nestedType = null) {
@@ -411,56 +461,6 @@ export default {
       this.$refs.extras.removeExtras(false);
       this.$refs.extras.addExtras(data, false);
     },
-  },
-  mounted() {
-    if (this.initialValues.length > 0) {
-      this.$refs.extras.addExtras(this.initialValues, false);
-    } else {
-      this.initializeFields();
-    }
-
-    this.saveCheckpoint(false);
-
-    if (this.editExtraKeys.length > 0) {
-      let extra = null;
-      let previousType = null;
-      let currentExtras = this.extras;
-
-      for (const key of this.editExtraKeys) {
-        // Try to use the key as an index instead for list values.
-        if (previousType === 'list') {
-          const index = Number.parseInt(key, 10);
-          if (window.isNaN(index) || index < 0 || index >= currentExtras.length) {
-            break;
-          }
-          extra = currentExtras[index];
-        } else {
-          const result = currentExtras.find((extra) => extra.key.value === key);
-          if (!result) {
-            break;
-          }
-          extra = result;
-        }
-
-        previousType = extra.type.value;
-        currentExtras = extra.value.value;
-
-        // In case we can't continue with any nested values, just break out of the loop, even if not all keys were
-        // processed yet.
-        if (!kadi.utils.isArray(currentExtras)) {
-          break;
-        }
-      }
-
-      if (extra) {
-        this.focusExtra(extra);
-      }
-    }
-
-    this.$el.addEventListener('keydown', this.keydownHandler);
-  },
-  beforeDestroy() {
-    $(this.$refs.pasteDialog).modal('dispose');
   },
 };
 </script>

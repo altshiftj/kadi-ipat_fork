@@ -25,9 +25,9 @@
       <i class="fa-solid fa-copy"></i> {% trans %}Copy record{% endtrans %}
     </a>
     <div class="btn-group my-1">
-      <button type="button"
+      <button data-toggle="dropdown"
+              type="button"
               class="btn btn-sm btn-primary dropdown-toggle"
-              data-toggle="dropdown"
               {% if not can_create_templates %}disabled{% endif %}>
         {% trans %}As template{% endtrans %}
       </button>
@@ -43,7 +43,7 @@
   </div>
   <div class="d-lg-inline d-flex flex-column">
     <div class="btn-group my-1">
-      <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
+      <button data-toggle="dropdown" type="button" class="btn btn-sm btn-light dropdown-toggle">
         {% trans %}Export as{% endtrans %}
       </button>
       <div class="dropdown-menu dropdown-menu-right">
@@ -68,7 +68,7 @@
 
     {% if publication_providers %}
       <div class="btn-group my-1">
-        <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown">
+        <button data-toggle="dropdown" type="button" class="btn btn-sm btn-light dropdown-toggle">
           {% trans %}Publish via{% endtrans %}
         </button>
         <div class="dropdown-menu dropdown-menu-right">

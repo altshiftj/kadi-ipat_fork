@@ -26,9 +26,9 @@
       <i class="fa-solid fa-copy"></i> {% trans %}Copy collection{% endtrans %}
     </a>
     <div class="btn-group my-1">
-      <button type="button"
+      <button data-toggle="dropdown"
+              type="button"
               class="btn btn-sm btn-primary dropdown-toggle"
-              data-toggle="dropdown"
               {% if not can_link_collection %}disabled{% endif %}>
         {% trans %}Link record{% endtrans %}
       </button>
@@ -64,7 +64,7 @@
   </div>
   <div class="d-lg-inline d-flex flex-column">
     <div class="btn-group">
-      <button type="button" class="btn btn-sm btn-light dropdown-toggle my-1" data-toggle="dropdown">
+      <button data-toggle="dropdown" type="button" class="btn btn-sm btn-light dropdown-toggle my-1">
         {% trans %}Export as{% endtrans %}
       </button>
       <div class="dropdown-menu dropdown-menu-right">
@@ -79,7 +79,7 @@
 
     {% if publication_providers %}
       <div class="btn-group">
-        <button type="button" class="btn btn-sm btn-light dropdown-toggle my-1" data-toggle="dropdown">
+        <button data-toggle="dropdown" type="button" class="btn btn-sm btn-light dropdown-toggle my-1">
           {% trans %}Publish via{% endtrans %}
         </button>
         <div class="dropdown-menu dropdown-menu-right">

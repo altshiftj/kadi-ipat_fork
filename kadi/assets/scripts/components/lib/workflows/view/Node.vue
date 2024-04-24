@@ -13,9 +13,9 @@
    - limitations under the License. -->
 
 <template>
-  <div class="node" :class="[selected(), node.type]" :title="node.name" ref="node">
+  <div ref="node" class="node" :class="[selected(), node.type]" :title="node.name">
     <!-- Title and execution profiles -->
-    <div class="mx-3 mb-3 text-center" v-if="node.type !== 'source'">
+    <div v-if="node.type !== 'source'" class="mx-3 mb-3 text-center">
       <div class="d-flex justify-content-between align-items-center">
         <strong>{{ node.name }}</strong>
         <div class="dropdown ml-4" @pointerdown.stop>
@@ -29,12 +29,12 @@
           <div class="dropdown-menu m-0 p-0">
             <div class="dropdown-header text-default px-2 py-1">Execution profile</div>
             <div class="dropdown-divider my-0"></div>
-            <button type="button"
+            <button v-for="profile in executionProfiles"
+                    :key="profile"
+                    type="button"
                     class="dropdown-item px-2"
                     :class="{'active': profile === executionProfile}"
-                    @click="updateExecutionProfile(profile)"
-                    v-for="profile in executionProfiles"
-                    :key="profile">
+                    @click="updateExecutionProfile(profile)">
               <small>
                 <i :class="getExecutionProfileIcon(profile)"></i> {{ profile }}
               </small>
@@ -45,8 +45,8 @@
     </div>
     <div class="content">
       <!-- Inputs-->
-      <div class="column" v-if="node.inputs.size > 0">
-        <div class="input" v-for="input in inputs()" :key="input.key">
+      <div v-if="node.inputs.size > 0" class="column">
+        <div v-for="input in inputs()" :key="input.key" class="input">
           <socket v-socket:input="input"
                   type="input"
                   :title="input.name"
@@ -61,20 +61,20 @@
         </div>
       </div>
       <!-- Controls-->
-      <div class="column" v-if="node.controls.size > 0">
-        <div class="control" v-for="control in controls()" :key="control.key">
-          <div class="form-row align-items-center" v-if="control.title">
+      <div v-if="node.controls.size > 0" class="column">
+        <div v-for="control in controls()" :key="control.key" class="control">
+          <div v-if="control.title" class="form-row align-items-center">
             <div class="col-auto title" :title="control.title">
               <span class="ws-normal">{{ control.title }}</span>
             </div>
-            <div class="col-auto" v-control="control"></div>
+            <div v-control="control" class="col-auto"></div>
           </div>
-          <div v-control="control" v-else></div>
+          <div v-else v-control="control"></div>
         </div>
       </div>
       <!-- Outputs-->
-      <div class="column" v-if="node.outputs.size > 0">
-        <div class="output" v-for="output in outputs()" :key="output.key">
+      <div v-if="node.outputs.size > 0" class="column">
+        <div v-for="output in outputs()" :key="output.key" class="output">
           <span :title="output.name">{{ output.name }}</span>
           <socket v-socket:output="output"
                   type="output"
@@ -86,7 +86,7 @@
         </div>
       </div>
     </div>
-    <div class="validation" :class="validationClass" :style="{width: `${nodeWidth}px`}" v-if="validationClass">
+    <div v-if="validationClass" class="validation" :class="validationClass" :style="{width: `${nodeWidth}px`}">
       {{ validationMessage }}
     </div>
   </div>
@@ -203,9 +203,20 @@ import Socket from 'Socket.vue';
 import VueRenderPlugin from 'rete-vue-render-plugin';
 
 export default {
-  mixins: [VueRenderPlugin.mixin],
   components: {
     Socket,
+  },
+  mixins: [VueRenderPlugin.mixin],
+  props: {
+    executionProfiles: Array,
+    validationState: {
+      type: String,
+      default: null,
+    },
+    validationMessage: {
+      type: String,
+      default: null,
+    },
   },
   data() {
     return {
@@ -224,17 +235,6 @@ export default {
       },
     };
   },
-  props: {
-    executionProfiles: Array,
-    validationState: {
-      type: String,
-      default: null,
-    },
-    validationMessage: {
-      type: String,
-      default: null,
-    },
-  },
   computed: {
     validationClass() {
       if (this.validationState in this.validationStateClasses) {
@@ -242,17 +242,6 @@ export default {
       }
 
       return '';
-    },
-  },
-  methods: {
-    getExecutionProfileIcon(profile) {
-      return this.executionProfileIcons[profile] || 'fa-solid fa-question';
-    },
-    updateExecutionProfile(profile) {
-      if (this.executionProfile !== profile) {
-        this.executionProfile = this.node.executionProfile = profile;
-        this.editor.trigger('unsavedchanges');
-      }
     },
   },
   async mounted() {
@@ -268,6 +257,17 @@ export default {
     // Wait until the node has been rendered.
     await this.$nextTick();
     this.nodeWidth = this.$refs.node.getBoundingClientRect().width;
+  },
+  methods: {
+    getExecutionProfileIcon(profile) {
+      return this.executionProfileIcons[profile] || 'fa-solid fa-question';
+    },
+    updateExecutionProfile(profile) {
+      if (this.executionProfile !== profile) {
+        this.executionProfile = this.node.executionProfile = profile;
+        this.editor.trigger('unsavedchanges');
+      }
+    },
   },
 };
 </script>

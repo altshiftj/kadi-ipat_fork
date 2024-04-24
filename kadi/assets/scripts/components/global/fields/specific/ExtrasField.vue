@@ -28,11 +28,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      editingMode_: false,
-    };
-  },
   props: {
     field: Object,
     editExtraKeys: {
@@ -56,6 +51,28 @@ export default {
       default: false,
     },
   },
+  data() {
+    return {
+      editingMode_: false,
+    };
+  },
+  created() {
+    if (this.editingMode !== null) {
+      this.editingMode_ = this.editingMode;
+    } else {
+      if (this.isTemplate) {
+        // Always enable editing mode within templates.
+        this.editingMode_ = true;
+      } else {
+        // Otherwise, we decide based on the content of the formdata.
+        if (this.field.errors.length === 0) {
+          this.editingMode_ = this.field.data.length === 0;
+        } else {
+          this.editingMode_ = this.enableEditingMode(this.field.data);
+        }
+      }
+    }
+  },
   methods: {
     enableEditingMode(extras) {
       for (const extra of extras) {
@@ -75,23 +92,6 @@ export default {
 
       return false;
     },
-  },
-  created() {
-    if (this.editingMode !== null) {
-      this.editingMode_ = this.editingMode;
-    } else {
-      if (this.isTemplate) {
-        // Always enable editing mode within templates.
-        this.editingMode_ = true;
-      } else {
-        // Otherwise, we decide based on the content of the formdata.
-        if (this.field.errors.length === 0) {
-          this.editingMode_ = this.field.data.length === 0;
-        } else {
-          this.editingMode_ = this.enableEditingMode(this.field.data);
-        }
-      }
-    }
   },
 };
 </script>

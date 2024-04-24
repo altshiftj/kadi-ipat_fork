@@ -12,16 +12,16 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<dynamic-pagination endpoint="{{ url_for('api.get_personal_tokens') }}"
+<dynamic-pagination ref="pagination"
+                    endpoint="{{ url_for('api.get_personal_tokens') }}"
                     placeholder="{% trans %}No personal access tokens.{% endtrans %}"
-                    :per-page="5"
-                    ref="pagination">
+                    :per-page="5">
   <template #default="props">
     <p>
       <strong>{% trans %}Personal access tokens{% endtrans %}</strong>
       <span class="badge-total">{$ props.total $}</span>
     </p>
-    <ul class="list-group" v-if="props.total > 0">
+    <ul v-if="props.total > 0" class="list-group">
       <li class="list-group-item py-2 bg-light">
         <div class="row">
           <div class="col-md-2">{% trans %}Name{% endtrans %}</div>
@@ -30,12 +30,12 @@
           <div class="col-md-3">{% trans %}Scopes{% endtrans %}</div>
         </div>
       </li>
-      <li class="list-group-item" v-for="token in props.items" :key="token.id">
+      <li v-for="token in props.items" :key="token.id" class="list-group-item">
         <div class="row align-items-center mb-2">
           <div class="col-md-2 mb-2 mb-md-0">
             <strong :class="{'crossed': token.is_expired}">{$ token.name $}</strong>
             <br>
-            <span class="text-danger" v-if="token.is_expired">{% trans %}Expired{% endtrans %}</span>
+            <span v-if="token.is_expired" class="text-danger">{% trans %}Expired{% endtrans %}</span>
           </div>
           <div class="col-md-3 mb-2 mb-md-0">
             <local-timestamp :timestamp="token.created_at"></local-timestamp>
@@ -52,9 +52,7 @@
                 (<from-now :timestamp="token.expires_at"></from-now>)
               </small>
             </div>
-            <span v-if="!token.expires_at">
-              <em>{% trans %}Never{% endtrans %}</em>
-            </span>
+            <em v-else>{% trans %}Never{% endtrans %}</em>
           </div>
           <div class="col-md-3 mb-2 mb-md-0">
             <scopes-viewer :scope="token.scope"></scopes-viewer>
@@ -72,9 +70,7 @@
         <small class="text-muted">
           <i class="fa-solid fa-circle-info"></i>
           <strong>{% trans %}Last used{% endtrans %}:</strong>
-          <span v-if="token.last_used === null">
-            <em>{% trans %}Never{% endtrans %}</em>
-          </span>
+          <em v-if="token.last_used === null">{% trans %}Never{% endtrans %}</em>
           <span v-else>
             <local-timestamp :timestamp="token.last_used"></local-timestamp>
             (<from-now :timestamp="token.last_used"></from-now>)

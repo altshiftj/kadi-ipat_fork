@@ -53,7 +53,7 @@
         {% endif %}
         <div class="d-flex justify-content-between mt-3">
           {% if provider.website %}
-            <a class="btn btn-sm btn-light" href="{{ provider.website }}" target="_blank" rel="noopener noreferrer">
+            <a href="{{ provider.website }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-light">
               <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> {% trans %}Visit website{% endtrans %}
             </a>
           {% endif %}

@@ -23,7 +23,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">{{ $t('Title') }}</span>
               </div>
-              <input class="form-control" v-model.trim="item[0]">
+              <input v-model.trim="item[0]" class="form-control">
             </div>
           </div>
           <div class="col-md-5 mb-1 mb-md-0">
@@ -31,7 +31,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">URL</span>
               </div>
-              <input class="form-control" v-model.trim="item[1]">
+              <input v-model.trim="item[1]" class="form-control">
             </div>
           </div>
           <div class="col-md-2 mb-1 mb-md-0">
@@ -42,11 +42,11 @@
                       @click="addItem(index)">
                 <i class="fa-solid fa-plus"></i>
               </button>
-              <button type="button"
+              <button v-if="items.length > 1"
+                      type="button"
                       class="btn btn-light"
                       :title="$t('Remove item')"
-                      @click="removeItem(index)"
-                      v-if="items.length > 1">
+                      @click="removeItem(index)">
                 <i class="fa-solid fa-xmark"></i>
               </button>
               <span class="btn btn-light disabled sort-handle" tabindex="-1">
@@ -69,13 +69,13 @@ export default {
   components: {
     VueDraggable,
   },
+  props: {
+    field: Object,
+  },
   data() {
     return {
       items: [],
     };
-  },
-  props: {
-    field: Object,
   },
   computed: {
     serializedItems() {
@@ -90,15 +90,6 @@ export default {
       return JSON.stringify(serializedItems);
     },
   },
-  methods: {
-    addItem(index = null, item = null) {
-      const newItem = item !== null ? item : ['', ''];
-      kadi.utils.addToArray(this.items, newItem, index);
-    },
-    removeItem(index) {
-      this.items.splice(index, 1);
-    },
-  },
   mounted() {
     if (this.field.data.length > 0) {
       for (const item of this.field.data) {
@@ -107,6 +98,15 @@ export default {
     } else {
       this.addItem();
     }
+  },
+  methods: {
+    addItem(index = null, item = null) {
+      const newItem = item !== null ? item : ['', ''];
+      kadi.utils.addToArray(this.items, newItem, index);
+    },
+    removeItem(index) {
+      this.items.splice(index, 1);
+    },
   },
 };
 </script>

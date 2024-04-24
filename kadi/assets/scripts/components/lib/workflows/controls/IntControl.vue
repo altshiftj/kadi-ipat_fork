@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <input class="form-control d-inline" :title="value" v-model.number="value" @pointerdown.stop>
+  <input v-model.number="value" class="form-control d-inline" :title="value" @pointerdown.stop>
 </template>
 
 <script>

@@ -21,12 +21,12 @@
           {{ $t('Download') }}
         </a>
       </div>
-      <div class="col-sm-8 d-sm-flex justify-content-end" v-if="isCustomizable">
-        <button type="button"
+      <div v-if="isCustomizable" class="col-sm-8 d-sm-flex justify-content-end">
+        <button v-if="showUpdateButton"
+                type="button"
                 class="btn btn-sm btn-light mr-2"
                 :disabled="loading"
-                @click="updatePreview"
-                v-if="showUpdateButton">
+                @click="updatePreview">
           <i class="fa-solid fa-eye"></i>
           {{ $t('Update preview') }}
         </button>
@@ -38,7 +38,7 @@
         </collapse-item>
       </div>
     </div>
-    <div class="mb-4" :id="`collapse-${suffix}`" v-if="isCustomizable">
+    <div v-if="isCustomizable" :id="`collapse-${suffix}`" class="mb-4">
       <resource-export-filter :resource-type="resourceType"
                               :export-type="exportType"
                               :extras="extras"
@@ -64,21 +64,12 @@
         </div>
       </div>
     </div>
-    <i class="fa-solid fa-circle-notch fa-spin" v-else></i>
+    <i v-else class="fa-solid fa-circle-notch fa-spin"></i>
   </div>
 </template>
 
 <script>
 export default {
-  data() {
-    return {
-      suffix: kadi.utils.randomAlnum(),
-      exportData: null,
-      loading: true,
-      showUpdateButton: false,
-      filter: {},
-    };
-  },
   props: {
     resourceType: String,
     exportType: String,
@@ -87,6 +78,15 @@ export default {
       type: Array,
       default: () => [],
     },
+  },
+  data() {
+    return {
+      suffix: kadi.utils.randomAlnum(),
+      exportData: null,
+      loading: true,
+      showUpdateButton: false,
+      filter: {},
+    };
   },
   computed: {
     downloadEndpoint() {
@@ -101,6 +101,9 @@ export default {
     hasTextPreview() {
       return ['json', 'json-schema', 'rdf', 'ro-crate', 'shacl'].includes(this.exportType);
     },
+  },
+  mounted() {
+    this.updateExportData();
   },
   methods: {
     async updateExportData(scrollIntoView = false) {
@@ -124,9 +127,6 @@ export default {
     updatePreview() {
       this.updateExportData(true);
     },
-  },
-  mounted() {
-    this.updateExportData();
   },
 };
 </script>

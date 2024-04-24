@@ -14,7 +14,7 @@
 
 <template>
   <div class="search">
-    <input class="form-control form-control-sm" placeholder="Filter" v-model="value_" ref="input" @pointerdown.stop>
+    <input ref="input" v-model="value_" class="form-control form-control-sm" placeholder="Filter" @pointerdown.stop>
   </div>
 </template>
 

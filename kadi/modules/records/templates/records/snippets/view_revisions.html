@@ -14,14 +14,14 @@
 
 <div class="row">
   <div class="col-lg-6">
-    <revision-items title="{% trans %}Record revisions{% endtrans %}"
-                    endpoint="{{ url_for('api.get_record_revisions', id=record.id) }}">
+    <revision-items endpoint="{{ url_for('api.get_record_revisions', id=record.id) }}"
+                    title="{% trans %}Record revisions{% endtrans %}">
     </revision-items>
   </div>
   <div class="col-lg-6 mt-4 mt-lg-0">
-    <revision-items title="{% trans %}File revisions{% endtrans %}"
+    <revision-items ref="fileRevisionsPagination"
                     endpoint="{{ url_for('api.get_file_revisions', id=record.id) }}"
-                    ref="fileRevisionsPagination">
+                    title="{% trans %}File revisions{% endtrans %}">
       <template #default="props">
         <strong>{$ props.revision.data.name $}</strong>
       </template>

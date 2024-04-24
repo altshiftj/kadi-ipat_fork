@@ -49,7 +49,7 @@
             </div>
           </template>
         </dynamic-select-field>
-        <text-field :field="termField" :input="term" v-show="showTerm">
+        <text-field v-show="showTerm" :field="termField" :input="term">
           <template #append>
             <div class="input-group-append">
               <button type="button" class="btn btn-light" @click="showTermSearch">
@@ -70,12 +70,12 @@
           </button>
         </div>
       </submission-form>
-      <form action="{{ url_for('records.remove_record_link', record_id=record.id, link_id=record_link.id) }}"
-            method="post"
-            ref="delete">
+      <form ref="delete"
+            action="{{ url_for('records.remove_record_link', record_id=record.id, link_id=record_link.id) }}"
+            method="post">
         {{ render_csrf() }}
       </form>
-      <term-search endpoint="{{ url_for('api.get_terms') }}" @select-term="selectTerm" ref="termSearch"></term-search>
+      <term-search ref="termSearch" endpoint="{{ url_for('api.get_terms') }}" @select-term="selectTerm"></term-search>
     </div>
   </div>
 {% endblock %}
@@ -91,6 +91,13 @@
           name: '',
           term: '',
         };
+      },
+      mounted() {
+        this.name = this.nameField.data[0];
+
+        if (this.termField.data) {
+          this.showTerm = true;
+        }
       },
       methods: {
         showTermSearch() {
@@ -109,13 +116,6 @@
             this.$refs.delete.submit();
           }
         },
-      },
-      mounted() {
-        this.name = this.nameField.data[0];
-
-        if (this.termField.data) {
-          this.showTerm = true;
-        }
       },
     });
   </script>

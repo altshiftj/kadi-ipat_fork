@@ -16,12 +16,12 @@
   <div class="row">
     <div class="col-2 ws-nowrap">{{ min }}</div>
     <div class="col-8">
-      <input type="range"
+      <input v-model.number="value"
+             type="range"
              class="w-100"
              :min="min"
              :max="max"
              :step="step"
-             v-model.number="value"
              @change="$emit('change', value)">
     </div>
     <div class="col-2 ws-nowrap d-flex justify-content-end">{{ max }}</div>
@@ -30,11 +30,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      value: this.initialValue,
-    };
-  },
   props: {
     initialValue: {
       type: Number,
@@ -52,6 +47,11 @@ export default {
       type: Number,
       default: 10,
     },
+  },
+  data() {
+    return {
+      value: this.initialValue,
+    };
   },
   watch: {
     value() {

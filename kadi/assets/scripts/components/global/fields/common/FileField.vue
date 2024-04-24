@@ -16,21 +16,21 @@
   <div class="form-group" :class="{'required': field.validation.required}">
     <label class="form-control-label" :for="field.id">{{ field.label }}</label>
     <div class="input-group">
-      <div class="input-group-prepend" v-if="fileSelected">
+      <div v-if="fileSelected" class="input-group-prepend">
         <button type="button" class="btn clear-btn" @click="clearFiles">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <div class="custom-file">
-        <input type="file"
+        <input :id="field.id"
+               ref="input"
+               type="file"
                class="custom-file-input"
-               :id="field.id"
                :name="field.name"
                :required="field.validation.required"
                :accept="mimetypes.join(',')"
                :disabled="disabled"
-               @change="changeFile"
-               ref="input">
+               @change="changeFile">
         <label class="custom-file-label"
                :class="{'has-error': field.errors.length > 0 || errorMessage}"
                :data-i18n="$t('Choose file')">
@@ -40,7 +40,7 @@
     </div>
     <div v-for="error in field.errors" :key="error" class="invalid-feedback">{{ error }}</div>
     <div class="invalid-feedback">{{ errorMessage }}</div>
-    <small class="form-text text-muted" v-if="field.errors.length === 0 && !errorMessage">{{ description }}</small>
+    <small v-if="field.errors.length === 0 && !errorMessage" class="form-text text-muted">{{ description }}</small>
   </div>
 </template>
 
@@ -60,14 +60,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      message: '',
-      defaultMessage: $t('No file selected'),
-      errorMessage: null,
-      fileSelected: false,
-    };
-  },
   props: {
     field: Object,
     mimetypes: Array,
@@ -76,6 +68,14 @@ export default {
       type: Boolean,
       default: false,
     },
+  },
+  data() {
+    return {
+      message: '',
+      defaultMessage: $t('No file selected'),
+      errorMessage: null,
+      fileSelected: false,
+    };
   },
   computed: {
     description() {
@@ -96,6 +96,9 @@ export default {
       }
     },
   },
+  mounted() {
+    this.message = this.defaultMessage;
+  },
   methods: {
     clearFiles() {
       this.message = this.defaultMessage;
@@ -114,9 +117,6 @@ export default {
         this.errorMessage = null;
       }
     },
-  },
-  mounted() {
-    this.message = this.defaultMessage;
   },
 };
 </script>

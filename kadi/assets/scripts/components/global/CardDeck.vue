@@ -14,15 +14,15 @@
 
 <template>
   <div>
-    <div class="card-deck"
-         :class="{'mb-4': groupIndex < groupedItems.length - 1}"
-         v-for="(itemGroup, groupIndex) in groupedItems"
-         :key="itemGroup.id">
-      <div class="card card-action"
-           :class="index - 1 < itemGroup.items.length ? classes : 'border-0'"
-           v-for="index in numCards"
-           :key="index">
-        <slot :item="itemGroup.items[index - 1]" v-if="index - 1 < itemGroup.items.length"></slot>
+    <div v-for="(itemGroup, groupIndex) in groupedItems"
+         :key="itemGroup.id"
+         class="card-deck"
+         :class="{'mb-4': groupIndex < groupedItems.length - 1}">
+      <div v-for="index in numCards"
+           :key="index"
+           class="card card-action"
+           :class="index - 1 < itemGroup.items.length ? classes : 'border-0'">
+        <slot v-if="index - 1 < itemGroup.items.length" :item="itemGroup.items[index - 1]"></slot>
       </div>
     </div>
   </div>
@@ -30,11 +30,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      numCards: this.maxCards,
-    };
-  },
   props: {
     items: Array,
     maxCards: {
@@ -49,6 +44,11 @@ export default {
       type: Boolean,
       default: true,
     },
+  },
+  data() {
+    return {
+      numCards: this.maxCards,
+    };
   },
   computed: {
     groupedItems() {
@@ -65,6 +65,15 @@ export default {
       return items;
     },
   },
+  mounted() {
+    if (this.isResponsive) {
+      this.adjustNumCards();
+      window.addEventListener('resize', this.adjustNumCards);
+    }
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.adjustNumCards);
+  },
   methods: {
     adjustNumCards() {
       // Corresponds to the MD Bootstrap breakpoint.
@@ -77,15 +86,6 @@ export default {
         this.numCards = this.maxCards;
       }
     },
-  },
-  mounted() {
-    if (this.isResponsive) {
-      this.adjustNumCards();
-      window.addEventListener('resize', this.adjustNumCards);
-    }
-  },
-  beforeDestroy() {
-    window.removeEventListener('resize', this.adjustNumCards);
   },
 };
 </script>

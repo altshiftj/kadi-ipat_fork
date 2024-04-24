@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <select class="custom-select" :disabled="choices.length === 0" v-model="value" @pointerdown.stop>
+  <select v-model="value" class="custom-select" :disabled="choices.length === 0" @pointerdown.stop>
     <option v-for="choice in choices" :key="choice">{{ choice }}</option>
   </select>
 </template>
@@ -22,14 +22,14 @@
 import workflowControlMixn from 'scripts/components/mixins/workflow-control-mixin';
 
 export default {
+  mixins: [workflowControlMixn],
+  props: {
+    defaultValue: String,
+  },
   data() {
     return {
       choices: () => [],
     };
-  },
-  mixins: [workflowControlMixn],
-  props: {
-    defaultValue: String,
   },
   methods: {
     resetChoices() {

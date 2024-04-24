@@ -18,11 +18,11 @@
       <div class="row my-1 my-md-0 align-items-center cursor-pointer extra" @click="focusExtra(extra, $event)">
         <div class="col-md-9">
           <div class="d-flex align-items-center">
-            <collapse-item class="mr-2"
-                           show-icon-class="fa-regular fa-square-plus collapse-toggle"
-                           hide-icon-class="fa-regular fa-square-minus collapse-toggle"
+            <collapse-item v-if="kadi.utils.isNestedType(extra.type.value)"
                            :id="extra.id"
-                           v-if="kadi.utils.isNestedType(extra.type.value)">
+                           class="mr-2"
+                           show-icon-class="fa-regular fa-square-plus collapse-toggle"
+                           hide-icon-class="fa-regular fa-square-minus collapse-toggle">
               <span></span>
             </collapse-item>
             <span class="py-1" :class="{'font-weight-bold': kadi.utils.isNestedType(extra.type.value)}">
@@ -34,7 +34,7 @@
           <small class="text-muted">{{ kadi.utils.capitalize(kadi.utils.prettyTypeName(extra.type.value)) }}</small>
         </div>
       </div>
-      <div class="border-dotted pl-4 ml-1" :id="extra.id" v-if="kadi.utils.isNestedType(extra.type.value)">
+      <div v-if="kadi.utils.isNestedType(extra.type.value)" :id="extra.id" class="border-dotted pl-4 ml-1">
         <extras-editor-tree-view :extras="extra.value.value" @focus-extra="focusExtra"></extras-editor-tree-view>
       </div>
     </div>

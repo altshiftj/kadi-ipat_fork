@@ -13,24 +13,24 @@
    - limitations under the License. -->
 
 <template>
-  <div class="modal" tabindex="-1" @keydown.enter="handleEnter" ref="dialog">
+  <div ref="dialog" class="modal" tabindex="-1" @keydown.enter="handleEnter">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-body">
           {{ message }}
-          <input class="form-control form-control-sm mt-2" v-model="promptValue" v-if="showPrompt" ref="prompt">
+          <input v-if="showPrompt" ref="prompt" v-model="promptValue" class="form-control form-control-sm mt-2">
         </div>
         <div class="modal-footer justify-content-between">
           <div>
-            <button type="button" class="btn btn-sm btn-primary btn-modal" data-dismiss="modal" ref="btnAccept">
+            <button ref="btnAccept" type="button" class="btn btn-sm btn-primary btn-modal" data-dismiss="modal">
               {{ acceptText }}
             </button>
-            <button type="button" class="btn btn-sm btn-light btn-modal" data-dismiss="modal" ref="btnCancel">
+            <button ref="btnCancel" type="button" class="btn btn-sm btn-light btn-modal" data-dismiss="modal">
               {{ cancelText }}
             </button>
           </div>
-          <div class="form-check" v-if="showCheckbox">
-            <input type="checkbox" class="form-check-input" :id="`apply-all-${suffix}`" v-model="checkboxValue">
+          <div v-if="showCheckbox" class="form-check">
+            <input :id="`apply-all-${suffix}`" v-model="checkboxValue" type="checkbox" class="form-check-input">
             <label class="form-check-label" :for="`apply-all-${suffix}`">{{ checkboxText }}</label>
           </div>
         </div>
@@ -47,16 +47,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      suffix: kadi.utils.randomAlnum(),
-      message: '',
-      showPrompt: false,
-      promptValue: '',
-      showCheckbox: false,
-      checkboxValue: false,
-    };
-  },
   props: {
     acceptText: {
       type: String,
@@ -70,6 +60,19 @@ export default {
       type: String,
       default: $t('Apply to all'),
     },
+  },
+  data() {
+    return {
+      suffix: kadi.utils.randomAlnum(),
+      message: '',
+      showPrompt: false,
+      promptValue: '',
+      showCheckbox: false,
+      checkboxValue: false,
+    };
+  },
+  beforeDestroy() {
+    $(this.$refs.dialog).modal('dispose');
   },
   methods: {
     handleEnter() {
@@ -120,9 +123,6 @@ export default {
         $(this.$refs.dialog).modal({backdrop: 'static', keyboard: false});
       });
     },
-  },
-  beforeDestroy() {
-    $(this.$refs.dialog).modal('dispose');
   },
 };
 </script>

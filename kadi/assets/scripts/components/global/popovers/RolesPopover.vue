@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <popover-toggle :toggle-class="toggleClasses" :title="$t('Roles')" v-if="roles.length > 0">
+  <popover-toggle v-if="roles.length > 0" :toggle-class="toggleClasses" :title="$t('Roles')">
     <template #toggle>
       <i class="fa-solid fa-circle-info"></i> {{ $t('Roles') }}
     </template>
@@ -21,7 +21,7 @@
       <div v-for="(role, index) in roles" :key="role.name">
         <strong>{{ kadi.utils.capitalize(role.name) }}</strong>
         <br>
-        <div class="row" v-for="permission in role.permissions" :key="permission.action">
+        <div v-for="permission in role.permissions" :key="permission.action" class="row">
           <div class="col-3">{{ permission.action }}</div>
           <div class="col-9">
             <small>{{ permission.description }}</small>

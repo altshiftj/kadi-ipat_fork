@@ -41,7 +41,7 @@
 
     {% snippet "snippets/resources/submit_edit.html", resource=record, form=form, delete_text=_("Delete record") %}
   </submission-form>
-  <form action="{{ url_for('records.delete_record', id=record.id) }}" method="post" ref="delete">
+  <form ref="delete" action="{{ url_for('records.delete_record', id=record.id) }}" method="post">
     {{ render_csrf() }}
   </form>
 {% endblock %}
@@ -55,6 +55,9 @@
           titleField: kadi.context.title_field,
         };
       },
+      mounted() {
+        this.title = this.titleField.data;
+      },
       methods: {
         async deleteResource() {
           const msg = $t('Are you sure you want to move this record to the trash?');
@@ -64,9 +67,6 @@
             this.$refs.delete.submit();
           }
         },
-      },
-      mounted() {
-        this.title = this.titleField.data;
       },
     });
   </script>

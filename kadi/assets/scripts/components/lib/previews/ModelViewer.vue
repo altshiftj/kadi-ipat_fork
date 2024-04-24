@@ -19,15 +19,15 @@
         <i class="fa-solid fa-eye"></i> {{ $t('Load preview') }}
       </button>
     </div>
-    <div ref="container" v-else>
-      <div class="card toolbar" ref="toolbar">
+    <div v-else ref="container">
+      <div ref="toolbar" class="card toolbar">
         <div class="card-body px-1 py-0">
-          <button type="button"
+          <button v-if="material !== null"
+                  type="button"
                   :class="toolbarBtnClasses"
                   :disabled="loading"
                   :title="$t('Toggle wireframe')"
-                  @click="toggleWireframe"
-                  v-if="material !== null">
+                  @click="toggleWireframe">
             <i class="fa-solid fa-cube"></i>
           </button>
           <button type="button"
@@ -46,11 +46,11 @@
           </button>
         </div>
       </div>
-      <div class="render-container bg-light" ref="renderContainer">
-        <div class="text-muted ml-3 my-2" v-if="error">
+      <div ref="renderContainer" class="render-container bg-light">
+        <div v-if="error" class="text-muted ml-3 my-2">
           <i class="fa-solid fa-triangle-exclamation mr-1"></i> {{ error }}
         </div>
-        <div class="text-muted ml-3 my-2" v-else-if="loading">
+        <div v-else-if="loading" class="text-muted ml-3 my-2">
           <i class="fa-solid fa-circle-notch fa-spin mr-1"></i> {{ $t('Loading model...') }}
         </div>
       </div>
@@ -81,6 +81,12 @@ import {TrackballControls} from 'three/examples/jsm/controls/TrackballControls.j
 import WebGLUtil from 'three/examples/jsm/capabilities/WebGL.js';
 
 export default {
+  props: {
+    type: String,
+    modelUrl: String,
+    fileSize: Number,
+    maxFileSize: Number,
+  },
   data() {
     return {
       loaders: {
@@ -99,16 +105,28 @@ export default {
       error: '',
     };
   },
-  props: {
-    type: String,
-    modelUrl: String,
-    fileSize: Number,
-    maxFileSize: Number,
-  },
   computed: {
     toolbarBtnClasses() {
       return 'btn btn-link text-primary my-1';
     },
+  },
+  mounted() {
+    if (!(this.type in this.loaders)) {
+      this.error = 'Invalid object type.';
+      return;
+    }
+
+    if (!WebGLUtil.isWebGLAvailable()) {
+      this.error = $t('WebGL not available.');
+      return;
+    }
+
+    if (this.fileSize <= this.maxFileSize) {
+      this.loadFile();
+    }
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.resizeView);
   },
   methods: {
     toggleWireframe() {
@@ -226,24 +244,6 @@ export default {
       const loader = new this.loaders[this.type]();
       loader.load(this.modelUrl, this.onLoad, null, this.onError);
     },
-  },
-  mounted() {
-    if (!(this.type in this.loaders)) {
-      this.error = 'Invalid object type.';
-      return;
-    }
-
-    if (!WebGLUtil.isWebGLAvailable()) {
-      this.error = $t('WebGL not available.');
-      return;
-    }
-
-    if (this.fileSize <= this.maxFileSize) {
-      this.loadFile();
-    }
-  },
-  beforeDestroy() {
-    window.removeEventListener('resize', this.resizeView);
   },
 };
 </script>
