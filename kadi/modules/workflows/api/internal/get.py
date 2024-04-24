@@ -23,8 +23,8 @@ from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.modules.records.files import get_permitted_files
 from kadi.modules.records.models import File
-from kadi.modules.records.schemas import FileSchema
 from kadi.modules.workflows.core import parse_tool_file
+from kadi.modules.workflows.schemas import WorkflowSchema
 
 
 @bp.get("/workflows")
@@ -41,13 +41,8 @@ def get_workflows(page, per_page, qparams):
         .paginate(page=page, per_page=per_page, error_out=False)
     )
 
-    # For convenience, each file additionally contains the identifier of its record.
-    items = [
-        {"record_identifier": file.record.identifier, **FileSchema().dump(file)}
-        for file in paginated_files
-    ]
     data = {
-        "items": items,
+        "items": WorkflowSchema(many=True).dump(paginated_files),
         **create_pagination_data(paginated_files.total, page, per_page),
     }
 

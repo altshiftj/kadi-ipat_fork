@@ -423,9 +423,9 @@ under Windows, while the code itself and all additional tools stay and/or run wi
 WSL.
 
 .. tip::
-    Using other development environments or text editors is possible as well, but will
-    usually require setting up an X server on the Windows side and configuring it to be
-    used by the WSL.
+    Using other development environments or text editors in this way is also possible,
+    but will usually require setting up an X server on the Windows side and configuring
+    it to be used by the WSL.
 
 Common issues
 -------------

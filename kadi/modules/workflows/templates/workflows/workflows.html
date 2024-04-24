@@ -57,7 +57,7 @@
               <span class="h5 font-weight-bold elevated" :title="props.item.name">
                 {$ kadi.utils.truncate(props.item.name, 100) $}
               </span>
-              <p>@{$ props.item.record_identifier $}</p>
+              <p>@{$ props.item.record $}</p>
               <div class="elevated">
                 {% trans %}Created by{% endtrans %} <identity-popover :user="props.item.creator"></identity-popover>
               </div>
