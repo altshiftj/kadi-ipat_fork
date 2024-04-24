@@ -12,22 +12,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+import 'bootstrap';
+import 'select2/dist/js/select2.full.js';
+import Vue from 'vue';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import i18next from 'i18next';
 import jQuery from 'jquery';
-import Vue from 'vue';
-import 'bootstrap';
-import 'select2/dist/js/select2.full.js';
 
 // Additional imports for Day.js
+import 'dayjs/locale/de.js';
 import LocalizedFormat from 'dayjs/plugin/localizedFormat.js';
 import RelativeTime from 'dayjs/plugin/relativeTime.js';
-import 'dayjs/locale/de.js';
 
+import 'styles/main.scss';
 import translations from 'translations/translations.js';
 import utils from 'scripts/lib/utils.js';
-import 'styles/main.scss';
 
 // Namespace for globally accessible objects.
 window.kadi = kadi;

@@ -14,7 +14,7 @@
 
 import Rete from 'rete';
 
-import {sockets, commonInputs, commonOutputs, BuiltinComponent} from 'core.js';
+import {BuiltinComponent, commonInputs, commonOutputs, sockets} from 'core.js';
 import FormatControl from 'scripts/lib/workflows/controls/format-control.js';
 import PortControl from 'scripts/lib/workflows/controls/port-control.js';
 

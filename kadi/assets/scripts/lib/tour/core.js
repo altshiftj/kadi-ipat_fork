@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import Shepherd from 'shepherd.js';
 import {autoPlacement, offset} from '@floating-ui/dom';
+import Shepherd from 'shepherd.js';
 
 import basicTour from 'basic';
 

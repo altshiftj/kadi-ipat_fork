@@ -147,12 +147,11 @@
 import {Upload, UploadProvider} from 'scripts/lib/uploads.js';
 import Dashboard from 'scripts/lib/dashboard.js';
 
-import DashboardPanelSettings from 'scripts/components/lib/dashboards/DashboardPanelSettings.vue';
 import DashboardPanel from 'scripts/components/lib/dashboards/DashboardPanel.vue';
-
+import DashboardPanelSettings from 'scripts/components/lib/dashboards/DashboardPanelSettings.vue';
 import Grid from 'scripts/components/lib/grid/Grid.vue';
-import GridRow from 'scripts/components/lib/grid/GridRow.vue';
 import GridColumn from 'scripts/components/lib/grid/GridColumn.vue';
+import GridRow from 'scripts/components/lib/grid/GridRow.vue';
 
 export default {
   components: {

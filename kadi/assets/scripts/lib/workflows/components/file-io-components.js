@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import {sockets, commonInputs, commonOutputs, BuiltinComponent} from 'core.js';
+import {BuiltinComponent, commonInputs, commonOutputs, sockets} from 'core.js';
 import CheckboxControl from 'scripts/lib/workflows/controls/checkbox-control.js';
 
 const type = 'io';

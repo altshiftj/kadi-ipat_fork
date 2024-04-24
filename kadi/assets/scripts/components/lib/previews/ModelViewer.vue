@@ -76,9 +76,9 @@
 import * as THREE from 'three';
 import {OBJLoader} from 'three/examples/jsm/loaders/OBJLoader.js';
 import {STLLoader} from 'three/examples/jsm/loaders/STLLoader.js';
-import {XYZLoader} from 'three/examples/jsm/loaders/XYZLoader.js';
 import {TrackballControls} from 'three/examples/jsm/controls/TrackballControls.js';
 import WebGLUtil from 'three/examples/jsm/capabilities/WebGL.js';
+import {XYZLoader} from 'three/examples/jsm/loaders/XYZLoader.js';
 
 export default {
   props: {

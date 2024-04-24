@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import {commonInputs, commonOutputs, BuiltinComponent} from 'core';
+import {BuiltinComponent, commonInputs, commonOutputs} from 'core';
 
 const type = 'user-output';
 const menu = 'User Output';

@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import {sockets, BuiltinComponent} from 'core.js';
+import {BuiltinComponent, sockets} from 'core.js';
 import CheckboxControl from 'scripts/lib/workflows/controls/checkbox-control.js';
 import FloatControl from 'scripts/lib/workflows/controls/float-control.js';
 import IntControl from 'scripts/lib/workflows/controls/int-control.js';

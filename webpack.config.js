@@ -16,9 +16,9 @@ import path from 'path';
 import url from 'url';
 
 import {CleanWebpackPlugin} from 'clean-webpack-plugin';
-import {globSync} from 'glob';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import VueLoaderPlugin from 'vue-loader/lib/plugin.js';
+import {globSync} from 'glob';
 
 const dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const scriptsDir = 'kadi/assets/scripts/';

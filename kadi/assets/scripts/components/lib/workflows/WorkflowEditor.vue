@@ -115,15 +115,16 @@
 
 <script>
 import 'regenerator-runtime';
+import 'styles/workflows/workflow-editor.scss';
 
 import AreaPlugin from 'rete-area-plugin';
 import ConnectionPlugin from 'rete-connection-plugin';
 import ContextMenuPlugin from 'rete-context-menu-plugin';
 import VueRenderPlugin from 'rete-vue-render-plugin';
 
-import WorkflowEditor from 'scripts/lib/workflows/editor';
 import {ToolComponent} from 'scripts/lib/workflows/components/core';
 import VueMenu from 'scripts/components/lib/workflows/view/Menu.vue';
+import WorkflowEditor from 'scripts/lib/workflows/editor';
 
 import annotationComponents from 'scripts/lib/workflows/components/annotation-components';
 import controlComponents from 'scripts/lib/workflows/components/control-components';
@@ -132,8 +133,6 @@ import miscComponents from 'scripts/lib/workflows/components/misc-components';
 import sourceComponents from 'scripts/lib/workflows/components/source-components';
 import userInputComponents from 'scripts/lib/workflows/components/user-input-components';
 import userOutputComponents from 'scripts/lib/workflows/components/user-output-components';
-
-import 'styles/workflows/workflow-editor.scss';
 
 export default {
   props: {

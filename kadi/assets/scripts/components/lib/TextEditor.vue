@@ -72,8 +72,6 @@
 </style>
 
 <script>
-import {defaultKeymap, history, historyKeymap, indentLess, indentMore} from '@codemirror/commands';
-import {indentUnit} from '@codemirror/language';
 import {Compartment, EditorState} from '@codemirror/state';
 import {
   EditorView,
@@ -84,8 +82,10 @@ import {
   keymap,
   lineNumbers,
 } from '@codemirror/view';
-import {detectNewlineGraceful} from 'detect-newline';
+import {defaultKeymap, history, historyKeymap, indentLess, indentMore} from '@codemirror/commands';
 import detectIndent from 'detect-indent';
+import {detectNewlineGraceful} from 'detect-newline';
+import {indentUnit} from '@codemirror/language';
 
 export default {
   props: {

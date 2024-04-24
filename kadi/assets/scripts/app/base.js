@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+import {continueTour, hasProgress, initializeTour, startTour, tourActive} from 'scripts/lib/tour/core.js';
 import BroadcastMessage from 'scripts/components/lib/base/BroadcastMessage.vue';
 import FlashMessage from 'scripts/components/lib/base/FlashMessage.vue';
 import FlashMessages from 'scripts/components/lib/base/FlashMessages.vue';
@@ -20,7 +21,6 @@ import LocaleChooser from 'scripts/components/lib/base/LocaleChooser.vue';
 import NotificationManager from 'scripts/components/lib/base/NotificationManager.vue';
 import QuickSearch from 'scripts/components/lib/base/QuickSearch.vue';
 import RecentlyVisited from 'scripts/components/lib/base/RecentlyVisited.vue';
-import {continueTour, hasProgress, initializeTour, startTour, tourActive} from 'scripts/lib/tour/core.js';
 
 // Stop the logo animation once this script is loaded and the current animation iteration is finished.
 document.querySelectorAll('.kadi-logo').forEach((el) => {

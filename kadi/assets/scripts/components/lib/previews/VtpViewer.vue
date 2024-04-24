@@ -101,6 +101,8 @@
 <script>
 import '@kitware/vtk.js/Rendering/Profiles/Geometry';
 import {ColorMode, ScalarMode} from '@kitware/vtk.js/Rendering/Core/Mapper/Constants';
+import HttpDataAccessHelper from '@kitware/vtk.js/IO/Core/DataAccessHelper/HttpDataAccessHelper';
+import WebGLUtil from 'three/examples/jsm/capabilities/WebGL.js';
 import vtkActor from '@kitware/vtk.js/Rendering/Core/Actor';
 import vtkColorMaps from '@kitware/vtk.js/Rendering/Core/ColorTransferFunction/ColorMaps';
 import vtkColorTransferFunction from '@kitware/vtk.js/Rendering/Core/ColorTransferFunction';
@@ -108,8 +110,6 @@ import vtkFullScreenRenderWindow from '@kitware/vtk.js/Rendering/Misc/FullScreen
 import vtkMapper from '@kitware/vtk.js/Rendering/Core/Mapper';
 import vtkScalarBarActor from '@kitware/vtk.js/Rendering/Core/ScalarBarActor';
 import vtkXMLPolyDataReader from '@kitware/vtk.js/IO/XML/XMLPolyDataReader';
-import HttpDataAccessHelper from '@kitware/vtk.js/IO/Core/DataAccessHelper/HttpDataAccessHelper';
-import WebGLUtil from 'three/examples/jsm/capabilities/WebGL.js';
 
 export default {
   props: {

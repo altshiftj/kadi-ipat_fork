@@ -239,6 +239,12 @@ module.exports = [
       'semi': 'error',
       'semi-spacing': 'error',
       'semi-style': 'error',
+      'sort-imports': [
+        'error',
+        {
+          'allowSeparatedGroups': true,
+        },
+      ],
       'sort-vars': 'error',
       'space-before-blocks': 'error',
       'space-before-function-paren': [
