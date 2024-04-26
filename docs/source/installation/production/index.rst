@@ -11,6 +11,7 @@ Production
     * **Debian 11** (Bullseye)
     * **Debian 12** (Bookworm)
     * **Ubuntu 22.04 LTS** (Jammy Jellyfish)
+    * **Ubuntu 24.04 LTS** (Noble Numbat)
 
 This section describes how to install, :ref:`update <installation-production-updating>`
 and :ref:`backup <installation-production-backup>` |kadi| in a production environment
