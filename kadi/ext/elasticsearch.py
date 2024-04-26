@@ -41,7 +41,7 @@ class Elasticsearch:
         :param app: The application object.
         """
         app.config.setdefault("ELASTICSEARCH_HOSTS", "http://localhost:9200")
-        app.config.setdefault("ELASTICSEARCH_CONFIG", {})
+        app.config.setdefault("ELASTICSEARCH_CONFIG", {"timeout": 15})
         app.config.setdefault("ELASTICSEARCH_ENABLE_FALLBACK", False)
 
     def __getattr__(self, attr):

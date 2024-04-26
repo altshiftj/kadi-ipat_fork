@@ -141,14 +141,14 @@ Dependencies
     :confval:`ELASTICSEARCH_HOSTS` can either be a single value or a list of values
     specifying one or more Elasticsearch nodes to connect to.
     :confval:`ELASTICSEARCH_CONFIG` can be used to further customize the connection
-    parameters in form of a dictionary. This dictionary will be passed as is to the
-    client instance of `elasticsearch-py <https://elasticsearch-py.readthedocs.io>`__.
+    parameters in form of a dictionary, whose contents will be passed to the client
+    instance of `elasticsearch-py <https://elasticsearch-py.readthedocs.io>`__.
 
-    These values only need to be changed when running Elasticsearch on a different
-    machine/port and using SSL/TLS as well as some form of authentication, especially
-    when using a more intricate setup than a simple single-node deployment.
+    In particular, these values will need to be changed when running Elasticsearch on a
+    different machine/port and using SSL/TLS as well as some form of authentication,
+    especially when using a more intricate setup than a simple, single-node deployment.
 
-    Defaults to ``"http://localhost:9200"`` and ``{}``.
+    Defaults to ``"http://localhost:9200"`` and ``{"timeout": 15}``.
 
 .. confval:: CELERY_BROKER_URL
 
