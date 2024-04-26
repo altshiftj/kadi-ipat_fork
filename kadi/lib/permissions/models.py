@@ -137,8 +137,9 @@ class RoleRule(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
     For each of the role rule types, the data consists of:
 
-    * ``"username"``: An object containing the type of a user's identity and a pattern
-      to check the corresponding username with.
+    * ``"username"``: An object containing the type of a user's identity
+      (``"identity_type"``) and a pattern (``"pattern"``) to check the corresponding
+      username with.
     """
 
     role = db.relationship("Role", back_populates="role_rules")

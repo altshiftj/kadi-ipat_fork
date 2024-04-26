@@ -1,5 +1,11 @@
 # Release history
 
+## 0.50.0 (Unreleased)
+
+**Additions**
+
+* Added functionality to manually resize images in the Markdown editor.
+
 ## 0.49.0 (2024-04-22)
 
 **Additions**

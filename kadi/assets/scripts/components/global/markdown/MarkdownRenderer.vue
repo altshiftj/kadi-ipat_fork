@@ -24,9 +24,9 @@
 
 <script>
 import markdownit from 'markdown-it';
-import markdownitSub from 'markdown-it-sub';
-import markdownitSup from 'markdown-it-sup';
-import markdownitTexmath from 'markdown-it-texmath';
+import pluginSub from 'markdown-it-sub';
+import pluginSup from 'markdown-it-sup';
+import pluginTexmath from 'markdown-it-texmath';
 
 export default {
   props: {
@@ -45,9 +45,9 @@ export default {
   },
   async mounted() {
     this.renderer = markdownit()
-      .use(markdownitSub)
-      .use(markdownitSup)
-      .use(markdownitTexmath, {outerSpace: true, katexOptions: {output: 'html', maxSize: 10, maxExpand: 100}});
+      .use(pluginSub)
+      .use(pluginSup)
+      .use(pluginTexmath, {outerSpace: true, katexOptions: {output: 'html', maxSize: 10, maxExpand: 100}});
 
     // Customize some of the rendering rules.
     this.renderer.renderer.rules.heading_open = (tokens, idx, options, env, self) => {
@@ -101,7 +101,29 @@ export default {
         token.attrSet('src', srcPath);
       }
 
-      token.attrSet('style', 'max-width: 33%');
+      // Allow resizing of images via their alt attribute (which seems to have some special handling and can't be
+      // retrieved like a regular attribute at this point).
+      const child = token.children.length > 0 ? token.children[0] : null;
+
+      if (child && child.content) {
+        const result = child.content.match(/^(.*)\|(\d*)(?:x(\d*))?$/);
+
+        if (result) {
+          const [, content, width, height] = result;
+
+          child.content = content;
+          token.attrSet('width', width);
+          token.attrSet('height', height);
+        }
+      }
+
+      let maxWidth = '33%';
+
+      if (token.attrGet('width') || token.attrGet('height')) {
+        maxWidth = '100%';
+      }
+
+      token.attrSet('style', `max-width: ${maxWidth}`);
       token.attrSet('loading', 'lazy');
 
       const result = imageRenderer(tokens, idx, options, env, self);

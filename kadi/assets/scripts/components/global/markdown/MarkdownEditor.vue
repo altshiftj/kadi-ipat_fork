@@ -833,7 +833,7 @@ export default {
         // Resize the view again once the height of the toolbar is updated.
         this.$nextTick(this.resizeView);
       } else {
-        const image = `![${$t('Alternative text')}](https://)`;
+        const image = `![${$t('Alternative text')}|x](https://)`;
         this.insertText(image);
       }
     },
@@ -841,7 +841,7 @@ export default {
     selectImage(file) {
       // Only use the path to stay domain-independent.
       const href = new URL(file.preview_endpoint).pathname;
-      this.insertText(`![${file.text}](${href})`);
+      this.insertText(`![${file.text}|x](${href})`);
     },
 
     getCheckpointData() {
