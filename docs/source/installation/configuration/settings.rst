@@ -382,6 +382,13 @@ Miscellaneous
     A Sentry DSN (Data Source Name) which can be used to integrate the `Sentry
     <https://sentry.io>`__ error monitoring tool with |kadi|.
 
+    .. note::
+        Note that in production setups, the uWSGI configuration file might need to be
+        adapted for the `Flask integration
+        <https://docs.sentry.io/platforms/python/integrations/flask>`__ of Sentry to
+        work properly. Please also refer back to the :ref:`manual installation
+        <installation-production-manual-apache>` instructions.
+
     Defaults to ``None``.
 
 Plugins

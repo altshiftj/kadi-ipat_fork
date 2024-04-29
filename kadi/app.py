@@ -29,8 +29,6 @@ from flask_limiter.errors import RateLimitExceeded
 from flask_login import current_user
 from flask_wtf.csrf import CSRFError
 from pluggy import PluginManager
-from sentry_sdk.integrations.celery import CeleryIntegration
-from sentry_sdk.integrations.flask import FlaskIntegration
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -363,9 +361,10 @@ def _init_extensions(app):
     sentry_dsn = app.config["SENTRY_DSN"]
 
     if sentry_dsn:
-        # pylint: disable=abstract-class-instantiated
         sentry_sdk.init(
-            dsn=sentry_dsn, integrations=[CeleryIntegration(), FlaskIntegration()]
+            dsn=sentry_dsn,
+            release=metadata.version("kadi"),
+            environment=app.environment,
         )
 
     # Initialize all other extensions.
