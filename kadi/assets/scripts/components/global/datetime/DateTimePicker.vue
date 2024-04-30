@@ -57,8 +57,9 @@
 </style>
 
 <script>
-import 'flatpickr/dist/l10n/de.js';
 import flatpickr from 'flatpickr';
+
+import 'flatpickr/dist/l10n/de.js';
 
 export default {
   props: {
