@@ -58,34 +58,45 @@
           <button type="button" :title="$t('Reset canvas')" :class="toolbarBtnClasses" @click="resetCanvas">
             <i class="fa-solid fa-broom"></i>
           </button>
-          <span class="color-picker" :title="$t('Color')" :style="{backgroundColor: color}" @click="pickColor">
-          </span>
-          <input ref="colorInput" v-model="color" class="color-input" type="color">
-          <span v-if="tool === 'text'" class="d-inline-block mr-2" :title="$t('Text size')">
-            <input v-model.number="textSize" type="range" class="range-input" min="10" max="50" step="2">
-            <strong class="range-input-display-container">{{ textSize }}px</strong>
-          </span>
-          <span v-else class="d-inline-block mr-2" :title="$t('Stroke width')">
-            <input v-model.number="strokeWidth" type="range" class="range-input" min="1" max="31" step="2">
-            <span class="range-input-display-container">
-              <span class="stroke-width-display" :style="{'width': strokeWidth + 'px', 'height': strokeWidth + 'px'}">
+          <div class="d-inline-block">
+            <span class="color-picker" :title="$t('Color')" :style="{backgroundColor: color}" @click="pickColor"></span>
+            <input ref="colorInput" v-model="color" class="color-input" type="color">
+            <span v-if="tool === 'text'" class="d-inline-block mr-1" :title="$t('Text size')">
+              <input v-model.number="textSize" type="range" class="range-input" min="10" max="50" step="2">
+              <strong class="range-input-display-container">{{ textSize }}px</strong>
+            </span>
+            <span v-else class="d-inline-block mr-1" :title="$t('Stroke width')">
+              <input v-model.number="strokeWidth" type="range" class="range-input" min="1" max="31" step="2">
+              <span class="range-input-display-container">
+                <span class="stroke-width-display" :style="{'width': strokeWidth + 'px', 'height': strokeWidth + 'px'}">
+                </span>
               </span>
             </span>
-          </span>
-          <span class="d-inline-block my-1">
-            <input v-model.number="width"
-                   class="form-control form-control-sm size-input"
-                   :title="$t('Width')"
-                   @change="updateCanvasSize">
-            <i class="fa-solid fa-xmark fa-sm text-muted"></i>
-            <input v-model.number="height"
-                   class="form-control form-control-sm size-input"
-                   :title="$t('Height')"
-                   @change="updateCanvasSize">
-          </span>
-          <button type="button" :title="$t('Reset canvas size')" :class="toolbarBtnClasses" @click="resetCanvasSize">
-            <i class="fa-solid fa-rotate"></i>
-          </button>
+          </div>
+          <div class="d-inline-block">
+            <div class="input-group input-group-sm size-input">
+              <input class="form-control"
+                     :value="width"
+                     :title="$t('Width')"
+                     @change="updateCanvasSize('width', $event.target.value)">
+              <div class="input-group-append">
+                <span class="input-group-text">px</span>
+              </div>
+            </div>
+            <i class="fa-solid fa-xmark text-muted mx-1"></i>
+            <div class="input-group input-group-sm size-input">
+              <input class="form-control"
+                     :value="height"
+                     :title="$t('Height')"
+                     @change="updateCanvasSize('height', $event.target.value)">
+              <div class="input-group-append">
+                <span class="input-group-text">px</span>
+              </div>
+            </div>
+            <button type="button" :title="$t('Reset canvas size')" :class="toolbarBtnClasses" @click="resetCanvasSize">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+          </div>
         </div>
       </div>
       <div ref="canvasContainer">
@@ -143,11 +154,11 @@
   border: 1px solid black;
   cursor: pointer;
   display: inline-block;
-  height: 25px;
-  margin-left: 15px;
-  margin-right: 20px;
+  height: 20px;
+  margin-left: 10px;
+  margin-right: 10px;
   vertical-align: middle;
-  width: 25px;
+  width: 20px;
 }
 
 .footer {
@@ -169,16 +180,14 @@
   height: 30px;
   justify-content: center;
   margin-left: 10px;
-  margin-right: 15px;
+  margin-right: 10px;
   vertical-align: middle;
   width: 30px;
 }
 
 .size-input {
-  display: inline;
-  margin-left: 5px;
-  margin-right: 5px;
-  width: 55px;
+  display: inline-flex;
+  width: 90px;
 }
 
 .stroke-width-display {
@@ -267,20 +276,6 @@ export default {
     textSize() {
       this.updateTextSize();
       this.updateCursor();
-    },
-    width() {
-      if (this.width < 1 || window.isNaN(this.width)) {
-        this.width = 1;
-      } else if (this.width > this.maxSize) {
-        this.width = this.maxSize;
-      }
-    },
-    height() {
-      if (this.height < 1 || window.isNaN(this.height)) {
-        this.height = 1;
-      } else if (this.height > this.maxSize) {
-        this.height = this.maxSize;
-      }
     },
   },
   mounted() {
@@ -415,7 +410,18 @@ export default {
       this.resetView();
     },
 
-    updateCanvasSize() {
+    updateCanvasSize(prop = null, value = 1) {
+      if (['width', 'height'].includes(prop)) {
+        this[prop] = value;
+        this[prop] = Number.parseInt(value, 10);
+
+        if (window.isNaN(this[prop])) {
+          this[prop] = 1;
+        }
+
+        this[prop] = kadi.utils.clamp(this[prop], 1, this.maxSize);
+      }
+
       const imageData = this.memCtx.getImageData(0, 0, this.memCanvas.width, this.memCanvas.height);
       this.memCanvas.width = this.width;
       this.memCanvas.height = this.height;

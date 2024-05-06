@@ -32,7 +32,7 @@
                   :title="getToolTitle(tool)"
                   :disabled="previewActive"
                   @click="tool.handler">
-            <i :class="tool.icon"></i>
+            <i class="fa-solid" :class="tool.icon"></i>
           </button>
         </span>
         <span class="separator d-none d-lg-inline"></span>
@@ -79,7 +79,7 @@
                       class="btn btn-sm btn-block btn-light"
                       :disabled="previewActive"
                       @click="insertLink(false)">
-                <i class="fa-solid fa-link"></i> {{ $t('Insert link placeholder') }}
+                {{ $t('Insert link placeholder') }}
               </button>
             </div>
             <div class="col-md-8">
@@ -96,14 +96,44 @@
         </div>
         <div v-if="imageSelectionActive" key="image" class="mb-2">
           <hr class="mt-0 mb-2">
-          <dynamic-selection container-classes="select2-single-sm"
-                             :disabled="previewActive"
-                             :placeholder="$t('Select an uploaded JPEG or PNG image')"
-                             :endpoint="imageEndpoint"
-                             :reset-on-select="true"
-                             :dropdown-parent="`#${containerId}`"
-                             @select="selectImage">
-          </dynamic-selection>
+          <div class="form-row">
+            <div class="col-md-4 mb-2 mb-md-0">
+              <div class="form-row">
+                <div class="col">
+                  <div class="input-group input-group-sm">
+                    <input class="form-control"
+                           :value="imageWidth || ''"
+                           :placeholder="$t('Width')"
+                           @change="updateImageSize('imageWidth', $event.target.value)">
+                    <div class="input-group-append">
+                      <span class="input-group-text">px</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="input-group input-group-sm">
+                    <input class="form-control"
+                           :value="imageHeight || ''"
+                           :placeholder="$t('Height')"
+                           @change="updateImageSize('imageHeight', $event.target.value)">
+                    <div class="input-group-append">
+                      <span class="input-group-text">px</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-8">
+              <dynamic-selection container-classes="select2-single-sm"
+                                 :disabled="previewActive"
+                                 :placeholder="$t('Select an uploaded JPEG or PNG image')"
+                                 :endpoint="imageEndpoint"
+                                 :reset-on-select="true"
+                                 :dropdown-parent="`#${containerId}`"
+                                 @select="selectImage">
+              </dynamic-selection>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -251,87 +281,89 @@ export default {
       previewActive: false,
       linkSelectionActive: false,
       imageSelectionActive: false,
+      imageWidth: 0,
+      imageHeight: 0,
       prevEditorHeight: null,
       inputTimeoutHandle: null,
       undoStackDepth: 25,
       toolbar: [
         {
-          icon: 'fa-solid fa-heading',
+          icon: 'fa-heading',
           label: $t('Heading'),
           handler: this.toggleHeading,
           shortcut: 'h',
         },
         {
-          icon: 'fa-solid fa-bold',
+          icon: 'fa-bold',
           label: $t('Bold'),
           handler: this.toggleBold,
           shortcut: 'b',
         },
         {
-          icon: 'fa-solid fa-italic',
+          icon: 'fa-italic',
           label: $t('Italic'),
           handler: this.toggleItalic,
           shortcut: 'i',
         },
         {
-          icon: 'fa-solid fa-strikethrough',
+          icon: 'fa-strikethrough',
           label: $t('Strikethrough'),
           handler: this.toggleStrikethrough,
           shortcut: 's',
         },
         {
-          icon: 'fa-solid fa-superscript',
+          icon: 'fa-superscript',
           label: $t('Superscript'),
           handler: this.toggleSuperscript,
           shortcut: '1',
         },
         {
-          icon: 'fa-solid fa-subscript',
+          icon: 'fa-subscript',
           label: $t('Subscript'),
           handler: this.toggleSubscript,
           shortcut: '2',
         },
         '|',
         {
-          icon: 'fa-solid fa-code',
+          icon: 'fa-code',
           label: $t('Code'),
           handler: this.toggleCode,
           shortcut: 'd',
         },
         {
-          icon: 'fa-solid fa-square-root-variable',
+          icon: 'fa-square-root-variable',
           label: $t('Math'),
           handler: this.toggleMath,
           shortcut: 'm',
         },
         '|',
         {
-          icon: 'fa-solid fa-list-ul',
+          icon: 'fa-list-ul',
           label: $t('Unordered list'),
           handler: this.toggleUnorderedList,
           shortcut: 'u',
         },
         {
-          icon: 'fa-solid fa-list-ol',
+          icon: 'fa-list-ol',
           label: $t('Ordered list'),
           handler: this.toggleOrderedList,
           shortcut: 'o',
         },
         {
-          icon: 'fa-solid fa-quote-left',
+          icon: 'fa-quote-left',
           label: $t('Block quotation'),
           handler: this.toggleBlockQuotation,
           shortcut: 'l',
         },
         '|',
         {
-          icon: 'fa-solid fa-minus',
+          icon: 'fa-minus',
           label: $t('Horizontal rule'),
           handler: this.insertHorizontalRule,
           shortcut: null,
         },
         {
-          icon: 'fa-solid fa-table',
+          icon: 'fa-table',
           label: $t('Table'),
           handler: this.insertTable,
           shortcut: null,
@@ -825,6 +857,15 @@ export default {
       this.insertText(`[${file.text}](${href})`);
     },
 
+    updateImageSize(prop, value) {
+      this[prop] = value;
+      this[prop] = Number.parseInt(value, 10);
+
+      if (window.isNaN(this[prop]) || this[prop] < 1) {
+        this[prop] = 0;
+      }
+    },
+
     insertImage() {
       if (this.imageEndpoint) {
         this.linkSelectionActive = false;
@@ -833,15 +874,26 @@ export default {
         // Resize the view again once the height of the toolbar is updated.
         this.$nextTick(this.resizeView);
       } else {
-        const image = `![${$t('Alternative text')}|x](https://)`;
-        this.insertText(image);
+        let alt = $t('Alternative text');
+
+        if (this.imageWidth || this.imageHeight) {
+          alt += `|${this.imageWidth || ''}x${this.imageHeight || ''}`;
+        }
+
+        this.insertText(`![${alt}](https://)`);
       }
     },
 
     selectImage(file) {
       // Only use the path to stay domain-independent.
       const href = new URL(file.preview_endpoint).pathname;
-      this.insertText(`![${file.text}|x](${href})`);
+      let alt = file.text;
+
+      if (this.imageWidth || this.imageHeight) {
+        alt += `|${this.imageWidth || ''}x${this.imageHeight || ''}`;
+      }
+
+      this.insertText(`![${alt}](${href})`);
     },
 
     getCheckpointData() {
