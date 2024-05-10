@@ -173,11 +173,6 @@ CONFIG_REQUIRED = [
     "SECRET_KEY",
 ]
 
-CONFIG_DEPRECATED = [
-    ("RATELIMIT_STORAGE_URI", "RATELIMIT_STORAGE_URL"),
-    ("UPLOAD_USER_QUOTA", "MAX_UPLOAD_USER_QUOTA"),
-]
-
 
 def _init_config(app, config):
     app.config.from_object(CONFIG_CLASSES[app.environment])
@@ -224,13 +219,6 @@ def _init_config(app, config):
     # Automatically enable all workflow features when experimental features are enabled.
     if app.config["EXPERIMENTAL_FEATURES"]:
         app.config["WORKFLOW_FEATURES"] = True
-
-    # Map various renamed config keys to their new counterpart. These should probably be
-    # marked as deprecated in the future, but for now we just allow both. Note that the
-    # deprecated keys currently take precedence if specified.
-    for new_key, old_key in CONFIG_DEPRECATED:
-        if old_key in app.config:
-            app.config[new_key] = app.config[old_key]
 
     # If not testing, verify that the most important config values that don't have
     # usable defaults and are not checked elsewhere already have at least been set.
