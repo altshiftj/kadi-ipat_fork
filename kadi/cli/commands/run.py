@@ -21,6 +21,8 @@ from kadi.cli.main import kadi
 from kadi.cli.utils import check_database
 
 
+# This wrapper command ensures that the correct Flask application and debug mode are
+# always being used.
 @kadi.command(
     context_settings={
         "allow_extra_args": True,
@@ -29,7 +31,11 @@ from kadi.cli.utils import check_database
 )
 @click.pass_context
 def run(ctx):
-    """Wrapper command for the Flask development server."""
+    """Wrapper command for the Flask development server.
+
+    For a list of additional parameters that can be passed to the development server,
+    please run "flask run --help".
+    """
     check_database()
 
     app_path = os.path.join(current_app.root_path, "wsgi.py")

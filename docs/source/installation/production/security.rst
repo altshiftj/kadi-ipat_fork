@@ -25,25 +25,25 @@ features to aid with ensuring a secure environment, independent of installation 
 deployment method. These currently include:
 
 * Support of established authentication mechanisms such as LDAP, OpenID Connect and
-  Shibboleth
-* Secure storage of passwords (scrypt) for local accounts
-* Fine-grained access permissions on a per-resource basis
-* Token-based API authorization using personal access tokens (PATs) or OAuth 2.0
-  (via the Authorization Code Grant)
-* Consistent and enforced use of HTTPS, including HTTP Strict Transport Security (HSTS)
-* Cross-Site Request Forgery (CSRF) protection
-* Limited and secure use of cookies using signatures and strong session protection
+  Shibboleth.
+* Secure storage of passwords (scrypt) for local accounts.
+* Fine-grained access permissions on a per-resource basis.
+* Token-based API authorization using personal access tokens (PATs) or OAuth 2.0 via the
+  Authorization Code Grant with support for PKCE.
+* Consistent and enforced use of HTTPS, including HTTP Strict Transport Security (HSTS).
+* Protection agains Cross-Site Request Forgery (CSRF).
+* Limited and secure use of cookies, including signatures and session protection.
 * Rate limiting to prevent brute forcing of passwords and to aid against
-  Denial-of-Service (DoS) attacks
+  Denial-of-Service (DoS) attacks.
 * Strong Content Security Policy (CSP), use of security headers and strict settings
   (e.g. when rendering Markdown) to prevent Cross-Site Scripting (XSS) and similar
-  vulnerabilities
-* Strict referrer policy to protect the privacy of users
-* No use of externally loaded scripts or resources
-* Use of established and well-tested libraries for critical functionality
-* Extensive test suite for most of the backend functionality
+  vulnerabilities.
+* Strict referrer policy to protect the privacy of users.
+* No use of externally loaded scripts or resources.
+* Use of established and well-tested libraries for all critical functionality.
+* Extensive test suite for most of the backend functionality.
 * Continuous Integration (CI) infrastructure for automated testing and to ensure a
-  consistent code style and quality
+  consistent code style and quality.
 
 Please also see the current `security policy
 <https://gitlab.com/iam-cms/kadi/-/blob/master/SECURITY.md>`__ of |kadi|.

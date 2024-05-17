@@ -43,9 +43,10 @@ be found on `GitLab <https://gitlab.com/iam-cms/kadi>`__.
 
 This chapter contains instructions on how to install, maintain and :ref:`configure
 <installation-configuration>` |kadi| as well as its :ref:`plugins
-<installation-plugins>`. For regular installations, please refer to the :ref:`production
-<installation-production>` instructions. For development installations, please refer to
-the :ref:`development <installation-development>` instructions.
+<installation-plugins>`. For setting up |kadi| as a service in a production environment,
+please refer to the :ref:`production <installation-production>` instructions. For
+development installations, please refer to the :ref:`development
+<installation-development>` instructions instead.
 
 ----
 
@@ -55,19 +56,17 @@ the :ref:`development <installation-development>` instructions.
     :maxdepth: 1
 
     development/overview
-    development/general
+    development/tools
+    development/coding
     development/testing
     development/documentation
     development/translations
     development/plugins
+    development/issues
 
 This chapter covers various information about developing or contributing to |kadi|.
 Before reading this chapter, make sure you have a working :ref:`development
-<installation-development>` environment. Some sections assume that a :ref:`manual
-<installation-development-manual>` or :ref:`hybrid <installation-development-hybrid>`
-development installation is being used, however, most aspects should also apply to
-:ref:`Docker <installation-development-docker>` installations with some variations and
-limitations.
+<installation-development>` environment.
 
 ----
 

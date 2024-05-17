@@ -1,6 +1,3 @@
-Installing the dependencies
----------------------------
-
 Python and Virtualenv
 ~~~~~~~~~~~~~~~~~~~~~
 

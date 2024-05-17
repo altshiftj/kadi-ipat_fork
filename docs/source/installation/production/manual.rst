@@ -11,6 +11,9 @@ machine.
     Please make sure that there are no existing users with this name on the machine
     where the installation is being performed.
 
+Installing the dependencies
+---------------------------
+
 .. include:: ../snippets/dependencies.rst
 
 Elasticsearch
@@ -293,8 +296,8 @@ week:
 
     echo -e "/var/log/celery/*.log {\n  copytruncate\n  compress\n  delaycompress\n  missingok\n  notifempty\n  rotate 10\n  weekly\n}" | sudo tee /etc/logrotate.d/celery
 
-Setting up the application
---------------------------
+Initializing the application
+----------------------------
 
 Before the application can be used, some initialization steps have to be performed using
 the Kadi CLI again:

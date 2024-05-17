@@ -1,13 +1,53 @@
-.. _installation-development-manual:
+.. _installation-development-installation:
 
-Manual installation
-===================
+Initial installation
+====================
 
-Manual installation is currently the recommended installation method, as it offers more
-flexibility in terms of how the development environment is set up. If you are interested
-in running some of the listed dependencies in Docker containers, without losing too much
-flexibility, please refer to the :ref:`hybrid <installation-development-hybrid>`
-installation as well.
+Obtaining the source code
+-------------------------
+
+When developing, the first step is always to obtain the source code of |kadi| using `git
+<https://git-scm.com>`__, which might have to be installed first using:
+
+.. code-block:: bash
+
+    sudo apt install git
+
+Before actually obtaining the code, it is recommended to create a fork of the `main
+repository <https://gitlab.com/iam-cms/kadi>`__. Afterwards, the code can be cloned into
+a local directory via SSH (recommended) or HTTPS, the latter being shown in the
+following command. Note that the ``<username>`` placeholder needs to be substituted with
+the correct username/namespace that the new fork resides in:
+
+.. code-block:: bash
+
+    git clone https://gitlab.com/<username>/kadi.git ${HOME}/workspace/kadi
+
+This will copy the code into the ``workspace/kadi`` directory in the current user's home
+directory. This directory can of course be changed freely, however, the rest of this
+documentation assumes that the source code resides there and that all commands are run
+within this directory:
+
+.. code-block:: bash
+
+    cd ${HOME}/workspace/kadi
+
+To be able to update the code from the central repository, it can be added as an
+additional remote, often called ``upstream`` (note that the default remote after
+cloning, pointing to the new fork, is always called ``origin``):
+
+.. code-block:: bash
+
+    git remote add upstream https://gitlab.com/iam-cms/kadi.git
+
+Installing the dependencies
+---------------------------
+
+.. tip::
+    Some of the dependent services mentioned in this section, namely PostgreSQL, Redis
+    and (optionally) Elasticsearch, can also be run via :ref:`Docker containers
+    <installation-development-docker>` instead of installing and running them
+    separately.
 
 .. include:: ../snippets/dependencies.rst
 
@@ -26,7 +66,8 @@ LTS version can be installed using:
     echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_20.x nodistro main" | sudo tee /etc/apt/sources.list.d/nodesource.list
     sudo apt update && sudo apt install nodejs
 
-For more information, see also :ref:`assets <development-overview-assets>`.
+For more information, see also :ref:`assets <development-overview-assets>` in the
+project overview.
 
 Elasticsearch
 ~~~~~~~~~~~~~
@@ -38,10 +79,10 @@ Elasticsearch
     full-text resource search functionality will not work.
 
     If Elasticsearch is required, especially when developing search-related
-    functionality, it can also be installed later on using the instructions outside of
-    this box. Remember to initialize the search indices after the installation using the
-    Kadi CLI, as explained in :ref:`Setting up the application
-    <installation-development-manual-setup>`.
+    functionality, it can also be installed later on using the instructions below this
+    box. Remember to initialize the search indices after the installation using the Kadi
+    CLI, as explained later in the :ref:`initialization
+    <installation-development-installation-init>` section.
 
     Alternatively, even if installed now, Elasticsearch can always be stopped until
     needed again using:
@@ -76,19 +117,18 @@ commands can be used:
 .. include:: ../snippets/venv.rst
 
 .. tip::
-    When using the :ref:`virtualenvwrapper
-    <development-general-tools-virtualenvwrapper>` tool, new environments created like
-    explained in the note above can still be managed using this tool after the initial
-    creation, as long as the new virtual environment was created in the directory
-    specified by the ``WORKON_HOME`` environment variable.
+    When using the :ref:`virtualenvwrapper <development-tools-virtualenvwrapper>` tool,
+    new environments created like explained in the note above can still be managed using
+    this tool after the initial creation, as long as the new virtual environment was
+    created in the directory specified by the ``WORKON_HOME`` environment variable.
 
 This will create and activate a new virtual environment named *kadi* using Python 3 as
 interpreter. The environment is stored inside the ``.venvs`` directory in the current
 user's home directory. This directory can of course be changed freely. For an easier way
 to manage virtual environments, a tool like :ref:`virtualenvwrapper
-<development-general-tools-virtualenvwrapper>` can also be helpful. **For all following
-steps, the virtual environment is assumed to always be active** (by sourcing the
-``activate`` script).
+<development-tools-virtualenvwrapper>` can also be helpful. **For all following steps,
+the virtual environment is assumed to always be active** (by sourcing the ``activate``
+script).
 
 Afterwards, the application can be installed via `pip <https://pip.pypa.io>`__ using the
 previously checked out source code:
@@ -103,7 +143,7 @@ specifying the ``[dev]`` modifier, all development dependencies will be installe
 well.
 
 At this point, it is also recommended to install the :ref:`pre-commit
-<development-general-tools-pre-commit>` hooks already by running:
+<development-tools-pre-commit>` hooks already by running:
 
 .. code-block:: bash
 
@@ -112,7 +152,7 @@ At this point, it is also recommended to install the :ref:`pre-commit
 Configuration
 -------------
 
-.. _installation-development-manual-configuration-postgresql:
+.. _installation-development-installation-configuration-postgresql:
 
 PostgreSQL
 ~~~~~~~~~~
@@ -127,7 +167,7 @@ on.
     sudo -Hiu postgres createuser -P kadi
     sudo -Hiu postgres createdb -O kadi -E utf-8 -T template0 kadi
 
-.. _installation-development-manual-configuration-kadi4mat:
+.. _installation-development-installation-configuration-kadi4mat:
 
 |kadi|
 ~~~~~~
@@ -165,16 +205,16 @@ the configuration file itself and its values. Also, check out the manual
 installation for an example and ``kadi/config.py`` to see all default configuration
 values for the different environments, grouped via different classes.
 
-.. _installation-development-manual-setup:
+.. _installation-development-installation-init:
 
-Setting up the application
---------------------------
+Initializing the application
+----------------------------
 
 Before the application can be used, some initialization steps have to be done using the
-Kadi :ref:`command line interface <development-general-tools-kadi-cli>` (CLI). As the
-Kadi CLI needs to run in the context of the application, it needs access to the ``.env``
-file, so the correct environment is used. **Therefore, commands should always be run
-inside the directory that contains this file.**
+Kadi :ref:`command line interface <development-tools-kadi-cli>` (CLI). As the Kadi CLI
+needs to run in the context of the application, it needs access to the ``.env`` file, so
+the correct environment is used. **Therefore, commands should always be run inside the
+directory that contains this file.**
 
 .. code-block:: bash
 
@@ -229,21 +269,3 @@ command needs to be run in a separate terminal:
 This will start the normal Celery worker as well as Celery Beat in a single process for
 convenience when developing. The latter is used for periodic tasks (e.g. for removing
 expired, deleted resources).
-
-Updating the application
-------------------------
-
-After updating the application code via git, the following commands may have to be run
-again:
-
-.. code-block:: bash
-
-    pip install -U pip    # (Optional) Make sure the newest version of pip is being used
-    pip install -e .[dev] # Install any new backend dependencies
-    kadi db upgrade       # Upgrade the database schema
-    kadi assets dev       # Install any new frontend dependencies and rebuild the assets
-    kadi i18n compile     # Recompile any new backend translations
-
-While mainly intended for productive installations, it is also recommended to take a
-look at the :ref:`update notes <installation-production-updating-notes>`, since some of
-the listed changes may also be relevant for development environments.

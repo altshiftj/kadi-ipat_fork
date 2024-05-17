@@ -22,7 +22,6 @@ from kadi.lib.licenses.models import License
 from kadi.lib.oauth.models import OAuth2ServerClient
 from kadi.lib.oauth.models import OAuth2ServerToken
 from kadi.lib.revisions.core import create_revision
-from kadi.lib.security import hash_value
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.collections.core import create_collection
 from kadi.modules.groups.core import create_group
@@ -126,13 +125,12 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
             record=record,
             name=f"dummy_{count}.jpg",
             size=len(_file.getvalue()),
-            checksum=hash_value(_file.getvalue(), alg="md5"),
             state=state,
             **kwargs,
         )
         db.session.flush()
 
-        file.storage.save(file.identifier, _file)
+        file.checksum = file.storage.save(file.identifier, _file)
 
         if file.magic_mimetype is None:
             file.magic_mimetype = file.storage.get_mimetype(file.identifier)
@@ -156,14 +154,13 @@ def dummy_file(db, dummy_image, dummy_record, dummy_user):
         record=dummy_record,
         name="dummy.jpg",
         size=len(dummy_image.getvalue()),
-        checksum=hash_value(dummy_image.getvalue(), alg="md5"),
         mimetype=const.MIMETYPE_JPEG,
         magic_mimetype=const.MIMETYPE_JPEG,
         state=FileState.ACTIVE,
     )
     db.session.flush()
 
-    file.storage.save(file.identifier, dummy_image)
+    file.checksum = file.storage.save(file.identifier, dummy_image)
 
     create_revision(file, user=dummy_user)
     db.session.commit()

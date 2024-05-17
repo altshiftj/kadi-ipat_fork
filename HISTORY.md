@@ -11,6 +11,8 @@
 * Removed the previously deprecated configuration items `RATELIMIT_STORAGE_URL`
   (now `RATELIMIT_STORAGE_URI`) and `MAX_UPLOAD_USER_QUOTA` (now
   `UPLOAD_USER_QUOTA`).
+* Removed the Docker Compose development scripts and installation instructions
+  in favor of running individual services in containers.
 
 ## 0.49.0 (2024-04-22)
 

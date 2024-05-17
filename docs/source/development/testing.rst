@@ -10,7 +10,7 @@ Setting up the environment
 
 For testing code locally, a separate database needs to be created first. The setup is
 similar to before, please see how to configure :ref:`PostgreSQL
-<installation-development-manual-configuration-postgresql>` for a reminder. **When
+<installation-development-installation-configuration-postgresql>` for a reminder. **When
 prompted for a password, it is recommended to use** ``kadi_test``. This way, the default
 testing configuration of the application does not need to be changed.
 

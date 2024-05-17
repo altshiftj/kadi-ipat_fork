@@ -294,7 +294,7 @@ The following configuration options are supported by this provider:
 .. confval:: allow_password_change
     :noindex:
 
-    Whether to allow LDAP users to change their password via Kadi4Mat. This uses LDAP's
+    Whether to allow LDAP users to change their password via |kadi|. This uses LDAP's
     *Password Modify Extended Operation* to perform the password change, so keep in mind
     that any password hashing is done server-side only, i.e. the connection should be
     encrypted.
@@ -863,8 +863,8 @@ setting), while the directive below defines a global rule to enable Shibboleth o
 pages. This way, Shibboleth will generally be active, but won't block access to any
 pages, as this will be handled by |kadi| directly.
 
-Configuring Kadi4Mat
-~~~~~~~~~~~~~~~~~~~~
+Configuring |kadi|
+~~~~~~~~~~~~~~~~~~
 
 Once all external dependencies are installed and configured, all that is left is to
 configure |kadi| :ref:`itself <installation-configuration-auth-shibboleth>`.

@@ -1,21 +1,13 @@
 .. _installation-development-docker:
 
-Installation via Docker
+Using Docker containers
 =======================
 
-The installation via Docker is preferable when one wants to quickly get up and running
-with a working development environment. It is still recommended to check out the
-:ref:`manual <installation-development-manual>` installation, as some aspects are
-explained there in much more detail. Note that compared to the other installation
-methods, Elasticsearch will never be used at the moment.
-
-Installing the dependencies
----------------------------
-
-The only dependency that is needed for this type of installation is `Docker
-<https://www.docker.com>`__, specifically the Docker Engine.
-
-The former can be installed running the following commands:
+The :ref:`installation instructions <installation-development-installation>` assume that
+all services |kadi| depends on will be installed directly. When planning to run some
+services as Docker containers instead during development, the `Docker Engine
+<https://docs.docker.com/engine>`__ needs to be installed first. This can be achieved by
+running the following commands:
 
 .. code-block:: bash
 
@@ -31,71 +23,47 @@ The former can be installed running the following commands:
 
     sudo apt update && sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
-Running the application
------------------------
+Running the services
+--------------------
 
-To initially start the application as well as all necessary services, the following
-script included in the |kadi| source code can be used, which will first build all
-services and then start them in the background:
+Once Docker is installed, the containers of the corresponding services can be created
+and started as explained in following sections. For more information, such as stopping,
+restarting or retrieving the logs of the containers, please refer to the official
+documentation of `Docker <https://docs.docker.com/engine>`__.
 
-.. code-block:: bash
+PostgreSQL
+~~~~~~~~~~
 
-    sudo ${HOME}/workspace/kadi/bin/run_docker.sh
-
-There are various ways to manage and interact with the services, i.e. the running Docker
-containers, after starting them. The most common commands using ``docker compose`` are
-explained below. For more detailed instructions it is recommended to check out the
-official documentations of `Docker <https://docs.docker.com>`__. **Note that the**
-``docker compose`` **command needs access to the** ``docker-compose.yml`` **file in the
-project's root directory, so it is recommended to always run it directly inside that
-directory.**
-
-To attach a terminal to the live log output of all services, including timestamps, the
-following command can be used:
+PostgreSQL can be run via the following command, which will create and start a container
+called ``postgres``, expose port 5432 of the container and persist all data in a named
+volume also called ``postgres``:
 
 .. code-block:: bash
 
-    sudo docker compose logs -tf
+    sudo docker run --name postgres -d -p 5432:5432 -v postgres:/var/lib/postgresql/data -e POSTGRES_DB=kadi -e POSTGRES_USER=kadi -e POSTGRES_PASSWORD=kadi postgres:16
 
-To stop and start all services, the following commands can be used respectively:
+The environment variables specified via this command correspond to the database settings
+that are also used in the :ref:`installation instructions
+<installation-development-installation>` and can be adjusted as necessary.
 
-.. code-block:: bash
+Redis
+~~~~~
 
-    sudo docker compose stop
-    sudo docker compose start
-
-To run arbitrary commands inside a container, the following command can be used:
-
-.. code-block:: bash
-
-    sudo docker compose exec <service> <command>
-
-For example, the following commands, which are run in the context of the ``kadi``
-service, are especially useful for development:
+Redis can be run via the following command, which will create and start a container
+called ``redis``, expose port 6379 of the container and persist all data in a named
+volume also called ``redis``:
 
 .. code-block:: bash
 
-    sudo docker compose exec kadi kadi db sample-data                   # Setup some sample users and resources
-    sudo docker compose exec kadi kadi celery worker -B --loglevel=INFO # Start Celery to run background tasks
-    sudo docker compose exec kadi utils smtpd                           # Start a local debugging SMTP server
+    sudo docker run --name redis -d -p 6379:6379 -v redis:/data redis:7
 
-For more information about these commands, please refer to the :ref:`manual
-<installation-development-manual>` installation instructions.
+Elasticsearch
+~~~~~~~~~~~~~
 
-Updating the application
-------------------------
-
-After updating the application code via git, it should be enough to restart all services
-using:
+Elasticsearch can be run via the following command, which will create and start a
+container called ``elasticsearch``, expose port 9200 of the container and persist all
+data in a named volume also called ``elasticsearch``:
 
 .. code-block:: bash
 
-    sudo docker compose restart
-
-In some cases, it may be necessary to rebuild the main ``kadi`` image or to update
-existing images of other services, which can both be done by running ``run_docker.sh``
-again as described above.
-
-While mainly intended for productive installations, it is also recommended to take a
-look at the :ref:`update notes <installation-production-updating-notes>`, since some of
-the listed changes may also be relevant for development environments.
+    sudo docker run --name elasticsearch -d -p 9200:9200 -v elasticsearch:/usr/share/elasticsearch/data -e discovery.type=single-node -e xpack.security.enabled=false -e xpack.security.transport.ssl.enabled=false -e xpack.security.http.ssl.enabled=false -e "ES_JAVA_OPTS=-Xms512m -Xmx512m" elasticsearch:8.13.4

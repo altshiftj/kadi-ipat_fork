@@ -20,8 +20,8 @@ the ``scripts``, ``styles`` and ``translations`` directories respectively.
 Most code inside the ``scripts`` directory is written in plain JavaScript that is either
 used globally or only on certain pages. All files using the ``.vue`` file extension
 contain `Vue.js <https://vuejs.org>`__ components instead, which are used to encapsulate
-reusable frontend code. See also :ref:`writing frontend code
-<development-general-frontend-writing-code>`. The ``styles`` directory contains all
+reusable frontend code. See also the section about :ref:`writing frontend code
+<development-coding-frontend-watcher>`. The ``styles`` directory contains all
 stylesheets used by the application, usually ``.scss`` files using the `Sass
 <https://sass-lang.com>`__ extension. For more details about the translations, see
 :ref:`Translations <development-translations-frontend>`.
@@ -32,10 +32,10 @@ cli
 ---
 
 This directory is a Python package that contains code relevant for the Kadi
-:ref:`command line interface <development-general-tools-kadi-cli>` (CLI). The main
-command of the CLI is specified by using the ``console_scripts`` entry point, as defined
-by the ``[project.scripts]`` section in the ``pyproject.toml`` file. For building the
-actual interface, the `Click <https://click.palletsprojects.com>`__ library is used.
+:ref:`command line interface <development-tools-kadi-cli>` (CLI). The main command of
+the CLI is specified by using the ``console_scripts`` entry point, as defined by the
+``[project.scripts]`` section in the ``pyproject.toml`` file. For building the actual
+interface, the `Click <https://click.palletsprojects.com>`__ library is used.
 
 ext
 ---
@@ -65,7 +65,7 @@ using `SQLAlchemy <https://www.sqlalchemy.org>`__. The ``versions`` directory co
 the actual, incremental migration scripts, ordered by their date of creation. Each
 script has an upgrade and downgrade function, to apply or revert changes to a database
 schema, and potentially data, respectively. See also how to
-:ref:`adjust or add database models <development-general-backend-db-models>`.
+:ref:`adjust or add database models <development-coding-backend-db>`.
 
 modules
 -------
@@ -90,7 +90,8 @@ static
 
 This directory contains static files that can be served, more or less, directly via a
 web server, e.g. processed scripts and stylesheets or images. Regarding the former, see
-also :ref:`writing frontend code <development-general-frontend-writing-code>`.
+also the section about :ref:`writing frontend code
+<development-coding-frontend-watcher>`.
 
 templates
 ---------

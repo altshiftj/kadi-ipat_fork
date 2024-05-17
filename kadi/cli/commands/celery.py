@@ -30,7 +30,11 @@ from kadi.cli.utils import check_database
 )
 @click.pass_context
 def celery(ctx):
-    """Wrapper command for Celery."""
+    """Wrapper command for Celery.
+
+    For a list of subcommands and additional parameters that can be passed to Celery,
+    please run "celery --help".
+    """
     check_database()
 
     args = []
