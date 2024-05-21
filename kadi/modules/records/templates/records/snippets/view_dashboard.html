@@ -14,18 +14,18 @@
 
 {% set can_update_record = has_permission(current_user, "update", "record", record.id) %}
 
-<dashboard-viewer select-endpoint="{{ url_for('api.select_files', record=record.id,
-                                              mimetype=const.MIMETYPE_DASHBOARD) }}"
-                  link-endpoint="{{ url_for('api.select_files', order_by_record=record.id) }}"
-                  image-endpoint="{{ url_for('api.select_files', order_by_record=record.id,
-                                             mimetype=const.IMAGE_MIMETYPES) }}"
-                  select-record-template-endpoint="{{ url_for('api.select_templates', type='record') }}"
-                  new-record-endpoint="{{ url_for('records.new_record') }}"
-                  records-endpoint="{{ url_for('api.get_records') }}"
-                  select-saved-search-endpoint="{{ url_for('api.select_saved_searches') }}"
-                  load-saved-search-endpoint="{{ url_for('api.get_saved_search', id=0)[:-2] }}"
-
-                  {% if can_update_record %}
-                    upload-endpoint="{{ url_for('api.new_upload', id=record.id) }}"
-                  {% endif %}>
-</dashboard-viewer>
+<component :is="dashboardComponent"
+           v-cloak
+           select-endpoint="{{ url_for('api.select_files', record=record.id, mimetype=const.MIMETYPE_DASHBOARD) }}"
+           link-endpoint="{{ url_for('api.select_files', order_by_record=record.id) }}"
+           image-endpoint="{{ url_for('api.select_files', order_by_record=record.id, mimetype=const.IMAGE_MIMETYPES) }}"
+           select-record-template-endpoint="{{ url_for('api.select_templates', type='record') }}"
+           new-record-endpoint="{{ url_for('records.new_record') }}"
+           records-endpoint="{{ url_for('api.get_records') }}"
+           select-saved-search-endpoint="{{ url_for('api.select_saved_searches') }}"
+           load-saved-search-endpoint="{{ url_for('api.get_saved_search', id=0)[:-2] }}"
+           {% if can_update_record %}
+             upload-endpoint="{{ url_for('api.new_upload', id=record.id) }}"
+           {% endif %}>
+</component>
+<i class="fa-solid fa-circle-notch fa-spin" data-placeholder></i>

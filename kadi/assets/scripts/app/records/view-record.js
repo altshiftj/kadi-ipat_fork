@@ -12,12 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import DashboardViewer from 'scripts/components/lib/dashboards/DashboardViewer.vue';
 import RecordLinksGraph from 'scripts/components/lib/graphs/RecordLinksGraph.vue';
 
 kadi.base.newVue({
   components: {
-    DashboardViewer,
     RecordLinksGraph,
   },
   data() {
@@ -41,6 +39,7 @@ kadi.base.newVue({
       linkDepthParam: 'depth',
       linkDirection: '',
       linkFilter: '',
+      dashboardComponent: null,
     };
   },
   watch: {
@@ -83,7 +82,7 @@ kadi.base.newVue({
     window.removeEventListener('tourprogress', this.onTourProgress);
   },
   methods: {
-    changeTab(tab) {
+    async changeTab(tab) {
       this.currentTab = tab;
 
       let url = null;
@@ -99,6 +98,14 @@ kadi.base.newVue({
         }
 
         kadi.utils.replaceState(url);
+      }
+
+      if (this.currentTab === 'dashboard' && !this.dashboardComponent) {
+        // eslint-disable-next-line function-paren-newline
+        const mod = await import(
+          /* webpackChunkName: "dashboard" */
+          'scripts/components/lib/dashboards/DashboardViewer.vue');
+        this.dashboardComponent = mod.default;
       }
     },
     async deleteFile(file) {

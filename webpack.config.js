@@ -38,10 +38,20 @@ function sourceMapFilename(info, fallback = false) {
 export default {
   devtool: 'source-map',
   entry: entryPoints,
+  optimization: {
+    splitChunks: {
+      chunks() {
+        return false;
+      },
+    },
+  },
   output: {
-    path: path.join(dirname, 'kadi/static/dist'),
-    devtoolModuleFilenameTemplate: (info) => sourceMapFilename(info),
+    chunkFilename: 'chunk-[name]-[contenthash].js',
     devtoolFallbackModuleFilenameTemplate: (info) => sourceMapFilename(info, true),
+    devtoolModuleFilenameTemplate: (info) => sourceMapFilename(info),
+    hashDigestLength: 32,
+    hashFunction: 'md5',
+    path: path.join(dirname, 'kadi/static/dist'),
   },
   module: {
     rules: [
