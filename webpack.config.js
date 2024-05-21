@@ -46,7 +46,7 @@ export default {
     },
   },
   output: {
-    chunkFilename: 'chunk-[name]-[contenthash].js',
+    chunkFilename: 'chunks/[name]-[contenthash].js',
     devtoolFallbackModuleFilenameTemplate: (info) => sourceMapFilename(info, true),
     devtoolModuleFilenameTemplate: (info) => sourceMapFilename(info),
     hashDigestLength: 32,

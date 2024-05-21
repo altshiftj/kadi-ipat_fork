@@ -133,6 +133,7 @@ def _run_npm(args, prefix):
 # SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
+# Also takes files into account that have already been hashed via webpack.
 def _is_compiled_file(filepath):
     return re.search(r"-[a-f\d]{32}", os.path.basename(filepath))
 
