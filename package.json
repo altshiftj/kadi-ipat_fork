@@ -59,6 +59,8 @@
     "markdown-it-sup": "^2.0.0",
     "markdown-it-texmath": "^1.0.0",
     "mini-css-extract-plugin": "^2.9.0",
+    "plotly.js-dist-min": "^2.32.0",
+    "plotly.js-locales": "^2.32.0",
     "popper.js": "^1.16.1",
     "postcss-load-config": "^5.1.0",
     "postcss-loader": "^8.1.1",

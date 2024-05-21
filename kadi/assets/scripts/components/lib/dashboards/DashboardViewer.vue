@@ -203,6 +203,14 @@ export default {
           component: 'DashboardRecordView',
           settingsComponent: 'DashboardRecordViewSettings',
         },
+        plotly: {
+          title: 'Plotly',
+          settings: {
+            files: [],
+          },
+          component: 'DashboardPlotly',
+          settingsComponent: 'DashboardPlotlySettings',
+        },
       },
     };
   },

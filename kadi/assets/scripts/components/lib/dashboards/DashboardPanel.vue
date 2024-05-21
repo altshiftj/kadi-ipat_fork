@@ -80,12 +80,14 @@
 
 <script>
 import DashboardMarkdown from 'scripts/components/lib/dashboards/panels/DashboardMarkdown.vue';
+import DashboardPlotly from 'scripts/components/lib/dashboards/panels/DashboardPlotly.vue';
 import DashboardRecordView from 'scripts/components/lib/dashboards/panels/DashboardRecordView.vue';
 
 export default {
   components: {
     DashboardMarkdown,
     DashboardRecordView,
+    DashboardPlotly,
   },
   props: {
     endpoints: Object,
