@@ -321,7 +321,7 @@ def _get_archive_preview(file):
                 name = parts[-2]
                 parents = parts[:-2]
 
-        elif isinstance(item, tarfile.TarInfo):
+        else:
             is_dir = item.isdir()
             size = item.size
             parts = item.name.split("/")
