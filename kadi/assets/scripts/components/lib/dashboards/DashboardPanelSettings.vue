@@ -59,12 +59,14 @@
 
 <script>
 import DashboardMarkdownSettings from 'panels/DashboardMarkdownSettings.vue';
+import DashboardPlotlySettings from 'panels/DashboardPlotlySettings.vue';
 import DashboardRecordViewSettings from 'panels/DashboardRecordViewSettings.vue';
 
 export default {
   components: {
     DashboardMarkdownSettings,
     DashboardRecordViewSettings,
+    DashboardPlotlySettings,
   },
   props: {
     panel: Object,
