@@ -13,17 +13,19 @@
  # limitations under the License. #}
 
 {% set can_update_record = has_permission(current_user, "update", "record", record.id) %}
+{% set select_files_url = partial(url_for, "api.select_files") %}
 
 <component :is="dashboardComponent"
            v-cloak
-           select-endpoint="{{ url_for('api.select_files', record=record.id, mimetype=const.MIMETYPE_DASHBOARD) }}"
-           link-endpoint="{{ url_for('api.select_files', order_by_record=record.id) }}"
-           image-endpoint="{{ url_for('api.select_files', order_by_record=record.id, mimetype=const.IMAGE_MIMETYPES) }}"
-           select-record-template-endpoint="{{ url_for('api.select_templates', type='record') }}"
+           select-endpoint="{{ select_files_url(record=record.id, mimetype=const.MIMETYPE_DASHBOARD) }}"
+           select-file-endpoint="{{ select_files_url(order_by_record=record.id) }}"
+           select-json-endpoint="{{ select_files_url(order_by_record=record.id, mimetype=const.MIMETYPE_JSON) }}"
+           select-image-endpoint="{{ select_files_url(order_by_record=record.id, mimetype=const.IMAGE_MIMETYPES) }}"
+           select-template-endpoint="{{ url_for('api.select_templates', type='record') }}"
+           select-search-endpoint="{{ url_for('api.select_saved_searches') }}"
+           load-search-endpoint="{{ url_for('api.get_saved_search', id=0)[:-2] }}"
            new-record-endpoint="{{ url_for('records.new_record') }}"
            records-endpoint="{{ url_for('api.get_records') }}"
-           select-saved-search-endpoint="{{ url_for('api.select_saved_searches') }}"
-           load-saved-search-endpoint="{{ url_for('api.get_saved_search', id=0)[:-2] }}"
            {% if can_update_record %}
              upload-endpoint="{{ url_for('api.new_upload', id=record.id) }}"
            {% endif %}>

@@ -155,7 +155,7 @@ def get_builtin_preview_data(file):
             return "image", image_data
 
     # JSON preview, which consists of the parsed JSON content of the file.
-    if file.magic_mimetype == const.MIMETYPE_JSON:
+    if file.magic_mimetype in [const.MIMETYPE_JSON, const.MIMETYPE_DASHBOARD]:
         json_data = _get_json_preview(file)
 
         if json_data is not None:

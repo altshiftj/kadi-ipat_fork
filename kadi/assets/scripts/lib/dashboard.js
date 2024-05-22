@@ -36,15 +36,13 @@ export default class Dashboard {
   }
 
   createPanel(panelType) {
-    const panel = {
-      id: crypto.randomUUID(),
+    return {
+      id: window.crypto.randomUUID(),
       type: panelType,
-      title: 'Title',
-      subtitle: 'Subtitle',
+      title: $t('Title'),
+      subtitle: '',
       settings: {},
     };
-
-    return panel;
   }
 
   removePanel(panel, columnId) {

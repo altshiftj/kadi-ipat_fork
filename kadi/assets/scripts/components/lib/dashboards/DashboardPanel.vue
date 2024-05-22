@@ -86,8 +86,8 @@ import DashboardRecordView from 'scripts/components/lib/dashboards/panels/Dashbo
 export default {
   components: {
     DashboardMarkdown,
-    DashboardRecordView,
     DashboardPlotly,
+    DashboardRecordView,
   },
   props: {
     endpoints: Object,

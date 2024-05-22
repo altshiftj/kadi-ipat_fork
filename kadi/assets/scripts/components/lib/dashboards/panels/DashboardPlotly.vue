@@ -33,7 +33,11 @@ export default {
   },
   async mounted() {
     Plotly.register(locale);
-    Plotly.setPlotConfig({locale: kadi.globals.locale});
+    Plotly.setPlotConfig({
+      displaylogo: false,
+      locale: kadi.globals.locale,
+      showTips: false,
+    });
 
     await this.createPlot();
   },

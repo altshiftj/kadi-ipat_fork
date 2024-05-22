@@ -5,6 +5,7 @@
 **Additions**
 
 * Added functionality to manually resize images in the Markdown editor.
+* Added a Plotly panel to the experimental dashboard feature.
 
 **Changes**
 

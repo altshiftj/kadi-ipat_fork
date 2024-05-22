@@ -539,6 +539,12 @@ pre {
   }
 }
 
+/* Plotly */
+
+.plotly-notifier {
+  display: none !important;
+}
+
 /* Select2 */
 
 :not(.input-group) > .select2.select2-container {

@@ -13,12 +13,11 @@
    - limitations under the License. -->
 
 <template>
-  <markdown-editor :id="id"
-                   :name="id"
+  <markdown-editor :id="`markdown-editor-${id}`"
                    :rows="16"
                    :initial-value="settings.text"
-                   :link-endpoint="endpoints.link"
-                   :image-endpoint="endpoints.image"
+                   :link-endpoint="endpoints.selectFile"
+                   :image-endpoint="endpoints.selectImage"
                    @input="onInput">
   </markdown-editor>
 </template>

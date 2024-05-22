@@ -24,17 +24,14 @@
         </div>
         <div class="modal-body">
           <div v-if="panel_">
-            <form>
-              <div class="form-group">
-                <label>{{ $t('Title') }}</label>
-                <input v-model="panel_.title" class="form-control">
-              </div>
-              <div class="form-group">
-                <label>{{ $t('Subtitle') }}</label>
-                <input v-model="panel_.subtitle" class="form-control">
-              </div>
-            </form>
-
+            <div>
+              <label>{{ $t('Title') }}</label>
+              <input v-model="panel_.title" class="form-control">
+            </div>
+            <div class="mt-3">
+              <label>{{ $t('Subtitle') }}</label>
+              <input v-model="panel_.subtitle" class="form-control">
+            </div>
             <div v-if="component">
               <hr>
               <component :is="component"

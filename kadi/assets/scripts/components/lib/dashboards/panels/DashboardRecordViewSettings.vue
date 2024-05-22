@@ -14,43 +14,55 @@
 
 <template>
   <div>
-    <div id="select-record-template" class="form-group">
-      <label>{{ $t('Template') }}</label>
+    <div :id="`select-template-${id}`">
+      <label>{{ $t('Record template') }}</label>
 
       <dynamic-selection container-classes="select2-single-sm"
-                         :placeholder="$t('Select a template')"
-                         :endpoint="endpoints.selectRecordTemplate"
-                         dropdown-parent="#select-record-template"
+                         :placeholder="$t('Select a record template')"
+                         :endpoint="endpoints.selectTemplate"
+                         :dropdown-parent="`#select-template-${id}`"
+                         :reset-on-select="true"
                          @select="selectTemplate">
       </dynamic-selection>
 
-      <div class="card bg-light mt-2 mb-3">
-        <div class="card-body py-2">
-          {{ $t('Template') }}:
-          <a v-if="settings_.template"
-             :href="settings_.template.viewEndpoint"
+      <div v-if="settings_.template" class="input-group input-group-sm mt-2">
+        <input class="form-control" :value="settings_.template.title" disabled/>
+
+        <div class="input-group-append">
+          <a class="btn btn-sm btn-light"
              target="_blank"
-             rel="noopener noreferrer">
-            <strong>{{ settings_.template.title }}</strong>
+             rel="noopener noreferrer"
+             :title="$t('View template')"
+             :href="settings_.template.viewEndpoint">
+            <i class="fa-solid fa-eye"></i>
           </a>
+        </div>
+
+        <div class="input-group-append">
+          <button type="button"
+                  class="input-group-text btn btn-sm btn-light"
+                  :title="$t('Deselect template')"
+                  @click="selectTemplate(null)">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
       </div>
     </div>
 
-    <div id="select-saved-search" class="form-group">
-      <label>{{ $t('Search for records') }}</label>
+    <div :id="`select-search-${id}`" class="mt-3">
+      <label>{{ $t('Record search') }}</label>
 
       <dynamic-selection container-classes="select2-single-sm"
                          :placeholder="$t('Select a saved search')"
-                         :endpoint="endpoints.selectSavedSearch"
-                         dropdown-parent="#select-saved-search"
+                         :endpoint="endpoints.selectSearch"
+                         :dropdown-parent="`#select-search-${id}`"
                          :reset-on-select="true"
                          @select="loadSearch($event.id)">
       </dynamic-selection>
-    </div>
 
-    <div class="form-group">
-      <input v-model="settings_.queryString" class="form-control" :placeholder="$t('Current search')"/>
+      <input v-model="settings_.queryString"
+             class="form-control form-control-sm mt-2"
+             :placeholder="$t('Current search')"/>
     </div>
   </div>
 </template>
@@ -61,7 +73,12 @@ import dashboardSettingsMixin from 'scripts/components/mixins/dashboard-settings
 export default {
   mixins: [dashboardSettingsMixin],
   methods: {
-    async selectTemplate(template) {
+    async selectTemplate(template = null) {
+      if (template === null) {
+        this.settings_.template = null;
+        return;
+      }
+
       try {
         const response = await axios.get(template.endpoint);
         const data = response.data;
@@ -79,7 +96,7 @@ export default {
       const errorMsg = $t('Error loading saved search.');
 
       try {
-        const response = await axios.get(`${this.endpoints.loadSavedSearch}/${id}`);
+        const response = await axios.get(`${this.endpoints.loadSearch}/${id}`);
         const data = response.data;
 
         if (data.object !== 'record') {

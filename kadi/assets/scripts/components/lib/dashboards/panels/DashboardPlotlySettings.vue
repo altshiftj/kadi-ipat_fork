@@ -14,28 +14,27 @@
 
 <template>
   <div>
-    <div id="select-file">
+    <div :id="`select-file-${id}`">
       <dynamic-selection container-classes="select2-single-sm"
-                         :placeholder="$t('Select a file')"
-                         :endpoint="endpoint"
+                         :placeholder="$t('Select a JSON file')"
+                         :endpoint="endpoints.selectJson"
                          :reset-on-select="true"
-                         dropdown-parent="#select-file"
+                         :dropdown-parent="`#select-file-${id}`"
                          @select="selectFile">
       </dynamic-selection>
     </div>
 
     <div v-for="(file, index) in settings_.files" :key="file.id" class="input-group input-group-sm mt-2">
-      <input v-model="file.name" class="form-control" :disabled="true"/>
+      <input class="form-control" :value="file.name" disabled/>
 
       <div class="input-group-append">
         <button type="button"
                 class="input-group-text btn btn-sm btn-light"
-                :title="$t('Remove item')"
+                :title="$t('Remove file')"
                 @click="removeFile(index)">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-
     </div>
   </div>
 </template>
@@ -45,14 +44,6 @@ import dashboardSettingsMixin from 'scripts/components/mixins/dashboard-settings
 
 export default {
   mixins: [dashboardSettingsMixin],
-  computed: {
-    endpoint() {
-      const url = new URL(this.endpoints.link);
-      url.searchParams.append('mimetype', 'application/json');
-
-      return url.toString();
-    },
-  },
   methods: {
     selectFile(file) {
       if (this.settings_.files.find((f) => f.id === file.id)) {

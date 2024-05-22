@@ -515,14 +515,12 @@ def _init_jinja(app):
     # Register all custom extensions.
     app.jinja_env.add_extension("kadi.lib.jinja.SnippetExtension")
 
-    # Provide global access to some useful builtins in all templates.
-    for builtin in [any, bool, len, list, reversed, sorted]:
-        app.jinja_env.globals[builtin.__name__] = builtin
-
-    # Register all other globally used variables, functions and modules.
+    # Provide global access to various functions and modules.
     app.jinja_env.globals.update(
         {
             "allow_registration": LocalProvider.allow_registration,
+            "any": any,
+            "bool": bool,
             "const": const,
             "environment": app.environment,
             "get_auth_provider": get_auth_provider,
@@ -537,6 +535,11 @@ def _init_jinja(app):
             "hash_value": hash_value,
             "is_http_url": is_http_url,
             "json_user": json_user,
+            "partial": partial,
+            "len": len,
+            "list": list,
+            "reversed": reversed,
+            "sorted": sorted,
             "static_url": static_url,
             "template_hook": template_hook,
             "url_for": url_for,

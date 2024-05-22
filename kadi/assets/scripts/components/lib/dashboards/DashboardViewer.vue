@@ -163,14 +163,18 @@ export default {
   },
   props: {
     selectEndpoint: String,
-    uploadEndpoint: String,
-    linkEndpoint: String,
-    imageEndpoint: String,
-    selectRecordTemplateEndpoint: String,
+    selectFileEndpoint: String,
+    selectJsonEndpoint: String,
+    selectImageEndpoint: String,
+    selectTemplateEndpoint: String,
+    selectSearchEndpoint: String,
+    loadSearchEndpoint: String,
     newRecordEndpoint: String,
     recordsEndpoint: String,
-    selectSavedSearchEndpoint: String,
-    loadSavedSearchEndpoint: String,
+    uploadEndpoint: {
+      type: String,
+      default: null,
+    },
     unsavedChanges: {
       type: Boolean,
       default: false,
@@ -220,13 +224,14 @@ export default {
     },
     endpoints() {
       return {
-        image: this.imageEndpoint,
-        link: this.linkEndpoint,
-        selectRecordTemplate: this.selectRecordTemplateEndpoint,
+        selectFile: this.selectFileEndpoint,
+        selectJson: this.selectJsonEndpoint,
+        selectImage: this.selectImageEndpoint,
+        selectTemplate: this.selectTemplateEndpoint,
+        selectSearch: this.selectSearchEndpoint,
+        loadSearch: this.loadSearchEndpoint,
         newRecord: this.newRecordEndpoint,
         records: this.recordsEndpoint,
-        selectSavedSearch: this.selectSavedSearchEndpoint,
-        loadSavedSearch: this.loadSavedSearchEndpoint,
       };
     },
     settingsComponent() {
