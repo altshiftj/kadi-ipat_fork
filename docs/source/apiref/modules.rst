@@ -78,6 +78,8 @@ Records
 
 .. automodule:: kadi.modules.records.core
 
+.. automodule:: kadi.modules.records.dashboards
+
 .. automodule:: kadi.modules.records.export
 
 .. automodule:: kadi.modules.records.extras
@@ -132,3 +134,12 @@ Templates
 .. automodule:: kadi.modules.templates.schemas
 
 .. automodule:: kadi.modules.templates.utils
+
+Workflows
+---------
+
+.. automodule:: kadi.modules.workflows.core
+
+.. automodule:: kadi.modules.workflows.models
+
+.. automodule:: kadi.modules.workflows.schemas
