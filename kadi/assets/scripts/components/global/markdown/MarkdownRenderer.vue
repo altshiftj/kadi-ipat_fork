@@ -43,7 +43,7 @@ export default {
       this.render();
     },
   },
-  async mounted() {
+  mounted() {
     this.renderer = markdownit()
       .use(pluginSub)
       .use(pluginSup)
@@ -131,33 +131,6 @@ export default {
     };
 
     this.render();
-    await this.$nextTick();
-
-    // Attempt reloading images that could not be loaded due to rate limiting.
-    const elements = this.$el.getElementsByTagName('img');
-
-    for (const element of elements) {
-      element.addEventListener('error', async() => {
-        // Try determining whether it makes sense attempting to reload the image in the first place.
-        if (!('_retry' in element)) {
-          let status = null;
-
-          try {
-            const response = await axios.head(element.src);
-            status = response.status;
-          } catch (error) {
-            status = error.request.status;
-          }
-
-          element._retry = status && ((status < 400) || (status === 429));
-        }
-
-        if (element._retry) {
-          // eslint-disable-next-line no-self-assign
-          window.setTimeout(() => element.src = element.src, 1000);
-        }
-      });
-    }
   },
   methods: {
     render() {

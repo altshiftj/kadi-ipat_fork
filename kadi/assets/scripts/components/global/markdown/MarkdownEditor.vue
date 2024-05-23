@@ -283,7 +283,7 @@ export default {
       imageSelectionActive: false,
       imageWidth: 0,
       imageHeight: 0,
-      prevEditorHeight: null,
+      prevEditorHeight: 0,
       inputTimeoutHandle: null,
       undoStackDepth: 25,
       toolbar: [

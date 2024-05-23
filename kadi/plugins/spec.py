@@ -328,6 +328,23 @@ def kadi_get_publication_providers(resource):
     """
 
 
+@hookspec(firstresult=True)
+def kadi_get_default_rate_limit():
+    """Hook for determining a custom default rate limit.
+
+    The returned rate limit must be a string according to the specification of the
+    `Flask-Limiter <https://flask-limiter.readthedocs.io>`__ library. Different limits
+    may be returned depending on e.g. the current endpoint (retrieved via the
+    ``endpoint`` attribute of ``flask.request``) or other requirements. Returning an
+    empty string will disable the rate limit altogether.
+
+    Note that this hook will not be called for the static file endpoint and for
+    endpoints that already have a fixed rate limit applied. Also note that the hook
+    chain will stop after the first returned result that is not ``None``. If no plugin
+    returns a valid result, the configured default rate limits will be used instead.
+    """
+
+
 @hookspec
 def kadi_get_resource_overview_templates(resource):
     """Hook for collecting templates shown on the overview pages of resources.
@@ -467,8 +484,8 @@ def kadi_get_translations_paths():
 
     Each plugin has to return a single translations path, which must be absolute and
     needs to contain a configuration file called ``babel.cfg``, as required by the
-    `Flask-Babel <https://python-babel.github.io/flask-babel>`__ Python library in order
-    to find and extract strings to translate. Afterwards, the Kadi CLI can be used to
+    `Flask-Babel <https://python-babel.github.io/flask-babel>`__ library in order to
+    find and extract strings to translate. Afterwards, the Kadi CLI can be used to
     initialize or update all message catalogs for the desired languages, for example:
 
     .. code-block:: bash
@@ -537,8 +554,8 @@ def kadi_register_oauth2_providers(registry):
 
     Currently, only the authorization code grant type is supported. Each provider needs
     to register itself to the given registry provided by the `Authlib
-    <https://docs.authlib.org>`__ Python library using a unique name, preferably by
-    using the name of the plugin.
+    <https://docs.authlib.org>`__ library using a unique name, preferably by using the
+    name of the plugin.
 
     Needs to be used together with :func:`kadi_get_oauth2_providers`.
 

@@ -258,8 +258,8 @@ most if not all endpoints.
     supported by the requested endpoint.
 
 429 (*Too Many Requests*)
-    This status code will be returned if the rate limit configured in the application
-    has been reached, i.e. too many requests have been sent in too short a time. In
-    addition to the usual error response, some additional HTTP headers will be returned,
-    the most useful being ``Retry-After``, which specifies the amount of seconds to wait
-    until another request may be sent.
+    This status code will be returned if a rate limit configured in the application has
+    been reached, i.e. too many requests have been sent in too short a time. In addition
+    to the usual error response, some additional HTTP headers will be returned, the most
+    useful being ``Retry-After``, which specifies the amount of seconds to wait until
+    another request may be sent.

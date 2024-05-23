@@ -160,9 +160,9 @@ class BaseConfig:
 
     PROXY_FIX_HEADERS = None
 
-    RATELIMIT_ANONYMOUS_USER = "100/minute;5/second"
+    RATELIMIT_ANONYMOUS_USER = "90/minute;3/second"
 
-    RATELIMIT_AUTHENTICATED_USER = "500/minute;25/second"
+    RATELIMIT_AUTHENTICATED_USER = ""
 
     RATELIMIT_IP_WHITELIST = ["127.0.0.1"]
 

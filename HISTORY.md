@@ -6,6 +6,8 @@
 
 * Added functionality to manually resize images in the Markdown editor.
 * Added a Plotly panel to the experimental dashboard feature.
+* Added a new plugin hook `kadi_get_default_rate_limit` to specify custom
+  default rate limits.
 
 **Changes**
 
@@ -14,6 +16,8 @@
   `UPLOAD_USER_QUOTA`).
 * Removed the Docker Compose development scripts and installation instructions
   in favor of running individual services in containers.
+* Removed the default rate limit for authenticated users and lowered the
+  default rate limit for unauthenticated users.
 
 ## 0.49.0 (2024-04-22)
 

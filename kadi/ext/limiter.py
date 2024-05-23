@@ -17,8 +17,15 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_login import current_user
 
+from kadi.lib.plugins.core import run_hook
+
 
 def _get_default_limits():
+    plugin_rate_limit = run_hook("kadi_get_default_rate_limit")
+
+    if plugin_rate_limit is not None:
+        return plugin_rate_limit
+
     if current_user.is_authenticated:
         return current_app.config["RATELIMIT_AUTHENTICATED_USER"]
 

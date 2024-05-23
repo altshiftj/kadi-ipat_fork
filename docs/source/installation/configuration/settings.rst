@@ -225,19 +225,31 @@ Rate limiting
 
 .. confval:: RATELIMIT_ANONYMOUS_USER
 
-    The global default rate limit for anonymous users. Must be a limit string according
-    to the specification of the `Flask-Limiter <https://flask-limiter.readthedocs.io>`__
-    library.
+    The global default rate limit for unauthenticated users. Must be a limit string
+    according to the specification of the `Flask-Limiter
+    <https://flask-limiter.readthedocs.io>`__ library. Specifying an empty string
+    (``""``) will disable this limit altogether.
 
-    Defaults to ``"100/minute;5/second"``.
+    Defaults to ``"90/minute;3/second"``.
+
+    .. tip::
+        For more complex rate limiting needs, see also how to :ref:`develop
+        <development-plugins>` plugins and the
+        :func:`kadi.plugins.spec.kadi_get_default_rate_limit` plugin hook.
 
 .. confval:: RATELIMIT_AUTHENTICATED_USER
 
     The global default rate limit for authenticated users. Must be a limit string
     according to the specification of the `Flask-Limiter
-    <https://flask-limiter.readthedocs.io>`__ library.
+    <https://flask-limiter.readthedocs.io>`__ library. Specifying an empty string
+    (``""``) will disable this limit altogether.
 
-    Defaults to ``"500/minute;25/second"``.
+    Defaults to ``""``.
+
+    .. tip::
+        For more complex rate limiting needs, see also how to :ref:`develop
+        <development-plugins>` plugins and the
+        :func:`kadi.plugins.spec.kadi_get_default_rate_limit` plugin hook.
 
 .. confval:: RATELIMIT_IP_WHITELIST
 
@@ -254,17 +266,17 @@ Customization
     Users are able to dismiss a broadcast message, however, it will reappear whenever
     its content is changed.
 
-    Defaults to ``""``.
-
     |sysadmin-ui|
+
+    Defaults to ``""``.
 
 .. confval:: BROADCAST_MESSAGE_PUBLIC
 
     Whether to show the broadcast message to unauthenticated users as well.
 
-    Defaults to ``False``.
-
     |sysadmin-ui|
+
+    Defaults to ``False``.
 
 .. confval:: NAV_FOOTER_ITEMS
 
@@ -278,35 +290,42 @@ Customization
            ["My Link", "https://example.com"],
         ]
 
-    For more complex customization needs, see also how to :ref:`develop
-    <development-plugins>` plugins and the
-    :func:`kadi.plugins.spec.kadi_get_nav_footer_items` plugin hook.
+    |sysadmin-ui|
 
     Defaults to ``[]``.
 
-    |sysadmin-ui|
+    .. tip::
+        For more complex customization needs, see also how to :ref:`develop
+        <development-plugins>` plugins and the
+        :func:`kadi.plugins.spec.kadi_get_nav_footer_items` plugin hook.
 
 .. confval:: INDEX_IMAGE
 
     An absolute path to a JPEG or PNG image file, which will be shown on the index page
-    next to the :confval:`INDEX_TEXT`. For more complex customization needs, see also
-    how to :ref:`develop <development-plugins>` plugins and the
-    :func:`kadi.plugins.spec.kadi_get_index_templates` plugin hook.
+    next to the :confval:`INDEX_TEXT`.
+
+    |sysadmin-ui|
 
     Defaults to ``None``.
 
-    |sysadmin-ui|
+    .. tip::
+        For more complex customization needs, see also how to :ref:`develop
+        <development-plugins>` plugins and the
+        :func:`kadi.plugins.spec.kadi_get_index_templates` plugin hook.
 
 .. confval:: INDEX_TEXT
 
     Markdown formatted text, which will be shown on the index page next to the
-    :confval:`INDEX_IMAGE`. For more complex customization needs, see also how to
-    :ref:`develop <development-plugins>` plugins and the
-    :func:`kadi.plugins.spec.kadi_get_index_templates` plugin hook.
+    :confval:`INDEX_IMAGE`.
+
+    |sysadmin-ui|
 
     Defaults to ``""``.
 
-    |sysadmin-ui|
+    .. tip::
+        For more complex customization needs, see also how to
+        :ref:`develop <development-plugins>` plugins and the
+        :func:`kadi.plugins.spec.kadi_get_index_templates` plugin hook.
 
 Legals
 ------
@@ -317,9 +336,9 @@ Legals
     available on a separate page (``/terms-of-use``). A corresponding shortcut to this
     page is automatically created in the navigation footer.
 
-    Defaults to ``""``.
-
     |sysadmin-ui|
+
+    Defaults to ``""``.
 
 .. confval:: PRIVACY_POLICY
 
@@ -327,9 +346,9 @@ Legals
     available on a separate page (``/privacy-policy``). A corresponding shortcut to this
     page is automatically created in the navigation footer.
 
-    Defaults to ``""``.
-
     |sysadmin-ui|
+
+    Defaults to ``""``.
 
 .. confval:: ENFORCE_LEGALS
 
@@ -340,9 +359,9 @@ Legals
     via different means, as well as existing users, will be prompted to accept the
     configured or updated legal notices on their next |kadi| interaction instead.
 
-    Defaults to ``False``.
-
     |sysadmin-ui|
+
+    Defaults to ``False``.
 
     .. note::
         Note that due to technical limitations, changes to one of the enforced legal
@@ -356,9 +375,9 @@ Legals
     available on a separate page (``/legal-notice``). A corresponding shortcut to this
     page is automatically created in the navigation footer.
 
-    Defaults to ``""``.
-
     |sysadmin-ui|
+
+    Defaults to ``""``.
 
 Miscellaneous
 -------------
@@ -373,9 +392,9 @@ Miscellaneous
     Note that some web crawlers might not recognize this option, but it should work for
     all major search engines.
 
-    Defaults to ``False``.
-
     |sysadmin-ui|
+
+    Defaults to ``False``.
 
 .. confval:: SENTRY_DSN
 

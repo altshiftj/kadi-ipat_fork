@@ -15,7 +15,6 @@ from flask_login import current_user
 from flask_login import login_required
 
 import kadi.lib.constants as const
-from kadi.ext.limiter import limiter
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_error_response
@@ -37,7 +36,6 @@ from kadi.modules.groups.models import Group
 
 
 @bp.get("/groups/<int:id>/image", v=None)
-@limiter.limit("50/second")
 @permission_required("read", "group", "id")
 @internal
 def preview_group_image(id):
