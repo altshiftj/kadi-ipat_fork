@@ -94,7 +94,7 @@ class Upload {
   getChunkProgress(additionalSize = 0) {
     // eslint-disable-next-line no-param-reassign
     const totalChunkSize = this.chunks.reduce((acc, chunk) => acc += chunk.size, 0);
-    return (totalChunkSize + additionalSize) / this.size * 100;
+    return Math.min((totalChunkSize + additionalSize), this.size) / this.size * 100;
   }
 
   isPausable() {

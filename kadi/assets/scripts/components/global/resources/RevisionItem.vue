@@ -38,25 +38,26 @@
     <hr>
     <div v-if="!loading">
       <div class="row mb-2">
-        <span class="col-md-3">{{ $t('Persistent ID') }}</span>
-        <span class="col-md-9">{{ revision.id }}</span>
+        <div class="col-md-3">{{ $t('Persistent ID') }}</div>
+        <div class="col-md-9">{{ revision.id }}</div>
       </div>
-      <!-- If we don't have a link to the object itself, we probably don't care about the ID anyways. -->
       <div v-if="revision._links.view_object" class="row mb-2">
-        <span class="col-md-3">{{ $t('Object ID') }}</span>
-        <a class="col-md-9" :href="revision._links.view_object">
-          <strong>{{ revision.object_id }}</strong>
-        </a>
+        <div class="col-md-3">{{ $t('Object ID') }}</div>
+        <div class="col-md-9">
+          <a :href="revision._links.view_object">
+            <strong>{{ revision.object_id }}</strong>
+          </a>
+        </div>
       </div>
       <div class="row mb-2">
-        <span class="col-md-3">{{ $t('User') }}</span>
-        <span class="col-md-9">
+        <div class="col-md-3">{{ $t('User') }}</div>
+        <div class="col-md-9">
           <identity-popover v-if="revision.user" :user="revision.user"></identity-popover>
           <em v-else class="text-muted">{{ $t('No user.') }}</em>
-        </span>
+        </div>
       </div>
       <div class="row">
-        <span class="col-md-3">{{ $t('Timestamp') }}</span>
+        <div class="col-md-3">{{ $t('Timestamp') }}</div>
         <div class="col-md-9">
           <local-timestamp :timestamp="revision.timestamp"></local-timestamp>
           <br>
