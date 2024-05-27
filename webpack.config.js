@@ -15,7 +15,6 @@
 import path from 'path';
 import url from 'url';
 
-import {CleanWebpackPlugin} from 'clean-webpack-plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import VueLoaderPlugin from 'vue-loader/lib/plugin.js';
 import {globSync} from 'glob';
@@ -47,6 +46,7 @@ export default {
   },
   output: {
     chunkFilename: 'chunks/[name]-[contenthash].js',
+    clean: true,
     devtoolFallbackModuleFilenameTemplate: (info) => sourceMapFilename(info, true),
     devtoolModuleFilenameTemplate: (info) => sourceMapFilename(info),
     hashDigestLength: 32,
@@ -113,9 +113,6 @@ export default {
     hints: false,
   },
   plugins: [
-    new CleanWebpackPlugin({
-      cleanAfterEveryBuildPatterns: ['!fonts/**/*'],
-    }),
     new MiniCssExtractPlugin({
       filename: '[name].css',
     }),
