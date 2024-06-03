@@ -176,8 +176,8 @@ that npm needs access to the ``package.json`` file, see also the section about
 
     npm run eslint kadi
 
-The configuration of ESlint can be found inside ``package.json`` as well. Besides
-running ESlint on the command line, there are also various `integrations
+ESLint will automatically use the configuration specified in ``eslint.config.cjs``.
+Besides running ESlint on the command line, there are also various `integrations
 <https://eslint.org/docs/user-guide/integrations>`__ available for different text
 editors and IDEs. Some files also contain code that should never be checked for certain
 things. Using specific comments again, one can instruct ESLint to skip such code, e.g.

@@ -75,8 +75,8 @@ JavaScript files and Vue.js components, the ``$t`` function can be used:
 
 Another thing that the key fallback allows is to automatically extract all translatable
 strings using the `i18next-scanner <https://i18next.github.io/i18next-scanner/>`__
-utility, which uses the configuration as specified in ``i18next-scanner.config.js``. The
-tool can be used by running the ``i18n`` script exposed by the ``npm`` command. Note
+utility, which uses the configuration as specified in ``i18next-scanner.config.cjs``.
+The tool can be used by running the ``i18n`` script exposed by the ``npm`` command. Note
 that npm needs access to the ``package.json`` file, see also the section about
 :ref:`managing frontend dependencies <development-coding-frontend-dependencies>`.
 
