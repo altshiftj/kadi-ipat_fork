@@ -6,7 +6,7 @@ node_modules/
 *.mo
 
 # Celery
-celerybeat-schedule.db
+celerybeat-schedule.*
 
 # Config files for development
 /config/
