@@ -1,5 +1,13 @@
 # Release history
 
+## 0.51.0 (Unreleased)
+
+**Changes**
+
+* Resizing panels in the experimental dashboard feature now works by dragging
+  panel borders.
+
+
 ## 0.50.0 (2024-05-27)
 
 **Additions**

@@ -93,8 +93,13 @@
         <grid-column v-for="(column, columnIndex) in row.columns"
                      :id="column.id"
                      :key="column.id"
-                     :size="column.size"
-                     :same-height="false">
+                     :size="inEditMode ? column.size : column.isPlaceholder ? 0 : column.size"
+                     :offset="inEditMode ? 0 : column.offset"
+                     :same-height="false"
+                     :can-resize="!column.isPlaceholder && inEditMode"
+                     :max-column-count="row.maxColumnCount"
+                     @grow="(dir) => row.growColumn(column, dir)"
+                     @shrink="(dir) => row.shrinkColumn(column, dir)">
 
           <dashboard-panel v-if="!column.isPlaceholder"
                            class="column column-panel h-100"
@@ -108,17 +113,18 @@
                            @remove-panel="removePanel"
                            @open-settings="openSettings"/>
 
-          <div v-else
-               class="column h-100 d-flex justify-content-center align-items-center"
-               :class="{'column-placeholder': inEditMode}">
-            <div v-if="inEditMode && row.canInsertColumn()">
-              <button type="button"
-                      class="btn btn-light btn-sm"
-                      @click="row.insertColumnAt(columnIndex)">
-                <i class="fa-solid fa-plus"></i>
-              </button>
+          <div v-else>
+            <button v-if="inEditMode && row.canInsertColumnAt(columnIndex)"
+                    class="column w-100 h-100 bg-transparent d-flex justify-content-center align-items-center"
+                    :class="{'column-placeholder': inEditMode}"
+                    @click="row.insertColumnAt(columnIndex)">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+
+            <div v-else class="column h-100" :class="{'column-placeholder': inEditMode}">
             </div>
           </div>
+
         </grid-column>
       </grid-row>
     </grid>
