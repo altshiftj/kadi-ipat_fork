@@ -13,22 +13,24 @@
  * limitations under the License. */
 
 class Column {
-  constructor(id, size = 1, isPlaceholder = true) {
+  constructor(id, size = 1, offset = 0, isPlaceholder = true) {
     this.id = id;
     this.size = size;
+    this.offset = offset;
     this.isPlaceholder = isPlaceholder;
   }
 
   static from(other) {
     return other === null
       ? new Column(window.crypto.randomUUID())
-      : new Column(other.id, other.size, other.isPlaceholder || false);
+      : new Column(other.id, other.size, other.offset || 0, other.isPlaceholder || false);
   }
 
   toJSON() {
     return {
       id: this.id,
       size: this.size,
+      offset: this.offset,
     };
   }
 }
@@ -40,7 +42,7 @@ class Row {
   }
 
   static from(other) {
-    return new Row(other.id, other.columns.map((otherColumn) => Column.from(otherColumn)));
+    return new Row(other.id, other.columns.filter((column) => column).map((column) => Column.from(column)));
   }
 
   get maxColumnCount() {
@@ -52,75 +54,124 @@ class Row {
   }
 
   fillWithPlaceholders() {
-    for (let i = this.columns.length; i < this.maxColumnCount; ++i) {
-      this.columns.push(new Column(window.crypto.randomUUID(), 1, true));
+    const missingColumnCount = this.columns.reduce((sum, column) => sum - column.size, this.maxColumnCount);
+
+    for (let i = 0; i < missingColumnCount; ++i) {
+      this.columns.push(new Column(window.crypto.randomUUID()));
     }
   }
 
-  restore() {
-    this.columns.forEach((column, index) => {
-      if (column.isPlaceholder) {
-        return;
-      }
+  canInsertColumnAt(index) {
+    const count
+      = this._countPlaceholdersForward(index + 1)
+      + this._countPlaceholdersBackward(index - 1)
+      + 1;
 
-      for (let i = 1; i < column.size; ++i) {
-        this._toggleNextPlaceholder(index, false);
-      }
-    });
-  }
-
-  canInsertColumn() {
-    return this._countPlaceholders(0, (i) => i < this.maxColumnCount, 1) >= this.minColumnSize;
-  }
-
-  countPlaceholders() {
-    return this._countPlaceholders(0, (i) => i < this.maxColumnCount, 1);
+    return count >= this.minColumnSize;
   }
 
   insertColumnAt(index) {
-    const column = this.columns[index];
+    let columnIndex = index;
 
-    column.isPlaceholder = false;
-    column.size = this.minColumnSize;
+    const forwardSpace = this._countPlaceholdersForward(index);
 
-    for (let i = 1; i < column.size; ++i) {
-      this._toggleNextPlaceholder(index, false);
+    // If there is not enough space in front of the column move it back until there is.
+    if (forwardSpace < this.minColumnSize) {
+      const newIndex = columnIndex - (this.minColumnSize - forwardSpace);
+      [this.columns[columnIndex], this.columns[newIndex]] = [this.columns[newIndex], this.columns[columnIndex]];
+
+      columnIndex = newIndex;
     }
-  }
 
-  toJSON() {
-    return {
-      id: this.id,
-      columns: this.columns.map((column) => (column.isPlaceholder ? null : column.toJSON())),
-    };
+    const column = this.columns[columnIndex];
+    column.isPlaceholder = false;
+    column.size = 1;
+
+    for (let i = 1; i < this.minColumnSize; ++i) {
+      this.growColumn(column);
+    }
   }
 
   removeColumn(column) {
-    for (let i = 1; i < column.size; ++i) {
-      this._toggleNextPlaceholder(this._findColumnIndex(column), true);
+    const columnIndex = this._findColumnIndex(column);
+
+    // Refill the space.
+    for (let i = 0; i < column.size; ++i) {
+      this.columns.splice(columnIndex + 1, 0, new Column(window.crypto.randomUUID()));
     }
 
-    column.isPlaceholder = true;
-    column.size = 1;
+    // Remove also the original column to provide a clean data set.
+    this.columns.splice(columnIndex, 1);
   }
 
-  growColumn(column) {
+  growColumn(column, direction = 'right') {
+    if (column.size === this.maxColumnCount) {
+      return;
+    }
+
+    const columnIndex = this._findColumnIndex(column);
+    let freeColumns = 0;
+
+    if (direction === 'right') {
+      freeColumns = this._countPlaceholdersForward(columnIndex + 1);
+    } else if (direction === 'left') {
+      freeColumns = this._countPlaceholdersBackward(columnIndex - 1);
+    }
+
+    if (freeColumns === 0) {
+      return;
+    }
+
+    this.columns.splice(columnIndex + (direction === 'right' ? 1 : -1), 1);
     ++column.size;
-    this._toggleNextPlaceholder(this._findColumnIndex(column), false);
   }
 
-  shrinkColumn(column) {
+  shrinkColumn(column, direction) {
+    if (column.size === this.minColumnSize) {
+      return;
+    }
+
+    const spliceDirection = direction === 'right' ? 1 : 0;
+    this.columns.splice(this._findColumnIndex(column) + spliceDirection, 0, new Column(window.crypto.randomUUID()));
+
     --column.size;
-    this._toggleNextPlaceholder(this._findColumnIndex(column), true);
   }
 
-  _countPlaceholders(begin, endCondition, step, consecutive = false) {
+  toJSON() {
+    this._recalcColumnOffsets();
+
+    return {
+      id: this.id,
+      columns: this.columns.filter((column) => !column.isPlaceholder).map((column) => column.toJSON()),
+    };
+  }
+
+  restore() {
+    const restoredColumns = [];
+
+    this.columns.forEach((column) => {
+      // Add placeholders before the column.
+      for (let j = 0; j < column.offset; ++j) {
+        restoredColumns.push(new Column(window.crypto.randomUUID()));
+      }
+
+      // Add the column itself.
+      restoredColumns.push(column);
+    });
+
+    this.columns = restoredColumns;
+
+    // Fill the remaining space.
+    this.fillWithPlaceholders();
+  }
+
+  _countPlaceholdersForward(begin) {
     let count = 0;
 
-    for (let i = begin; endCondition(i); i += step) {
+    for (let i = begin; i < this.columns.length; ++i) {
       if (this.columns[i].isPlaceholder && this.columns[i].size > 0) {
         ++count;
-      } else if (consecutive) {
+      } else {
         break;
       }
     }
@@ -128,36 +179,35 @@ class Row {
     return count;
   }
 
-  _toggleNextPlaceholder(start, show = false) {
-    const newSize = show ? 1 : 0;
-    const predicate = show ? (size) => size === 0 : (size) => size > 0;
+  _countPlaceholdersBackward(begin) {
+    let count = 0;
 
-    const tryToggle = (i) => {
-      const nextColumn = this.columns[i];
-
-      if (nextColumn.isPlaceholder && predicate(nextColumn.size)) {
-        nextColumn.size = newSize;
-        return true;
-      }
-
-      return false;
-    };
-
-    for (let i = start + 1; i < this.maxColumnCount; ++i) {
-      if (tryToggle(i)) {
-        return;
+    for (let i = begin; i >= 0; --i) {
+      if (this.columns[i].isPlaceholder && this.columns[i].size > 0) {
+        ++count;
+      } else {
+        break;
       }
     }
 
-    for (let i = start - 1; i >= 0; --i) {
-      if (tryToggle(i)) {
-        return;
-      }
-    }
+    return count;
   }
 
   _findColumnIndex(column) {
     return this.columns.findIndex((c) => c.id === column.id);
+  }
+
+  _recalcColumnOffsets() {
+    let currentOffset = 0;
+
+    this.columns.forEach((column) => {
+      column.offset = currentOffset;
+      currentOffset += column.size;
+
+      if (!column.isPlaceholder) {
+        currentOffset = 0;
+      }
+    });
   }
 }
 

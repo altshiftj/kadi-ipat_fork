@@ -14,7 +14,11 @@
 
 <template>
   <div>
-    <div class="d-flex justify-content-between">
+    <div class="d-flex justify-content-between align-items-center">
+      <div v-if="editMode" class="sort-handle btn btn-link text-primary pl-1 pr-1">
+        <i class="fa-solid fa-bars"></i>
+      </div>
+
       <div class="flex-grow-1">
         <div v-if="panel">
           <div class="h5 mb-0 font-weight-bold">
@@ -27,24 +31,10 @@
       </div>
 
       <div v-if="editMode" class="d-flex align-items-start ml-4">
-        <div class="btn-group btn-group-sm">
-          <button type="button"
-                  class="btn btn-light btn-sm"
-                  :disabled="row.countPlaceholders() === 0"
-                  @click="row.growColumn(column)">
-            <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
-          </button>
-
-          <button type="button"
-                  class="btn btn-light btn-sm"
-                  :disabled="column.size <= row.minColumnSize"
-                  @click="row.shrinkColumn(column)">
-            <i class="fa-solid fa-down-left-and-up-right-to-center"></i>
-          </button>
-
+        <div>
           <button v-if="panel"
                   type="button"
-                  class="btn btn-light btn-sm"
+                  class="btn btn-link text-primary pl-1 pr-1"
                   @click="$emit('open-settings', panel)">
             <i class="fa-solid fa-gear"></i>
           </button>
@@ -56,14 +46,10 @@
           </select>
 
           <button type="button"
-                  class="btn btn-light btn-sm"
+                  class="btn btn-link text-primary pl-1 pr-1"
                   @click="removeColumn">
-            <i class="fa-solid fa-trash"></i>
+            <i class="fa-solid fa-x"></i>
           </button>
-
-          <span class="sort-handle btn btn-small btn-light disabled">
-            <i class="fa-solid fa-bars"></i>
-          </span>
         </div>
       </div>
     </div>
