@@ -17,22 +17,18 @@
 </template>
 
 <script>
-import workflowControlMixn from 'scripts/components/mixins/workflow-control-mixin';
-
 export default {
-  mixins: [workflowControlMixn],
   props: {
-    defaultValue: Boolean,
+    data: Object,
   },
-  methods: {
-    convertValue() {
-      if (this.value === 'false') {
-        this.value = false;
-      } else if (this.value === 'true') {
-        this.value = true;
-      } else {
-        this.value = Boolean(this.value);
-      }
+  data() {
+    return {
+      value: this.data.value,
+    };
+  },
+  watch: {
+    value() {
+      this.data.setValue(this.value);
     },
   },
 };

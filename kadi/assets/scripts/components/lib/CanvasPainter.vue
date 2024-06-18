@@ -357,7 +357,6 @@ export default {
 
           if (this.unsavedChanges_) {
             const msg = $t('Are you sure you want to overwrite the content of the canvas?');
-            // eslint-disable-next-line no-await-in-loop
             const input = await this.$refs.confirmDialog.open(msg);
 
             if (!input.status) {

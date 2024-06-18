@@ -56,6 +56,12 @@ export default {
   module: {
     rules: [
       {
+        test: /\.m?js$/,
+        resolve: {
+          fullySpecified: false,
+        },
+      },
+      {
         test: /\.vue$/,
         loader: 'vue-loader',
       },

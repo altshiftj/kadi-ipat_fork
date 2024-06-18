@@ -954,18 +954,18 @@ export default {
             } else {
               this.$refs.preview.focus();
             }
-
             break;
+
           case 'z':
             e.preventDefault();
             this.undo();
-
             break;
+
           case 'y':
             e.preventDefault();
             this.redo();
-
             break;
+
           default:
         }
       }

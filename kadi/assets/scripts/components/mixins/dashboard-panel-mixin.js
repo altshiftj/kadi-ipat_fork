@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-/** Mixin to add common functionality to dashboard panel Vue components. */
+/** Mixin to add common functionality to dashboard panel components. */
 export default {
   props: {
     endpoints: Object,

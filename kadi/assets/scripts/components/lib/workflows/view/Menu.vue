@@ -13,50 +13,57 @@
    - limitations under the License. -->
 
 <template>
-  <div v-if="visible"
-       ref="menu"
-       class="context-menu"
-       :style="style"
-       @mouseleave.prevent
-       @mouseover.prevent
-       @contextmenu.prevent
-       @wheel.stop>
-    <search v-if="searchBar" v-model="filter" @search="onSearch"></search>
-    <item v-for="item in filtered" :key="item.title" :item="item" :args="args" :delay="delay / 2"></item>
+  <div ref="menu" class="menu" @pointerdown.stop @wheel.stop>
+    <search v-if="searchBar" @filter="filter = $event"></search>
+    <item v-for="item in filteredItems" :key="item.key" :item="item" @hide="onHide"></item>
   </div>
 </template>
 
 <style lang="scss" scoped>
-@import 'styles/workflows/workflow-editor.scss';
+@import 'styles/workflows/menu.scss';
 
-.context-menu {
-  left: 0;
-  margin-left: -$context-menu-width * 0.5;
-  margin-top: -20px;
-  padding: 10px;
-  position: fixed;
-  top: 0;
-  width: $context-menu-width;
-  z-index: 1000;
+.menu {
+  border: 1px solid $context-menu-border-color;
+  border-radius: $context-menu-radius;
 }
 </style>
 
 <script>
-import {Menu} from 'rete-context-menu-plugin';
-
 import Item from 'Item.vue';
 import Search from 'Search.vue';
 
+function extractLeafs(items) {
+  const leafs = [];
+
+  for (const item of items) {
+    if (item.subitems) {
+      leafs.push(...extractLeafs(item.subitems));
+    } else {
+      leafs.push(item);
+    }
+  }
+
+  return leafs;
+}
+
 export default {
-  components: {Item, Search},
-  extends: Menu,
+  components: {
+    Item,
+    Search,
+  },
+  props: {
+    items: Array,
+    searchBar: Boolean,
+    onHide: Function,
+  },
   data() {
     return {
+      filter: '',
       maxItems: 5,
     };
   },
   computed: {
-    filtered() {
+    filteredItems() {
       if (!this.filter) {
         return this.items;
       }
@@ -64,10 +71,16 @@ export default {
       const regex = new RegExp(this.filter, 'i');
       const items = [];
 
-      for (const item of this.extractLeafs(this.items)) {
-        if (this.searchKeep(item.title) || item.title.match(regex)) {
+      for (const item of extractLeafs(this.items)) {
+        if (item.label.match(regex)) {
           if (items.length === this.maxItems) {
-            items.push({title: '...', onClick: () => this.maxItems += 5, keepOpen: true});
+            items.push({
+              key: kadi.utils.randomAlnum(),
+              label: 'Show more...',
+              class: 'font-italic',
+              keepOpen: true,
+              handler: () => this.maxItems += 5,
+            });
             break;
           }
 
@@ -81,6 +94,28 @@ export default {
   watch: {
     filter() {
       this.maxItems = 5;
+    },
+  },
+  mounted() {
+    // The container element of the menu is created separately.
+    this.$el.parentNode.style.zIndex = 1000;
+    this.fitViewport();
+  },
+  updated() {
+    this.fitViewport();
+  },
+  methods: {
+    fitViewport() {
+      const parentNode = this.$el.parentNode;
+
+      const currX = Number.parseFloat(parentNode.style.left, 10);
+      const currY = Number.parseFloat(parentNode.style.top, 10);
+
+      const newX = Math.min(currX, window.innerWidth - this.$refs.menu.clientWidth - 5);
+      const newY = Math.min(currY, window.innerHeight - this.$refs.menu.clientHeight - 5);
+
+      parentNode.style.left = `${newX}px`;
+      parentNode.style.top = `${newY}px`;
     },
   },
 };

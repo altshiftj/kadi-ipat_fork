@@ -13,106 +13,74 @@
    - limitations under the License. -->
 
 <template>
-  <div ref="node" class="node" :class="[selected(), node.type]" :title="node.name">
-    <!-- Title and execution profiles -->
-    <div v-if="node.type !== 'source'" class="mx-3 mb-3 text-center">
-      <div class="d-flex justify-content-between align-items-center">
-        <strong>{{ node.name }}</strong>
-        <div class="dropdown ml-4" @pointerdown.stop>
-          <button type="button"
-                  class="btn btn-sm dropdown-btn"
-                  data-toggle="dropdown"
-                  data-display="static"
-                  :title="executionProfile">
-            <i :class="getExecutionProfileIcon(executionProfile)"></i>
+  <div ref="node" class="node" :class="[data.selected ? 'selected': '', data.tool ? data.tool.type : '']">
+    <!-- Node header including label and execution profile -->
+    <div v-if="data.label || executionProfile" class="d-flex justify-content-between align-items-center header">
+      <strong v-if="data.label" :title="data.label">{{ nodeLabel }}</strong>
+      <div v-if="executionProfile" class="dropdown ml-4" @pointerdown.stop>
+        <button type="button"
+                class="btn btn-sm dropdown-btn"
+                data-toggle="dropdown"
+                data-display="static"
+                :title="executionProfile">
+          <i class="fa-solid fa-sm" :class="getExecutionProfileIcon(executionProfile)"></i>
+        </button>
+        <div class="dropdown-menu m-0 p-0">
+          <div class="dropdown-header text-default px-2 py-1">Execution profile</div>
+          <div class="dropdown-divider my-0"></div>
+          <button v-for="profile in data.meta.executionProfiles"
+                  :key="profile"
+                  type="button"
+                  class="dropdown-item px-2"
+                  :class="{'active': profile === executionProfile}"
+                  @click="updateExecutionProfile(profile)">
+            <small>
+              <i class="fa-solid fa-sm" :class="getExecutionProfileIcon(profile)"></i> {{ profile }}
+            </small>
           </button>
-          <div class="dropdown-menu m-0 p-0">
-            <div class="dropdown-header text-default px-2 py-1">Execution profile</div>
-            <div class="dropdown-divider my-0"></div>
-            <button v-for="profile in executionProfiles"
-                    :key="profile"
-                    type="button"
-                    class="dropdown-item px-2"
-                    :class="{'active': profile === executionProfile}"
-                    @click="updateExecutionProfile(profile)">
-              <small>
-                <i :class="getExecutionProfileIcon(profile)"></i> {{ profile }}
-              </small>
-            </button>
-          </div>
         </div>
       </div>
     </div>
+    <!-- Node body including inputs, controls and outputs -->
     <div class="content">
-      <!-- Inputs-->
-      <div v-if="node.inputs.size > 0" class="column">
-        <div v-for="input in inputs()" :key="input.key" class="input">
-          <socket v-socket:input="input"
-                  type="input"
-                  :title="input.name"
-                  :editor="editor"
-                  :socket="input.socket"
-                  :used="input.connections.length > 0"
-                  :multi="input.multipleConnections">
-          </socket>
-          <span :title="input.name">
-            {{ input.name }} <strong v-if="input.required">*</strong>
+      <div v-if="data.hasInputs" class="column">
+        <div v-for="[key, input] in data.sortedInputs" :key="`input-${key}-${seed}`" class="input">
+          <node-component class="socket" :data="socketData(key, input, 'input')" :emit="emit"></node-component>
+          <span :title="input.label">
+            {{ portLabel(input) }}<strong v-if="input.required" class="required">*</strong>
           </span>
         </div>
       </div>
-      <!-- Controls-->
-      <div v-if="node.controls.size > 0" class="column">
-        <div v-for="control in controls()" :key="control.key" class="control">
-          <div v-if="control.title" class="form-row align-items-center">
-            <div class="col-auto title" :title="control.title">
-              <span class="ws-normal">{{ control.title }}</span>
-            </div>
-            <div v-control="control" class="col-auto"></div>
-          </div>
-          <div v-else v-control="control"></div>
+      <div v-if="data.hasControls" class="column">
+        <div v-for="[key, control] in data.sortedControls" :key="`control-${key}-${seed}`" class="control">
+          <span v-if="control.label" class="label" :title="control.label">{{ control.label }}</span>
+          <node-component :data="{type: 'control', payload: control}" :emit="emit"></node-component>
         </div>
       </div>
-      <!-- Outputs-->
-      <div v-if="node.outputs.size > 0" class="column">
-        <div v-for="output in outputs()" :key="output.key" class="output">
-          <span :title="output.name">{{ output.name }}</span>
-          <socket v-socket:output="output"
-                  type="output"
-                  :editor="editor"
-                  :socket="output.socket"
-                  :used="output.connections.length > 0"
-                  :multi="output.multipleConnections">
-          </socket>
+      <div v-if="data.hasOutputs" class="column">
+        <div v-for="[key, output] in data.sortedOutputs" :key="`output-${key}-${seed}`" class="output">
+          <span :title="output.label">{{ portLabel(output) }}</span>
+          <node-component class="socket" :data="socketData(key, output, 'output')" :emit="emit"></node-component>
         </div>
       </div>
-    </div>
-    <div v-if="validationClass" class="validation" :class="validationClass" :style="{width: `${nodeWidth}px`}">
-      {{ validationMessage }}
     </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
-@import 'styles/workflows/workflow-editor.scss';
-
-$bg-builtin: #f7f7f7;
-$bg-env: #478e59;
-$bg-program: #2c3e50;
+@import 'styles/workflows/vars.scss';
 
 $io-margin: 5px;
 
-.dropdown-menu {
-  min-width: 0;
-}
+$opacity: 0.95;
+$opacity-hover: 0.8;
 
 .node {
-  background: rgba($bg-builtin, 0.85);
-  border: 2px solid #2e2e2e;
+  background: rgba($bg-builtin, $opacity);
+  border: 2px solid black;
   border-radius: 0.75rem;
   box-sizing: border-box;
-  color: #2e2e2e;
   cursor: pointer;
-  height: auto;
   min-width: 150px;
   padding-bottom: 10px;
   padding-top: 10px;
@@ -127,6 +95,11 @@ $io-margin: 5px;
       display: table-cell;
       white-space: nowrap;
 
+      .required {
+        color: red;
+        font-size: 125%;
+      }
+
       &:not(:last-child) {
         padding-right: 20px;
       }
@@ -134,38 +107,57 @@ $io-margin: 5px;
   }
 
   .control {
+    align-items: center;
+    display: flex;
     max-width: 325px;
     padding: $socket-margin $socket-size * 0.5 + $socket-margin;
 
-    .title {
+    .label {
       min-width: 75px;
     }
   }
 
   .dropdown-btn {
+    align-items: center;
     border: 1px solid rgba(black, 0.3);
+    display: flex;
+    height: 25px;
+    justify-content: center;
+    width: 25px;
+  }
+
+  .dropdown-menu {
+    min-width: 0;
+  }
+
+  .header {
+    padding: 0 18px 18px 18px;
   }
 
   .input {
     margin-bottom: $io-margin;
     margin-top: $io-margin;
     text-align: left;
+
+    .socket {
+      display: inline-block;
+      margin-left: -($socket-size * 0.5 + $socket-margin + 1);
+    }
   }
 
   .output {
     margin-bottom: $io-margin;
     margin-top: $io-margin;
     text-align: right;
-  }
 
-  .validation {
-    color: white;
-    padding: 5px;
-    font-size: 85%;
+    .socket {
+      display: inline-block;
+      margin-right: -($socket-size * 0.5 + $socket-margin + 1);
+    }
   }
 
   &.env {
-    background: rgba($bg-env, 0.85);
+    background: rgba($bg-env, $opacity);
     color: white;
 
     .dropdown-btn {
@@ -175,7 +167,7 @@ $io-margin: 5px;
   }
 
   &.program {
-    background: rgba($bg-program, 0.85);
+    background: rgba($bg-program, $opacity);
     color: white;
 
     .dropdown-btn {
@@ -185,88 +177,62 @@ $io-margin: 5px;
   }
 
   &:hover, &.selected {
-    background: rgba(darken($bg-builtin, 10%), 0.85);
+    background: rgba(darken($bg-builtin, 20%), $opacity-hover);
 
     &.env {
-      background: rgba(darken($bg-env, 10%), 0.85);
+      background: rgba(darken($bg-env, 20%), $opacity-hover);
     }
 
     &.program {
-      background: rgba(darken($bg-program, 10%), 0.85);
+      background: rgba(darken($bg-program, 20%), $opacity-hover);
     }
   }
 }
 </style>
 
 <script>
-import Socket from 'Socket.vue';
-import VueRenderPlugin from 'rete-vue-render-plugin';
+import {Ref as NodeComponent} from 'rete-vue-plugin/vue2';
+import workflowNodeMixin from 'scripts/components/mixins/workflow-node-mixin';
 
 export default {
   components: {
-    Socket,
+    NodeComponent,
   },
-  mixins: [VueRenderPlugin.mixin],
-  props: {
-    executionProfiles: Array,
-    validationState: {
-      type: String,
-      default: null,
-    },
-    validationMessage: {
-      type: String,
-      default: null,
-    },
-  },
+  mixins: [workflowNodeMixin],
   data() {
     return {
-      nodeWidth: 0,
-      executionProfile: this.node.executionProfile,
+      executionProfile: this.data.executionProfile,
       executionProfileIcons: {
-        Default: 'fa-solid fa-play',
-        Skip: 'fa-solid fa-ban',
-        Detached: 'fa-solid fa-link-slash',
-      },
-      validationStateClasses: {
-        info: 'bg-info',
-        success: 'bg-success',
-        warning: 'bg-warning',
-        danger: 'bg-danger',
+        Default: 'fa-play',
+        Skip: 'fa-ban',
+        Detached: 'fa-link-slash',
       },
     };
   },
   computed: {
-    validationClass() {
-      if (this.validationState in this.validationStateClasses) {
-        return this.validationStateClasses[this.validationState];
-      }
-
-      return '';
+    nodeLabel() {
+      return kadi.utils.truncate(this.data.label, 50);
     },
-  },
-  async mounted() {
-    // Register all control events, including custom ones.
-    for (const control of this.controls()) {
-      control.vueContext.$on('change-value', () => this.editor.trigger('controlchanged', control));
-
-      for (const [key, value] of Object.entries(control.events)) {
-        this.editor.on(key, value);
-      }
-    }
-
-    // Wait until the node has been rendered.
-    await this.$nextTick();
-    this.nodeWidth = this.$refs.node.getBoundingClientRect().width;
   },
   methods: {
     getExecutionProfileIcon(profile) {
-      return this.executionProfileIcons[profile] || 'fa-solid fa-question';
+      return this.executionProfileIcons[profile] || 'fa-question';
     },
     updateExecutionProfile(profile) {
-      if (this.executionProfile !== profile) {
-        this.executionProfile = this.node.executionProfile = profile;
-        this.editor.trigger('unsavedchanges');
-      }
+      this.executionProfile = profile;
+      this.data.setExecutionProfile(profile);
+    },
+    portLabel(port) {
+      return kadi.utils.truncate(port.label, 25);
+    },
+    socketData(key, port, side) {
+      return {
+        type: 'socket',
+        side,
+        key,
+        nodeId: this.data.id,
+        payload: {port, side, editor: this.data.editor, nodeId: this.data.id},
+      };
     },
   },
 };

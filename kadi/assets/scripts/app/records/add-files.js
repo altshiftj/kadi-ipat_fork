@@ -171,7 +171,7 @@ kadi.base.newVue({
         filename += '.flow';
       }
 
-      const file = new File([JSON.stringify(editor.toFlow())], filename);
+      const file = new File([JSON.stringify(editor.dump(), null, 2)], filename);
       this.uploadFile(file, 'workflow');
     },
   },

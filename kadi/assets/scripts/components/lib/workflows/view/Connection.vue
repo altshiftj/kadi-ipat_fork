@@ -1,4 +1,4 @@
-<!-- Copyright 2021 Karlsruhe Institute of Technology
+<!-- Copyright 2024 Karlsruhe Institute of Technology
    -
    - Licensed under the Apache License, Version 2.0 (the "License");
    - you may not use this file except in compliance with the License.
@@ -13,33 +13,51 @@
    - limitations under the License. -->
 
 <template>
-  <select v-model="value" class="custom-select" :disabled="choices.length === 0" @pointerdown.stop>
-    <option v-for="choice in choices" :key="choice">{{ choice }}</option>
-  </select>
+  <svg>
+    <path :d="path" :class="isPseudo ? 'pseudo' : ''"></path>
+  </svg>
 </template>
 
-<script>
-import workflowControlMixn from 'scripts/components/mixins/workflow-control-mixin';
+<style lang="scss" scoped>
+svg {
+  height: 9999px;
+  overflow: visible !important;
+  pointer-events: none;
+  position: absolute;
+  width: 9999px;
 
+  path {
+    fill: none;
+    pointer-events: auto;
+    stroke: black;
+    stroke-linecap: square;
+    stroke-width: 3px;
+
+    &:hover {
+      stroke-width: 5px;
+    }
+
+    &.pseudo {
+      opacity: 0.5;
+      stroke-dasharray: 10;
+      stroke-linecap: round;
+    }
+  }
+}
+</style>
+
+<script>
 export default {
-  mixins: [workflowControlMixn],
   props: {
-    defaultValue: String,
+    data: Object,
+    start: Object,
+    end: Object,
+    path: String,
   },
   data() {
     return {
-      choices: () => [],
+      isPseudo: this.data.isPseudo || false,
     };
-  },
-  methods: {
-    resetChoices() {
-      this.choices = [];
-      this.value = null;
-    },
-    setChoices(choices) {
-      this.choices = choices;
-      this.value = this.choices[0];
-    },
   },
 };
 </script>

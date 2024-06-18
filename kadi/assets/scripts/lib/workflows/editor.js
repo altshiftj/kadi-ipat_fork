@@ -12,148 +12,129 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import Rete from 'rete';
+import {ClassicPreset, NodeEditor} from 'rete';
+import {NodeBlueprint} from 'scripts/lib/workflows/core.js';
+import {ToolNode} from 'scripts/lib/workflows/nodes.js';
 
-import {ToolComponent} from 'components/core.js';
+export default class WorkflowEditor extends NodeEditor {
+  constructor(registry, area, changeCallback = null) {
+    super('WorkflowEditor');
 
-/** Custom node editor class representing the workflow editor. */
-export default class WorkflowEditor extends Rete.NodeEditor {
-  constructor(id, container) {
-    super(id, container);
+    this.registry = registry;
+    this.area = area;
+    this.variables = [];
 
-    // Register all custom events.
-    this.bind('controlchanged');
-    this.bind('socketenter');
-    this.bind('socketleave');
-    // Generic event to react to various kinds of changes.
-    this.bind('unsavedchanges');
+    const changeEvents = ['nodecreated', 'noderemoved', 'connectioncreated', 'connectionremoved', 'unsavedchange'];
 
-    // Clear all selected nodes when clicking outside any node.
-    this.on('click', () => {
-      this.selected.clear();
-      this.nodes.map((n) => n.update());
-    });
-
-    // Disable zoom on double click.
-    this.on('zoom', ({source}) => source !== 'dblclick');
-
-    // Move the currently selected node to the 'top' of the DOM, if not already the case.
-    this.on('nodeselected', (node) => {
-      const nodeElement = this.view.nodes.get(node).el;
-      const parentElement = nodeElement.parentElement;
-
-      if (parentElement.lastElementChild !== nodeElement) {
-        parentElement.lastElementChild.after(nodeElement);
+    this.addPipe((context) => {
+      if (context.type === 'connectioncreate') {
+        if (!this.validateConnection(context.data)) {
+          return false;
+        }
       }
+
+      if (changeCallback && changeEvents.includes(context.type)) {
+        changeCallback();
+      }
+
+      return context;
     });
   }
 
-  static iterValueAt(iterator, index) {
-    let _index = index;
-    for (const value of iterator) {
-      if (--_index < 0) {
-        return value;
-      }
+  validateConnection(connection) {
+    const duplicateConnection = this.getConnections().find((c) => {
+      return (c.source === connection.source)
+        && (c.sourceOutput === connection.sourceOutput)
+        && (c.target === connection.target)
+        && (c.targetInput === connection.targetInput);
+    });
+
+    if (duplicateConnection) {
+      return false;
     }
-    return null;
+
+    const sourceNode = this.getNode(connection.source);
+    const outputSocket = sourceNode.outputs[connection.sourceOutput].socket;
+    const targetNode = this.getNode(connection.target);
+    const inputSocket = targetNode.inputs[connection.targetInput].socket;
+
+    return (sourceNode !== targetNode) && outputSocket.compatibleWith(inputSocket);
   }
 
-  /** Restore the contents of the editor using the custom Flow JSON format. */
-  fromFlow(flowData) {
+  dump() {
     const data = {
-      id: flowData.id || this.id,
-      nodes: {},
+      nodes: [],
+      connections: [],
+      variables: this.variables,
     };
 
-    // Handle the nodes first, without their connections.
-    let node = null;
-    for (const flowNode of flowData.nodes) {
-      if (['ToolNode', 'EnvNode'].includes(flowNode.model.name)) {
-        const componentName = ToolComponent.nameFromTool(flowNode.model.tool);
-
-        // Register the tool node if it is missing.
-        if (!this.components.has(componentName)) {
-          const tool = ToolComponent.toolFromFlow(flowNode);
-          this.register(new ToolComponent(tool));
-        }
-
-        const component = this.components.get(componentName);
-        node = component.fromFlow(flowNode);
-      } else {
-        const component = this.components.get(flowNode.model.name);
-        // Continue if the built-in component is missing.
-        if (component) {
-          node = component.fromFlow(flowNode);
-        } else {
-          continue;
-        }
-      }
-
-      data.nodes[flowNode.id] = node;
+    for (const node of this.getNodes()) {
+      data.nodes.push(node.dump());
     }
 
-    // Handle the node connections.
-    for (const connection of flowData.connections) {
-      const outNode = data.nodes[connection.out_id];
-      const inNode = data.nodes[connection.in_id];
+    for (const connection of this.getConnections()) {
+      const sourceNode = this.getNode(connection.source);
+      const outputIndex = sourceNode.outputs[connection.sourceOutput].index;
+      const targetNode = this.getNode(connection.target);
+      const inputIndex = targetNode.inputs[connection.targetInput].index;
 
-      if (outNode && inNode) {
-        const outputKey = WorkflowEditor.iterValueAt(outNode.outputs.keys(), connection.out_index);
-        const inputKey = WorkflowEditor.iterValueAt(inNode.inputs.keys(), connection.in_index);
-
-        const output = outNode.outputs.get(outputKey);
-        const input = inNode.inputs.get(inputKey);
-
-        if (output && input) {
-          output.connections.push({node: inNode.id, input: inputKey, data: {}});
-          input.connections.push({node: outNode.id, output: outputKey, data: {}});
-        }
-      }
+      data.connections.push({
+        out_id: sourceNode.id,
+        out_index: outputIndex,
+        in_id: targetNode.id,
+        in_index: inputIndex,
+      });
     }
 
-    // Convert all maps back to primitive objects.
-    for (const key in data.nodes) {
-      data.nodes[key].outputs = Object.fromEntries(data.nodes[key].outputs);
-      data.nodes[key].inputs = Object.fromEntries(data.nodes[key].inputs);
-    }
-
-    return this.fromJSON(data);
+    return data;
   }
 
-  /** Save the contents of the editor using the custom Flow JSON format. */
-  toFlow() {
-    const flowData = {
-      id: this.id,
-      connections: [],
-      nodes: [],
-    };
+  async load(data) {
+    for (const nodeData of data.nodes) {
+      let name = nodeData.model.name;
 
-    for (const node of this.nodes) {
-      const component = this.components.get(node.name);
-      const flowNode = component.toFlow(node);
+      if (ToolNode.isToolNode(name)) {
+        const tool = ToolNode.toolFromData(nodeData);
+        name = ToolNode.nameFromTool(tool);
 
-      // Handle the connections of the node. Only the outputs are considered for each node.
-      const iterator = node.outputs.values();
-
-      for (let index = 0; index < node.outputs.size; index++) {
-        const output = iterator.next().value;
-
-        for (const connection of output.connections) {
-          // Since maps are used for the inputs, the indices can be safely retrieved from this array.
-          const connectionKeys = [...connection.input.node.inputs.keys()];
-          const flowConnection = {
-            in_id: connection.input.node.id,
-            in_index: connectionKeys.findIndex((key) => key === connection.input.key),
-            out_id: node.id,
-            out_index: index,
-          };
-          flowData.connections.push(flowConnection);
+        if (!this.registry.has(name)) {
+          const blueprint = new NodeBlueprint(ToolNode, name, tool);
+          this.registry.register(blueprint);
         }
       }
 
-      flowData.nodes.push(flowNode);
+      let node = null;
+
+      try {
+        node = this.registry.create(name, this);
+      } catch (error) {
+        console.error(error);
+        continue;
+      }
+
+      node.load(nodeData);
+
+      await this.addNode(node);
+      await this.area.translate(node.id, {x: nodeData.position.x, y: nodeData.position.y});
     }
 
-    return flowData;
+    for (const connectionData of data.connections) {
+      const sourceNode = this.getNode(connectionData.out_id);
+      const targetNode = this.getNode(connectionData.in_id);
+
+      if (!sourceNode || !targetNode) {
+        continue;
+      }
+
+      const outputKey = sourceNode.getOutputKey(connectionData.out_index);
+      const inputKey = targetNode.getInputKey(connectionData.in_index);
+      const connection = new ClassicPreset.Connection(sourceNode, outputKey, targetNode, inputKey);
+
+      await this.addConnection(connection);
+    }
+
+    if (data.variables) {
+      this.variables = data.variables;
+    }
   }
 }

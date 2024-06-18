@@ -13,13 +13,8 @@
    - limitations under the License. -->
 
 <template>
-  <div class="node" :class="selected()" :title="node.name">
-    <textarea ref="textarea"
-              v-model="text"
-              class="content form-control"
-              spellcheck="false"
-              @pointerdown.stop>
-    </textarea>
+  <div ref="node" class="node" :class="[data.selected ? 'selected': '']">
+    <textarea v-model="text" class="content form-control" spellcheck="false" :rows="rows" @pointerdown.stop></textarea>
   </div>
 </template>
 
@@ -27,14 +22,15 @@
 $bg-note: #f5ec9a;
 
 .node {
-  background: rgba($bg-note, 0.85);
+  background: $bg-note;
   border: 2px solid $bg-note;
   cursor: pointer;
   padding-top: 30px;
   width: 350px;
 
   &:hover, &.selected {
-    background: rgba(darken($bg-note, 10%), 0.85);
+    background: darken($bg-note, 20%);
+    border: 2px solid darken($bg-note, 20%);
   }
 
   .content {
@@ -43,7 +39,6 @@ $bg-note: #f5ec9a;
     border-radius: 0;
     box-shadow: none;
     color: black;
-    height: 35px;
     min-height: 35px;
     overflow: hidden;
     padding: 5px;
@@ -53,27 +48,23 @@ $bg-note: #f5ec9a;
 </style>
 
 <script>
-import VueRenderPlugin from 'rete-vue-render-plugin';
+import workflowNodeMixin from 'scripts/components/mixins/workflow-node-mixin';
 
 export default {
-  mixins: [VueRenderPlugin.mixin],
+  mixins: [workflowNodeMixin],
   data() {
     return {
-      text: this.node.data.text,
+      text: this.data.text,
     };
   },
+  computed: {
+    rows() {
+      return this.text.split('\n').length;
+    },
+  },
   watch: {
-    async text() {
-      this.node.data.text = this.text;
-      this.editor.trigger('unsavedchanges');
-
-      // Wait until the new text is actually rendered.
-      await this.$nextTick();
-
-      const textarea = this.$refs.textarea;
-      // Set the height to 0 first to determine the ideal height based on the scroll height.
-      textarea.style.height = '0';
-      textarea.style.height = `${textarea.scrollHeight}px`;
+    text() {
+      this.data.setText(this.text);
     },
   },
 };

@@ -1,4 +1,4 @@
-/* Copyright 2021 Karlsruhe Institute of Technology
+/* Copyright 2024 Karlsruhe Institute of Technology
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -12,12 +12,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import {BaseControl} from 'core';
-import VuePortControl from 'scripts/components/lib/workflows/controls/PortControl.vue';
-
-/** Custom control for dynamically adding/removing inputs or outputs using a number input. */
-export default class PortControl extends BaseControl {
-  constructor(key, title = null) {
-    super(key, VuePortControl, 3, title);
-  }
-}
+/** Mixin to add common functionality to workflow node components. */
+export default {
+  props: {
+    data: Object,
+    emit: Function,
+    seed: Number,
+  },
+  mounted() {
+    const observer = new ResizeObserver((entries) => {
+      const borderBox = entries[0].borderBoxSize[0];
+      this.data.setWidth(borderBox.inlineSize);
+      this.data.setHeight(borderBox.blockSize);
+    });
+    observer.observe(this.$refs.node);
+  },
+};

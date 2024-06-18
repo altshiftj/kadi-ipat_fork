@@ -31,11 +31,11 @@ module.exports = [
   },
   {
     languageOptions: {
-      ecmaVersion: 2021,
+      ecmaVersion: 2022,
       sourceType: 'module',
       globals: {
         ...globals.browser,
-        ...globals.es2021,
+        ...globals.es2022,
         ...globals.jquery,
         kadi: 'readonly',
         $t: 'readonly',
@@ -126,7 +126,6 @@ module.exports = [
       'new-cap': 'error',
       'new-parens': 'error',
       'no-array-constructor': 'error',
-      'no-await-in-loop': 'error',
       'no-bitwise': 'error',
       'no-caller': 'error',
       'no-confusing-arrow': 'error',
@@ -134,8 +133,10 @@ module.exports = [
         'error',
         {
           'allow': [
-            'warn',
+            'debug',
             'error',
+            'info',
+            'warn',
           ],
         },
       ],

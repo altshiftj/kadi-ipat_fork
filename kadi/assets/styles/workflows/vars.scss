@@ -1,4 +1,4 @@
-/* Copyright 2020 Karlsruhe Institute of Technology
+/* Copyright 2024 Karlsruhe Institute of Technology
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -12,12 +12,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import {BaseControl} from 'core';
-import VueIntControl from 'scripts/components/lib/workflows/controls/IntControl.vue';
+$context-menu-border-color: #c9c9c9;
+$context-menu-color: #f7f7f7;
+$context-menu-radius: 3px;
 
-/** Custom control for integer values using a formatted text input. */
-export default class IntControl extends BaseControl {
-  constructor(key, title = null) {
-    super(key, VueIntControl, 0, title);
-  }
-}
+$bg-builtin: #f7f7f7;
+$bg-env: #478e59;
+$bg-program: #2c3e50;
+
+$socket-margin: 5px;
+$socket-size: 22px;

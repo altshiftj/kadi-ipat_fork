@@ -422,26 +422,26 @@ export default {
             // actually called.
             this.$refs.editor.focus();
             this.undo();
-
             break;
+
           case 'y':
             e.preventDefault();
             this.$refs.editor.focus();
             this.redo();
-
             break;
+
           case 'm':
             e.preventDefault();
             this.editingMode_ = !this.editingMode_;
             this.$refs.editor.focus();
-
             break;
+
           case 'e':
             e.preventDefault();
             this.treeView = !this.treeView;
             this.$refs.editor.focus();
-
             break;
+
           default:
         }
       }

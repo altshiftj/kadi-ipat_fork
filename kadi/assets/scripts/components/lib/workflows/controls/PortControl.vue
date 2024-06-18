@@ -13,13 +13,13 @@
    - limitations under the License. -->
 
 <template>
-  <div class="input-group" @pointerdown.stop>
-    <input v-model.number="value" class="form-control input" :title="value">
+  <div class="input-group input-group-sm" @pointerdown.stop>
+    <input ref="input" v-model="value" class="form-control input" :title="value">
     <div class="input-group-append">
-      <button type="button" class="btn btn-light" title="Remove port" @click="value--">
+      <button type="button" class="btn btn-light" @click="value--">
         <i class="fa-solid fa-minus"></i>
       </button>
-      <button type="button" class="btn btn-light" title="Add port" @click="value++">
+      <button type="button" class="btn btn-light" @click="value++">
         <i class="fa-solid fa-plus"></i>
       </button>
     </div>
@@ -28,32 +28,33 @@
 
 <style scoped>
 .input {
-  width: 45px;
+  width: 40px;
 }
 </style>
 
 <script>
-import workflowControlMixn from 'scripts/components/mixins/workflow-control-mixin';
-
 export default {
-  mixins: [workflowControlMixn],
   props: {
-    defaultValue: Number,
+    data: Object,
   },
-  methods: {
-    convertValue() {
-      const value = Number(this.value);
+  data() {
+    return {
+      value: this.data.value,
+    };
+  },
+  watch: {
+    value() {
+      this.data.setValue(this.value);
+      this.data.setFocus(true);
 
-      if (window.isNaN(value)) {
-        this.value = this.defaultValue;
-      } else if (value > 99) {
-        this.value = 99;
-      } else if (value < 0) {
-        this.value = 0;
-      } else {
-        this.value = Math.floor(value);
-      }
+      this.value = this.data.value;
     },
+  },
+  mounted() {
+    if (this.data.focus) {
+      this.data.setFocus(false);
+      this.$refs.input.focus();
+    }
   },
 };
 </script>

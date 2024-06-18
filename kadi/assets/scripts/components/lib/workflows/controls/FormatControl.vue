@@ -13,10 +13,10 @@
    - limitations under the License. -->
 
 <template>
-  <div class="input-group" @pointerdown.stop>
+  <div class="input-group input-group-sm" @pointerdown.stop>
     <input v-model="value" class="form-control input" :title="value">
     <div class="input-group-append">
-      <button type="button" class="btn btn-light" title="Revert to default" @click="value = defaultFormat">
+      <button type="button" class="btn btn-light" title="Revert to default" @click="value = data.defaultValue">
         <i class="fa-solid fa-rotate"></i>
       </button>
     </div>
@@ -25,26 +25,23 @@
 
 <style scoped>
 .input {
-  width: 160px;
+  width: 150px;
 }
 </style>
 
 <script>
-import workflowControlMixn from 'scripts/components/mixins/workflow-control-mixin';
-
 export default {
-  mixins: [workflowControlMixn],
   props: {
-    defaultValue: String,
+    data: Object,
   },
   data() {
     return {
-      defaultFormat: '',
+      value: this.data.value,
     };
   },
-  methods: {
-    updateDefaultFormat(defaultFormat) {
-      this.defaultFormat = defaultFormat;
+  watch: {
+    value() {
+      this.data.setValue(this.value);
     },
   },
 };

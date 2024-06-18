@@ -1,4 +1,4 @@
-/* Copyright 2021 Karlsruhe Institute of Technology
+/* Copyright 2024 Karlsruhe Institute of Technology
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -12,23 +12,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import {BuiltinComponent, commonInputs, commonOutputs} from 'core';
+import {NodeBlueprint, commonInputs, commonOutputs} from 'scripts/lib/workflows/core.js';
+import {BuiltinNode} from 'scripts/lib/workflows/nodes.js';
 
-const type = 'user-output';
-const menu = 'User Output';
+class UserOutputNode extends BuiltinNode {
+  static group = 'User Output';
+}
 
-const userOutputText = new BuiltinComponent(
+const userOutputText = new NodeBlueprint(
+  UserOutputNode,
   'UserOutputText',
-  type,
-  menu,
+  'User Output: Text',
   [commonInputs.dep, {key: 'file', title: 'Text File', required: true}],
   [commonOutputs.dep],
 );
 
-const userOutputWebView = new BuiltinComponent(
+const userOutputWebView = new NodeBlueprint(
+  UserOutputNode,
   'UserOutputWebView',
-  type,
-  menu,
+  'User Output: WebView',
   [commonInputs.dep, {key: 'description'}, {key: 'url', title: 'URL'}],
   [commonOutputs.dep],
 );

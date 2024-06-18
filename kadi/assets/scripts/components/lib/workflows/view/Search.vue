@@ -14,41 +14,41 @@
 
 <template>
   <div class="search">
-    <input ref="input" v-model="value_" class="form-control form-control-sm" placeholder="Filter" @pointerdown.stop>
+    <input ref="input"
+           v-model.trim="filter"
+           class="form-control form-control-sm"
+           placeholder="Filter"
+           @pointerdown.stop
+           @wheel.stop>
   </div>
 </template>
 
 <style lang="scss" scoped>
-@import 'styles/workflows/workflow-editor.scss';
+@import 'styles/workflows/menu.scss';
 
 .search {
   @extend .item;
-  border-bottom: 1px solid $context-menu-accent-color;
+
+  border-bottom: 1px solid $context-menu-border-color;
   padding: 7px;
 
   &:hover {
-    background-color: $item-bg-color;
+    background-color: $context-menu-color;
     cursor: default;
   }
 }
 </style>
 
 <script>
-import {Search} from 'rete-context-menu-plugin';
-
 export default {
-  extends: Search,
   data() {
     return {
-      value_: '',
+      filter: '',
     };
   },
   watch: {
-    value() {
-      this.value_ = this.value;
-    },
-    value_() {
-      this.$emit('search', this.value_);
+    filter() {
+      this.$emit('filter', this.filter);
     },
   },
   mounted() {

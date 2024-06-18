@@ -30,7 +30,7 @@ module.exports = {
     sort: true,
     trans: {
       acorn: {
-        ecmaVersion: 2021,
+        ecmaVersion: 2022,
       },
     },
   },

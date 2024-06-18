@@ -21,7 +21,6 @@ const UploadState = {
   CANCELED: 'canceled',
 };
 
-/** Helper class to represent file uploads. */
 class Upload {
   constructor(name, size, blob = null, forceReplace = false, origin = null) {
     this.id = kadi.utils.randomAlnum();
@@ -133,7 +132,6 @@ class Upload {
   }
 }
 
-/** Provider class for direct and chunked file uploads. */
 class UploadProvider {
   constructor(newUploadEndpoint, replaceFileCallback = null, successCallback = null, errorCallback = null) {
     this.newUploadEndpoint = newUploadEndpoint;
@@ -425,7 +423,6 @@ class UploadProvider {
             signal: controller.signal,
           };
 
-          /* eslint-disable no-await-in-loop */
           const response = await axios.put(upload.uploadChunkEndpoint, blob, config);
 
           upload.chunks = response.data.chunks;
@@ -448,7 +445,6 @@ class UploadProvider {
           upload.progress = upload.getChunkProgress();
 
           await kadi.utils.sleep(timeout);
-          /* eslint-enable no-await-in-loop */
         } finally {
           upload.controller = null;
         }

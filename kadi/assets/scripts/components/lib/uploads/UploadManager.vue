@@ -299,7 +299,6 @@ export default {
       const uploads = upload ? [upload] : this.uploads.slice();
 
       for (const _upload of uploads) {
-        // eslint-disable-next-line no-await-in-loop
         if (await this.provider.cancel(_upload)) {
           kadi.utils.removeFromArray(this.uploads, _upload);
           this.unqueueUpload(_upload);

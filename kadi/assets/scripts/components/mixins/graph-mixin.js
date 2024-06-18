@@ -13,7 +13,7 @@
  * limitations under the License. */
 import * as d3 from 'd3';
 
-/** Mixin to add common functionality to graph visualization Vue components. */
+/** Mixin to add common functionality to graph visualization components. */
 export default {
   props: {
     endpoint: String,

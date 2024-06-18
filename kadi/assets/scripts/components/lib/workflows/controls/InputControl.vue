@@ -1,4 +1,4 @@
-<!-- Copyright 2020 Karlsruhe Institute of Technology
+<!-- Copyright 2024 Karlsruhe Institute of Technology
    -
    - Licensed under the Apache License, Version 2.0 (the "License");
    - you may not use this file except in compliance with the License.
@@ -13,26 +13,22 @@
    - limitations under the License. -->
 
 <template>
-  <input v-model.number="value" class="form-control d-inline" :title="value" @pointerdown.stop>
+  <input v-model="value" class="form-control form-control-sm" :title="value" @pointerdown.stop>
 </template>
 
 <script>
-import workflowControlMixn from 'scripts/components/mixins/workflow-control-mixin';
-
 export default {
-  mixins: [workflowControlMixn],
   props: {
-    defaultValue: Number,
+    data: Object,
   },
-  methods: {
-    convertValue() {
-      const value = Number(this.value);
-
-      if (window.isNaN(value)) {
-        this.value = this.defaultValue;
-      } else {
-        this.value = value;
-      }
+  data() {
+    return {
+      value: this.data.value,
+    };
+  },
+  watch: {
+    value() {
+      this.data.setValue(this.value);
     },
   },
 };

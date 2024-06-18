@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-/** Mixin to add common functionality to dashboard settings Vue components. */
+/** Mixin to add common functionality to dashboard settings components. */
 export default {
   props: {
     id: String,

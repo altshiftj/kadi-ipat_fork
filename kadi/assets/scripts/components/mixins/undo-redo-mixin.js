@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-/** Mixin to add basic undo/redo functionality to Vue components. */
+/** Mixin to add basic undo/redo functionality to components. */
 export default {
   data() {
     return {

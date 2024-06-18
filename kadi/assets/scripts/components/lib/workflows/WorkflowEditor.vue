@@ -14,7 +14,7 @@
 
 <template>
   <div ref="container">
-    <confirm-dialog ref="dialog"></confirm-dialog>
+    <confirm-dialog ref="confirmDialog"></confirm-dialog>
     <div v-if="toolsEndpoint">
       <div ref="toolDialog" class="modal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-xl">
@@ -43,15 +43,18 @@
                       <div class="row align-items-center">
                         <div class="col-lg-5 mb-2 mb-lg-0">
                           <div v-if="item.tool">
+                            <span class="badge badge-pill font-weight-normal badge-mt-minus mr-1"
+                                  :class="`tool-${item.tool.type}`">
+                              {{ kadi.utils.capitalize(item.tool.type) }}
+                            </span>
                             <strong>{{ item.tool.name }}</strong>
-                            <small>[{{ item.tool.type }}]</small>
                             <span v-if="item.tool.version">
                               <br>
                               Version {{ item.tool.version }}
                             </span>
                           </div>
                           <div v-else>
-                            <em class="text-muted">Invalid tool description.</em>
+                            <em class="text-muted">Invalid tool specification.</em>
                           </div>
                         </div>
                         <div class="col-lg-5 mb-2 mb-lg-0">
@@ -63,6 +66,7 @@
                           <div>
                             <button type="button"
                                     class="btn btn-light btn-sm"
+                                    title="Add tool"
                                     :disabled="!item.tool"
                                     @click="addTool(item.tool)">
                               <i class="fa-solid fa-plus"></i>
@@ -84,25 +88,40 @@
         <button type="button" title="Reset view" :class="toolbarBtnClasses" @click="resetView">
           <i class="fa-solid fa-eye"></i>
         </button>
+        <button v-if="editable" type="button" title="Arrange nodes" :class="toolbarBtnClasses" @click="arrangeNodes">
+          <i class="fa-solid fa-diagram-project"></i>
+        </button>
         <button type="button" title="Toggle fullscreen" :class="toolbarBtnClasses" @click="toggleFullscreen">
           <i class="fa-solid fa-expand"></i>
         </button>
-        <button v-if="editable" type="button" title="Reset editor" :class="toolbarBtnClasses" @click="resetEditor">
+        <button v-if="editable" type="button" title="Clear editor" :class="toolbarBtnClasses" @click="clearEditor">
           <i class="fa-solid fa-broom"></i>
         </button>
       </div>
     </div>
-    <div ref="editorContainer" class="card editor-container" :class="{'bg-light': !editable}">
+    <div class="card editor-container" :class="{'bg-light': !editable}">
       <div ref="editor"></div>
     </div>
     <slot :editor="editor"></slot>
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
+@import 'styles/workflows/vars.scss';
+
 .editor-container {
   border: 1px solid #ced4da;
   border-radius: 0px;
+}
+
+.tool-env {
+  background-color: $bg-env;
+  color: white;
+}
+
+.tool-program {
+  background-color: $bg-program;
+  color: white;
 }
 
 .toolbar {
@@ -114,25 +133,26 @@
 </style>
 
 <script>
-import 'regenerator-runtime';
-import 'styles/workflows/workflow-editor.scss';
+import {AreaExtensions} from 'rete-area-plugin';
 
-import AreaPlugin from 'rete-area-plugin';
-import ConnectionPlugin from 'rete-connection-plugin';
-import ContextMenuPlugin from 'rete-context-menu-plugin';
-import VueRenderPlugin from 'rete-vue-render-plugin';
+import {NodeBlueprint, NodeRegistry} from 'scripts/lib/workflows/core.js';
+import {ToolNode} from 'scripts/lib/workflows/nodes.js';
+import WorkflowEditor from 'scripts/lib/workflows/editor.js';
 
-import {ToolComponent} from 'scripts/lib/workflows/components/core';
-import VueMenu from 'scripts/components/lib/workflows/view/Menu.vue';
-import WorkflowEditor from 'scripts/lib/workflows/editor';
+import {
+  CustomAreaPlugin,
+  CustomConnectionPlugin,
+  CustomContextMenuPlugin,
+  CustomRenderPlugin,
+} from 'scripts/lib/workflows/plugins.js';
 
-import annotationComponents from 'scripts/lib/workflows/components/annotation-components';
-import controlComponents from 'scripts/lib/workflows/components/control-components';
-import fileIoComponents from 'scripts/lib/workflows/components/file-io-components';
-import miscComponents from 'scripts/lib/workflows/components/misc-components';
-import sourceComponents from 'scripts/lib/workflows/components/source-components';
-import userInputComponents from 'scripts/lib/workflows/components/user-input-components';
-import userOutputComponents from 'scripts/lib/workflows/components/user-output-components';
+import annotationBlueprints from 'scripts/lib/workflows/blueprints/annotation.js';
+import controlBlueprints from 'scripts/lib/workflows/blueprints/control.js';
+import fileIoBlueprints from 'scripts/lib/workflows/blueprints/file-io.js';
+import miscBlueprints from 'scripts/lib/workflows/blueprints/misc.js';
+import sourceBlueprints from 'scripts/lib/workflows/blueprints/source.js';
+import userInputBlueprints from 'scripts/lib/workflows/blueprints/user-input.js';
+import userOutputBlueprints from 'scripts/lib/workflows/blueprints/user-output.js';
 
 export default {
   props: {
@@ -159,13 +179,12 @@ export default {
   },
   data() {
     return {
-      version: 'kadi@0.1.0',
       editor: null,
       area: null,
+      arrange: null,
+      registry: null,
       unsavedChanges_: false,
-      menuItems: {},
-      currX: 0,
-      currY: 0,
+      initialized: false,
     };
   },
   computed: {
@@ -187,19 +206,94 @@ export default {
       this.resizeView(false);
     },
   },
-  mounted() {
-    this.editor = new WorkflowEditor(this.version, this.$refs.editor);
-    this.area = AreaPlugin;
+  async mounted() {
+    const onChange = () => {
+      if (this.initialized) {
+        this.unsavedChanges_ = true;
+      }
+    };
 
-    // Disable some events if the editor is not editable.
+    this.registry = new NodeRegistry();
+    this.area = new CustomAreaPlugin(this.$refs.editor, this.editable, onChange);
+    this.editor = new WorkflowEditor(this.registry, this.area, onChange);
+
+    const blueprints = {};
+
+    for (const blueprint of [
+      ...sourceBlueprints,
+      ...controlBlueprints,
+      ...userInputBlueprints,
+      ...userOutputBlueprints,
+      ...fileIoBlueprints,
+      ...miscBlueprints,
+      ...annotationBlueprints,
+    ]) {
+      this.registry.register(blueprint);
+
+      const name = blueprint.name;
+      const group = blueprint.type.group;
+
+      if (!(group in blueprints)) {
+        blueprints[group] = [];
+      }
+
+      blueprints[group].push({
+        key: name,
+        label: name,
+        handler: () => this.addNode(name),
+      });
+    }
+
+    const menuItems = [];
+
+    if (this.toolsEndpoint) {
+      menuItems.push({
+        key: 'tools',
+        label: 'Select tools...',
+        class: 'font-italic',
+        handler: () => $(this.$refs.toolDialog).modal(),
+      });
+    }
+
+    for (const [key, value] of Object.entries(blueprints)) {
+      menuItems.push({label: key, key, handler: () => null, subitems: value});
+    }
+
+    if (kadi.globals.environment === 'development') {
+      menuItems.push({
+        key: 'dump',
+        label: 'Dump JSON',
+        class: 'font-italic',
+        handler: () => console.debug(JSON.stringify(this.editor.dump(), null, 2)),
+      });
+    };
+
+    const contextMenu = new CustomContextMenuPlugin(menuItems);
+    const connection = new CustomConnectionPlugin();
+    const render = new CustomRenderPlugin();
+
+    this.editor.use(this.area);
+    this.area.use(contextMenu);
+    this.area.use(connection);
+    this.area.use(render);
+
+    this.resizeView();
+
+    if (this.workflowUrl) {
+      await this.loadWorkflow(this.workflowUrl);
+    }
+
+    this.initialized = true;
+
+    // Disable most interactions if the editor is not editable.
     if (!this.editable) {
       const clickHandler = (e) => {
         e.preventDefault();
         e.stopPropagation();
       };
 
-      for (const event of ['click', 'dblclick', 'contextmenu']) {
-        this.$refs.editorContainer.addEventListener(event, clickHandler, {capture: true});
+      for (const event of ['click', 'dblclick']) {
+        this.$refs.editor.addEventListener(event, clickHandler, {capture: true});
       }
 
       const dragHandler = (e) => {
@@ -211,89 +305,8 @@ export default {
       };
 
       for (const event of ['pointerdown', 'pointerup']) {
-        this.$refs.editorContainer.addEventListener(event, dragHandler, {capture: true});
+        this.$refs.editor.addEventListener(event, dragHandler, {capture: true});
       }
-    }
-
-    // Register all plugins.
-    this.editor.use(AreaPlugin, {snap: {size: 16, dynamic: true}});
-    this.editor.use(ConnectionPlugin);
-    this.editor.use(VueRenderPlugin);
-    this.editor.use(ContextMenuPlugin, {
-      vueComponent: VueMenu,
-      searchBar: true,
-      delay: 0,
-      items: this.menuItems,
-      allocate: () => null,
-    });
-
-    // Register all builtin components.
-    [
-      ...annotationComponents,
-      ...controlComponents,
-      ...fileIoComponents,
-      ...sourceComponents,
-      ...userInputComponents,
-      ...userOutputComponents,
-      ...miscComponents,
-    ].forEach((c) => this.editor.register(c));
-
-    // Setup the context menu with the tool selection and all previously registered components.
-    if (this.toolsEndpoint) {
-      this.menuItems['Select tools...'] = () => $(this.$refs.toolDialog).modal();
-    }
-
-    for (const component of this.editor.components.values()) {
-      // Skip components that do not specify a menu item.
-      if (!component.menu) {
-        continue;
-      }
-
-      if (!this.menuItems[component.menu]) {
-        this.menuItems[component.menu] = {};
-      }
-      this.menuItems[component.menu][component.name] = () => this.addNode(component);
-    }
-
-    if (kadi.globals.environment === 'development') {
-      this.menuItems.Debug = {
-        /* eslint-disable no-console */
-        'Dump Flow': () => console.info(this.editor.toFlow()),
-        'Dump JSON': () => console.info(this.editor.toJSON()),
-        /* eslint-enable no-console */
-      };
-    }
-
-    this.editor.on('showcontextmenu', ({e}) => {
-      const area = this.editor.view.area;
-      const rect = area.el.getBoundingClientRect();
-
-      // Store the mouse position at the time the context menu was opened.
-      this.currX = (e.clientX - rect.left) / area.transform.k;
-      this.currY = (e.clientY - rect.top) / area.transform.k;
-    });
-
-    // Handle unsaved changes on all relevant events.
-    const events = [
-      'nodecreated',
-      'noderemoved',
-      'nodetranslated',
-      'connectioncreated',
-      'connectionremoved',
-      'controlchanged',
-      'unsavedchanges',
-    ];
-    this.editor.on(events.join(' '), () => {
-      if (!this.editor.silent) {
-        this.unsavedChanges_ = true;
-      }
-    });
-
-    // Finish initializion.
-    this.resizeView();
-
-    if (this.workflowUrl) {
-      this.loadWorkflow(this.workflowUrl);
     }
 
     window.addEventListener('resize', this.resizeView);
@@ -304,22 +317,24 @@ export default {
     window.removeEventListener('beforeunload', this.beforeUnload);
 
     $(this.$refs.toolDialog).modal('dispose');
+    this.area.destroy();
   },
   methods: {
     resetView() {
-      this.area.zoomAt(this.editor);
+      AreaExtensions.zoomAt(this.area, this.editor.getNodes());
     },
     toggleFullscreen() {
       kadi.utils.toggleFullscreen(this.$refs.container);
     },
-    async resetEditor() {
-      const input = await this.$refs.dialog.open('Are you sure you want to reset the editor?');
+    async clearEditor() {
+      const input = await this.$refs.confirmDialog.open('Are you sure you want to clear the editor?');
 
       if (!input.status) {
         return;
       }
 
-      this.editor.clear();
+      await this.editor.clear();
+
       this.unsavedChanges_ = false;
     },
     resizeView(resetView = true) {
@@ -328,35 +343,59 @@ export default {
       }
 
       const toolbar = this.$refs.toolbar;
-      const editorContainer = this.$refs.editorContainer;
+      const editor = this.$refs.editor;
 
       if (kadi.utils.isFullscreen()) {
         const toolbarHeight = Math.round(toolbar.getBoundingClientRect().height);
 
-        editorContainer.style.height = `calc(100vh - ${toolbarHeight - 1}px)`;
+        editor.style.height = `calc(100vh - ${toolbarHeight - 1}px)`;
         toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0';
       } else {
-        const containerWidth = Math.round(editorContainer.getBoundingClientRect().width);
+        const containerWidth = Math.round(editor.getBoundingClientRect().width);
         const containerHeight = Math.round(window.innerHeight / window.innerWidth * containerWidth);
 
-        editorContainer.style.height = `${containerHeight}px`;
+        editor.style.height = `${containerHeight}px`;
         toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0.25rem';
       }
-
-      this.editor.view.resize();
 
       if (resetView) {
         this.resetView();
       }
+    },
+    async arrangeNodes() {
+      const input = await this.$refs.confirmDialog.open('Are you sure you want to rearrange all nodes?');
+
+      if (!input.status) {
+        return;
+      }
+
+      // eslint-disable-next-line function-paren-newline
+      const mod = await import(
+        /* webpackChunkName: "workflow-arrange" */
+        'rete-auto-arrange-plugin');
+
+      class CustomArrangeApplier extends mod.ArrangeAppliers.StandardApplier {
+        async resizeNode() {
+          // Do nothing.
+        }
+      };
+
+      if (!this.arrange) {
+        this.arrange = new mod.AutoArrangePlugin();
+        this.arrange.addPreset(mod.Presets.classic.setup());
+        this.area.use(this.arrange);
+      }
+
+      await this.arrange.layout({applier: new CustomArrangeApplier()});
+
+      this.resetView();
     },
     async loadWorkflow(url) {
       try {
         const response = await axios.get(url);
 
         try {
-          if (!await this.editor.fromFlow(response.data)) {
-            kadi.base.flashWarning('Could not fully reconstruct workflow.');
-          }
+          await this.editor.load(response.data, this.registry);
         } catch (error) {
           console.error(error);
           kadi.base.flashDanger('Error parsing workflow data.');
@@ -367,23 +406,21 @@ export default {
         kadi.base.flashDanger('Error loading workflow.', {request: error.request});
       }
     },
-    addTool(tool) {
-      const componentName = ToolComponent.nameFromTool(tool);
+    async addTool(tool) {
+      const name = ToolNode.nameFromTool(tool);
 
-      // Register the tool node if it is missing.
-      if (!this.editor.components.has(componentName)) {
-        this.editor.register(new ToolComponent(tool));
+      if (!this.registry.has(name)) {
+        const blueprint = new NodeBlueprint(ToolNode, name, tool);
+        this.registry.register(blueprint);
       }
 
-      this.addNode(this.editor.components.get(componentName));
+      await this.addNode(name);
     },
-    async addNode(component) {
-      const node = await component.createNode();
+    async addNode(name) {
+      const node = this.registry.create(name, this.editor);
 
-      node.position[0] = this.currX;
-      node.position[1] = this.currY;
-
-      this.editor.addNode(node);
+      await this.editor.addNode(node);
+      await this.area.translate(node.id, this.area.clickPosition);
     },
     beforeUnload(e) {
       if (this.unsavedChanges_) {

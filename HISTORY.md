@@ -2,11 +2,16 @@
 
 ## 0.51.0 (Unreleased)
 
+**Additions**
+
+* Added functionality to automatically arrange nodes in the experimental
+  workflow editor.
+
 **Changes**
 
-* Resizing panels in the experimental dashboard feature now works by dragging
-  panel borders.
-
+* Panels in the experimental dashboard feature can now be resized by dragging
+  their borders.
+* Migrated the experimental workflow editor to the latest version of Rete.js.
 
 ## 0.50.0 (2024-05-27)
 

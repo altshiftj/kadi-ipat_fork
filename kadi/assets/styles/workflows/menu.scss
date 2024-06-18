@@ -1,4 +1,4 @@
-/* Copyright 2020 Karlsruhe Institute of Technology
+/* Copyright 2024 Karlsruhe Institute of Technology
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -12,12 +12,26 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-import {BaseControl} from 'core';
-import VueTextControl from 'scripts/components/lib/workflows/controls/TextControl.vue';
+@import 'styles/workflows/vars.scss';
 
-/** Custom control for text values using a regular text input. */
-export default class TextControl extends BaseControl {
-  constructor(key, title = null) {
-    super(key, VueTextControl, '', title);
+.item {
+  background-color: $context-menu-color;
+  cursor: pointer;
+  padding: 4px;
+  position: relative;
+  width: 250px;
+
+  &:hover {
+    background-color: darken($context-menu-color, 10%);
+  }
+
+  &:first-child {
+    border-top-left-radius: $context-menu-radius;
+    border-top-right-radius: $context-menu-radius;
+  }
+
+  &:last-child {
+    border-bottom-left-radius: $context-menu-radius;
+    border-bottom-right-radius: $context-menu-radius;
   }
 }

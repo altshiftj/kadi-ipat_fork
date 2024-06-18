@@ -13,16 +13,13 @@
    - limitations under the License. -->
 
 <template>
-  <div class="socket"
-       :class="[type, socket.name, used ? 'used' : '', compatible ? '' : 'incompatible']"
-       @mouseenter.stop="mouseenter"
-       @mouseleave.stop="mouseleave">
-    <div v-if="multi">+</div>
+  <div class="socket" :class="[data.port.socket.name, compatible ? '' : 'incompatible']">
+    <i v-if="data.port.multipleConnections" class="fa-solid fa-plus fa-sm"></i>
   </div>
 </template>
 
 <style lang="scss" scoped>
-@import 'styles/workflows/workflow-editor.scss';
+@import 'styles/workflows/vars.scss';
 
 $bg-bool: #fa5a5a;
 $bg-dep: #72de6d;
@@ -32,23 +29,23 @@ $bg-int: #c660fc;
 $bg-pipe: #ebe836;
 $bg-str: #6b9fff;
 
+$multi-darken: 25%;
+
 .socket {
   align-items: center;
   background: white;
-  border: 2px solid lighten($connection-color, 15%);
+  border: 2px solid black;
   border-radius: $socket-size * 0.5;
-  box-sizing: border-box;
   cursor: pointer;
   display: inline-flex;
   height: $socket-size;
   justify-content: center;
   margin: $socket-margin;
-  position: relative;
   vertical-align: middle;
   width: $socket-size;
-  z-index: 2;
 
   &.incompatible {
+    cursor: default;
     opacity: 0.2;
     transition: opacity 0.25s;
   }
@@ -61,13 +58,8 @@ $bg-str: #6b9fff;
     margin-right: -$socket-size * 0.5;
   }
 
-  &.used {
-    border: 2px solid $connection-color;
-  }
-
   &:hover {
-    border-width: 4px;
-    border: 2px solid darken($connection-color, 25%);
+    border: 3px solid black;
   }
 
   &:not(.incompatible) {
@@ -79,78 +71,75 @@ $bg-str: #6b9fff;
 
   &.bool {
     background: $bg-bool;
-    color: darken($bg-bool, 25%);
+    color: darken($bg-bool, $multi-darken);
   }
 
   &.dep {
     background: $bg-dep;
-    color: darken($bg-dep, 25%);
+    color: darken($bg-dep, $multi-darken);
   }
 
   &.env {
     background: $bg-env;
-    color: darken($bg-env, 25%);
+    color: darken($bg-env, $multi-darken);
   }
 
   &.float {
     background: $bg-float;
-    color: darken($bg-float, 25%);
+    color: darken($bg-float, $multi-darken);
   }
 
   &.int {
     background: $bg-int;
-    color: darken($bg-int, 25%);
+    color: darken($bg-int, $multi-darken);
   }
 
   &.pipe {
     background: $bg-pipe;
-    color: darken($bg-pipe, 25%);
+    color: darken($bg-pipe, $multi-darken);
   }
 
   &.str {
     background: $bg-str;
-    color: darken($bg-str, 25%);
+    color: darken($bg-str, $multi-darken);
   }
 }
 </style>
 
 <script>
-import VueRenderPlugin from 'rete-vue-render-plugin';
-
 export default {
-  extends: VueRenderPlugin.Socket,
   props: {
-    editor: Object,
-    used: Boolean,
+    data: Object,
     multi: Boolean,
   },
   data() {
     return {
-      id: kadi.utils.randomAlnum(),
       compatible: true,
     };
   },
   mounted() {
-    this.editor.on('socketenter', ({id, socket, type}) => {
-      if (this.id === id) {
-        this.compatible = true;
-      } else if (this.type === type) {
-        this.compatible = false;
-      } else if (this.type === 'input') {
-        this.compatible = socket.compatibleWith(this.socket);
-      } else {
-        this.compatible = this.socket.compatibleWith(socket);
+    this.data.editor.addPipe((context) => {
+      if (context.type === 'socket-validate') {
+        const currentPort = this.data.port;
+        const otherPort = context.payload.port;
+
+        if (currentPort.id === otherPort.id) {
+          this.compatible = true;
+        } else if ((this.data.nodeId === context.payload.nodeId) || (this.data.side === context.payload.side)) {
+          this.compatible = false;
+        } else if (this.data.side === 'output') {
+          this.compatible = currentPort.socket.compatibleWith(otherPort.socket);
+        } else {
+          this.compatible = otherPort.socket.compatibleWith(currentPort.socket);
+        }
       }
+
+      if (context.type === 'socket-reset') {
+        this.compatible = true;
+      }
+
+      return context;
     });
-    this.editor.on('socketleave', () => this.compatible = true);
-  },
-  methods: {
-    mouseenter() {
-      this.editor.trigger('socketenter', {id: this.id, socket: this.socket, type: this.type});
-    },
-    mouseleave() {
-      this.editor.trigger('socketleave');
-    },
   },
 };
 </script>

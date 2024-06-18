@@ -193,8 +193,8 @@ export default {
               child.material = this.material;
             }
           });
-
           break;
+
         case 'stl':
           this.material = new THREE.MeshNormalMaterial();
           object = new THREE.Mesh(data, this.material);
@@ -203,8 +203,8 @@ export default {
 
         case 'xyz':
           object = new THREE.Points(data, new THREE.PointsMaterial({size: 0.1, color: 0}));
-
           break;
+
         default:
           return;
       }
