@@ -388,9 +388,7 @@ UPLOAD_CHUNKED_BOUNDARY = 50 * ONE_MB
 URL_AIMS = "https://www.aims-projekt.de"
 
 # URL of the ELN file format specification.
-URL_ELN_SPEC = (
-    "https://github.com/TheELNConsortium/TheELNFileFormat/blob/master/SPECIFICATION.md"
-)
+URL_ELN_SPEC = "http://purl.org/elnconsortium/eln-spec"
 
 # URL of the Kadi landing/index page.
 URL_INDEX = "https://kadi.iam.kit.edu"
