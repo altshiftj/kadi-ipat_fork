@@ -17,9 +17,9 @@
     <confirm-dialog ref="dialog"></confirm-dialog>
 
     <dashboard-panel-settings ref="panelSettings"
-                              :component="settingsComponent"
                               :panel="editedPanel"
                               :endpoints="endpoints"
+                              :available-panels="availablePanels"
                               @panel-updated="onPanelUpdated">
     </dashboard-panel-settings>
 
@@ -105,19 +105,16 @@
                            class="column column-panel h-100"
                            :endpoints="endpoints"
                            :edit-mode="inEditMode"
-                           :row="row"
-                           :column="column"
                            :available-panels="availablePanels"
                            :panel="dashboard.getPanelByColumnId(column.id)"
-                           @assign-panel="assignPanel"
-                           @remove-panel="removePanel"
-                           @open-settings="openSettings"/>
+                           @remove-panel="() => removePanel(row, column)"
+                           @open-settings="() => openSettings(column)"/>
 
           <div v-else>
             <button v-if="inEditMode && row.canInsertColumnAt(columnIndex)"
                     class="column w-100 h-100 bg-transparent d-flex justify-content-center align-items-center"
                     :class="{'column-placeholder': inEditMode}"
-                    @click="row.insertColumnAt(columnIndex)">
+                    @click="() => addPanel(row.insertColumnAt(columnIndex))">
               <i class="fa-solid fa-plus"></i>
             </button>
 
@@ -239,9 +236,6 @@ export default {
         newRecord: this.newRecordEndpoint,
         records: this.recordsEndpoint,
       };
-    },
-    settingsComponent() {
-      return this.editedPanel ? this.availablePanels[this.editedPanel.type].settingsComponent : null;
     },
   },
   watch: {
@@ -379,16 +373,15 @@ export default {
         this.dashboard.layout.removeRow(row);
       }
     },
-    assignPanel(panelType, column) {
-      const panelTemplate = this.availablePanels[panelType];
-
-      const panel = this.dashboard.createPanel(panelType);
-      panel.settings = panelTemplate.settings;
-
+    addPanel(column) {
+      const panel = this.dashboard.createPanel(null);
       this.$set(this.dashboard.panels, panel.id, panel);
       this.$set(this.dashboard.layoutAssignments, column.id, panel.id);
+
+      return panel;
     },
-    async removePanel(panel, row, column) {
+    async removePanel(row, column) {
+      const panel = this.dashboard.getPanelByColumnId(column.id);
       const input = await this.$refs.dialog.open(`${$t('Delete')}?`);
 
       if (input.status) {
@@ -399,7 +392,13 @@ export default {
         row.removeColumn(column);
       }
     },
-    openSettings(panel) {
+    openSettings(column) {
+      let panel = this.dashboard.getPanelByColumnId(column.id);
+
+      if (!panel) {
+        panel = this.addPanel(column);
+      }
+
       this.editedPanel = panel;
       this.$refs.panelSettings.show();
     },

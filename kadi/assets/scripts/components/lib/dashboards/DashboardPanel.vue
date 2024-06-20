@@ -14,8 +14,8 @@
 
 <template>
   <div>
-    <div class="d-flex justify-content-between align-items-center">
-      <div v-if="editMode" class="sort-handle btn btn-link text-primary pl-1 pr-1">
+    <div class="d-flex justify-content-between align-items-start">
+      <div v-if="editMode" class="sort-handle btn btn-link text-primary pl-1 pr-1 pt-0">
         <i class="fa-solid fa-bars"></i>
       </div>
 
@@ -32,29 +32,22 @@
 
       <div v-if="editMode" class="d-flex align-items-start ml-4">
         <div>
-          <button v-if="panel"
-                  type="button"
-                  class="btn btn-link text-primary pl-1 pr-1"
-                  @click="$emit('open-settings', panel)">
+          <button type="button"
+                  class="btn btn-link text-primary pl-1 pr-1 pt-0"
+                  @click="$emit('open-settings')">
             <i class="fa-solid fa-gear"></i>
           </button>
 
-          <select v-if="!panel" v-model="selectedType" class="btn btn-light" @change="selectPanel">
-            <option v-for="(value, key) in availablePanels" :key="key" :value="key">
-              {{ value.title }}
-            </option>
-          </select>
-
           <button type="button"
-                  class="btn btn-link text-primary pl-1 pr-1"
-                  @click="removeColumn">
+                  class="btn btn-link text-primary pl-1 pr-1 pt-0"
+                  @click="$emit('remove-panel')">
             <i class="fa-solid fa-x"></i>
           </button>
         </div>
       </div>
     </div>
 
-    <div v-if="panel" class="w-100 h-100 overflow-hidden">
+    <div v-if="panel && panel.type" class="w-100 h-100 overflow-hidden">
       <component :is="availablePanels[panel.type].component"
                  :key="panel.id"
                  :endpoints="endpoints"
@@ -78,23 +71,12 @@ export default {
   props: {
     endpoints: Object,
     editMode: Boolean,
-    column: Object,
-    row: Object,
     panel: Object,
     availablePanels: Object,
   },
   data() {
     return {
-      selectedType: null,
     };
-  },
-  methods: {
-    selectPanel() {
-      this.$emit('assign-panel', this.selectedType, this.column);
-    },
-    removeColumn() {
-      this.$emit('remove-panel', this.panel, this.row, this.column);
-    },
   },
 };
 </script>

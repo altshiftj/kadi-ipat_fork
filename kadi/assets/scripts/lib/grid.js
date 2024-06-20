@@ -90,6 +90,8 @@ class Row {
     for (let i = 1; i < this.minColumnSize; ++i) {
       this.growColumn(column);
     }
+
+    return column;
   }
 
   removeColumn(column) {
