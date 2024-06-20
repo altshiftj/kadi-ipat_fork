@@ -369,7 +369,7 @@ export default {
         return;
       }
 
-      // eslint-disable-next-line function-paren-newline
+      // eslint-disable-next-line @stylistic/js/function-paren-newline
       const mod = await import(
         /* webpackChunkName: "workflow-arrange" */
         'rete-auto-arrange-plugin');

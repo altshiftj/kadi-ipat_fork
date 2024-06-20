@@ -15,18 +15,21 @@
 const globals = require('globals');
 const html = require('eslint-plugin-html');
 const js = require('@eslint/js');
+const stylisticJs = require('@stylistic/eslint-plugin-js');
 const vue = require('eslint-plugin-vue');
 
 module.exports = [
   js.configs.recommended,
   ...vue.configs['flat/vue2-recommended'],
   {
-    files: ['**/*.js', '**/*.vue'],
-  },
-  {
     files: ['**/*.html'],
     plugins: {
       html,
+    },
+  },
+  {
+    plugins: {
+      '@stylistic/js': stylisticJs,
     },
   },
   {
@@ -54,41 +57,118 @@ module.exports = [
   },
   {
     rules: {
+      '@stylistic/js/array-bracket-newline': 'error',
+      '@stylistic/js/array-bracket-spacing': 'error',
+      '@stylistic/js/arrow-parens': 'error',
+      '@stylistic/js/arrow-spacing': 'error',
+      '@stylistic/js/block-spacing': 'error',
+      '@stylistic/js/brace-style': 'error',
+      '@stylistic/js/comma-dangle': [
+        'error',
+        'always-multiline',
+      ],
+      '@stylistic/js/comma-spacing': 'error',
+      '@stylistic/js/comma-style': 'error',
+      '@stylistic/js/computed-property-spacing': 'error',
+      '@stylistic/js/dot-location': [
+        'error',
+        'property',
+      ],
+      '@stylistic/js/eol-last': 'error',
+      '@stylistic/js/func-call-spacing': 'error',
+      '@stylistic/js/function-call-argument-newline': [
+        'error',
+        'consistent',
+      ],
+      '@stylistic/js/function-paren-newline': 'error',
+      '@stylistic/js/generator-star-spacing': 'error',
+      '@stylistic/js/implicit-arrow-linebreak': 'error',
+      '@stylistic/js/indent': [
+        'error',
+        2,
+        {
+          'SwitchCase': 1,
+        },
+      ],
+      '@stylistic/js/key-spacing': 'error',
+      '@stylistic/js/keyword-spacing': 'error',
+      '@stylistic/js/linebreak-style': 'error',
+      '@stylistic/js/lines-between-class-members': 'error',
+      '@stylistic/js/max-len': [
+        'error',
+        {
+          'code': 120,
+        },
+      ],
+      '@stylistic/js/new-parens': 'error',
+      '@stylistic/js/no-confusing-arrow': 'error',
+      '@stylistic/js/no-floating-decimal': 'error',
+      '@stylistic/js/no-mixed-operators': 'error',
+      '@stylistic/js/no-multi-spaces': 'error',
+      '@stylistic/js/no-multiple-empty-lines': [
+        'error',
+        {
+          'max': 1,
+        },
+      ],
+      '@stylistic/js/no-tabs': 'error',
+      '@stylistic/js/no-trailing-spaces': 'error',
+      '@stylistic/js/no-whitespace-before-property': 'error',
+      '@stylistic/js/nonblock-statement-body-position': 'error',
+      '@stylistic/js/object-curly-newline': 'error',
+      '@stylistic/js/object-curly-spacing': 'error',
+      '@stylistic/js/one-var-declaration-per-line': 'error',
+      '@stylistic/js/operator-linebreak': [
+        'error',
+        'before',
+      ],
+      '@stylistic/js/padded-blocks': [
+        'error',
+        'never',
+      ],
+      '@stylistic/js/padding-line-between-statements': 'error',
+      '@stylistic/js/quotes': [
+        'error',
+        'single',
+      ],
+      '@stylistic/js/rest-spread-spacing': [
+        'error',
+        'never',
+      ],
+      '@stylistic/js/semi': 'error',
+      '@stylistic/js/semi-spacing': 'error',
+      '@stylistic/js/semi-style': 'error',
+      '@stylistic/js/space-before-blocks': 'error',
+      '@stylistic/js/space-before-function-paren': [
+        'error',
+        'never',
+      ],
+      '@stylistic/js/space-in-parens': 'error',
+      '@stylistic/js/space-infix-ops': 'error',
+      '@stylistic/js/space-unary-ops': 'error',
+      '@stylistic/js/spaced-comment': 'error',
+      '@stylistic/js/switch-colon-spacing': 'error',
+      '@stylistic/js/template-curly-spacing': 'error',
+      '@stylistic/js/template-tag-spacing': 'error',
+      '@stylistic/js/wrap-iife': 'error',
+      '@stylistic/js/wrap-regex': 'error',
+      '@stylistic/js/yield-star-spacing': 'error',
       'accessor-pairs': 'error',
-      'array-bracket-newline': 'error',
-      'array-bracket-spacing': 'error',
       'array-callback-return': 'error',
-      'arrow-parens': 'error',
-      'arrow-spacing': 'error',
       'block-scoped-var': 'error',
-      'block-spacing': 'error',
-      'brace-style': 'error',
       'camelcase': [
         'error',
         {
           'properties': 'never',
         },
       ],
-      'comma-dangle': [
-        'error',
-        'always-multiline',
-      ],
-      'comma-spacing': 'error',
-      'comma-style': 'error',
-      'computed-property-spacing': 'error',
       'consistent-return': 'error',
       'curly': 'error',
       'default-case': 'error',
       'default-case-last': 'error',
       'default-param-last': 'error',
-      'dot-location': [
-        'error',
-        'property',
-      ],
       'dot-notation': 'error',
-      'eol-last': 'error',
       'eqeqeq': 'error',
-      'func-call-spacing': 'error',
       'func-name-matching': 'error',
       'func-style': [
         'error',
@@ -97,38 +177,12 @@ module.exports = [
           'allowArrowFunctions': true,
         },
       ],
-      'function-call-argument-newline': [
-        'error',
-        'consistent',
-      ],
-      'function-paren-newline': 'error',
-      'generator-star-spacing': 'error',
       'grouped-accessor-pairs': 'error',
-      'implicit-arrow-linebreak': 'error',
-      'indent': [
-        'error',
-        2,
-        {
-          'SwitchCase': 1,
-        },
-      ],
       'init-declarations': 'error',
-      'key-spacing': 'error',
-      'keyword-spacing': 'error',
-      'linebreak-style': 'error',
-      'lines-between-class-members': 'error',
-      'max-len': [
-        'error',
-        {
-          'code': 120,
-        },
-      ],
       'new-cap': 'error',
-      'new-parens': 'error',
       'no-array-constructor': 'error',
       'no-bitwise': 'error',
       'no-caller': 'error',
-      'no-confusing-arrow': 'error',
       'no-console': [
         'error',
         {
@@ -156,7 +210,6 @@ module.exports = [
       'no-extend-native': 'error',
       'no-extra-bind': 'error',
       'no-extra-label': 'error',
-      'no-floating-decimal': 'error',
       'no-implicit-coercion': 'error',
       'no-implicit-globals': 'error',
       'no-implied-eval': 'error',
@@ -166,10 +219,7 @@ module.exports = [
       'no-lone-blocks': 'error',
       'no-loop-func': 'error',
       'no-loss-of-precision': 'error',
-      'no-mixed-operators': 'error',
-      'no-multi-spaces': 'error',
       'no-multi-str': 'error',
-      'no-multiple-empty-lines': 'error',
       'no-new-func': 'error',
       'no-new-object': 'error',
       'no-new-wrappers': 'error',
@@ -183,10 +233,8 @@ module.exports = [
       'no-script-url': 'error',
       'no-self-compare': 'error',
       'no-sequences': 'error',
-      'no-tabs': 'error',
       'no-template-curly-in-string': 'error',
       'no-throw-literal': 'error',
-      'no-trailing-spaces': 'error',
       'no-undef-init': 'error',
       'no-undefined': 'error',
       'no-unmodified-loop-condition': 'error',
@@ -202,22 +250,8 @@ module.exports = [
       'no-useless-return': 'error',
       'no-var': 'error',
       'no-void': 'error',
-      'no-whitespace-before-property': 'error',
-      'nonblock-statement-body-position': 'error',
-      'object-curly-newline': 'error',
-      'object-curly-spacing': 'error',
       'object-shorthand': 'error',
-      'one-var-declaration-per-line': 'error',
       'operator-assignment': 'error',
-      'operator-linebreak': [
-        'error',
-        'before',
-      ],
-      'padded-blocks': [
-        'error',
-        'never',
-      ],
-      'padding-line-between-statements': 'error',
       'prefer-const': 'error',
       'prefer-exponentiation-operator': 'error',
       'prefer-numeric-literals': 'error',
@@ -227,19 +261,8 @@ module.exports = [
       'prefer-rest-params': 'error',
       'prefer-spread': 'error',
       'prefer-template': 'error',
-      'quotes': [
-        'error',
-        'single',
-      ],
       'radix': 'error',
       'require-await': 'error',
-      'rest-spread-spacing': [
-        'error',
-        'never',
-      ],
-      'semi': 'error',
-      'semi-spacing': 'error',
-      'semi-style': 'error',
       'sort-imports': [
         'error',
         {
@@ -247,24 +270,9 @@ module.exports = [
         },
       ],
       'sort-vars': 'error',
-      'space-before-blocks': 'error',
-      'space-before-function-paren': [
-        'error',
-        'never',
-      ],
-      'space-in-parens': 'error',
-      'space-infix-ops': 'error',
-      'space-unary-ops': 'error',
-      'spaced-comment': 'error',
-      'switch-colon-spacing': 'error',
       'symbol-description': 'error',
-      'template-curly-spacing': 'error',
-      'template-tag-spacing': 'error',
       'unicode-bom': 'error',
       'vars-on-top': 'error',
-      'wrap-iife': 'error',
-      'wrap-regex': 'error',
-      'yield-star-spacing': 'error',
       'yoda': 'error',
       'vue/attribute-hyphenation': 'error',
       'vue/block-order': [
@@ -273,6 +281,7 @@ module.exports = [
           'order': ['template', 'style', 'script'],
         },
       ],
+      'vue/block-tag-newline': 'error',
       'vue/component-definition-name-casing': 'error',
       'vue/component-name-in-template-casing': [
         'error',
@@ -282,7 +291,7 @@ module.exports = [
       'vue/first-attribute-linebreak': [
         'error',
         {
-          'singleline': 'ignore',
+          'singleline': 'beside',
           'multiline': 'beside',
         },
       ],
@@ -309,7 +318,13 @@ module.exports = [
       'vue/html-quotes': 'error',
       'vue/html-self-closing': 'off',
       'vue/match-component-file-name': 'error',
-      'vue/max-attributes-per-line': 'off',
+      'vue/max-attributes-per-line': [
+        'error',
+        {
+          'singleline': 10,
+          'multiline': 1,
+        },
+      ],
       'vue/multi-word-component-names': 'off',
       'vue/multiline-html-element-content-newline': 'off',
       'vue/mustache-interpolation-spacing': 'error',

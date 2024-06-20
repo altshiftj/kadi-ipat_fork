@@ -91,12 +91,12 @@
         },
         async deleteUser(user) {
           // We need to work around Jinja's interpolation and ESLint.
-          /* eslint-disable max-len *//* {% raw %} */
+          /* eslint-disable @stylistic/js/max-len *//* {% raw %} */
           const msg = $t(
             'Are you sure you want to delete the user "{{username}}" and their created resources? Please enter the username to confirm:',
             {username: user.identity.username},
           );
-          /* eslint-enable max-len *//* {% endraw %} */
+          /* eslint-enable @stylistic/js/max-len *//* {% endraw %} */
 
           const input = await this.$refs.dialog.open(msg, true);
 

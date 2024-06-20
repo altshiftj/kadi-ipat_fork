@@ -32,7 +32,7 @@
             <strong>JSON</strong>
           </div>
           <div class="col-10">
-            <!-- eslint-disable-next-line max-len -->
+            <!-- eslint-disable-next-line @stylistic/js/max-len -->
             {{ $t('Only the JSON format used by Kadi4Mat is currently supported. Valid contents include the exported data of records, record templates and extras templates, of which the basic and generic record metadata will be used.') }}
           </div>
         </div>

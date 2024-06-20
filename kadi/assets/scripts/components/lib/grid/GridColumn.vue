@@ -14,7 +14,7 @@
 
 <template>
   <div :class="[columnClass, columnOffsetClass, {'d-none': !size}]">
-    <div ref="column" :class="{'h-100': sameHeight}" style="position: relative;">
+    <div ref="column" class="column" :class="{'h-100': sameHeight}">
       <slot></slot>
 
       <div v-if="canResize"
@@ -26,32 +26,35 @@
            class="resize-handle resize-handle-left"
            @mousedown="(e) => startResize(e, 'left')">
       </div>
-
     </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
-  .resize-handle {
-    position: absolute;
-    width: 5px;
-    height: 100%;
-    bottom: 0;
-    cursor: ew-resize;
-    background-color: #DDD;
-  }
+.column {
+  position: relative;
+}
 
-  .resize-handle-right {
-    right: 0;
-    border-top-right-radius: 0.5em;
-    border-bottom-right-radius: 0.5em;
-  }
+.resize-handle {
+  background-color: #DDD;
+  bottom: 0;
+  cursor: ew-resize;
+  height: 100%;
+  position: absolute;
+  width: 5px;
+}
 
-  .resize-handle-left {
-    left: 0;
-    border-top-left-radius: 0.5em;
-    border-bottom-left-radius: 0.5em;
-  }
+.resize-handle-right {
+  border-bottom-right-radius: 0.5em;
+  border-top-right-radius: 0.5em;
+  right: 0;
+}
+
+.resize-handle-left {
+  border-bottom-left-radius: 0.5em;
+  border-top-left-radius: 0.5em;
+  left: 0;
+}
 </style>
 
 <script>

@@ -135,13 +135,13 @@
 }
 
 .column-panel {
-  border-radius: 0.5em;
   border: 1px solid lightgray;
+  border-radius: 0.5em;
 }
 
 .column-placeholder {
-  border-radius: 0.5em;
   border: 1px dashed lightgray;
+  border-radius: 0.5em;
   max-height: 10em;
 }
 </style>

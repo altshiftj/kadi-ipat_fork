@@ -101,7 +101,7 @@ kadi.base.newVue({
       }
 
       if (this.currentTab === 'dashboard' && !this.dashboardComponent) {
-        // eslint-disable-next-line function-paren-newline
+        // eslint-disable-next-line @stylistic/js/function-paren-newline
         const mod = await import(
           /* webpackChunkName: "dashboard" */
           'scripts/components/lib/dashboards/DashboardViewer.vue');

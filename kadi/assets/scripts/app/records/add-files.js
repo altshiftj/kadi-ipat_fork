@@ -117,7 +117,7 @@ kadi.base.newVue({
 
         // Check if the content of the current file has changed since last (up)loading it by comparing the checksums.
         if (currentFile.checksum !== response.data.checksum) {
-          // eslint-disable-next-line max-len
+          // eslint-disable-next-line @stylistic/js/max-len
           const msg = $t('The content of the file you are currently editing changed since loading it. Do you still want to replace it?');
           const input = await this.$refs.dialog.open(msg);
 
