@@ -32,6 +32,16 @@
               <label>{{ $t('Subtitle') }}</label>
               <input v-model="panel_.subtitle" class="form-control">
             </div>
+
+            <div class="mt-3">
+              <label>{{ $t('Type') }}</label>
+              <select v-model="panel_.type" class="custom-select" @change="changeType">
+                <option v-for="(value, key) in availablePanels" :key="key" :value="key">
+                  {{ value.title }}
+                </option>
+              </select>
+            </div>
+
             <div v-if="component">
               <hr>
               <component :is="component"
@@ -68,12 +78,19 @@ export default {
   props: {
     panel: Object,
     endpoints: Object,
-    component: String,
+    availablePanels: Object,
   },
   data() {
     return {
       panel_: {},
     };
+  },
+  computed: {
+    component() {
+      return (this.panel_ && this.panel_.type)
+        ? this.availablePanels[this.panel_.type].settingsComponent
+        : null;
+    },
   },
   watch: {
     panel() {
@@ -86,6 +103,9 @@ export default {
   methods: {
     show() {
       $(this.$refs.modalDialog).modal();
+    },
+    changeType() {
+      this.panel_.settings = this.availablePanels[this.panel_.type].settings;
     },
     onSettingsUpdated(newSettings) {
       this.panel_.settings = newSettings;

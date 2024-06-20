@@ -14,11 +14,10 @@
 
 <template>
   <div>
-    <div class="mt-1 mb-2">
+    <div v-if="template" class="mt-1 mb-2">
       <a target="_blank"
          rel="noopener noreferrer"
          class="btn btn-sm btn-primary"
-         :class="{disabled: !template}"
          :href="newRecordEndpoint">
         {{ $t('New record') }}
       </a>
