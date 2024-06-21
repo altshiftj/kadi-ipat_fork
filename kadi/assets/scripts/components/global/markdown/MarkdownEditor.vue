@@ -906,7 +906,7 @@ export default {
 
     verifyCheckpointData(currentData, newData) {
       if (currentData.input !== newData.input) {
-        // Dispatch a custom 'change' event as well every time a checkpoint is created.
+        // Dispatch a native 'change' event from the element as well every time a checkpoint is created.
         this.$el.dispatchEvent(new Event('change', {bubbles: true}));
         return true;
       }

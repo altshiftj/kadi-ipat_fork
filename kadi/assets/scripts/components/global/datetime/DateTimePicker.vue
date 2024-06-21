@@ -105,7 +105,7 @@ export default {
         if (this.initialValueSet) {
           this.$emit('input', this.altInput);
 
-          // Dispatch a custom 'change' event as well.
+          // Dispatch a native 'change' event from the element as well.
           const event = new Event('change', {bubbles: true});
           // Only let our own event through.
           event._propagate = true;

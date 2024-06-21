@@ -12,10 +12,10 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
-<canvas-painter :image-url="fileTypes.image.fileUrl"
-                :is-rendered="currentTab === 'image'"
-                :unsaved-changes="fileTypes.image.unsavedChanges"
-                @unsaved-changes="fileTypes.image.unsavedChanges = $event">
+<image-editor :image-url="fileTypes.image.fileUrl"
+              :is-rendered="currentTab === 'image'"
+              :unsaved-changes="fileTypes.image.unsavedChanges"
+              @unsaved-changes="fileTypes.image.unsavedChanges = $event">
   <template #default="props">
     <div class="form-row mt-2">
       <div class="col-md-4 mb-md-0 mb-2">
@@ -38,4 +38,4 @@
       </div>
     </div>
   </template>
-</canvas-painter>
+</image-editor>

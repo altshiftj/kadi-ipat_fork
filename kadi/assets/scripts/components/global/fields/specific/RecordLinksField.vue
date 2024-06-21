@@ -249,7 +249,7 @@ export default {
         this.addLink();
       }
 
-      // Dispatch a custom 'change' event as well.
+      // Dispatch a native 'change' event from the element as well.
       this.$el.dispatchEvent(new Event('change', {bubbles: true}));
     },
     addLink(link = null, index = null) {
@@ -286,7 +286,7 @@ export default {
     },
     selectTerm(term) {
       this.currentLink.term = term;
-      // Dispatch a custom 'change' event as well.
+      // Dispatch a native 'change' event from the element as well.
       this.$el.dispatchEvent(new Event('change', {bubbles: true}));
     },
   },

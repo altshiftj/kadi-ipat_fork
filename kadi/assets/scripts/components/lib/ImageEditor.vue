@@ -22,51 +22,74 @@
           <button type="button"
                   :title="$t('Pen')"
                   :class="toolbarBtnClasses + enabledToolClasses('pen')"
+                  :disabled="!initialized"
                   @click="tool = 'pen'">
             <i class="fa-solid fa-pencil"></i>
           </button>
           <button type="button"
                   :title="$t('Eraser')"
                   :class="toolbarBtnClasses + enabledToolClasses('eraser')"
+                  :disabled="!initialized"
                   @click="tool = 'eraser'">
             <i class="fa-solid fa-eraser"></i>
           </button>
           <button type="button"
                   :title="$t('Color picker')"
                   :class="toolbarBtnClasses + enabledToolClasses('colorpicker')"
+                  :disabled="!initialized"
                   @click="tool = 'colorpicker'">
             <i class="fa-solid fa-eye-dropper"></i>
           </button>
           <button type="button"
                   :title="$t('Text')"
                   :class="toolbarBtnClasses + enabledToolClasses('text')"
+                  :disabled="!initialized"
                   @click="tool = 'text'">
             <i class="fa-solid fa-font"></i>
           </button>
           <button type="button"
                   :title="$t('Move canvas')"
                   :class="toolbarBtnClasses + enabledToolClasses('move')"
+                  :disabled="!initialized"
                   @click="tool = 'move'">
             <i class="fa-solid fa-up-down-left-right"></i>
           </button>
-          <button type="button" :title="$t('Reset view')" :class="toolbarBtnClasses" @click="resetView">
+          <button type="button"
+                  :title="$t('Reset view')"
+                  :class="toolbarBtnClasses"
+                  :disabled="!initialized"
+                  @click="resetView">
             <i class="fa-solid fa-eye"></i>
           </button>
-          <button type="button" :title="$t('Toggle fullscreen')" :class="toolbarBtnClasses" @click="toggleFullscreen">
+          <button type="button"
+                  :title="$t('Toggle fullscreen')"
+                  :class="toolbarBtnClasses"
+                  :disabled="!initialized"
+                  @click="toggleFullscreen">
             <i class="fa-solid fa-expand"></i>
           </button>
-          <button type="button" :title="$t('Reset canvas')" :class="toolbarBtnClasses" @click="resetCanvas">
+          <button type="button"
+                  :title="$t('Reset canvas')"
+                  :class="toolbarBtnClasses"
+                  :disabled="!initialized"
+                  @click="resetCanvas">
             <i class="fa-solid fa-broom"></i>
           </button>
           <div class="d-inline-block">
             <span class="color-picker" :title="$t('Color')" :style="{backgroundColor: color}" @click="pickColor"></span>
-            <input ref="colorInput" v-model="color" class="color-input" type="color">
+            <input ref="colorInput" v-model="color" class="color-input" type="color" :disabled="!initialized">
             <span v-if="tool === 'text'" class="d-inline-block mr-1" :title="$t('Text size')">
               <input v-model.number="textSize" type="range" class="range-input" min="10" max="50" step="2">
               <strong class="range-input-display-container">{{ textSize }}px</strong>
             </span>
             <span v-else class="d-inline-block mr-1" :title="$t('Stroke width')">
-              <input v-model.number="strokeWidth" type="range" class="range-input" min="1" max="31" step="2">
+              <input v-model.number="strokeWidth"
+                     type="range"
+                     class="range-input"
+                     min="1"
+                     max="31"
+                     step="2"
+                     :disabled="!initialized">
               <span class="range-input-display-container">
                 <span class="stroke-width-display" :style="{'width': strokeWidth + 'px', 'height': strokeWidth + 'px'}">
                 </span>
@@ -78,6 +101,7 @@
               <input class="form-control"
                      :value="width"
                      :title="$t('Width')"
+                     :disabled="!initialized"
                      @change="updateCanvasSize('width', $event.target.value)">
               <div class="input-group-append">
                 <span class="input-group-text">px</span>
@@ -88,15 +112,21 @@
               <input class="form-control"
                      :value="height"
                      :title="$t('Height')"
+                     :disabled="!initialized"
                      @change="updateCanvasSize('height', $event.target.value)">
               <div class="input-group-append">
                 <span class="input-group-text">px</span>
               </div>
             </div>
-            <button type="button" :title="$t('Reset canvas size')" :class="toolbarBtnClasses" @click="resetCanvasSize">
+            <button type="button"
+                    :title="$t('Reset canvas size')"
+                    :class="toolbarBtnClasses"
+                    :disabled="!initialized"
+                    @click="resetCanvasSize">
               <i class="fa-solid fa-rotate"></i>
             </button>
           </div>
+          <i v-if="!initialized" class="fa-solid fa-circle-notch fa-spin text-muted mx-3"></i>
         </div>
       </div>
       <div ref="canvasContainer">
@@ -243,6 +273,7 @@ export default {
       fontSize: 0,
       points: [],
       drawing: false,
+      initialized: false,
       unsavedChanges_: false,
     };
   },
@@ -295,7 +326,9 @@ export default {
     this.updateCursor();
 
     if (this.imageUrl) {
-      this.loadImage(this.imageUrl);
+      this.loadImage(this.imageUrl, () => this.initialized = true);
+    } else {
+      this.initialized = true;
     }
 
     window.addEventListener('resize', this.resizeVisibleCanvas);

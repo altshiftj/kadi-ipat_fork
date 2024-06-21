@@ -58,7 +58,7 @@
                 @click="toggleFullscreen">
           <i class="fa-solid fa-expand"></i>
         </button>
-        <i v-if="loading" class="fa-solid fa-circle-notch fa-spin text-muted ml-3"></i>
+        <i v-if="loading" class="fa-solid fa-circle-notch fa-spin text-muted mx-3"></i>
       </div>
     </div>
     <div ref="graphContainer" class="card graph"></div>

@@ -16,7 +16,7 @@
   <base-field ref="base" :field="field">
     <template #default="props">
       <input :id="field.id"
-             v-model="input"
+             v-model="data"
              type="password"
              :name="field.name"
              :required="field.validation.required"
@@ -42,13 +42,13 @@ export default {
   },
   data() {
     return {
-      input: '',
+      data: '',
     };
   },
   watch: {
-    input() {
-      this.$emit('input', this.input);
-      this.$refs.base.validate(this.input);
+    data() {
+      this.$emit('input', this.data);
+      this.$refs.base.validate(this.data);
     },
   },
 };

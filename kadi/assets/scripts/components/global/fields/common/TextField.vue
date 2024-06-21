@@ -59,7 +59,7 @@ export default {
   watch: {
     input() {
       this.data = this.input;
-      // Dispatch a custom 'change' event as well.
+      // Dispatch a native 'change' event from the element as well.
       this.$el.dispatchEvent(new Event('change', {bubbles: true}));
     },
     data() {

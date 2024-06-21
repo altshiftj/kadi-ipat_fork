@@ -85,18 +85,37 @@
     </div>
     <div ref="toolbar" class="card toolbar">
       <div class="card-body px-1 py-0">
-        <button type="button" title="Reset view" :class="toolbarBtnClasses" @click="resetView">
+        <button type="button"
+                title="Reset view"
+                :class="toolbarBtnClasses"
+                :disabled="!initialized"
+                @click="resetView">
           <i class="fa-solid fa-eye"></i>
         </button>
-        <button v-if="editable" type="button" title="Arrange nodes" :class="toolbarBtnClasses" @click="arrangeNodes">
+        <button v-if="editable"
+                type="button"
+                title="Arrange nodes"
+                :class="toolbarBtnClasses"
+                :disabled="!initialized"
+                @click="arrangeNodes">
           <i class="fa-solid fa-diagram-project"></i>
         </button>
-        <button type="button" title="Toggle fullscreen" :class="toolbarBtnClasses" @click="toggleFullscreen">
+        <button type="button"
+                title="Toggle fullscreen"
+                :class="toolbarBtnClasses"
+                :disabled="!initialized"
+                @click="toggleFullscreen">
           <i class="fa-solid fa-expand"></i>
         </button>
-        <button v-if="editable" type="button" title="Clear editor" :class="toolbarBtnClasses" @click="clearEditor">
+        <button v-if="editable"
+                type="button"
+                title="Clear editor"
+                :class="toolbarBtnClasses"
+                :disabled="!initialized"
+                @click="clearEditor">
           <i class="fa-solid fa-broom"></i>
         </button>
+        <i v-if="!initialized" class="fa-solid fa-circle-notch fa-spin text-muted mx-3"></i>
       </div>
     </div>
     <div class="card editor-container" :class="{'bg-light': !editable}">
@@ -183,8 +202,8 @@ export default {
       area: null,
       arrange: null,
       registry: null,
-      unsavedChanges_: false,
       initialized: false,
+      unsavedChanges_: false,
     };
   },
   computed: {

@@ -18,14 +18,9 @@
       <div ref="toolbar" class="card toolbar">
         <div class="card-body px-1 py-0">
           <button type="button"
-                  class="btn btn-link text-primary my-1"
-                  :title="$t('Toggle fullscreen')"
-                  @click="toggleFullscreen">
-            <i class="fa-solid fa-expand"></i>
-          </button>
-          <button type="button"
                   class="btn btn-sm btn-link text-primary border m-1"
                   :title="$t('Newlines')"
+                  :disabled="!initialized"
                   @click="changeNewline">
             <strong v-if="newline === 'unix'">Unix/Mac (LF)</strong>
             <strong v-else>Windows (CR LF)</strong>
@@ -33,10 +28,40 @@
           <button type="button"
                   class="btn btn-sm btn-link text-primary border m-1"
                   :title="$t('Indentation')"
+                  :disabled="!initialized"
                   @click="changeIndentation">
             <strong v-if="indentation === 'space'">{{ $t('Spaces') }}</strong>
             <strong v-else>{{ $t('Tabs') }}</strong>
           </button>
+          <button type="button"
+                  :class="toolbarBtnClasses"
+                  :title="$t('Toggle whitespace')"
+                  :disabled="!initialized"
+                  @click="toggleWhitespace">
+            <i class="fa-solid fa-paragraph"></i>
+          </button>
+          <button type="button"
+                  :class="toolbarBtnClasses"
+                  :title="$t('Toggle fullscreen')"
+                  :disabled="!initialized"
+                  @click="toggleFullscreen">
+            <i class="fa-solid fa-expand"></i>
+          </button>
+          <button type="button"
+                  :class="toolbarBtnClasses"
+                  :title="`${$t('Undo')} (${$t('Ctrl')}+Z)`"
+                  :disabled="!initialized || !undoable"
+                  @click="undo">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+          <button type="button"
+                  :class="toolbarBtnClasses"
+                  :title="`${$t('Redo')} (${$t('Ctrl')}+Y)`"
+                  :disabled="!initialized || !redoable"
+                  @click="redo">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+          <i v-if="!initialized" class="fa-solid fa-circle-notch fa-spin text-muted mx-3"></i>
         </div>
       </div>
       <div ref="editor" class="editor"></div>
@@ -82,7 +107,17 @@ import {
   keymap,
   lineNumbers,
 } from '@codemirror/view';
-import {defaultKeymap, history, historyKeymap, indentLess, indentMore} from '@codemirror/commands';
+import {
+  defaultKeymap,
+  history,
+  historyKeymap,
+  indentLess,
+  indentMore,
+  redo,
+  redoDepth,
+  undo,
+  undoDepth,
+} from '@codemirror/commands';
 import detectIndent from 'detect-indent';
 import {detectNewlineGraceful} from 'detect-newline';
 import {indentUnit} from '@codemirror/language';
@@ -106,10 +141,24 @@ export default {
     return {
       editor: null,
       indentCompartment: null,
+      highlightWsCompartment: null,
+      showWhitespace: false,
       newline: 'unix',
       indentation: 'space',
+      initialized: false,
       unsavedChanges_: false,
     };
+  },
+  computed: {
+    toolbarBtnClasses() {
+      return 'btn btn-link text-primary my-1';
+    },
+    undoable() {
+      return undoDepth(this.editor.viewState.state) > 0;
+    },
+    redoable() {
+      return redoDepth(this.editor.viewState.state) > 0;
+    },
   },
   watch: {
     textUrl() {
@@ -125,7 +174,7 @@ export default {
       this.resizeView();
     },
   },
-  mounted() {
+  async mounted() {
     this.editor = new EditorView({
       state: this.createEditorState(),
       parent: this.$refs.editor,
@@ -134,8 +183,10 @@ export default {
     this.resizeView();
 
     if (this.textUrl) {
-      this.loadTextFile(this.textUrl);
+      await this.loadTextFile(this.textUrl);
     }
+
+    this.initialized = true;
 
     window.addEventListener('resize', this.resizeView);
     window.addEventListener('beforeunload', this.beforeUnload);
@@ -147,9 +198,6 @@ export default {
     this.editor.destroy();
   },
   methods: {
-    toggleFullscreen() {
-      kadi.utils.toggleFullscreen(this.$refs.container);
-    },
     resizeView() {
       if (!this.isRendered) {
         return;
@@ -170,6 +218,9 @@ export default {
         this.$refs.editor.style.height = `${containerHeight}px`;
         toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0.25rem';
       }
+    },
+    getIndentation() {
+      return this.indentation === 'space' ? '  ' : '\t';
     },
     createEditorState(text = '') {
       const tabBinding = {
@@ -199,39 +250,23 @@ export default {
         }
       };
 
-      // Using a Compartment for the indentation is required to reconfigure it on the fly.
+      // Using compartments is required to reconfigure the editor on the fly.
       this.indentCompartment = new Compartment();
+      this.highlightWsCompartment = new Compartment();
 
       return EditorState.create({
         doc: text,
         extensions: [
           this.indentCompartment.of(indentUnit.of(this.getIndentation())),
+          this.highlightWsCompartment.of([]),
+          keymap.of([tabBinding, ...defaultKeymap, ...historyKeymap]),
           EditorView.updateListener.of(onUpdate),
           gutter(),
           highlightActiveLine(),
           highlightActiveLineGutter(),
-          highlightWhitespace(),
           history(),
-          keymap.of([tabBinding, ...defaultKeymap, ...historyKeymap]),
           lineNumbers(),
         ],
-      });
-    },
-    getIndentation() {
-      return this.indentation === 'space' ? '  ' : '\t';
-    },
-    changeIndentation() {
-      if (this.indentation === 'space') {
-        this.indentation = 'tab';
-      } else {
-        this.indentation = 'space';
-      }
-
-      this.unsavedChanges_ = true;
-
-      // Reconfigure the actual indentation the editor uses.
-      this.editor.dispatch({
-        effects: this.indentCompartment.reconfigure(indentUnit.of(this.getIndentation())),
       });
     },
     changeNewline() {
@@ -242,6 +277,35 @@ export default {
       }
 
       this.unsavedChanges_ = true;
+    },
+    changeIndentation() {
+      if (this.indentation === 'space') {
+        this.indentation = 'tab';
+      } else {
+        this.indentation = 'space';
+      }
+
+      this.unsavedChanges_ = true;
+
+      this.editor.dispatch({
+        effects: this.indentCompartment.reconfigure(indentUnit.of(this.getIndentation())),
+      });
+    },
+    toggleWhitespace() {
+      this.showWhitespace = !this.showWhitespace;
+
+      this.editor.dispatch({
+        effects: this.highlightWsCompartment.reconfigure(this.showWhitespace ? [highlightWhitespace()] : []),
+      });
+    },
+    undo() {
+      undo(this.editor);
+    },
+    redo() {
+      redo(this.editor);
+    },
+    toggleFullscreen() {
+      kadi.utils.toggleFullscreen(this.$refs.container);
     },
     async loadTextFile(url) {
       try {

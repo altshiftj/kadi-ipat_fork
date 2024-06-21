@@ -155,7 +155,7 @@ export default {
     changeView() {
       this.listView = !this.listView;
 
-      // Dispatch a custom 'resourceviewlayout' event from the window as well in order to synchronize layout changes
+      // Dispatch a native 'resourceviewlayout' event from the window as well in order to synchronize layout changes
       // between multiple components.
       window.dispatchEvent(new CustomEvent('resourceviewlayout', {detail: {id: this.id, listView: this.listView}}));
 
