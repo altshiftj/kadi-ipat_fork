@@ -39,11 +39,23 @@ def run(ctx):
     check_database()
 
     app_path = os.path.join(current_app.root_path, "wsgi.py")
+    excluded_dirs = ["build", "dist", "docs", "node_modules", "tests"]
 
     try:
         # Running the dev server in a subprocess allows it to function the same as when
         # running it via the Flask CLI, i.e. the dev server will not crash on syntax
         # errors or invalid imports.
-        subprocess.run(["flask", "--app", app_path, "--debug", "run", *ctx.args])
+        subprocess.run(
+            [
+                "flask",
+                "--app",
+                app_path,
+                "--debug",
+                "run",
+                "--exclude-patterns",
+                os.path.pathsep.join(f"*/{d}/*" for d in excluded_dirs),
+                *ctx.args,
+            ]
+        )
     except KeyboardInterrupt:
         pass
