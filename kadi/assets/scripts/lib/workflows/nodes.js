@@ -26,7 +26,6 @@ export class BaseNode extends ClassicPreset.Node {
     this.name = name;
 
     this.id = `{${window.crypto.randomUUID()}}`;
-    this.executionProfile = this.meta.executionProfiles[0];
 
     /* eslint-disable no-undefined */
     // Required properties for the arrange plugin. Must not be set initially.
@@ -51,12 +50,6 @@ export class BaseNode extends ClassicPreset.Node {
     }
 
     return null;
-  }
-
-  get meta() {
-    return {
-      executionProfiles: ['Default', 'Skip', 'Detached'],
-    };
   }
 
   get position() {
@@ -103,18 +96,6 @@ export class BaseNode extends ClassicPreset.Node {
     this.height = height;
   }
 
-  setExecutionProfile(profile) {
-    const prevProfile = this.executionProfile;
-
-    if (this.meta.executionProfiles.includes(profile)) {
-      this.executionProfile = profile;
-    }
-
-    if (this.executionProfile !== prevProfile) {
-      this.triggerChange();
-    }
-  }
-
   triggerChange() {
     this.editor.emit({type: 'unsavedchange'});
   }
@@ -124,7 +105,7 @@ export class BaseNode extends ClassicPreset.Node {
   }
 
   dump() {
-    const data = {
+    return {
       id: this.id,
       model: {
         name: this.name,
@@ -134,17 +115,10 @@ export class BaseNode extends ClassicPreset.Node {
         y: this.position.y,
       },
     };
-
-    if (this.executionProfile !== null) {
-      data.model.executionProfile = this.executionProfile;
-    }
-
-    return data;
   }
 
   load(data) {
     this.id = data.id;
-    this.setExecutionProfile(data.model.executionProfile);
   }
 }
 
@@ -235,7 +209,9 @@ function dumpPort(key, io, direction, index) {
 export class ToolNode extends BaseNode {
   constructor(editor, name, tool) {
     super(editor, name, name);
+
     this.tool = tool;
+    this.executionProfile = this.executionProfiles[0];
 
     const isProgram = tool.type === 'program';
     let index = 0;
@@ -303,11 +279,28 @@ export class ToolNode extends BaseNode {
     return tool;
   }
 
+  get executionProfiles() {
+    return ['Default', 'Skip', 'Detached'];
+  }
+
+  setExecutionProfile(profile) {
+    const prevProfile = this.executionProfile;
+
+    if (this.executionProfiles.includes(profile)) {
+      this.executionProfile = profile;
+    }
+
+    if (this.executionProfile !== prevProfile) {
+      this.triggerChange();
+    }
+  }
+
   dump() {
     const data = super.dump();
     const ports = [];
 
     data.model.name = this.tool.type === 'program' ? 'ToolNode' : 'EnvNode';
+    data.model.executionProfile = this.executionProfile;
     data.model.tool = {
       name: this.tool.name,
       version: this.tool.version,
@@ -330,5 +323,10 @@ export class ToolNode extends BaseNode {
     }
 
     return data;
+  }
+
+  load(data) {
+    super.load(data);
+    this.setExecutionProfile(data.model.executionProfile);
   }
 }

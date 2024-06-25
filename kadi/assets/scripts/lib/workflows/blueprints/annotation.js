@@ -22,9 +22,7 @@ class AnnotationNode extends BuiltinNode {
 class NoteNode extends AnnotationNode {
   constructor(editor, name) {
     super(editor, name, 'Note');
-
     this.text = '';
-    this.executionProfile = null;
   }
 
   setText(text) {

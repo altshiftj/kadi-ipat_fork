@@ -22,8 +22,6 @@ class SourceNode extends BuiltinNode {
   constructor(editor, name, socket, control) {
     super(editor, name, '', [], [{key: 'value', title: name, socket, multi: true}]);
 
-    this.executionProfile = null;
-
     // eslint-disable-next-line new-cap
     this.control = new control(this.triggerChange.bind(this));
     this.addControl('value', this.control);

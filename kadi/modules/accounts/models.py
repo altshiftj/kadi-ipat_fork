@@ -130,7 +130,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     """The optional identifier of a user's profile image."""
 
     email_is_private = db.Column(db.Boolean, default=True, nullable=False)
-    """Flag indicating whether a user's email addresses are private for other users."""
+    """Flag indicating whether a user's identities email addresses are private."""
 
     latest_identity_id = db.Column(db.Integer, nullable=True)
     """The ID of the latest :class:`.Identity` the user logged in with."""

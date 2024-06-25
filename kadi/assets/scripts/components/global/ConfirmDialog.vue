@@ -86,7 +86,7 @@ export default {
       await this.$nextTick();
 
       $(this.$refs.dialog).on('shown.bs.modal', () => {
-        // Move the backdrop directly behind the modal dialog once it is shown to ensure that it is always visible.
+        // Ensure the backdrop is always visible.
         const backdrop = document.getElementsByClassName('modal-backdrop')[0];
         this.$el.parentNode.insertBefore(backdrop, this.$el.nextSibling);
 

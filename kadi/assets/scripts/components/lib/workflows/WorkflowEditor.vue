@@ -15,82 +15,17 @@
 <template>
   <div ref="container">
     <confirm-dialog ref="confirmDialog"></confirm-dialog>
-    <div v-if="toolsEndpoint">
-      <div ref="toolDialog" class="modal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered modal-xl">
-          <div class="modal-content">
-            <div class="modal-header">
-              <strong class="modal-title">Add tools</strong>
-              <button type="button" class="close" data-dismiss="modal">
-                <i class="fa-solid fa-xmark fa-xs"></i>
-              </button>
-            </div>
-            <div class="modal-body">
-              <dynamic-pagination placeholder="No tools."
-                                  filter-placeholder="Filter by filename or record identifier"
-                                  :endpoint="toolsEndpoint"
-                                  :per-page="5"
-                                  :enable-filter="true">
-                <template #default="props">
-                  <ul v-if="props.total > 0" class="list-group">
-                    <li class="list-group-item bg-light py-2">
-                      <div class="row">
-                        <div class="col-lg-5">Tool</div>
-                        <div class="col-lg-5">File</div>
-                      </div>
-                    </li>
-                    <li v-for="item in props.items" :key="item.id" class="list-group-item py-2">
-                      <div class="row align-items-center">
-                        <div class="col-lg-5 mb-2 mb-lg-0">
-                          <div v-if="item.tool">
-                            <span class="badge badge-pill font-weight-normal badge-mt-minus mr-1"
-                                  :class="`tool-${item.tool.type}`">
-                              {{ kadi.utils.capitalize(item.tool.type) }}
-                            </span>
-                            <strong>{{ item.tool.name }}</strong>
-                            <span v-if="item.tool.version">
-                              <br>
-                              Version {{ item.tool.version }}
-                            </span>
-                          </div>
-                          <div v-else>
-                            <em class="text-muted">Invalid tool specification.</em>
-                          </div>
-                        </div>
-                        <div class="col-lg-5 mb-2 mb-lg-0">
-                          <strong>{{ item.file }}</strong>
-                          <br>
-                          @{{ item.record }}
-                        </div>
-                        <div class="col-lg-2 d-lg-flex justify-content-end">
-                          <div>
-                            <button type="button"
-                                    class="btn btn-light btn-sm"
-                                    title="Add tool"
-                                    :disabled="!item.tool"
-                                    @click="addTool(item.tool)">
-                              <i class="fa-solid fa-plus"></i>
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </li>
-                  </ul>
-                </template>
-              </dynamic-pagination>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <tool-dialog v-if="toolsEndpoint" ref="toolDialog" :endpoint="toolsEndpoint" @add-tool="addTool"></tool-dialog>
+    <variable-editor ref="variableEditor" @set-variables="setVariables"></variable-editor>
     <div ref="toolbar" class="card toolbar">
       <div class="card-body px-1 py-0">
-        <button type="button"
-                title="Reset view"
+        <button v-if="editable"
+                type="button"
+                title="Edit variables"
                 :class="toolbarBtnClasses"
                 :disabled="!initialized"
-                @click="resetView">
-          <i class="fa-solid fa-eye"></i>
+                @click="editVariables">
+          <i class="fa-solid fa-table-list"></i>
         </button>
         <button v-if="editable"
                 type="button"
@@ -99,6 +34,13 @@
                 :disabled="!initialized"
                 @click="arrangeNodes">
           <i class="fa-solid fa-diagram-project"></i>
+        </button>
+        <button type="button"
+                title="Reset view"
+                :class="toolbarBtnClasses"
+                :disabled="!initialized"
+                @click="resetView">
+          <i class="fa-solid fa-eye"></i>
         </button>
         <button type="button"
                 title="Toggle fullscreen"
@@ -126,21 +68,9 @@
 </template>
 
 <style lang="scss" scoped>
-@import 'styles/workflows/vars.scss';
-
 .editor-container {
   border: 1px solid #ced4da;
   border-radius: 0px;
-}
-
-.tool-env {
-  background-color: $bg-env;
-  color: white;
-}
-
-.tool-program {
-  background-color: $bg-program;
-  color: white;
 }
 
 .toolbar {
@@ -154,16 +84,15 @@
 <script>
 import {AreaExtensions} from 'rete-area-plugin';
 
-import {NodeBlueprint, NodeRegistry} from 'scripts/lib/workflows/core.js';
-import {ToolNode} from 'scripts/lib/workflows/nodes.js';
-import WorkflowEditor from 'scripts/lib/workflows/editor.js';
-
 import {
   CustomAreaPlugin,
   CustomConnectionPlugin,
   CustomContextMenuPlugin,
   CustomRenderPlugin,
 } from 'scripts/lib/workflows/plugins.js';
+import {NodeBlueprint, NodeRegistry} from 'scripts/lib/workflows/core.js';
+import {ToolNode} from 'scripts/lib/workflows/nodes.js';
+import WorkflowEditor from 'scripts/lib/workflows/editor.js';
 
 import annotationBlueprints from 'scripts/lib/workflows/blueprints/annotation.js';
 import controlBlueprints from 'scripts/lib/workflows/blueprints/control.js';
@@ -173,7 +102,14 @@ import sourceBlueprints from 'scripts/lib/workflows/blueprints/source.js';
 import userInputBlueprints from 'scripts/lib/workflows/blueprints/user-input.js';
 import userOutputBlueprints from 'scripts/lib/workflows/blueprints/user-output.js';
 
+import ToolDialog from 'scripts/components/lib/workflows/ToolDialog.vue';
+import VariableEditor from 'scripts/components/lib/workflows/VariableEditor.vue';
+
 export default {
+  components: {
+    ToolDialog,
+    VariableEditor,
+  },
   props: {
     editable: {
       type: Boolean,
@@ -270,7 +206,7 @@ export default {
         key: 'tools',
         label: 'Select tools...',
         class: 'font-italic',
-        handler: () => $(this.$refs.toolDialog).modal(),
+        handler: () => this.$refs.toolDialog.open(),
       });
     }
 
@@ -335,27 +271,9 @@ export default {
     window.removeEventListener('resize', this.resizeView);
     window.removeEventListener('beforeunload', this.beforeUnload);
 
-    $(this.$refs.toolDialog).modal('dispose');
     this.area.destroy();
   },
   methods: {
-    resetView() {
-      AreaExtensions.zoomAt(this.area, this.editor.getNodes());
-    },
-    toggleFullscreen() {
-      kadi.utils.toggleFullscreen(this.$refs.container);
-    },
-    async clearEditor() {
-      const input = await this.$refs.confirmDialog.open('Are you sure you want to clear the editor?');
-
-      if (!input.status) {
-        return;
-      }
-
-      await this.editor.clear();
-
-      this.unsavedChanges_ = false;
-    },
     resizeView(resetView = true) {
       if (!this.isRendered) {
         return;
@@ -380,6 +298,16 @@ export default {
       if (resetView) {
         this.resetView();
       }
+    },
+    setVariables(variables) {
+      this.editor.setVariables(variables);
+
+      if (this.initialized) {
+        this.unsavedChanges_ = true;
+      }
+    },
+    editVariables() {
+      this.$refs.variableEditor.open();
     },
     async arrangeNodes() {
       const input = await this.$refs.confirmDialog.open('Are you sure you want to rearrange all nodes?');
@@ -409,12 +337,30 @@ export default {
 
       this.resetView();
     },
+    resetView() {
+      AreaExtensions.zoomAt(this.area, this.editor.getNodes());
+    },
+    toggleFullscreen() {
+      kadi.utils.toggleFullscreen(this.$refs.container);
+    },
+    async clearEditor() {
+      const input = await this.$refs.confirmDialog.open('Are you sure you want to clear the editor?');
+
+      if (!input.status) {
+        return;
+      }
+
+      await this.editor.clear();
+
+      this.unsavedChanges_ = false;
+    },
     async loadWorkflow(url) {
       try {
         const response = await axios.get(url);
 
         try {
           await this.editor.load(response.data, this.registry);
+          this.$refs.variableEditor.setVariables(this.editor.variables);
         } catch (error) {
           console.error(error);
           kadi.base.flashDanger('Error parsing workflow data.');

@@ -41,6 +41,10 @@ export default class WorkflowEditor extends NodeEditor {
     });
   }
 
+  setVariables(variables) {
+    this.variables = variables;
+  }
+
   validateConnection(connection) {
     const duplicateConnection = this.getConnections().find((c) => {
       return (c.source === connection.source)
@@ -134,7 +138,7 @@ export default class WorkflowEditor extends NodeEditor {
     }
 
     if (data.variables) {
-      this.variables = data.variables;
+      this.setVariables(data.variables);
     }
   }
 }

@@ -118,7 +118,7 @@ const variable = new NodeBlueprint(
   ControlNode,
   'Variable',
   'Variable',
-  [commonInputs.dep, {key: 'name'}, {key: 'value'}],
+  [commonInputs.dep, {key: 'name', required: true}, {key: 'value'}],
   [commonOutputs.dep],
 );
 
@@ -126,7 +126,7 @@ const variableList = new NodeBlueprint(
   ControlNode,
   'VariableList',
   'Variable List',
-  [commonInputs.dep, {key: 'names'}, {key: 'values'}, {key: 'delimiter', title: 'Delimiter [;]'}],
+  [commonInputs.dep, {key: 'names', required: true}, {key: 'values'}, {key: 'delimiter', title: 'Delimiter [;]'}],
   [commonOutputs.dep],
 );
 
@@ -134,7 +134,7 @@ const variableJson = new NodeBlueprint(
   ControlNode,
   'VariableJson',
   'Variable JSON',
-  [commonInputs.dep, {key: 'jsonString', title: 'JSON String'}, {key: 'key', title: 'Key ["data"]'}],
+  [commonInputs.dep, {key: 'jsonString', title: 'JSON String', required: true}, {key: 'key', title: 'Key ["data"]'}],
   [commonOutputs.dep],
 );
 

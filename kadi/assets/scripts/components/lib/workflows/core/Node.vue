@@ -28,7 +28,7 @@
         <div class="dropdown-menu m-0 p-0">
           <div class="dropdown-header text-default px-2 py-1">Execution profile</div>
           <div class="dropdown-divider my-0"></div>
-          <button v-for="profile in data.meta.executionProfiles"
+          <button v-for="profile in data.executionProfiles"
                   :key="profile"
                   type="button"
                   class="dropdown-item px-2"

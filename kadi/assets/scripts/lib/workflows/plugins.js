@@ -16,20 +16,20 @@ import {AreaExtensions, AreaPlugin} from 'rete-area-plugin';
 import {ConnectionPlugin, Presets as ConnectionPresets} from 'rete-connection-plugin';
 import {Presets as RenderPresets, VuePlugin} from 'rete-vue-plugin/vue2';
 import {ContextMenuPlugin} from 'rete-context-menu-plugin';
-import VueMenu from 'scripts/components/lib/workflows/view/Menu.vue';
 
 import {BoolControl, FormatControl, PortControl} from 'scripts/lib/workflows/controls.js';
 import {BaseNode} from 'scripts/lib/workflows/nodes.js';
 import WorkflowEditor from 'scripts/lib/workflows/editor.js';
 
 import VueCheckboxControl from 'scripts/components/lib/workflows/controls/CheckboxControl.vue';
-import VueConnection from 'scripts/components/lib/workflows/view/Connection.vue';
+import VueConnection from 'scripts/components/lib/workflows/core/Connection.vue';
 import VueFormatControl from 'scripts/components/lib/workflows/controls/FormatControl.vue';
 import VueInputControl from 'scripts/components/lib/workflows/controls/InputControl.vue';
-import VueNode from 'scripts/components/lib/workflows/view/Node.vue';
-import VueNote from 'scripts/components/lib/workflows/view/Note.vue';
+import VueMenu from 'scripts/components/lib/workflows/core/Menu.vue';
+import VueNode from 'scripts/components/lib/workflows/core/Node.vue';
+import VueNote from 'scripts/components/lib/workflows/core/Note.vue';
 import VuePortControl from 'scripts/components/lib/workflows/controls/PortControl.vue';
-import VueSocket from 'scripts/components/lib/workflows/view/Socket.vue';
+import VueSocket from 'scripts/components/lib/workflows/core/Socket.vue';
 
 export class CustomAreaPlugin extends AreaPlugin {
   constructor(container, editable, changeCallback = null) {
