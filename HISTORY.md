@@ -7,6 +7,7 @@
 * Added functionality to specify variables and to automatically arrange nodes
   in the experimental workflow editor.
 * Added additional buttons to the toolbar of the text editor.
+* Added a button to clear all recently visited resources.
 
 **Changes**
 

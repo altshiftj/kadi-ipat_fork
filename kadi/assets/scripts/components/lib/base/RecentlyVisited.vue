@@ -16,10 +16,15 @@
   <div v-show="items.length > 0" v-if="kadi.globals.user_active" class="card">
     <div class="card-header border-bottom-0 py-1">
       <collapse-item :id="id"
-                     class="text-default stretched-link"
+                     class="text-default stretched-link d-flex align-items-center"
                      :is-collapsed="collapsed"
                      @collapse="collapsed = $event">
-        <strong>{{ $t('Recently visited') }}</strong>
+        <div class="d-inline-flex justify-content-between align-items-center flex-grow-1">
+          <strong class="mx-1">{{ $t('Recently visited') }}</strong>
+          <button type="button" class="btn btn-link text-muted p-0 elevated" @click.stop="clearItems">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
       </collapse-item>
     </div>
     <div :id="id" class="card-body items">
@@ -111,7 +116,7 @@ export default {
   },
   mounted() {
     if (!kadi.globals.user_active) {
-      // Simply clear all items for non-active users.
+      // Clear all items for non-active users.
       this.clearItems();
     } else {
       try {
@@ -156,21 +161,19 @@ export default {
       this.items = this.items.slice(0, this.maxItems);
 
       if (this.initialized) {
-        this.persistItems();
-      }
-    },
-    persistItems() {
-      const results = [];
+        const results = [];
 
-      for (const item of this.items) {
-        const newItem = {...item};
-        delete newItem.id;
-        results.push(newItem);
-      }
+        for (const item of this.items) {
+          const newItem = {...item};
+          delete newItem.id;
+          results.push(newItem);
+        }
 
-      window.localStorage.setItem(this.itemsStorageKey, JSON.stringify(results));
+        window.localStorage.setItem(this.itemsStorageKey, JSON.stringify(results));
+      }
     },
     clearItems() {
+      this.items = [];
       window.localStorage.removeItem(this.itemsStorageKey);
     },
   },
