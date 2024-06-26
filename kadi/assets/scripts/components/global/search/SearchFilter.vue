@@ -16,8 +16,8 @@
   <div class="card">
     <div class="card-header py-2 d-flex justify-content-between align-items-center">
       {{ title }}
-      <button v-if="items.length > 0" type="button" class="btn btn-link text-muted p-0" @click="clearItems">
-        <i class="fa-solid fa-xmark"></i>
+      <button v-if="items.length > 0" type="button" class="close text-default" @click="clearItems">
+        <i class="fa-solid fa-xmark fa-xs"></i>
       </button>
     </div>
     <div class="card-body p-3">
@@ -28,7 +28,7 @@
                 class="filter-item badge badge-light border font-weight-normal m-1"
                 :title="item.text">
             {{ kadi.utils.truncate(item.text, 20) }}
-            <button type="button" class="btn btn-link text-muted p-0 ml-2" @click="removeItem(item)">
+            <button type="button" class="btn btn-link text-muted shadow-none p-0 ml-1" @click="removeItem(item)">
               <i class="fa-solid fa-xmark fa-sm"></i>
             </button>
           </span>

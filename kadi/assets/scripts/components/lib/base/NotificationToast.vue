@@ -16,7 +16,7 @@
   <div ref="toast" class="toast mw-100" data-animation="false" data-autohide="false" data-delay="0">
     <div class="toast-header bg-primary">
       <span class="mr-auto">{{ title }}</span>
-      <button type="button" class="ml-2 close text-white" @click="dismiss">
+      <button type="button" class="close text-white ml-2" @click="dismiss">
         <i class="fa-solid fa-xmark fa-xs"></i>
       </button>
     </div>

@@ -110,44 +110,33 @@
     <input type="hidden" :name="name" :value="serializedExtras">
     <term-search v-if="termsEndpoint" ref="termSearch" :endpoint="termsEndpoint" @select-term="selectTerm">
     </term-search>
-    <div ref="pasteDialog" class="modal" tabindex="-1" @change.stop>
-      <div class="modal-dialog modal-dialog-centered modal-xl">
-        <div class="modal-content">
-          <div class="modal-header">
-            <strong class="modal-title">{{ $t('Add extras as JSON') }}</strong>
-            <button type="button" class="close" data-dismiss="modal">
-              <i class="fa-solid fa-xmark fa-xs"></i>
-            </button>
-          </div>
-          <div class="modal-body">
-            <textarea v-model.trim="pastedExtras"
-                      class="form-control form-control-sm paste-area-body"
-                      spellcheck="false"
-                      rows="20"
-                      :class="{'has-error': pastedExtrasError}">
-            </textarea>
-            <div class="card bg-light paste-area-footer">
-              <small class="text-muted">
-                {{ $t('Note that only the metadata format used by Kadi4Mat is currently supported.') }}
-              </small>
-            </div>
-            <div v-if="pastedExtrasError" class="invalid-feedback">{{ pastedExtrasError }}</div>
-            <div class="row mt-2">
-              <div class="col-6">
-                <button type="button" class="btn btn-sm btn-primary" :disabled="!pastedExtras" @click="pasteExtras">
-                  {{ $t('Add extras') }}
-                </button>
-              </div>
-              <div class="col-6 d-flex justify-content-end">
-                <button type="button" class="btn btn-sm btn-light" :disabled="!pastedExtras" @click="formatExtras">
-                  {{ $t('Format JSON') }}
-                </button>
-              </div>
-            </div>
-          </div>
+    <modal-dialog ref="pasteDialog" :title="$t('Add extras as JSON')">
+      <template #body>
+        <textarea v-model.trim="pastedExtras"
+                  class="form-control form-control-sm paste-area-body"
+                  spellcheck="false"
+                  rows="20"
+                  :class="{'has-error': pastedExtrasError}"
+                  @change.stop>
+        </textarea>
+        <div class="card bg-light paste-area-footer">
+          <small class="text-muted">
+            {{ $t('Note that only the metadata format used by Kadi4Mat is currently supported.') }}
+          </small>
         </div>
-      </div>
-    </div>
+        <div v-if="pastedExtrasError" class="invalid-feedback">{{ pastedExtrasError }}</div>
+      </template>
+      <template #footer>
+        <div class="d-flex justify-content-between">
+          <button type="button" class="btn btn-sm btn-primary" :disabled="!pastedExtras" @click="pasteExtras">
+            {{ $t('Add extras') }}
+          </button>
+          <button type="button" class="btn btn-sm btn-light" :disabled="!pastedExtras" @click="formatExtras">
+            {{ $t('Format JSON') }}
+          </button>
+        </div>
+      </template>
+    </modal-dialog>
   </div>
 </template>
 
@@ -272,9 +261,6 @@ export default {
 
     this.$el.addEventListener('keydown', this.keydownHandler);
   },
-  beforeDestroy() {
-    $(this.$refs.pasteDialog).modal('dispose');
-  },
   methods: {
     serializeExtras(extras, nestedType = null) {
       const newExtras = [];
@@ -337,7 +323,7 @@ export default {
       }
     },
     showPasteDialog() {
-      $(this.$refs.pasteDialog).modal();
+      this.$refs.pasteDialog.open();
     },
     pasteExtras() {
       let extras = null;
@@ -365,7 +351,7 @@ export default {
 
       this.pastedExtras = '';
       this.pastedExtrasError = '';
-      $(this.$refs.pasteDialog).modal('hide');
+      this.$refs.pasteDialog.hide();
     },
     formatExtras() {
       try {
@@ -406,7 +392,7 @@ export default {
     },
     showTermSearch(extra) {
       this.currentExtra = extra;
-      this.$refs.termSearch.showDialog(extra.key.value || '');
+      this.$refs.termSearch.open(extra.key.value || '');
     },
     selectTerm(term) {
       this.currentExtra.term.value = term;

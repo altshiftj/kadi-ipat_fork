@@ -118,8 +118,7 @@
               <i class="fa-solid fa-plus"></i>
             </button>
 
-            <div v-else class="column h-100" :class="{'column-placeholder': inEditMode}">
-            </div>
+            <div v-else class="column h-100" :class="{'column-placeholder': inEditMode}"></div>
           </div>
 
         </grid-column>

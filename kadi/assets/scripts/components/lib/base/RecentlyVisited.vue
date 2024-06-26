@@ -21,8 +21,8 @@
                      @collapse="collapsed = $event">
         <div class="d-inline-flex justify-content-between align-items-center flex-grow-1">
           <strong class="mx-1">{{ $t('Recently visited') }}</strong>
-          <button type="button" class="btn btn-link text-muted p-0 elevated" @click.stop="clearItems">
-            <i class="fa-solid fa-xmark"></i>
+          <button type="button" class="close text-default elevated" @click.stop="clearItems">
+            <i class="fa-solid fa-xmark fa-xs"></i>
           </button>
         </div>
       </collapse-item>

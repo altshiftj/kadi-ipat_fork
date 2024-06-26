@@ -13,55 +13,45 @@
    - limitations under the License. -->
 
 <template>
-  <div ref="modalDialog" class="modal" tabindex="-1" @change.stop>
-    <div class="modal-dialog modal-dialog-centered modal-xl">
-      <div class="modal-content">
-        <div class="modal-header">
-          <strong class="modal-title">{{ $t('Find term') }}</strong>
-          <button type="button" class="close" data-dismiss="modal">
-            <i class="fa-solid fa-xmark fa-xs"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="input-group input-group-sm mb-3">
-            <input id="query-input" v-model="query" class="form-control" :placeholder="$t('Search for terms')">
-            <clear-button input-id="query-input" :input="query" @clear-input="query = ''"></clear-button>
-          </div>
-          <dynamic-pagination v-if="initialized"
-                              :endpoint="endpoint"
-                              :placeholder="$t('No terms.')"
-                              :per-page="5"
-                              :args="{query}">
-            <template #default="props">
-              <div v-if="props.total > 0">
-                <ul class="list-group">
-                  <li v-for="item in props.items" :key="item.id" class="list-group-item py-2">
-                    <div class="row align-items-center">
-                      <div class="col-lg-10 mb-2 mb-lg-0">
-                        <div v-html="item.body"></div>
-                      </div>
-                      <div class="col-lg-2 d-lg-flex justify-content-end">
-                        <button type="button"
-                                class="btn btn-sm btn-light"
-                                data-dismiss="modal"
-                                @click="addTerm(item.term)">
-                          {{ $t('Select term') }}
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                </ul>
-                <small class="text-muted">
-                  <i class="fa-solid fa-circle-info"></i>
-                  {{ $t('Note that these results are provided by an external terminology service.') }}
-                </small>
-              </div>
-            </template>
-          </dynamic-pagination>
-        </div>
+  <modal-dialog ref="dialog" :title="$t('Find term')">
+    <template #body>
+      <div class="input-group input-group-sm mb-3">
+        <input id="query-input" v-model="query" class="form-control" :placeholder="$t('Search for terms')" @change.stop>
+        <clear-button input-id="query-input" :input="query" @clear-input="query = ''"></clear-button>
       </div>
-    </div>
-  </div>
+      <dynamic-pagination v-if="initialized"
+                          :endpoint="endpoint"
+                          :placeholder="$t('No terms.')"
+                          :per-page="5"
+                          :args="{query}">
+        <template #default="props">
+          <div v-if="props.total > 0">
+            <ul class="list-group">
+              <li v-for="item in props.items" :key="item.id" class="list-group-item py-2">
+                <div class="row align-items-center">
+                  <div class="col-lg-10 mb-2 mb-lg-0">
+                    <div v-html="item.body"></div>
+                  </div>
+                  <div class="col-lg-2 d-lg-flex justify-content-end">
+                    <button type="button"
+                            class="btn btn-sm btn-light"
+                            data-dismiss="modal"
+                            @click="selectTerm(item.term)">
+                      {{ $t('Select term') }}
+                    </button>
+                  </div>
+                </div>
+              </li>
+            </ul>
+            <small class="text-muted">
+              <i class="fa-solid fa-circle-info"></i>
+              {{ $t('Note that these results are provided by an external terminology service.') }}
+            </small>
+          </div>
+        </template>
+      </dynamic-pagination>
+    </template>
+  </modal-dialog>
 </template>
 
 <script>
@@ -75,16 +65,13 @@ export default {
       initialized: false,
     };
   },
-  beforeDestroy() {
-    $(this.$refs.modalDialog).modal('dispose');
-  },
   methods: {
-    showDialog(initialQuery = '') {
+    open(initialQuery = '') {
       this.query = initialQuery;
       this.initialized = true;
-      $(this.$refs.modalDialog).modal();
+      this.$refs.dialog.open();
     },
-    addTerm(term) {
+    selectTerm(term) {
       this.$emit('select-term', term);
     },
   },

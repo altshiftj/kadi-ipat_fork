@@ -13,10 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <vue-draggable :list="rows"
-                 :group="id"
-                 :disabled="disabled"
-                 handle=".sort-handle">
+  <vue-draggable :list="rows" :group="id" :disabled="disabled" handle=".sort-handle">
     <slot></slot>
   </vue-draggable>
 </template>

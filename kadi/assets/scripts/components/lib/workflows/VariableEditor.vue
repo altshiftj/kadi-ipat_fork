@@ -13,56 +13,46 @@
    - limitations under the License. -->
 
 <template>
-  <div ref="dialog" class="modal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-xl">
-      <div class="modal-content">
-        <div class="modal-header">
-          <strong class="modal-title">Edit variables</strong>
-          <button type="button" class="close" data-dismiss="modal">
-            <i class="fa-solid fa-xmark fa-xs"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <ul class="list-group">
-            <li class="list-group-item py-2 bg-light">
-              <div class="form-row">
-                <div class="col-md-5">Name</div>
-                <div class="col-md-5">Value</div>
+  <modal-dialog ref="dialog" title="Edit variables">
+    <template #body>
+      <ul class="list-group">
+        <li class="list-group-item py-2 bg-light">
+          <div class="form-row">
+            <div class="col-md-5">Name</div>
+            <div class="col-md-5">Value</div>
+          </div>
+        </li>
+        <li v-for="(variable, index) in variables" :key="variable.id" class="list-group-item py-2">
+          <div class="form-row">
+            <div class="col-md-5 mb-2 mb-md-0">
+              <input v-model.trim="variable.name"
+                     class="form-control form-control-sm"
+                     @change="changeVariable(variable)">
+            </div>
+            <div class="col-md-5 mb-2 mb-md-0">
+              <input v-model="variable.value"
+                     class="form-control form-control-sm"
+                     @change="changeVariable(variable)">
+            </div>
+            <div class="col-md-2">
+              <div class="btn-group btn-group-sm w-100">
+                <button type="button" class="btn btn-light" title="Add variable" @click="addVariable(index)">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+                <button v-if="variables.length > 1"
+                        type="button"
+                        class="btn btn-light"
+                        title="Remove variable"
+                        @click="removeVariable(index)">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
               </div>
-            </li>
-            <li v-for="(variable, index) in variables" :key="variable.id" class="list-group-item py-2">
-              <div class="form-row">
-                <div class="col-md-5 mb-2 mb-md-0">
-                  <input v-model.trim="variable.name"
-                         class="form-control form-control-sm"
-                         @change="changeVariable(variable)">
-                </div>
-                <div class="col-md-5 mb-2 mb-md-0">
-                  <input v-model="variable.value"
-                         class="form-control form-control-sm"
-                         @change="changeVariable(variable)">
-                </div>
-                <div class="col-md-2">
-                  <div class="btn-group btn-group-sm w-100">
-                    <button type="button" class="btn btn-light" title="Add variable" @click="addVariable(index)">
-                      <i class="fa-solid fa-plus"></i>
-                    </button>
-                    <button v-if="variables.length > 1"
-                            type="button"
-                            class="btn btn-light"
-                            title="Remove variable"
-                            @click="removeVariable(index)">
-                      <i class="fa-solid fa-xmark"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </template>
+  </modal-dialog>
 </template>
 
 <script>
@@ -87,21 +77,12 @@ export default {
     },
   },
   mounted() {
-    $(this.$refs.dialog).on('shown.bs.modal', () => {
-      // Ensure the backdrop is always visible.
-      const backdrop = document.getElementsByClassName('modal-backdrop')[0];
-      this.$el.parentNode.insertBefore(backdrop, this.$el.nextSibling);
-    });
-
     this.addVariable();
     this.initialized = true;
   },
-  beforeDestroy() {
-    $(this.$refs.dialog).modal('dispose');
-  },
   methods: {
     open() {
-      $(this.$refs.dialog).modal();
+      this.$refs.dialog.open();
     },
     setVariables(variables) {
       this.variables = [];

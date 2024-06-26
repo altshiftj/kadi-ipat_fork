@@ -13,55 +13,43 @@
    - limitations under the License. -->
 
 <template>
-  <div ref="modalDialog" class="modal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-xl">
-      <div class="modal-content">
-        <div class="modal-header">
-          <strong class="modal-title">{{ $t('Edit dashboard panel') }}</strong>
-          <button type="button" class="close" data-dismiss="modal">
-            <i class="fa-solid fa-xmark fa-xs"></i>
-          </button>
+  <modal-dialog ref="dialog" :title="$t('Edit dashboard panel')">
+    <template #body>
+      <div v-if="panel_">
+        <div>
+          <label>{{ $t('Title') }}</label>
+          <input v-model="panel_.title" class="form-control">
         </div>
-        <div class="modal-body">
-          <div v-if="panel_">
-            <div>
-              <label>{{ $t('Title') }}</label>
-              <input v-model="panel_.title" class="form-control">
-            </div>
-            <div class="mt-3">
-              <label>{{ $t('Subtitle') }}</label>
-              <input v-model="panel_.subtitle" class="form-control">
-            </div>
-
-            <div class="mt-3">
-              <label>{{ $t('Type') }}</label>
-              <select v-model="panel_.type" class="custom-select" @change="changeType">
-                <option v-for="(value, key) in availablePanels" :key="key" :value="key">
-                  {{ value.title }}
-                </option>
-              </select>
-            </div>
-
-            <div v-if="component">
-              <hr>
-              <component :is="component"
-                         :id="panel_.id"
-                         :key="panel_.id"
-                         :settings="panel_.settings"
-                         :endpoints="endpoints"
-                         @settings-updated="onSettingsUpdated">
-              </component>
-            </div>
-          </div>
+        <div class="mt-3">
+          <label>{{ $t('Subtitle') }}</label>
+          <input v-model="panel_.subtitle" class="form-control">
         </div>
-        <div class="modal-footer d-block">
-          <button type="button" class="btn btn-primary" data-dismiss="modal" @click="$emit('panel-updated', panel_)">
-            {{ $t('Apply') }}
-          </button>
+
+        <div class="mt-3">
+          <label>{{ $t('Type') }}</label>
+          <select v-model="panel_.type" class="custom-select" @change="changeType">
+            <option v-for="(value, key) in availablePanels" :key="key" :value="key">{{ value.title }}</option>
+          </select>
+        </div>
+
+        <div v-if="component">
+          <hr>
+          <component :is="component"
+                     :id="panel_.id"
+                     :key="panel_.id"
+                     :settings="panel_.settings"
+                     :endpoints="endpoints"
+                     @settings-updated="onSettingsUpdated">
+          </component>
         </div>
       </div>
-    </div>
-  </div>
+    </template>
+    <template #footer>
+      <button type="button" class="btn btn-sm btn-primary" data-dismiss="modal" @click="$emit('panel-updated', panel_)">
+        {{ $t('Apply') }}
+      </button>
+    </template>
+  </modal-dialog>
 </template>
 
 <script>
@@ -97,12 +85,9 @@ export default {
       this.panel_ = kadi.utils.deepClone(this.panel);
     },
   },
-  beforeDestroy() {
-    $(this.$refs.modalDialog).modal('dispose');
-  },
   methods: {
     show() {
-      $(this.$refs.modalDialog).modal();
+      this.$refs.dialog.open();
     },
     changeType() {
       this.panel_.settings = this.availablePanels[this.panel_.type].settings;

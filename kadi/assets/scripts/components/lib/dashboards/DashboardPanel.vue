@@ -15,37 +15,30 @@
 <template>
   <div>
     <div class="d-flex justify-content-between align-items-start">
-      <div v-if="editMode" class="sort-handle btn btn-link text-primary pl-1 pr-1 pt-0">
+      <div v-if="editMode" class="sort-handle btn btn-link text-primary pl-0 py-0">
         <i class="fa-solid fa-bars"></i>
       </div>
 
       <div class="flex-grow-1">
         <div v-if="panel">
-          <div class="h5 mb-0 font-weight-bold">
-            {{ panel.title }}
-          </div>
-          <div v-if="panel.subtitle" class="text-muted mb-1">
-            {{ panel.subtitle }}
-          </div>
+          <div class="h5 mb-0 font-weight-bold">{{ panel.title }}</div>
+          <div v-if="panel.subtitle" class="text-muted">{{ panel.subtitle }}</div>
         </div>
       </div>
 
       <div v-if="editMode" class="d-flex align-items-start ml-4">
         <div>
-          <button type="button"
-                  class="btn btn-link text-primary pl-1 pr-1 pt-0"
-                  @click="$emit('open-settings')">
+          <button type="button" class="btn btn-link text-primary px-1 py-0" @click="$emit('open-settings')">
             <i class="fa-solid fa-gear"></i>
           </button>
-
-          <button type="button"
-                  class="btn btn-link text-primary pl-1 pr-1 pt-0"
-                  @click="$emit('remove-panel')">
-            <i class="fa-solid fa-x"></i>
+          <button type="button" class="btn btn-link text-primary px-1 py-0" @click="$emit('remove-panel')">
+            <i class="fa-solid fa-xmark fa-lg"></i>
           </button>
         </div>
       </div>
     </div>
+
+    <hr class="my-2">
 
     <div v-if="panel && panel.type" class="w-100 h-100 overflow-hidden">
       <component :is="availablePanels[panel.type].component"

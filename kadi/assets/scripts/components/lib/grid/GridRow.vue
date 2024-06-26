@@ -14,21 +14,17 @@
 
 <template>
   <div>
-    <div v-if="!disabled" class="d-flex justify-content-between">
-      <span class="sort-handle btn btn-link text-primary pl-1 pr-1">
+    <div v-if="!disabled" class="d-flex justify-content-between mb-1">
+      <span class="sort-handle btn btn-link text-primary px-1 py-0">
         <i class="fa-solid fa-bars"></i>
       </span>
 
-      <button type="button" class="btn btn-link text-primary pl-1 pr-1" @click="$emit('remove-row')">
-        <i class="fa-solid fa-x"></i>
+      <button type="button" class="btn btn-link text-primary px-1 py-0" @click="$emit('remove-row')">
+        <i class="fa-solid fa-xmark fa-lg"></i>
       </button>
     </div>
 
-    <vue-draggable class="row"
-                   handle=".sort-handle"
-                   :list="columns"
-                   :group="id"
-                   :disabled="disabled">
+    <vue-draggable class="row" handle=".sort-handle" :list="columns" :group="id" :disabled="disabled">
       <slot></slot>
     </vue-draggable>
   </div>

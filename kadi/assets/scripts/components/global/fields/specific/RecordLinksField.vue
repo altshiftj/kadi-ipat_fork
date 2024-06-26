@@ -282,7 +282,7 @@ export default {
     },
     showTermSearch(link) {
       this.currentLink = link;
-      this.$refs.termSearch.showDialog(link.name || '');
+      this.$refs.termSearch.open(link.name || '');
     },
     selectTerm(term) {
       this.currentLink.term = term;

@@ -26,7 +26,7 @@
       </dynamic-selection>
 
       <div v-if="settings_.template" class="input-group input-group-sm mt-2">
-        <input class="form-control" :value="settings_.template.title" disabled/>
+        <input class="form-control" :value="settings_.template.title" disabled>
 
         <div class="input-group-append">
           <a class="btn btn-sm btn-light"
@@ -62,7 +62,7 @@
 
       <input v-model="settings_.queryString"
              class="form-control form-control-sm mt-2"
-             :placeholder="$t('Current search')"/>
+             :placeholder="$t('Current search')">
     </div>
   </div>
 </template>

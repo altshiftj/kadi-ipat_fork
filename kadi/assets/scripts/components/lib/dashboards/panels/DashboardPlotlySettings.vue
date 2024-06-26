@@ -25,7 +25,7 @@
     </div>
 
     <div v-for="(file, index) in settings_.files" :key="file.id" class="input-group input-group-sm mt-2">
-      <input class="form-control" :value="file.name" disabled/>
+      <input class="form-control" :value="file.name" disabled>
 
       <div class="input-group-append">
         <button type="button"

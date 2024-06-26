@@ -17,15 +17,8 @@
     <div ref="column" class="column" :class="{'h-100': sameHeight}">
       <slot></slot>
 
-      <div v-if="canResize"
-           class="resize-handle resize-handle-right"
-           @mousedown="(e) => startResize(e, 'right')">
-      </div>
-
-      <div v-if="canResize"
-           class="resize-handle resize-handle-left"
-           @mousedown="(e) => startResize(e, 'left')">
-      </div>
+      <div v-if="canResize" class="resize-handle resize-handle-right" @mousedown="(e) => startResize(e, 'right')"></div>
+      <div v-if="canResize" class="resize-handle resize-handle-left" @mousedown="(e) => startResize(e, 'left')"></div>
     </div>
   </div>
 </template>

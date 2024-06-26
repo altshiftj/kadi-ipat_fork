@@ -189,14 +189,30 @@ export function startTour(groupID, tourID = null, stepID = null) {
             navbarElem.style.pointerEvents = 'none';
           }
 
-          if (this.options.canClickTarget) {
-            // Add an indicator if the step allows clicking the target.
-            const footer = this.el.getElementsByClassName('shepherd-footer')[0];
-            const icon = document.createElement('i');
+          // Add a horizontal line before the footer.
+          const footer = this.el.getElementsByClassName('shepherd-footer')[0];
+          const hr = document.createElement('hr');
+          hr.classList.add('my-0');
+          footer.before(hr);
 
-            icon.classList.add('fa-solid', 'fa-hand-pointer', 'fa-xl', 'text-primary', 'align-self-center');
-            icon.style.flex = '1';
-            footer.insertBefore(icon, footer.firstChild);
+          // Adjust the layout of the close button.
+          const closeButton = this.el.getElementsByClassName('shepherd-cancel-icon')[0];
+          const closeIcon = document.createElement('i');
+          closeIcon.classList.add('fa-solid', 'fa-xmark', 'fa-xs');
+          closeButton.childNodes[0].replaceWith(closeIcon);
+
+          // Add an indicator if the step allows clicking the target.
+          if (this.options.canClickTarget) {
+            const clickIcon = document.createElement('i');
+            clickIcon.classList.add(
+              'fa-solid',
+              'fa-hand-pointer',
+              'fa-xl',
+              'text-primary',
+              'align-self-center',
+              'flex-grow-1',
+            );
+            footer.insertBefore(clickIcon, footer.firstChild);
           }
         },
       },

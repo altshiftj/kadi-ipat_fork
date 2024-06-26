@@ -101,7 +101,7 @@
       },
       methods: {
         showTermSearch() {
-          this.$refs.termSearch.showDialog(this.name);
+          this.$refs.termSearch.open(this.name);
         },
         async selectTerm(term) {
           // Necessary to correctly handle the case of selecting the same term twice.

@@ -13,72 +13,62 @@
    - limitations under the License. -->
 
 <template>
-  <div ref="dialog" class="modal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-xl">
-      <div class="modal-content">
-        <div class="modal-header">
-          <strong class="modal-title">Add tools</strong>
-          <button type="button" class="close" data-dismiss="modal">
-            <i class="fa-solid fa-xmark fa-xs"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <dynamic-pagination placeholder="No tools."
-                              filter-placeholder="Filter by filename or record identifier"
-                              :endpoint="endpoint"
-                              :per-page="5"
-                              :enable-filter="true">
-            <template #default="props">
-              <ul v-if="props.total > 0" class="list-group">
-                <li class="list-group-item bg-light py-2">
-                  <div class="row">
-                    <div class="col-lg-5">Tool</div>
-                    <div class="col-lg-5">File</div>
-                  </div>
-                </li>
-                <li v-for="item in props.items" :key="item.id" class="list-group-item py-2">
-                  <div class="row align-items-center">
-                    <div class="col-lg-5 mb-2 mb-lg-0">
-                      <div v-if="item.tool">
-                        <span class="badge badge-pill font-weight-normal badge-mt-minus mr-1"
-                              :class="`tool-${item.tool.type}`">
-                          {{ kadi.utils.capitalize(item.tool.type) }}
-                        </span>
-                        <strong>{{ item.tool.name }}</strong>
-                        <span v-if="item.tool.version">
-                          <br>
-                          Version {{ item.tool.version }}
-                        </span>
-                      </div>
-                      <div v-else>
-                        <em class="text-muted">Invalid tool specification.</em>
-                      </div>
-                    </div>
-                    <div class="col-lg-5 mb-2 mb-lg-0">
-                      <strong>{{ item.file }}</strong>
+  <modal-dialog ref="dialog" title="Add tools">
+    <template #body>
+      <dynamic-pagination placeholder="No tools."
+                          filter-placeholder="Filter by filename or record identifier"
+                          :endpoint="endpoint"
+                          :per-page="5"
+                          :enable-filter="true">
+        <template #default="props">
+          <ul v-if="props.total > 0" class="list-group">
+            <li class="list-group-item bg-light py-2">
+              <div class="row">
+                <div class="col-lg-5">Tool</div>
+                <div class="col-lg-5">File</div>
+              </div>
+            </li>
+            <li v-for="item in props.items" :key="item.id" class="list-group-item py-2">
+              <div class="row align-items-center">
+                <div class="col-lg-5 mb-2 mb-lg-0">
+                  <div v-if="item.tool">
+                    <span class="badge badge-pill font-weight-normal badge-mt-minus mr-1"
+                          :class="`tool-${item.tool.type}`">
+                      {{ kadi.utils.capitalize(item.tool.type) }}
+                    </span>
+                    <strong>{{ item.tool.name }}</strong>
+                    <span v-if="item.tool.version">
                       <br>
-                      @{{ item.record }}
-                    </div>
-                    <div class="col-lg-2 d-lg-flex justify-content-end">
-                      <div>
-                        <button type="button"
-                                class="btn btn-light btn-sm"
-                                title="Add tool"
-                                :disabled="!item.tool"
-                                @click="addTool(item.tool)">
-                          <i class="fa-solid fa-plus"></i>
-                        </button>
-                      </div>
-                    </div>
+                      Version {{ item.tool.version }}
+                    </span>
                   </div>
-                </li>
-              </ul>
-            </template>
-          </dynamic-pagination>
-        </div>
-      </div>
-    </div>
-  </div>
+                  <div v-else>
+                    <em class="text-muted">Invalid tool specification.</em>
+                  </div>
+                </div>
+                <div class="col-lg-5 mb-2 mb-lg-0">
+                  <strong>{{ item.file }}</strong>
+                  <br>
+                  @{{ item.record }}
+                </div>
+                <div class="col-lg-2 d-lg-flex justify-content-end">
+                  <div>
+                    <button type="button"
+                            class="btn btn-light btn-sm"
+                            title="Add tool"
+                            :disabled="!item.tool"
+                            @click="addTool(item.tool)">
+                      <i class="fa-solid fa-plus"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </template>
+      </dynamic-pagination>
+    </template>
+  </modal-dialog>
 </template>
 
 <style lang="scss" scoped>
@@ -100,19 +90,9 @@ export default {
   props: {
     endpoint: String,
   },
-  mounted() {
-    $(this.$refs.dialog).on('shown.bs.modal', () => {
-      // Ensure the backdrop is always visible.
-      const backdrop = document.getElementsByClassName('modal-backdrop')[0];
-      this.$el.parentNode.insertBefore(backdrop, this.$el.nextSibling);
-    });
-  },
-  beforeDestroy() {
-    $(this.$refs.dialog).modal('dispose');
-  },
   methods: {
     open() {
-      $(this.$refs.dialog).modal();
+      this.$refs.dialog.open();
     },
     addTool(tool) {
       this.$emit('add-tool', tool);
