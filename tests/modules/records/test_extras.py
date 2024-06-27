@@ -20,7 +20,7 @@ from werkzeug.datastructures import MultiDict
 
 import kadi.lib.constants as const
 from kadi.lib.conversion import parse_datetime_string
-from kadi.lib.forms import KadiForm
+from kadi.lib.forms import BaseForm
 from kadi.modules.records.extras import ExtraSchema
 from kadi.modules.records.extras import ExtrasField
 from kadi.modules.records.extras import remove_extra_values
@@ -579,7 +579,7 @@ def test_extra_schema_error(data):
 def test_extras_field(data, is_valid, result, formdata):
     """Test if the extras form field works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = ExtrasField(is_template=False)
 
     if isinstance(data, list):

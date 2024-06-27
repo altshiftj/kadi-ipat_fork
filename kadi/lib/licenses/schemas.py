@@ -17,11 +17,11 @@ from marshmallow import validates
 
 from kadi.lib.conversion import strip
 from kadi.lib.licenses.models import License
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.schemas import CustomString
-from kadi.lib.schemas import KadiSchema
 
 
-class LicenseSchema(KadiSchema):
+class LicenseSchema(BaseSchema):
     """Schema to represent licenses.
 
     See :class:`.License`.

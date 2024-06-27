@@ -26,9 +26,9 @@ from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.forms import BaseForm
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
-from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
@@ -423,7 +423,7 @@ class EditExtrasTemplateForm(EditTemplateFormMixin, BaseExtrasTemplateForm):
     """A form for use in updating extras templates."""
 
 
-class AddRolesForm(KadiForm):
+class AddRolesForm(BaseForm):
     """A form for use in adding user or group roles to a template."""
 
     roles = RolesField(

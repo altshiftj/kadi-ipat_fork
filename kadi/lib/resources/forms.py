@@ -25,9 +25,9 @@ from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.forms import BaseForm
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import JSONField
-from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
@@ -206,7 +206,7 @@ class RolesField(JSONField):
         self.initial = initial_data
 
 
-class BaseResourceForm(KadiForm):
+class BaseResourceForm(BaseForm):
     """Base form class for use in creating or updating different kinds of resources.
 
     These resources may refer to instances of :class:`.Record`, :class:`.Collection`,

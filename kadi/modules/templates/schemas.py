@@ -27,9 +27,9 @@ from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.resources.schemas import BaseResourceSchema
 from kadi.lib.resources.schemas import ResourceRoleDataSchema
 from kadi.lib.resources.schemas import check_duplicate_identifier
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.schemas import CustomPluck
 from kadi.lib.schemas import CustomString
-from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
@@ -41,7 +41,7 @@ from .models import Template
 from .models import TemplateType
 
 
-class RecordTemplateDataSchema(KadiSchema):
+class RecordTemplateDataSchema(BaseSchema):
     """Schema to represent the data of record templates.
 
     See :attr:`.Template.data`.

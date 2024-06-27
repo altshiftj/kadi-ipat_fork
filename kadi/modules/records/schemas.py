@@ -31,9 +31,9 @@ from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.resources.schemas import BaseResourceSchema
 from kadi.lib.resources.schemas import check_duplicate_identifier
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.schemas import CustomPluck
 from kadi.lib.schemas import CustomString
-from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_iri
 from kadi.lib.schemas import validate_mimetype
 from kadi.lib.tags.schemas import TagSchema
@@ -179,7 +179,7 @@ class RecordImportSchema(RecordSchema):
         pass
 
 
-class BaseRecordLinkSchema(KadiSchema):
+class BaseRecordLinkSchema(BaseSchema):
     """Base schema class to represent record links."""
 
     name = CustomString(
@@ -315,7 +315,7 @@ class RecordLinkRevisionSchema(RecordLinkSchema):
     record_to_id = fields.Integer(dump_only=True)
 
 
-class FileSchema(KadiSchema):
+class FileSchema(BaseSchema):
     """Schema to represent files.
 
     See :class:`.File`.
@@ -448,7 +448,7 @@ class FileSchema(KadiSchema):
         return actions
 
 
-class UploadSchema(KadiSchema):
+class UploadSchema(BaseSchema):
     """Schema to represent uploads.
 
     See :class:`.Upload`.
@@ -566,7 +566,7 @@ class UploadSchema(KadiSchema):
         return {"chunk_size": chunk_size}
 
 
-class ChunkSchema(KadiSchema):
+class ChunkSchema(BaseSchema):
     """Schema to represent chunks.
 
     See :class:`.Chunk`.

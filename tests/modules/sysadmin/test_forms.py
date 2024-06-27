@@ -14,7 +14,7 @@
 import pytest
 from werkzeug.datastructures import MultiDict
 
-from kadi.lib.forms import KadiForm
+from kadi.lib.forms import BaseForm
 from kadi.modules.sysadmin.forms import NavFooterField
 
 
@@ -30,7 +30,7 @@ from kadi.modules.sysadmin.forms import NavFooterField
 def test_nav_footer_field(data, is_valid, result):
     """Test if the custom "NavFooterField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = NavFooterField("Test")
 
     form = _TestForm(formdata=MultiDict(data))

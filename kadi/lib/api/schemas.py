@@ -13,11 +13,11 @@
 # limitations under the License.
 from marshmallow import fields
 
-from kadi.lib.schemas import KadiSchema
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.web import url_for
 
 
-class PersonalTokenSchema(KadiSchema):
+class PersonalTokenSchema(BaseSchema):
     """Schema to represent personal tokens.
 
     See :class:`.PersonalToken`.

@@ -24,8 +24,8 @@ from wtforms.validators import StopValidation
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.forms import BaseForm
 from kadi.lib.forms import BooleanField
-from kadi.lib.forms import KadiForm
 from kadi.lib.forms import PasswordField
 from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
@@ -62,7 +62,7 @@ def get_login_form(provider):
     return form
 
 
-class CredentialsLoginForm(KadiForm):
+class CredentialsLoginForm(BaseForm):
     """A general login form using a username and a password."""
 
     username = StringField(
@@ -74,7 +74,7 @@ class CredentialsLoginForm(KadiForm):
     submit = SubmitField(_l("Login"))
 
 
-class OIDCLoginForm(KadiForm):
+class OIDCLoginForm(BaseForm):
     """A login form for use in OpenID Connect (OIDC).
 
     Note that the actual provider validation needs to happen outside this form, as the
@@ -92,7 +92,7 @@ class OIDCLoginForm(KadiForm):
         return OIDCProvider.get_providers()
 
 
-class ShibLoginForm(KadiForm):
+class ShibLoginForm(BaseForm):
     """A login form for use in Shibboleth.
 
     The form uses a selection field which has to be populated with the entity IDs and
@@ -106,7 +106,7 @@ class ShibLoginForm(KadiForm):
     submit = SubmitField(_l("Login"))
 
 
-class BaseUserForm(KadiForm):
+class BaseUserForm(BaseForm):
     """Base form class for use in creating new users."""
 
     displayname = StringField(
@@ -186,7 +186,7 @@ class RegisterOIDCUserForm(BaseUserForm):
             raise StopValidation(_("Username is already in use."))
 
 
-class EmailConfirmationForm(KadiForm):
+class EmailConfirmationForm(BaseForm):
     """A form for use in mandatory email confirmation."""
 
     email = StringField(
@@ -202,7 +202,7 @@ class EmailConfirmationForm(KadiForm):
     submit = SubmitField(_l("Resend"))
 
 
-class RequestPasswordResetForm(KadiForm):
+class RequestPasswordResetForm(BaseForm):
     """A form for use in requesting a password reset for local users."""
 
     username = StringField(
@@ -212,7 +212,7 @@ class RequestPasswordResetForm(KadiForm):
     submit = SubmitField(_l("Submit request"))
 
 
-class PasswordResetForm(KadiForm):
+class PasswordResetForm(BaseForm):
     """A form for use in changing the password of local users."""
 
     password = PasswordField(_l("Password"), validators=[DataRequired(), Length(min=8)])
@@ -225,7 +225,7 @@ class PasswordResetForm(KadiForm):
     submit = SubmitField(_l("Save new password"))
 
 
-class LegalsAcceptanceForm(KadiForm):
+class LegalsAcceptanceForm(BaseForm):
     """A form for use in mandatory acceptance of legal notices."""
 
     accept_legals = BooleanField(validators=[DataRequired()])

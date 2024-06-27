@@ -15,13 +15,13 @@ from marshmallow.validate import Length
 
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.schemas import CustomString
-from kadi.lib.schemas import KadiSchema
 
 from .models import Tag
 
 
-class TagSchema(KadiSchema):
+class TagSchema(BaseSchema):
     """Schema to represent tags.
 
     See :class:`.Tag`.

@@ -14,14 +14,14 @@
 from marshmallow import ValidationError
 from marshmallow import fields
 
+from kadi.plugins import BaseSchema
 from kadi.plugins import JSONField
-from kadi.plugins import KadiSchema
 from kadi.plugins import PluginConfigForm
 
 from . import PLUGIN_NAME
 
 
-class _InfluxDBSchema(KadiSchema):
+class _InfluxDBSchema(BaseSchema):
     name = fields.String(required=True)
 
     token = fields.String(required=True)

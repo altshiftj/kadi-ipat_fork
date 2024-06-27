@@ -16,7 +16,7 @@ from flask import json
 from werkzeug.datastructures import MultiDict
 
 import kadi.lib.constants as const
-from kadi.lib.forms import KadiForm
+from kadi.lib.forms import BaseForm
 from kadi.modules.settings.forms import HomeLayoutField
 from kadi.modules.settings.forms import OrcidField
 from kadi.modules.settings.forms import RedirectURIsField
@@ -41,7 +41,7 @@ from kadi.modules.settings.forms import ScopesField
 def test_orcid_field(data, is_valid, result):
     """Test if the custom "OrcidField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = OrcidField("Test")
 
     form = _TestForm(formdata=MultiDict(data))
@@ -71,7 +71,7 @@ def test_orcid_field(data, is_valid, result):
 def test_home_layout_field(data, is_valid, result):
     """Test if the custom "HomeLayoutField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = HomeLayoutField("Test")
 
     form = _TestForm(formdata=MultiDict(data))
@@ -99,7 +99,7 @@ def test_home_layout_field(data, is_valid, result):
 def test_scopes_field(data, is_valid, result):
     """Test if the custom "ScopesField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = ScopesField("Test")
 
     form = _TestForm(formdata=MultiDict(data))
@@ -135,7 +135,7 @@ def test_scopes_field(data, is_valid, result):
 def test_redirect_uris_field(data, is_valid, result):
     """Test if the custom "RedirectURIsField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = RedirectURIsField("Test")
 
     form = _TestForm(formdata=MultiDict(data))

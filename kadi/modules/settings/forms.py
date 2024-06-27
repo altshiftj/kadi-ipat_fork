@@ -37,16 +37,16 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import normalize_uri
 from kadi.lib.conversion import strip
 from kadi.lib.forms import BaseConfigForm
+from kadi.lib.forms import BaseForm
 from kadi.lib.forms import BooleanField
 from kadi.lib.forms import FileField
 from kadi.lib.forms import JSONField
-from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import PasswordField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import UTCDateTimeField
-from kadi.lib.schemas import KadiSchema
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.utils import utcnow
 from kadi.modules.accounts.models import LocalIdentity
 from kadi.modules.accounts.models import User
@@ -203,7 +203,7 @@ class RedirectURIsField(LFTextAreaField):
         return data
 
 
-class EditProfileForm(KadiForm):
+class EditProfileForm(BaseForm):
     """A form for use in editing a user's profile information.
 
     :param user: The user to prepopulate the fields with.
@@ -271,7 +271,7 @@ class EditProfileForm(KadiForm):
             )
 
 
-class ChangePasswordForm(KadiForm):
+class ChangePasswordForm(BaseForm):
     """A form for use in changing a local user's password."""
 
     password = PasswordField(_l("Current password"), validators=[DataRequired()])
@@ -291,7 +291,7 @@ class ChangePasswordForm(KadiForm):
     submit = SubmitField(_l("Save changes"))
 
 
-class _HomeLayoutSchema(KadiSchema):
+class _HomeLayoutSchema(BaseSchema):
     resource = fields.String(required=True, validate=OneOf(list(const.RESOURCE_TYPES)))
 
     max_items = fields.Integer(required=True, validate=Range(min=0, max=10))
@@ -341,7 +341,7 @@ class CustomizationPreferencesForm(BaseConfigForm):
         super().__init__(*args, user=user, **kwargs)
 
 
-class NewPersonalTokenForm(KadiForm):
+class NewPersonalTokenForm(BaseForm):
     """A form for use in creating new personal tokens."""
 
     name = StringField(
@@ -377,7 +377,7 @@ class NewPersonalTokenForm(KadiForm):
         self.expires_at.raw_data = None
 
 
-class BaseApplicationForm(KadiForm):
+class BaseApplicationForm(BaseForm):
     """Base form class for use in creating or updating OAuth2 applications."""
 
     client_name = StringField(

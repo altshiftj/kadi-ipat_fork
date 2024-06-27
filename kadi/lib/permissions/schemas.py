@@ -15,12 +15,12 @@ from marshmallow import fields
 
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import strip
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.schemas import CustomString
-from kadi.lib.schemas import KadiSchema
 from kadi.lib.web import url_for
 
 
-class RoleSchema(KadiSchema):
+class RoleSchema(BaseSchema):
     """Schema to represent roles.
 
     See :class:`.Role`.
@@ -29,7 +29,7 @@ class RoleSchema(KadiSchema):
     name = CustomString(required=True, filter=[lower, strip])
 
 
-class RoleRuleSchema(KadiSchema):
+class RoleRuleSchema(BaseSchema):
     """Schema to represent role rules.
 
     See :class:`.RoleRule`.

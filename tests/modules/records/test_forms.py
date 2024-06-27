@@ -15,7 +15,7 @@ import pytest
 from werkzeug.datastructures import MultiDict
 
 import kadi.lib.constants as const
-from kadi.lib.forms import KadiForm
+from kadi.lib.forms import BaseForm
 from kadi.lib.permissions.core import add_role
 from kadi.lib.resources.utils import add_link
 from kadi.modules.records.forms import EditFileForm
@@ -44,7 +44,7 @@ from kadi.modules.records.links import create_record_link
 def test_record_links_field_submit(data, is_valid, result):
     """Test if submitting the custom "RecordLinksField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = RecordLinksField("Test")
 
     form = _TestForm(formdata=MultiDict(data))
@@ -59,7 +59,7 @@ def test_record_links_field_submit(data, is_valid, result):
 def test_record_links_field_prefill(dummy_record, dummy_user, new_record, new_user):
     """Test if prefilling the custom "RecordLinksField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = RecordLinksField("Test")
 
     form = _TestForm(formdata=MultiDict())

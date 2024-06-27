@@ -15,7 +15,7 @@ import pytest
 from werkzeug.datastructures import MultiDict
 from wtforms.validators import StopValidation
 
-from kadi.lib.forms import KadiForm
+from kadi.lib.forms import BaseForm
 from kadi.lib.permissions.core import add_role
 from kadi.lib.resources.forms import RolesField
 from kadi.lib.resources.forms import TagsField
@@ -36,7 +36,7 @@ from kadi.modules.records.models import Record
 def test_tags_field(data, is_valid, result, error):
     """Test if the custom "TagsField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = TagsField("Test", max_len=3)
 
     form = _TestForm(formdata=MultiDict(data))
@@ -83,7 +83,7 @@ def test_tags_field(data, is_valid, result, error):
 def test_roles_field_submit(data, allow_none, is_valid, result):
     """Test if submitting the custom "RolesField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = RolesField("Test", roles=[("role", "Title")], allow_none=allow_none)
 
     form = _TestForm(formdata=MultiDict(data))
@@ -100,7 +100,7 @@ def test_roles_field_prefill(
 ):
     """Test if prefilling the custom "RolesField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = RolesField("Test", roles=[("role", "Title")])
 
     form = _TestForm(formdata=MultiDict())

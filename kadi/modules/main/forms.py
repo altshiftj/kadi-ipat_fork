@@ -13,11 +13,11 @@
 # limitations under the License.
 from flask_babel import lazy_gettext as _l
 
-from kadi.lib.forms import KadiForm
+from kadi.lib.forms import BaseForm
 from kadi.lib.forms import SubmitField
 
 
-class AuthorizeApplicationForm(KadiForm):
+class AuthorizeApplicationForm(BaseForm):
     """A form for use in authorizing an OAuth2 application."""
 
     submit_auth = SubmitField(_l("Authorize"))

@@ -19,13 +19,13 @@ from marshmallow import validates
 from marshmallow.validate import ValidationError
 
 from kadi.lib.permissions.models import Role
-from kadi.lib.schemas import KadiSchema
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.web import url_for
 
 from .models import User
 
 
-class IdentitySchema(KadiSchema):
+class IdentitySchema(BaseSchema):
     """Schema to represent identities.
 
     See :class:`.Identity`.
@@ -79,7 +79,7 @@ class IdentitySchema(KadiSchema):
         return None
 
 
-class UserSchema(KadiSchema):
+class UserSchema(BaseSchema):
     """Schema to represent users.
 
     See :class:`.User`.

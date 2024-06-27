@@ -18,18 +18,18 @@ from werkzeug.exceptions import HTTPException
 
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import strip
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.schemas import CustomPluck
 from kadi.lib.schemas import CustomString
-from kadi.lib.schemas import KadiSchema
 
 
 @pytest.mark.parametrize(
     "data,is_valid", [(None, False), ({}, False), ({"test": "test"}, True)]
 )
-def test_kadi_schema(data, is_valid, request_context):
+def test_base_schema(data, is_valid, request_context):
     """Test if the custom schema base class works correctly."""
 
-    class _TestSchema(KadiSchema):
+    class _TestSchema(BaseSchema):
         test = fields.String(required=True)
 
     schema = _TestSchema()
@@ -79,7 +79,7 @@ def test_custom_string(data, allow_ws_only, filter, result):
 def test_custom_pluck_serialize(value, many, sort, result):
     """Test if the "CustomPluck" field works correctly when serializing."""
 
-    class _TestSchema(KadiSchema):
+    class _TestSchema(BaseSchema):
         test = fields.String()
 
     field = CustomPluck(_TestSchema, "test", many=many, sort=sort)
@@ -111,7 +111,7 @@ def test_custom_pluck_serialize(value, many, sort, result):
 def test_custom_pluck_deserialize(value, many, sort, flatten, unique, result):
     """Test if the "CustomPluck" field works correctly when deserializing."""
 
-    class _TestSchema(KadiSchema):
+    class _TestSchema(BaseSchema):
         test = fields.String()
 
     field = CustomPluck(

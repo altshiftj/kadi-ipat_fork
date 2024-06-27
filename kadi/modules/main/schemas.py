@@ -13,11 +13,11 @@
 # limitations under the License.
 from marshmallow import fields
 
-from kadi.lib.schemas import KadiSchema
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.web import url_for
 
 
-class BasicResourceSchema(KadiSchema):
+class BasicResourceSchema(BaseSchema):
     """Schema to represent the basic attributes of resources.
 
     These resources may refer to instances of :class:`.Record`, :class:`.Collection`,

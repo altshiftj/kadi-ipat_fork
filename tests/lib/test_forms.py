@@ -20,10 +20,10 @@ from kadi.lib.config.core import get_sys_config
 from kadi.lib.config.core import get_user_config
 from kadi.lib.config.models import ConfigItem
 from kadi.lib.forms import BaseConfigForm
+from kadi.lib.forms import BaseForm
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import JSONField
-from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import UTCDateTimeField
@@ -41,7 +41,7 @@ from kadi.lib.forms import UTCDateTimeField
 def test_dynamic_select_field(data, is_valid, result):
     """Test if the custom "DynamicSelectField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = DynamicSelectField("Test", coerce=int)
 
     form = _TestForm(formdata=MultiDict(data))
@@ -61,7 +61,7 @@ def test_dynamic_select_field(data, is_valid, result):
 def test_dynamic_multi_select_field(data, is_valid, result):
     """Test if the custom "DynamicMultiSelectField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = DynamicMultiSelectField("Test", coerce=int)
 
     form = _TestForm(formdata=MultiDict(data))
@@ -82,7 +82,7 @@ def test_dynamic_multi_select_field(data, is_valid, result):
 def test_lf_text_area_field(data, result):
     """Test if the custom "LFTextAreaField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = LFTextAreaField("Test")
 
     form = _TestForm(formdata=MultiDict(data))
@@ -102,7 +102,7 @@ def test_lf_text_area_field(data, result):
 def test_utc_date_time_field(data, is_valid):
     """Test if the custom "UTCDateTimeField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = UTCDateTimeField("Test")
 
     form = _TestForm(formdata=MultiDict(data))
@@ -124,7 +124,7 @@ def test_utc_date_time_field(data, is_valid):
 def test_json_field(data, is_valid, result):
     """Test if the custom "JSONField" works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = JSONField("Test")
 
     form = _TestForm(formdata=MultiDict(data))
@@ -137,10 +137,10 @@ def test_json_field(data, is_valid, result):
 
 
 @pytest.mark.parametrize("suffix", [None, "test"])
-def test_kadi_form(suffix):
+def test_base_form(suffix):
     """Test if the custom form base class works correctly."""
 
-    class _TestForm(KadiForm):
+    class _TestForm(BaseForm):
         test = StringField()
 
     form = _TestForm(suffix=suffix)

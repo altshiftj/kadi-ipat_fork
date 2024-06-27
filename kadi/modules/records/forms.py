@@ -31,13 +31,13 @@ from kadi.lib.conversion import none
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.format import filesize
+from kadi.lib.forms import BaseForm
 from kadi.lib.forms import BooleanField
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import FileField
 from kadi.lib.forms import IntegerField
 from kadi.lib.forms import JSONField
-from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
@@ -451,7 +451,7 @@ class EditRecordForm(BaseRecordForm):
         check_duplicate_identifier(Record, field.data, exclude=self.record)
 
 
-class AddRecordLinksForm(KadiForm):
+class AddRecordLinksForm(BaseForm):
     """A form for use in creating new record links.
 
     :param user: (optional) A user that will be used for checking various access
@@ -471,7 +471,7 @@ class AddRecordLinksForm(KadiForm):
             self.record_links.set_initial_data(user=user)
 
 
-class EditRecordLinkForm(KadiForm):
+class EditRecordLinkForm(BaseForm):
     """A form for use in editing existing record links.
 
     :param record_link: The record link to edit, used for prefilling the form.
@@ -542,7 +542,7 @@ class EditRecordLinkForm(KadiForm):
             self._prefill_name(record_link.name)
 
 
-class LinkCollectionsForm(KadiForm):
+class LinkCollectionsForm(BaseForm):
     """A form for use in linking records with collections."""
 
     collections = DynamicMultiSelectField(
@@ -552,7 +552,7 @@ class LinkCollectionsForm(KadiForm):
     submit = SubmitField(_l("Link collections"))
 
 
-class AddRolesForm(KadiForm):
+class AddRolesForm(BaseForm):
     """A form for use in adding user or group roles to a record."""
 
     roles = RolesField(
@@ -563,7 +563,7 @@ class AddRolesForm(KadiForm):
     submit = SubmitField(_l("Add permissions"))
 
 
-class UploadDataForm(KadiForm):
+class UploadDataForm(BaseForm):
     """A form for use in uploading data for direct uploads.
 
     Currently only used within the API with data sent via custom headers.
@@ -588,7 +588,7 @@ FORM_VALIDATION_MISSING_DATA = "Missing data for required field."
 FORM_VALIDATION_RANGE_GTE = "Must be greater than or equal to %(min)s."
 
 
-class UploadChunkForm(KadiForm):
+class UploadChunkForm(BaseForm):
     """A form for use in uploading data for chunked uploads.
 
     Currently only used within the API with data sent via custom headers.
@@ -661,7 +661,7 @@ class UploadChunkForm(KadiForm):
                 )
 
 
-class EditFileForm(KadiForm):
+class EditFileForm(BaseForm):
     """A form for use in editing file metadata.
 
     :param file: A file used for prefilling the form and checking for duplicate file
@@ -722,7 +722,7 @@ class LegacyUploadChunkForm(UploadChunkForm):
     blob = FileField(validators=[DataRequired(message=FORM_VALIDATION_MISSING_DATA)])
 
 
-class LegacyUploadDataForm(KadiForm):
+class LegacyUploadDataForm(BaseForm):
     """A form for use in directly uploading files.
 
     Currently only kept for backwards compatibility.

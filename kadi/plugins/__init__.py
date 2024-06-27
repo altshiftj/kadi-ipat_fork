@@ -21,13 +21,13 @@ from kadi.lib.api.core import json_response
 from kadi.lib.config.core import MISSING
 from kadi.lib.config.core import get_user_config
 from kadi.lib.db import has_extension
+from kadi.lib.forms import BaseForm
 from kadi.lib.forms import BooleanField
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import FileField
 from kadi.lib.forms import IntegerField
 from kadi.lib.forms import JSONField
-from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import PasswordField
 from kadi.lib.forms import SelectField
@@ -41,9 +41,9 @@ from kadi.lib.permissions.utils import permission_required
 from kadi.lib.plugins.core import PluginConfigForm
 from kadi.lib.plugins.core import get_plugin_config
 from kadi.lib.resources.utils import get_linked_resources
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.schemas import CustomPluck
 from kadi.lib.schemas import CustomString
-from kadi.lib.schemas import KadiSchema
 from kadi.lib.storage.core import BaseStorage
 from kadi.lib.utils import has_capabilities
 from kadi.lib.web import encode_filename

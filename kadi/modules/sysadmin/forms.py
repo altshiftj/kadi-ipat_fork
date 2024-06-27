@@ -17,11 +17,11 @@ from wtforms.validators import DataRequired
 from kadi.lib.conversion import empty_str
 from kadi.lib.conversion import strip
 from kadi.lib.forms import BaseConfigForm
+from kadi.lib.forms import BaseForm
 from kadi.lib.forms import BooleanField
 from kadi.lib.forms import DynamicSelectField
 from kadi.lib.forms import FileField
 from kadi.lib.forms import JSONField
-from kadi.lib.forms import KadiForm
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import SubmitField
 
@@ -141,7 +141,7 @@ class MiscConfigForm(BaseConfigForm):
     )
 
 
-class MergeUsersForm(KadiForm):
+class MergeUsersForm(BaseForm):
     """A form for use in merging users."""
 
     primary_user = DynamicSelectField(

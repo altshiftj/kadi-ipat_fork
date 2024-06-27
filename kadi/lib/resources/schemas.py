@@ -24,14 +24,14 @@ from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.schemas import CustomString
-from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_identifier
 from kadi.lib.web import url_for
 from kadi.modules.groups.models import Group
 
 
-class BaseResourceSchema(KadiSchema):
+class BaseResourceSchema(BaseSchema):
     """Base schema class to represent different kinds of resources.
 
     These resources may refer to instances of :class:`.Record`, :class:`.Collection`,
@@ -82,7 +82,7 @@ class BaseResourceSchema(KadiSchema):
         return data
 
 
-class BaseResourceRoleSchema(KadiSchema):
+class BaseResourceRoleSchema(BaseSchema):
     """Base schema class to represent different kinds of resource roles.
 
     :param obj: (optional) An object that the current resource role refers to, which may
@@ -195,7 +195,7 @@ class GroupResourceRoleSchema(BaseResourceRoleSchema):
         return self.dump(group_roles, many=True)
 
 
-class ResourceRoleDataSchema(KadiSchema):
+class ResourceRoleDataSchema(BaseSchema):
     """Schema to represent the data of user or group resource roles.
 
     Mainly useful in combination with :func:`kadi.lib.resources.views.update_roles` and

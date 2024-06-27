@@ -15,9 +15,9 @@ from flask import current_app
 from flask_babel import lazy_gettext as _l
 from wtforms.validators import DataRequired
 
+from kadi.lib.forms import BaseForm
 from kadi.lib.forms import BooleanField
 from kadi.lib.forms import FileField
-from kadi.lib.forms import KadiForm
 from kadi.lib.forms import SelectField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
@@ -76,7 +76,7 @@ class EditGroupForm(BaseGroupForm):
         check_duplicate_identifier(Group, field.data, exclude=self.group)
 
 
-class AddMembersForm(KadiForm):
+class AddMembersForm(BaseForm):
     """A form for use in adding members (i.e. user roles) to a group."""
 
     roles = RolesField(
@@ -87,7 +87,7 @@ class AddMembersForm(KadiForm):
     submit = SubmitField(_l("Add members"))
 
 
-class AddRulesForm(KadiForm):
+class AddRulesForm(BaseForm):
     """A form for use in adding new username role rules for groups."""
 
     role = SelectField(

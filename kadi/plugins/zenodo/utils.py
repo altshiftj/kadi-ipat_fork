@@ -13,8 +13,8 @@
 # limitations under the License.
 from flask_babel import lazy_gettext as _l
 
+from kadi.plugins import BaseForm
 from kadi.plugins import JSONField
-from kadi.plugins import KadiForm
 from kadi.plugins import RecordROCrate
 from kadi.plugins import const
 from kadi.plugins import db
@@ -40,7 +40,7 @@ class ExportFilterField(JSONField):
                 raise ValueError("Invalid data structure.")
 
 
-class ZenodoForm(KadiForm):
+class ZenodoForm(BaseForm):
     """Base form class for use in publishing resources via Zenodo."""
 
     class Meta:

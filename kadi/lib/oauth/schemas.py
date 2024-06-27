@@ -14,11 +14,11 @@
 from marshmallow import fields
 
 import kadi.lib.constants as const
-from kadi.lib.schemas import KadiSchema
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.web import url_for
 
 
-class OAuth2ServerClientSchema(KadiSchema):
+class OAuth2ServerClientSchema(BaseSchema):
     """Schema to represent OAuth2 clients.
 
     See :class:`.OAuth2ServerClient`.
@@ -50,7 +50,7 @@ class OAuth2ServerClientSchema(KadiSchema):
         }
 
 
-class OAuth2ServerTokenSchema(KadiSchema):
+class OAuth2ServerTokenSchema(BaseSchema):
     """Schema to represent OAuth2 server tokens.
 
     See also :class:`.OAuth2ServerToken`.

@@ -31,7 +31,7 @@ from .validation import validate_uuid
 from .validation import validator
 
 
-class KadiSchema(Schema):
+class BaseSchema(Schema):
     """Base class for all schemas.
 
     Note that all schemas that inherit from this class will silently exclude unknown

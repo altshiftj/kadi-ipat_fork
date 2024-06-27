@@ -13,13 +13,13 @@
 # limitations under the License.
 from marshmallow import fields
 
-from kadi.lib.schemas import KadiSchema
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.web import url_for
 
 from .core import create_notification_data
 
 
-class NotificationSchema(KadiSchema):
+class NotificationSchema(BaseSchema):
     """Schema to represent notifications.
 
     See :class:`.Notification`.

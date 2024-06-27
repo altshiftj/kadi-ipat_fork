@@ -17,14 +17,14 @@ from marshmallow import fields
 from marshmallow import post_dump
 
 from kadi.lib.api.core import check_access_token_scopes
-from kadi.lib.schemas import KadiSchema
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 
 from .utils import get_revision_columns
 
 
-class RevisionSchema(KadiSchema):
+class RevisionSchema(BaseSchema):
     """Schema to represent general revisions.
 
     See :class:`.Revision`.
@@ -42,7 +42,7 @@ class RevisionSchema(KadiSchema):
         return data
 
 
-class ObjectRevisionSchema(KadiSchema):
+class ObjectRevisionSchema(BaseSchema):
     """Schema to represent specific object revisions.
 
     :param schema: The schema to represent the object revisions with.

@@ -16,9 +16,9 @@ from flask_login import current_user
 from wtforms.validators import DataRequired
 
 from kadi.ext.db import db
+from kadi.lib.forms import BaseForm
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
-from kadi.lib.forms import KadiForm
 from kadi.lib.forms import SubmitField
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
@@ -202,7 +202,7 @@ class EditCollectionForm(BaseCollectionForm):
         check_duplicate_identifier(Collection, field.data, exclude=self.collection)
 
 
-class LinkRecordsForm(KadiForm):
+class LinkRecordsForm(BaseForm):
     """A form for use in linking collections with records."""
 
     records = DynamicMultiSelectField(
@@ -212,7 +212,7 @@ class LinkRecordsForm(KadiForm):
     submit = SubmitField(_l("Link records"))
 
 
-class LinkCollectionsForm(KadiForm):
+class LinkCollectionsForm(BaseForm):
     """A form for use in linking collections with other collections."""
 
     collections = DynamicMultiSelectField(
@@ -222,7 +222,7 @@ class LinkCollectionsForm(KadiForm):
     submit = SubmitField(_l("Link collections"))
 
 
-class AddCollectionRolesForm(KadiForm):
+class AddCollectionRolesForm(BaseForm):
     """A form for use in adding user or group roles to a collection."""
 
     roles = RolesField(
@@ -233,7 +233,7 @@ class AddCollectionRolesForm(KadiForm):
     submit = SubmitField(_l("Add permissions"))
 
 
-class UpdateRecordsRolesForm(KadiForm):
+class UpdateRecordsRolesForm(BaseForm):
     """A form for use in updating user or group roles of linked records."""
 
     roles = RolesField(

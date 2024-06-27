@@ -33,8 +33,8 @@ from kadi.lib.conversion import strip
 from kadi.lib.exceptions import KadiValidationError
 from kadi.lib.format import pretty_type_name
 from kadi.lib.forms import JSONField
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.schemas import CustomString
-from kadi.lib.schemas import KadiSchema
 from kadi.lib.schemas import validate_iri as validate_iri_schema
 from kadi.lib.utils import is_special_float
 from kadi.lib.validation import validate_iri
@@ -155,7 +155,7 @@ VALIDATION_SCHEMA_FIELD_NAMES = {
 }
 
 
-class _RangeSchema(KadiSchema):
+class _RangeSchema(BaseSchema):
     """Schema to represent number ranges in the validation instructions of extras."""
 
     min = fields.Raw(load_default=None)
@@ -163,7 +163,7 @@ class _RangeSchema(KadiSchema):
     max = fields.Raw(load_default=None)
 
 
-class _ValidationSchema(KadiSchema):
+class _ValidationSchema(BaseSchema):
     """Schema to represent the validation instructions of extras."""
 
     required = fields.Boolean()
@@ -276,7 +276,7 @@ class _ValidationSchema(KadiSchema):
             self._check_type_compatibility("iri", ["str"])
 
 
-class ExtraSchema(KadiSchema):
+class ExtraSchema(BaseSchema):
     """Schema to represent extra metadata.
 
     Also does all necessary conversion and validation when deserializing. See also

@@ -267,7 +267,7 @@ class JSONField(CustomFieldMixin, Field):
         return data
 
 
-class KadiForm(FlaskForm):
+class BaseForm(FlaskForm):
     """Base class for all forms.
 
     :param suffix: (optional) A suffix that will be appended to all field IDs in the
@@ -285,7 +285,7 @@ class KadiForm(FlaskForm):
                 field.id = field.label.field_id = f"{field.id}_{suffix}"
 
 
-class BaseConfigForm(KadiForm):
+class BaseConfigForm(BaseForm):
     r"""Base form class for use in setting config items.
 
     All fields in an inheriting form will be populated automatically from suitable
@@ -308,7 +308,7 @@ class BaseConfigForm(KadiForm):
         when setting the values of config items in the database via
         :meth:`set_config_values`. Note that this only works for user-specific config
         items.
-    :param \**kwargs: Additional keyword arguments to pass to :class:`.KadiForm`.
+    :param \**kwargs: Additional keyword arguments to pass to :class:`.BaseForm`.
     """
 
     submit = SubmitField(_l("Save changes"))
