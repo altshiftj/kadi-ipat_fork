@@ -120,7 +120,7 @@ class TemplateShaclGraph(RDFGraph):
 
     def _add_extra_metadata(self, extras, current_ref, key_prefix=""):
         for index, extra in enumerate(extras):
-            key = extra.get("key", str(index + 1))
+            key = extra.get("key", str(index))
 
             extras_node = BNode()
             extra_ref = self.template_ns[quote(key, safe="")]
