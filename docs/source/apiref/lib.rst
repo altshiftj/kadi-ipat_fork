@@ -150,6 +150,8 @@ Resources
 
 .. automodule:: kadi.lib.resources.forms
 
+.. automodule:: kadi.lib.resources.mappings
+
 .. automodule:: kadi.lib.resources.schemas
 
 .. automodule:: kadi.lib.resources.tasks

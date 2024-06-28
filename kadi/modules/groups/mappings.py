@@ -11,40 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from elasticsearch_dsl import Date
-from elasticsearch_dsl import Document
-from elasticsearch_dsl import Keyword
-from elasticsearch_dsl import MetaField
-from elasticsearch_dsl import Text
 
-from kadi.lib.search.core import MappingMixin
+from kadi.lib.resources.mappings import ResourceMapping
 
 
-class GroupMapping(Document, MappingMixin):
+class GroupMapping(ResourceMapping):
     """Search mapping for groups.
 
     See :class:`.Group`.
     """
-
-    class Meta:
-        """Container to store meta class attributes."""
-
-        dynamic = MetaField(False)
-
-    identifier = Text(
-        required=True,
-        analyzer=MappingMixin.Analyzers.trigram,
-        fields={"text": Text(), "keyword": Keyword()},
-    )
-
-    title = Text(
-        required=True,
-        analyzer=MappingMixin.Analyzers.trigram,
-        fields={"text": Text(), "keyword": Keyword()},
-    )
-
-    plain_description = Text(required=True)
-
-    created_at = Date(required=True, default_timezone="UTC")
-
-    last_modified = Date(required=True, default_timezone="UTC")

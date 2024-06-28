@@ -14,6 +14,7 @@
 from elasticsearch.exceptions import ConnectionError as ESConnectionError
 from elasticsearch.exceptions import NotFoundError as ESNotFoundError
 from elasticsearch.exceptions import RequestError as ESRequestError
+from elasticsearch_dsl import Document
 from elasticsearch_dsl import Search
 from elasticsearch_dsl import analyzer
 from elasticsearch_dsl import tokenizer
@@ -27,17 +28,15 @@ from kadi.lib.utils import as_list
 from kadi.lib.utils import get_class_by_name
 
 
-class MappingMixin:
-    """Mixin for custom search mappings."""
+TRIGRAM_ANALYZER = analyzer(
+    "trigram_analyzer",
+    tokenizer=tokenizer("trigram", "ngram", min_gram=3, max_gram=3),
+    filter=["lowercase"],
+)
 
-    class Analyzers:
-        """Container to store common analyzers."""
 
-        trigram = analyzer(
-            "trigram_analyzer",
-            tokenizer=tokenizer("trigram", "ngram", min_gram=3, max_gram=3),
-            filter=["lowercase"],
-        )
+class BaseMapping(Document):
+    """Base class for all search mappings."""
 
     @classmethod
     def get_attributes(cls):

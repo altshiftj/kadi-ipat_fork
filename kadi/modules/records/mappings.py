@@ -15,16 +15,15 @@ from copy import deepcopy
 
 from elasticsearch_dsl import Boolean
 from elasticsearch_dsl import Date
-from elasticsearch_dsl import Document
 from elasticsearch_dsl import Double
 from elasticsearch_dsl import InnerDoc
 from elasticsearch_dsl import Keyword
 from elasticsearch_dsl import Long
-from elasticsearch_dsl import MetaField
 from elasticsearch_dsl import Nested
 from elasticsearch_dsl import Text
 
-from kadi.lib.search.core import MappingMixin
+from kadi.lib.resources.mappings import ResourceMapping
+from kadi.lib.search.core import TRIGRAM_ANALYZER
 
 from .extras import is_nested_type
 
@@ -32,17 +31,13 @@ from .extras import is_nested_type
 class BaseExtraMapping(InnerDoc):
     """Base search mapping for extra metadata entries of records."""
 
-    key = Text(
-        required=True,
-        analyzer=MappingMixin.Analyzers.trigram,
-        fields={"keyword": Keyword()},
-    )
+    key = Text(required=True, analyzer=TRIGRAM_ANALYZER, fields={"keyword": Keyword()})
 
 
 class ExtraMappingString(BaseExtraMapping):
     """Search mapping for extra string values."""
 
-    value = Text(analyzer=MappingMixin.Analyzers.trigram, fields={"keyword": Keyword()})
+    value = Text(analyzer=TRIGRAM_ANALYZER, fields={"keyword": Keyword()})
 
 
 class ExtraMappingInteger(BaseExtraMapping):
@@ -79,34 +74,11 @@ class ExtraMappingDate(BaseExtraMapping):
     value = Date(default_timezone="UTC")
 
 
-class RecordMapping(Document, MappingMixin):
+class RecordMapping(ResourceMapping):
     """Search mapping for records.
 
     See :class:`.Record`.
     """
-
-    class Meta:
-        """Container to store meta class attributes."""
-
-        dynamic = MetaField(False)
-
-    identifier = Text(
-        required=True,
-        analyzer=MappingMixin.Analyzers.trigram,
-        fields={"text": Text(), "keyword": Keyword()},
-    )
-
-    title = Text(
-        required=True,
-        analyzer=MappingMixin.Analyzers.trigram,
-        fields={"text": Text(), "keyword": Keyword()},
-    )
-
-    plain_description = Text(required=True)
-
-    created_at = Date(required=True, default_timezone="UTC")
-
-    last_modified = Date(required=True, default_timezone="UTC")
 
     extras_str = Nested(ExtraMappingString)
 
@@ -152,8 +124,7 @@ class RecordMapping(Document, MappingMixin):
             "extras_date": [],
         }
 
-        flat_extras = cls._flatten_extras(obj.extras)
-        for extra in flat_extras:
+        for extra in cls._flatten_extras(obj.extras):
             new_extra = {"key": extra["key"], "value": extra["value"]}
 
             if "unit" in extra:
