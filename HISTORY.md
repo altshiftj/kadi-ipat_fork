@@ -15,6 +15,10 @@
   their borders.
 * Migrated the experimental workflow editor to the latest version of Rete.js.
 
+**Fixes**
+
+* Fixed the ID of templates created via the API not being returned.
+
 ## 0.50.0 (2024-05-27)
 
 **Additions**

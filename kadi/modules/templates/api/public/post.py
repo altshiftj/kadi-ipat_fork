@@ -50,7 +50,7 @@ def new_template(schema):
     if not template:
         return json_error_response(409, description="Error creating template.")
 
-    return json_response(201, schema.dump(template))
+    return json_response(201, TemplateSchema().dump(template))
 
 
 @bp.post("/templates/<int:id>/roles/users")
