@@ -99,9 +99,14 @@ to start. There are two ways to fix this problem:
     simply be deactivated if not required.
 
 * **Using another port**: If the solution above is not an option, it is also possible to
-  bind the development server to another port, e.g. by running ``kadi run -p 5001``.
+  bind the development server to another port, e.g. by running:
+
+  .. code-block:: bash
+
+    kadi run -p 5001
+
   Note that this also requires adapting the :confval:`SERVER_NAME` that the development
-  configuration of |kadi| uses by default, e.g. to ``"localhost:5001"`` when using port
-  5001. Please see the |kadi| :ref:`configuration section
+  configuration of |kadi| uses by default, e.g. to ``"localhost:5001"`` when using the
+  port of the example above. Please see the |kadi| :ref:`configuration section
   <installation-development-installation-configuration-kadi4mat>` in the development
   installation instructions for a reminder.

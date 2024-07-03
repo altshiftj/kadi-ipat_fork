@@ -42,8 +42,9 @@
     {% trans duration=const.DELETED_RESOURCES_MAX_AGE | duration %}
       This page is only visible to the current user. Here, deleted resources can be found, namely deleted records,
       collections, templates or groups. Resources can either be restored or deleted permanently. The latter will also
-      happen automatically after {{ duration }}. Note that currently only the creator of a resource can restore or
-      permanently delete it.
+      happen automatically after {{ duration }}. Until then, the identifier of the deleted resources cannot be reused
+      for newly created resources. Note that currently only the creator of a resource can restore or permanently delete
+      it.
     {% endtrans %}
   </dd>
 </dl>

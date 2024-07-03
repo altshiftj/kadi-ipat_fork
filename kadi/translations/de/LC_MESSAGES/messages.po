@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-04-17 16:58+0200\n"
+"POT-Creation-Date: 2024-07-03 15:25+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.14.0\n"
+"Generated-By: Babel 2.15.0\n"
 
 #, python-format
 msgid "%(em_open)sExtras%(em_close)s templates are focused on the generic extra metadata of a record. These kind of templates can be selected and combined wherever such metadata can be specified, including when creating other templates."
@@ -1961,8 +1961,8 @@ msgid "This method of authentication uses separate accounts local to a specific 
 msgstr "Diese Authentifizierungsmethode verwendet separate Konten, die einer bestimmten Kadi4Mat-Instanz lokal zugeordnet sind. Die Anmeldedaten eines jeden Benutzers bestehen aus einem eindeutigen Benutzernamen und einem Passwort. Abhängig von der Konfiguration einer Instanz kann die Registrierung neuer Konten durch einzelne Benutzer oder nur durch Systemadministratoren möglich sein."
 
 #, python-format
-msgid "This page is only visible to the current user. Here, deleted resources can be found, namely deleted records, collections, templates or groups. Resources can either be restored or deleted permanently. The latter will also happen automatically after %(duration)s. Note that currently only the creator of a resource can restore or permanently delete it."
-msgstr "Diese Seite ist nur für den aktuellen Benutzer sichtbar. Hier können gelöschte Ressourcen gefunden werden, namentlich gelöschte Records, Collections, Templates oder Gruppen. Ressourcen können entweder wiederhergestellt oder dauerhaft gelöscht werden. Letzteres geschieht ebenfalls automatisch nach %(duration)s. Beachten Sie, dass nur der Ersteller einer Ressource diese wiederherstellen oder dauerhaft löschen kann."
+msgid "This page is only visible to the current user. Here, deleted resources can be found, namely deleted records, collections, templates or groups. Resources can either be restored or deleted permanently. The latter will also happen automatically after %(duration)s. Until then, the identifier of the deleted resources cannot be reused for newly created resources. Note that currently only the creator of a resource can restore or permanently delete it."
+msgstr "Diese Seite ist nur für den aktuellen Benutzer sichtbar. Hier können gelöschte Ressourcen gefunden werden, namentlich gelöschte Records, Collections, Templates oder Gruppen. Ressourcen können entweder wiederhergestellt oder dauerhaft gelöscht werden. Letzteres geschieht ebenfalls automatisch nach %(duration)s. Bis dahin kann der Identifier der gelöschten Ressourcen nicht für neu erstellte Ressourcen wiederverwendet werden. Beachten Sie, dass nur der Ersteller einer Ressource diese wiederherstellen oder dauerhaft löschen kann."
 
 msgid "This page shows all accessible resources that a specific user created. When looking at other users, resources that were (explicitly) shared with a user, either directly or via groups, are shown as well, including common groups."
 msgstr "Auf dieser Seite werden alle zugreifbaren Ressourcen angezeigt, die ein bestimmter Benutzer erstellt hat. Bei der Betrachtung anderer Benutzer werden auch Ressourcen angezeigt, die (explizit) mit einem Benutzer geteilt wurden, entweder direkt oder über Gruppen, einschließlich gemeinsamer Gruppen."
