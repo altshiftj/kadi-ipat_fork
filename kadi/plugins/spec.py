@@ -324,7 +324,8 @@ def kadi_get_publication_providers(resource):
     Needs to be used together with :func:`kadi_register_oauth2_providers` and
     :func:`kadi_get_oauth2_providers`.
 
-    :param resource: The :class:`.Record` or :class:`.Collection` to eventually publish.
+    :param resource: The :class:`.Record` or :class:`.Collection` that is targeted for
+        publication.
     """
 
 
@@ -502,21 +503,19 @@ def kadi_get_translations_paths():
 
 
 @hookspec
-def kadi_post_resource_change(resource, user, created):
+def kadi_post_resource_change(revision):
     """Hook to run operations after a resource was created or changed.
 
-    Note that the hook is only executed after all changes have been persisted in the
-    database and if the creation or change triggered the creation of a new revision of
-    the given resource. The type of the given resource can be used to react to specific
-    changes, while the latest revision of the resource can be retrieved via
-    ``resource.ordered_revisions.first()``.
+    This hook is only executed after all changes have been persisted in the database and
+    if the creation or change triggered the creation of a new revision of the given
+    resource. The given revision can be used to react to specific changes, e.g. based on
+    the revisioned resource (``revision.object``), the user that triggered the revision
+    (``revision.user``) or whether a parent revision (``revision.parent``) exists, i.e.
+    whether the resources was newly created or changed instead.
 
-    :param resource: The resource that was created or changed, either a
-        :class:`.Record`, :class:`.File`, :class:`.Collection`, :class:`.Template` or
-        :class:`.Group`.
-    :param user: The :class:`.User` who triggered the revision. May be ``None`` in some
-        cases, see :attr:`.Revision.user_id`.
-    :param created: Flag indicating if the resource was newly created.
+    :param revision: The revision that was created after a resource was created or
+        changed. Supported resources are instances of :class:`.Record`, :class:`.File`,
+        :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     """
 
 

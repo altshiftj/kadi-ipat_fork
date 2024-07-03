@@ -62,15 +62,17 @@ def _create_record_link(creator, record_from, record_to, name, term=None):
     )
 
 
-def _trigger_record_revisions(updated_records, user):
-    for record in updated_records:
-        record._revision_created = create_revision(record, user=user)
+def _trigger_record_revisions(records, user):
+    revisions = []
+
+    for record in records:
+        revision = create_revision(record, user=user)
+        revisions.append(revision)
 
     db.session.commit()
 
-    for record in updated_records:
-        if record._revision_created:
-            signal_resource_change(record, user=user)
+    for revision in revisions:
+        signal_resource_change(revision)
 
 
 def create_record_link(*, name, record_from, record_to, creator=None, term=None):
@@ -115,7 +117,7 @@ def create_record_links(record, record_link_data, creator=None):
     """
     creator = creator if creator is not None else current_user
 
-    updated_records = {record}
+    updated_records = set()
     num_links_created = 0
 
     for link_meta in record_link_data:
@@ -140,7 +142,8 @@ def create_record_links(record, record_link_data, creator=None):
         except (ValueError, KadiPermissionError):
             continue
 
-    _trigger_record_revisions(updated_records, creator)
+    if updated_records:
+        _trigger_record_revisions(updated_records | {record}, creator)
 
     return num_links_created
 

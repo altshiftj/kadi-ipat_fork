@@ -21,23 +21,21 @@ from kadi.lib.utils import flatten_list
 from .core import run_hook
 
 
-def signal_resource_change(resource, user=None, created=False):
+def signal_resource_change(revision):
     """Convenience function to signal the creation or change of a resource.
 
-    Runs the :func:`kadi.plugins.spec.kadi_post_resource_change` plugin hook. Generally,
-    it is supposed to be run after a resource was created or changed and the change
-    triggered the creation of a new revision.
+    Uses the :func:`kadi.plugins.spec.kadi_post_resource_change` plugin hook.
 
     Note that this function may issue a database rollback.
 
-    :param resource: The resource that was created or changed.
-    :param user: (optional) The user who triggered the revision.
-    :param created: (optional) Flag indicating if the resource was newly created.
+    :param revision: The revision that was created after a resource was created or
+        changed. May also be ``None``, in which case the plugin hook is skipped.
     """
+    if revision is None:
+        return
+
     try:
-        run_hook(
-            "kadi_post_resource_change", resource=resource, user=user, created=created
-        )
+        run_hook("kadi_post_resource_change", revision=revision)
     except Exception as e:
         current_app.logger.exception(e)
         db.session.rollback()

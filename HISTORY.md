@@ -1,5 +1,13 @@
 # Release history
 
+## 0.52.0 (Unreleased)
+
+**Changes**
+
+* Changed the parameters of the `kadi_post_resource_change` plugin hook to
+  directly receive the revision that was created after a resource was created
+  or changed.
+
 ## 0.51.0 (2024-07-01)
 
 **Additions**

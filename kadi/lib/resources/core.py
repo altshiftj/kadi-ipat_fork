@@ -63,10 +63,10 @@ def create_resource(model, tags=None, creator=None, **kwargs):
     initialize_roles(model.__tablename__, resource.id)
     add_role(creator, model.__tablename__, resource.id, "admin")
 
-    create_revision(resource, user=creator)
+    revision = create_revision(resource, user=creator)
     db.session.commit()
 
-    signal_resource_change(resource, user=creator, created=True)
+    signal_resource_change(revision)
 
     return resource
 
@@ -107,11 +107,10 @@ def update_resource(resource, tags=None, user=None, **kwargs):
         db.session.rollback()
         return False
 
-    revision_created = create_revision(resource, user=user)
+    revision = create_revision(resource, user=user)
     db.session.commit()
 
-    if revision_created:
-        signal_resource_change(resource, user=user)
+    signal_resource_change(revision)
 
     return True
 
@@ -130,16 +129,15 @@ def delete_resource(resource, user=None):
     """
     user = user if user is not None else current_user
 
-    revision_created = False
+    revision = None
 
     if resource.state == const.MODEL_STATE_ACTIVE:
         resource.state = const.MODEL_STATE_DELETED
-        revision_created = create_revision(resource, user=user)
+        revision = create_revision(resource, user=user)
 
     db.session.commit()
 
-    if revision_created:
-        signal_resource_change(resource, user=user)
+    signal_resource_change(revision)
 
 
 def restore_resource(resource, user=None):
@@ -154,16 +152,15 @@ def restore_resource(resource, user=None):
     """
     user = user if user is not None else current_user
 
-    revision_created = False
+    revision = None
 
     if resource.state == const.MODEL_STATE_DELETED:
         resource.state = const.MODEL_STATE_ACTIVE
-        revision_created = create_revision(resource, user=user)
+        revision = create_revision(resource, user=user)
 
     db.session.commit()
 
-    if revision_created:
-        signal_resource_change(resource, user=user)
+    signal_resource_change(revision)
 
 
 def purge_resource(resource):

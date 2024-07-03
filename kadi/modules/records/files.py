@@ -68,13 +68,11 @@ def update_file(file, user=None, **kwargs):
         db.session.rollback()
         return False
 
-    revision_created = _create_revision(file, user=user)
-
+    revision = _create_revision(file, user=user)
     # Releases the file lock as well.
     db.session.commit()
 
-    if revision_created:
-        signal_resource_change(file, user=user)
+    signal_resource_change(revision)
 
     return True
 
@@ -101,10 +99,10 @@ def delete_file(file, create_revision=True, user=None):
     if db.session.is_modified(file):
         file.record.update_timestamp()
 
-    revision_created = False
+    revision = None
 
     if create_revision:
-        revision_created = _create_revision(file, user=user)
+        revision = _create_revision(file, user=user)
 
     # Mark any uploads related to the file for deletion as well.
     for upload in file.uploads:
@@ -113,8 +111,7 @@ def delete_file(file, create_revision=True, user=None):
     # Releases the file lock as well.
     db.session.commit()
 
-    if revision_created:
-        signal_resource_change(file, user=user)
+    signal_resource_change(revision)
 
 
 def remove_file(file, delete_from_db=True):

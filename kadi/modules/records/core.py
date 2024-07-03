@@ -184,8 +184,7 @@ def purge_record(record):
 
         # Note that the checks in this function already ensure that only a single
         # revision is created, even if a record is linked multiple times.
-        revision_created = create_revision(linked_record)
+        revision = create_revision(linked_record)
         db.session.commit()
 
-        if revision_created:
-            signal_resource_change(linked_record)
+        signal_resource_change(revision)

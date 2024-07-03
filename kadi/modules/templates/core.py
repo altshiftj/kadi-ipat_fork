@@ -155,9 +155,13 @@ def purge_template(template):
     # Since default record templates are also tracked as part of the collection
     # revisions, deleting the template should also trigger a new revision in all
     # corresponding collections, regardless of their state.
-    for collection in collections:
-        revision_created = create_revision(collection)
-        db.session.commit()
+    revisions = []
 
-        if revision_created:
-            signal_resource_change(collection)
+    for collection in collections:
+        revision = create_revision(collection)
+        revisions.append(revision)
+
+    db.session.commit()
+
+    for revision in revisions:
+        signal_resource_change(revision)

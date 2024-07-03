@@ -84,7 +84,7 @@ def create_revision(obj, user=None):
 
     :param obj: The object to create a new revision for.
     :param user: (optional) The user who triggered the revision.
-    :return: ``True`` if a new revision was created, ``False`` otherwise.
+    :return: The created object revision or ``None`` if no new revision was created.
     """
 
     # Ensure that all current changes are flushed to the database.
@@ -99,7 +99,7 @@ def create_revision(obj, user=None):
 
     # Check if any of the revisioned values changed.
     if not _has_changes(obj, parent_revision, columns, relationships):
-        return False
+        return None
 
     obj_revision = obj.revision_class()
     db.session.add(obj_revision)
@@ -120,7 +120,7 @@ def create_revision(obj, user=None):
 
         setattr(obj_revision, relationship, values)
 
-    return True
+    return obj_revision
 
 
 def delete_revisions(obj):
@@ -191,6 +191,8 @@ def _make_revision_model(model, classname, tablename):
         ),
         # Reference to the class of the revisioned model.
         "model_class": model,
+        # Convenience property for the revisioned object, independent of tablename.
+        "object": property(lambda self: getattr(self, model.__tablename__)),
         # Convenience property for the user ID of the base revision.
         "user_id": property(lambda self: self.revision.user_id),
         # Convenience property for the timestamp of the base revision.

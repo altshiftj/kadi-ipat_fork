@@ -256,7 +256,7 @@ def _complete_file_upload(upload):
         if db.session.is_modified(file):
             file.record.update_timestamp()
 
-        revision_created = create_revision(file, user=upload.creator)
+        revision = create_revision(file, user=upload.creator)
 
         # Releases the file lock as well.
         db.session.commit()
@@ -280,7 +280,6 @@ def _complete_file_upload(upload):
 
         raise
 
-    if revision_created:
-        signal_resource_change(file, user=upload.creator, created=upload.file is None)
+    signal_resource_change(revision)
 
     return file
