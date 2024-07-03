@@ -20,8 +20,8 @@ from kadi.lib.utils import utcnow
 class Revision(SimpleReprMixin, db.Model):
     """Model to represent general revision metadata.
 
-    The actual revision models are created dynamically instead and linked to this model.
-    See :func:`kadi.lib.revisions.core.setup_revisions`.
+    The actual object revision models are created dynamically instead and linked to this
+    model. See :func:`kadi.lib.revisions.core.setup_revisions`.
     """
 
     class Meta:

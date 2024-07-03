@@ -113,4 +113,4 @@ def test_purge_record(
     # an associated user.
     assert dummy_record.last_modified != prev_timestamp
     assert dummy_record.revisions.count() == 3
-    assert dummy_record.ordered_revisions.first().revision.user is None
+    assert dummy_record.ordered_revisions.first().user is None

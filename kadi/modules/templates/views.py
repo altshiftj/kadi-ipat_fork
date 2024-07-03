@@ -287,13 +287,13 @@ def view_revision(template_id, revision_id):
 
     next_revision = (
         template.revisions.join(Revision)
-        .filter(Revision.timestamp > template_revision.revision.timestamp)
+        .filter(Revision.timestamp > template_revision.timestamp)
         .order_by(Revision.timestamp)
         .first()
     )
     prev_revision = (
         template.revisions.join(Revision)
-        .filter(Revision.timestamp < template_revision.revision.timestamp)
+        .filter(Revision.timestamp < template_revision.timestamp)
         .order_by(Revision.timestamp.desc())
         .first()
     )

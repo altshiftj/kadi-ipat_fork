@@ -24,26 +24,8 @@ from kadi.modules.accounts.schemas import UserSchema
 from .utils import get_revision_columns
 
 
-class RevisionSchema(BaseSchema):
-    """Schema to represent general revisions.
-
-    See :class:`.Revision`.
-    """
-
-    timestamp = fields.DateTime(dump_only=True)
-
-    user = fields.Nested(UserSchema, dump_only=True)
-
-    @post_dump
-    def _post_dump(self, data, **kwargs):
-        if "user" in data and not check_access_token_scopes("user.read"):
-            del data["user"]
-
-        return data
-
-
 class ObjectRevisionSchema(BaseSchema):
-    """Schema to represent specific object revisions.
+    """Schema to represent object revisions.
 
     :param schema: The schema to represent the object revisions with.
     :param compared_revision: (optional) Another revision object to compare the object
@@ -61,9 +43,9 @@ class ObjectRevisionSchema(BaseSchema):
 
     id = fields.Integer(dump_only=True)
 
-    # If applicable, the nested contents will be included directly in the data after
-    # dumping with this schema.
-    revision = fields.Nested(RevisionSchema, dump_only=True)
+    timestamp = fields.DateTime(dump_only=True)
+
+    user = fields.Nested(UserSchema, dump_only=True)
 
     object_id = fields.Method("_generate_object_id")
 
@@ -94,10 +76,8 @@ class ObjectRevisionSchema(BaseSchema):
 
     @post_dump
     def _post_dump(self, data, **kwargs):
-        # Directly include the attributes of the base revision.
-        if "revision" in data:
-            revision_data = data.pop("revision")
-            data.update(revision_data)
+        if "user" in data and not check_access_token_scopes("user.read"):
+            del data["user"]
 
         if "_links" in data and not data["_links"]:
             del data["_links"]
@@ -128,11 +108,11 @@ class ObjectRevisionSchema(BaseSchema):
         )
 
         # If the compared revision is newer than the current revision, we switch the
-        # data in order to create a "correct" diff, in terms of which values are taken
-        # as the new and previous ones.
+        # data in order to create a correct diff (in terms of which values are taken as
+        # the new and previous ones).
         if (
             compared_revision is not None
-            and compared_revision.revision.timestamp > obj.revision.timestamp
+            and compared_revision.timestamp > obj.timestamp
         ):
             revision_data, compared_data = compared_data, revision_data
 

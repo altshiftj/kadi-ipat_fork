@@ -604,13 +604,13 @@ def view_record_revision(record_id, revision_id, qparams):
 
     next_revision = (
         record.revisions.join(Revision)
-        .filter(Revision.timestamp > record_revision.revision.timestamp)
+        .filter(Revision.timestamp > record_revision.timestamp)
         .order_by(Revision.timestamp)
         .first()
     )
     prev_revision = (
         record.revisions.join(Revision)
-        .filter(Revision.timestamp < record_revision.revision.timestamp)
+        .filter(Revision.timestamp < record_revision.timestamp)
         .order_by(Revision.timestamp.desc())
         .first()
     )
@@ -639,13 +639,13 @@ def view_file_revision(record_id, revision_id):
 
     next_revision = (
         file_revision.file.revisions.join(Revision)
-        .filter(Revision.timestamp > file_revision.revision.timestamp)
+        .filter(Revision.timestamp > file_revision.timestamp)
         .order_by(Revision.timestamp)
         .first()
     )
     prev_revision = (
         file_revision.file.revisions.join(Revision)
-        .filter(Revision.timestamp < file_revision.revision.timestamp)
+        .filter(Revision.timestamp < file_revision.timestamp)
         .order_by(Revision.timestamp.desc())
         .first()
     )

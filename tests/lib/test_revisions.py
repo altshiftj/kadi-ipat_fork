@@ -30,8 +30,8 @@ def test_create_revision(db, dummy_record, dummy_user):
     assert dummy_record.revisions.count() == 1
     assert dummy_record.revision_class == first_revision.__class__
     assert first_revision.model_class == dummy_record.__class__
-    assert first_revision.revision.user_id == dummy_user.id
     assert first_revision.parent is None
+    assert first_revision.user_id == dummy_user.id
 
     # Try to create a revision without any changes.
     create_revision(dummy_record, user=dummy_user)
@@ -53,8 +53,8 @@ def test_create_revision(db, dummy_record, dummy_user):
     assert dummy_record.revision_class == second_revision.__class__
     assert first_revision.child == second_revision
     assert second_revision.model_class == dummy_record.__class__
-    assert second_revision.revision.user_id == dummy_user.id
     assert second_revision.parent == first_revision
+    assert second_revision.user_id == dummy_user.id
     assert second_revision.title == dummy_record.title
     assert second_revision.identifier == identifier
     assert second_revision.tags == [{"name": tag}]

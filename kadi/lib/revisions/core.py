@@ -161,15 +161,13 @@ def _make_revision_model(model, classname, tablename):
                 )
             },
         ),
-        # Reference to the class of the revisioned model.
-        "model_class": model,
-        # ID of the revision itself.
+        # ID of the object revision itself.
         "id": db.Column(db.Integer, primary_key=True),
         # ID of the base revision.
         "revision_id": db.Column(
             db.Integer, db.ForeignKey("revision.id"), nullable=False
         ),
-        # Base revision relationship.
+        # Relationship of the base revision.
         "revision": db.relationship("Revision"),
         # ID of the revisioned object.
         f"{model.__tablename__}_id": db.Column(
@@ -177,20 +175,28 @@ def _make_revision_model(model, classname, tablename):
             db.ForeignKey(f"{model.__tablename__}.id"),
             nullable=False,
         ),
-        # Revisioned object relationship.
+        # Relationship of the revisioned object.
         model.__tablename__: db.relationship(
             model.__name__, backref=db.backref("revisions", lazy="dynamic")
         ),
-        # ID of the parent revision.
+        # ID of the parent object revision.
         f"{tablename}_id": db.Column(
             db.Integer, db.ForeignKey(f"{tablename}.id"), nullable=True
         ),
-        # Parent revision relationship.
+        # Relationship of the parent object revision.
         "parent": db.relationship(
             classname,
             remote_side=f"{classname}.id",
             backref=db.backref("child", uselist=False),
         ),
+        # Reference to the class of the revisioned model.
+        "model_class": model,
+        # Convenience property for the user ID of the base revision.
+        "user_id": property(lambda self: self.revision.user_id),
+        # Convenience property for the timestamp of the base revision.
+        "timestamp": property(lambda self: self.revision.timestamp),
+        # Convenience property for the user of the base revision.
+        "user": property(lambda self: self.revision.user),
     }
 
     for column in columns:

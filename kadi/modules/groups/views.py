@@ -204,13 +204,13 @@ def view_revision(group_id, revision_id):
 
     next_revision = (
         group.revisions.join(Revision)
-        .filter(Revision.timestamp > group_revision.revision.timestamp)
+        .filter(Revision.timestamp > group_revision.timestamp)
         .order_by(Revision.timestamp)
         .first()
     )
     prev_revision = (
         group.revisions.join(Revision)
-        .filter(Revision.timestamp < group_revision.revision.timestamp)
+        .filter(Revision.timestamp < group_revision.timestamp)
         .order_by(Revision.timestamp.desc())
         .first()
     )

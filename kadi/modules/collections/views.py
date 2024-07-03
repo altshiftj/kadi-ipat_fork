@@ -357,13 +357,13 @@ def view_revision(collection_id, revision_id):
 
     next_revision = (
         collection.revisions.join(Revision)
-        .filter(Revision.timestamp > collection_revision.revision.timestamp)
+        .filter(Revision.timestamp > collection_revision.timestamp)
         .order_by(Revision.timestamp)
         .first()
     )
     prev_revision = (
         collection.revisions.join(Revision)
-        .filter(Revision.timestamp < collection_revision.revision.timestamp)
+        .filter(Revision.timestamp < collection_revision.timestamp)
         .order_by(Revision.timestamp.desc())
         .first()
     )

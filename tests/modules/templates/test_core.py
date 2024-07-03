@@ -110,4 +110,4 @@ def test_purge_template(
         # without an associated user.
         assert dummy_collection.last_modified != prev_timestamp
         assert dummy_collection.revisions.count() == 3
-        assert dummy_collection.ordered_revisions.first().revision.user is None
+        assert dummy_collection.ordered_revisions.first().user is None
