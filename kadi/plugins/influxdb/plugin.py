@@ -23,18 +23,18 @@ from flask import render_template
 from flask import request
 from flask_login import login_required
 
+import kadi.lib.constants as const
+from kadi.lib.api.blueprint import bp as api_bp
+from kadi.lib.api.core import json_error_response
+from kadi.lib.api.core import json_response
+from kadi.lib.config.core import get_user_config
+from kadi.lib.plugins.core import get_plugin_config
 from kadi.lib.utils import as_list
-from kadi.plugins import Group
-from kadi.plugins import api_bp
-from kadi.plugins import const
-from kadi.plugins import get_plugin_config
-from kadi.plugins import get_user_config
-from kadi.plugins import get_user_groups
+from kadi.lib.web import qparam
+from kadi.lib.web import url_for
+from kadi.modules.groups.models import Group
+from kadi.modules.groups.utils import get_user_groups
 from kadi.plugins import hookimpl
-from kadi.plugins import json_error_response
-from kadi.plugins import json_response
-from kadi.plugins import qparam
-from kadi.plugins import url_for
 
 from . import DEFAULT_CONTENT_TYPE
 from . import PLUGIN_NAME

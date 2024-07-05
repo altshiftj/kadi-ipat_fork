@@ -25,14 +25,14 @@ from flask import render_template
 from flask_babel import gettext as _
 from werkzeug.datastructures import MultiDict
 
+import kadi.lib.constants as const
 from kadi.lib.conversion import markdown_to_html
-from kadi.plugins import Record
-from kadi.plugins import const
-from kadi.plugins import get_builtin_licenses
-from kadi.plugins import get_linked_resources
-from kadi.plugins import get_plugin_config
+from kadi.lib.licenses.utils import get_builtin_licenses
+from kadi.lib.plugins.core import get_plugin_config
+from kadi.lib.resources.utils import get_linked_resources
+from kadi.lib.web import url_for
+from kadi.modules.records.models import Record
 from kadi.plugins import hookimpl
-from kadi.plugins import url_for
 
 from . import DEFAULT_URL
 from . import PLUGIN_NAME

@@ -31,9 +31,10 @@ that a |kadi| installation uses can be retrieved in various ways:
         sudo su - kadi # Switch to the kadi user
         kadi --version # Print the current version
 
-Please also check whether any third-party :ref:`plugins <installation-plugins>` that may
-be used are still compatible with the new |kadi| version to be installed, as plugin hook
-specifications and APIs of |kadi| that a plugin might use are subject to change.
+Please also check whether any installed third-party :ref:`plugins
+<installation-plugins>` are still compatible with the new |kadi| version, as plugin hook
+specifications and internal functionality of |kadi| that a plugin might use are subject
+to change between releases.
 
 .. _installation-production-updating-performing:
 
@@ -88,9 +89,9 @@ Update notes
 ------------
 
 The following section lists all changes, and corresponding versions, that may require
-additional pre- or post-installation steps for existing installations. For all steps
-that are to be performed **after** updating, it is usually still recommended to perform
-them before starting all services again.
+additional pre- or post-installation steps for existing installations. Note that for all
+steps that are to be performed **after** updating, it is usually still recommended to
+perform them before starting all services again.
 
 .. tip::
     For a full list of changes, please also refer to the :ref:`release history

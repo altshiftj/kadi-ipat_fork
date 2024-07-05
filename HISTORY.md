@@ -7,6 +7,9 @@
 * Changed the parameters of the `kadi_post_resource_change` plugin hook to
   directly receive the revision that was created after a resource was created
   or changed.
+* Removed the plugin API previously used for re-exporting various internal
+  functionality of Kadi for use within plugins. Plugins should directly import
+  the necessary functionality instead.
 
 ## 0.51.0 (2024-07-01)
 

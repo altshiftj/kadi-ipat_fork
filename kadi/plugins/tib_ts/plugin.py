@@ -21,7 +21,7 @@ from flask import Blueprint
 from flask import render_template
 
 from kadi.lib.conversion import truncate
-from kadi.plugins import get_plugin_config
+from kadi.lib.plugins.core import get_plugin_config
 from kadi.plugins import hookimpl
 
 from . import DEFAULT_ENDPOINT

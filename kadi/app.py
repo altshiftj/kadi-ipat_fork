@@ -427,18 +427,6 @@ def _app_error_handler(e):
     return response
 
 
-def _register_capabilities(app):
-    capabilities = []
-
-    for capability in flatten_list(run_hook("kadi_get_capabilities")):
-        if capability not in capabilities:
-            capabilities.append(capability)
-        else:
-            app.logger.warn(f"A capability '{capability}' is already registered.")
-
-    app.config["CAPABILITIES"] = capabilities
-
-
 def _init_storage_providers(app):
     storage_providers = {}
 
@@ -449,7 +437,7 @@ def _init_storage_providers(app):
             storage_providers[storage_type] = storage_provider
         else:
             app.logger.warn(
-                f"A storage of type '{storage_type}' is already registered."
+                f"A storage provider of type '{storage_type}' is already registered."
             )
 
     app.config["STORAGE_PROVIDERS"] = storage_providers
@@ -484,10 +472,12 @@ def _init_app(app):
 
     # Perform all remaining initializations.
     with app.app_context():
-        _register_capabilities(app)
-        _init_storage_providers(app)
+        capabilities = flatten_list(run_hook("kadi_get_capabilities"))
+        app.config["CAPABILITIES"] = set(capabilities)
 
         run_hook("kadi_register_oauth2_providers", registry=oauth_registry)
+
+        _init_storage_providers(app)
 
         for bp in flatten_list(run_hook("kadi_get_blueprints")):
             app.register_blueprint(bp)

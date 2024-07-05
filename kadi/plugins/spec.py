@@ -58,10 +58,10 @@ def kadi_get_blueprints():
 
     .. code-block:: python3
 
-        from kadi.plugins import api_bp
-        from kadi.plugins import json_response
+        from kadi.lib.api.blueprint import bp
+        from kadi.lib.api.core import json_response
 
-        @api_bp.get("/my_plugin/<my_endpoint>")
+        @bp.get("/my_plugin/<my_endpoint>")
         def my_endpoint():
             return json_response(200)
     """
@@ -75,9 +75,9 @@ def kadi_get_capabilities():
     extension, which may be a requirement for other internal functionality or plugins to
     work.
 
-    Each plugin can return a single string or a list of strings, each string uniquely
-    representing the capability. If the requirements for none of the capabilities are
-    met, ``None`` can be returned instead.
+    Each plugin can return a single string or a list of strings, each string
+    representing the respective capability. If the requirements for none of the
+    capabilities are met, ``None`` can be returned instead.
     """
 
 
@@ -201,8 +201,7 @@ def kadi_get_preferences_config():
 
     Plugin preferences are shown in a separate tab on the user's preferences page and
     will be handled by the main application automatically. A plugin can retrieve them
-    later on using :func:`kadi.plugins.get_user_config()
-    <kadi.lib.config.core.get_user_config>`.
+    later on using :func:`kadi.lib.config.core.get_user_config`.
 
     For adding a custom preferences tab, a plugin has to return a dictionary containing
     a title, form and a callable returning a template (so it can be rendered at
@@ -217,8 +216,8 @@ def kadi_get_preferences_config():
     .. code-block:: python3
 
         from flask import render_template
-        from kadi.plugins import PluginConfigForm
-        from kadi.plugins import StringField
+        from kadi.lib.forms import StringField
+        from kadi.lib.plugins.core import PluginConfigForm
 
         class MyPluginForm(PluginConfigForm):
             my_field = StringField("My field")
@@ -258,7 +257,7 @@ def kadi_get_preview_templates(file):
     """Hook for collecting templates for rendering preview data.
 
     Each template should consist of an HTML snippet containing all necessary markup to
-    render the preview data. As currently all previews are rendered using Vue.js
+    render the preview data. As currently all previews are rendered using Vue.js 2
     components, the easiest way to include a custom preview is by using such a
     component, which can automatically receive the preview data from the backend as
     shown in the following example:
@@ -374,9 +373,9 @@ def kadi_get_scripts():
     ``endpoint`` attribute of ``flask.request``) or other requirements. In cases where
     no script should be inserted, the plugin has to return ``None``.
 
-    An example of using this hook could be the registration of custom (global) Vue.js
-    components, which can be used in combination with a template such as the one shown
-    in :func:`kadi_get_preview_templates`:
+    An example of using this hook could be the registration of a custom, global Vue.js 2
+    component, which can be used in combination with a template such as the one shown in
+    :func:`kadi_get_preview_templates`:
 
     .. code-block:: js
 
@@ -463,7 +462,7 @@ def kadi_get_translations_bundles(locale):
         const translatedText = $t('My translated text');
 
     This can be combined with custom scripts registered via
-    :func:`kadi_get_scripts`, including the use in custom Vue.js components.
+    :func:`kadi_get_scripts`, including the use in custom Vue.js 2 components.
 
     Note that the texts to translate will themselves be used as a fallback if no
     corresponding translation can be found. Therefore, it is recommended to keep these

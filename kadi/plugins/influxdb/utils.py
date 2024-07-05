@@ -14,9 +14,9 @@
 from marshmallow import ValidationError
 from marshmallow import fields
 
-from kadi.plugins import BaseSchema
-from kadi.plugins import JSONField
-from kadi.plugins import PluginConfigForm
+from kadi.lib.forms import JSONField
+from kadi.lib.plugins.core import PluginConfigForm
+from kadi.lib.schemas import BaseSchema
 
 from . import PLUGIN_NAME
 

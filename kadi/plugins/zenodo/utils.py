@@ -13,11 +13,11 @@
 # limitations under the License.
 from flask_babel import lazy_gettext as _l
 
-from kadi.plugins import BaseForm
-from kadi.plugins import JSONField
-from kadi.plugins import RecordROCrate
-from kadi.plugins import const
-from kadi.plugins import db
+import kadi.lib.constants as const
+from kadi.ext.db import db
+from kadi.lib.forms import BaseForm
+from kadi.lib.forms import JSONField
+from kadi.modules.records.export import RecordROCrate
 
 
 class ExportFilterField(JSONField):

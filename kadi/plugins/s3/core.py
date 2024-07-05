@@ -16,8 +16,8 @@ from flask import send_file
 from s3fs import S3FileSystem
 from werkzeug.datastructures import Headers
 
-from kadi.plugins import BaseStorage
-from kadi.plugins import encode_filename
+from kadi.lib.storage.core import BaseStorage
+from kadi.lib.web import encode_filename
 
 
 class S3Storage(BaseStorage):

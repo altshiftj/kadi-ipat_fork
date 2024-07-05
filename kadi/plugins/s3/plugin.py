@@ -18,7 +18,7 @@
 
 from flask import current_app
 
-from kadi.plugins import get_plugin_config
+from kadi.lib.plugins.core import get_plugin_config
 from kadi.plugins import hookimpl
 
 from . import PLUGIN_NAME
