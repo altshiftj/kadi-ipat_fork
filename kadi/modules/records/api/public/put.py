@@ -17,7 +17,6 @@ from flask_babel import gettext as _
 from flask_login import current_user
 from werkzeug.datastructures import MultiDict
 
-import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -29,7 +28,6 @@ from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiStorageError
 from kadi.lib.format import filesize
 from kadi.lib.permissions.utils import permission_required
-from kadi.modules.records.forms import LegacyUploadChunkForm
 from kadi.modules.records.forms import UploadChunkForm
 from kadi.modules.records.forms import UploadDataForm
 from kadi.modules.records.models import File
@@ -149,16 +147,26 @@ def upload_data(record_id, upload_id):
         Upload.state == UploadState.ACTIVE,
     ).first_or_404()
 
-    headers = request.headers
-
     if upload.upload_type == UploadType.DIRECT:
         form = UploadDataForm(
-            formdata=MultiDict({"checksum": headers.get(CHECKSUM_HEADER, "")})
+            formdata=MultiDict({"checksum": request.headers.get(CHECKSUM_HEADER, "")})
+        )
+    else:
+        form = UploadChunkForm(
+            upload.chunk_count,
+            formdata=MultiDict(
+                {
+                    "index": request.headers.get(CHUNK_INDEX_HEADER, ""),
+                    "size": request.headers.get(CHUNK_SIZE_HEADER, ""),
+                    "checksum": request.headers.get(CHECKSUM_HEADER, ""),
+                }
+            ),
         )
 
-        if not form.validate():
-            return json_error_response(400, errors=form.errors)
+    if not form.validate():
+        return json_error_response(400, errors=form.errors)
 
+    if upload.upload_type == UploadType.DIRECT:
         try:
             file = save_upload_data(upload, request.stream, checksum=form.checksum.data)
         except KadiStorageError as e:
@@ -169,30 +177,10 @@ def upload_data(record_id, upload_id):
 
         return json_response(201, FileSchema().dump(file))
 
-    is_formdata = const.MIMETYPE_FORMDATA in headers.get("Content-Type", "")
-
-    if is_formdata:
-        # For backwards compatibility.
-        form = LegacyUploadChunkForm(upload.chunk_count)
-    else:
-        form = UploadChunkForm(
-            upload.chunk_count,
-            formdata=MultiDict(
-                {
-                    "index": headers.get(CHUNK_INDEX_HEADER, ""),
-                    "size": headers.get(CHUNK_SIZE_HEADER, ""),
-                    "checksum": headers.get(CHECKSUM_HEADER, ""),
-                }
-            ),
-        )
-
-    if not form.validate():
-        return json_error_response(400, errors=form.errors)
-
     try:
         save_chunk_data(
             upload,
-            form.blob.data if is_formdata else request.stream,
+            request.stream,
             index=form.index.data,
             size=form.size.data,
             checksum=form.checksum.data,

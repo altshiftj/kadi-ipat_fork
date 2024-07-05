@@ -13,10 +13,8 @@
 # limitations under the License.
 from io import BytesIO
 
-import pytest
 from flask import current_app
 
-import kadi.lib.constants as const
 from kadi.lib.web import url_for
 from kadi.modules.records.core import delete_record
 from kadi.modules.records.models import Record
@@ -156,63 +154,3 @@ def test_finish_upload(api_client, dummy_personal_token, dummy_record, dummy_upl
     response = client.post(endpoint)
 
     check_api_response(response, status_code=202)
-
-
-@pytest.mark.parametrize(
-    "size,checksum,status_code",
-    [(1, None, 201), (0, None, 400), (1, "test", 400), (2, None, 413)],
-)
-def test_upload_file_legacy(
-    size,
-    checksum,
-    status_code,
-    monkeypatch,
-    api_client,
-    dummy_personal_token,
-    dummy_record,
-):
-    """Test the "api.upload_file_legacy" endpoint."""
-    monkeypatch.setattr(
-        "kadi.modules.records.api.public.post.const.UPLOAD_CHUNKED_BOUNDARY", 1
-    )
-
-    form_data = {
-        "name": "test",
-        "size": size,
-        "blob": (BytesIO(b"x"), "file"),
-    }
-
-    if checksum is not None:
-        form_data["checksum"] = checksum
-
-    response = api_client(dummy_personal_token).post(
-        url_for("api.upload_file_legacy", id=dummy_record.id),
-        data=form_data,
-        content_type=const.MIMETYPE_FORMDATA,
-    )
-    check_api_response(response, status_code=status_code)
-
-
-@pytest.mark.parametrize("replace_file,status_code", [(True, 201), (False, 409)])
-def test_upload_file_legacy_replace_file(
-    replace_file,
-    status_code,
-    api_client,
-    dummy_file,
-    dummy_personal_token,
-    dummy_record,
-):
-    """Test the "api.upload_file_legacy" endpoint when replacing files."""
-    form_data = {
-        "name": dummy_file.name,
-        "size": "1",
-        "blob": (BytesIO(b"x"), "file"),
-        "replace_file": "true" if replace_file else "false",
-    }
-
-    response = api_client(dummy_personal_token).post(
-        url_for("api.upload_file_legacy", id=dummy_record.id),
-        data=form_data,
-        content_type=const.MIMETYPE_FORMDATA,
-    )
-    check_api_response(response, status_code=status_code)

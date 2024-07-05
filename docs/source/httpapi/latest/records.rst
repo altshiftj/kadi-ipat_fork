@@ -18,7 +18,6 @@ POST
     :packages: kadi.modules.records.api
     :methods: post
     :autoquickref:
-    :undoc-endpoints: api.upload_file_legacy
 
 PATCH
 -----

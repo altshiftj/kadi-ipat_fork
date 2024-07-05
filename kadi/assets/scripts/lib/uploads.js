@@ -84,7 +84,7 @@ class Upload {
       this.chunks = data.chunks;
       this.chunkCount = data.chunk_count;
       this.chunkSize = data._meta.chunk_size;
-      this.uploadChunkEndpoint = data._actions.upload_chunk;
+      this.uploadChunkEndpoint = data._actions.upload_data;
       this.finishUploadEndpoint = data._actions.finish;
       this.progress = this.getChunkProgress();
     }

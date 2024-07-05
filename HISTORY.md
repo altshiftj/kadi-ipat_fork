@@ -10,6 +10,7 @@
 * Removed the plugin API previously used for re-exporting various internal
   functionality of Kadi for use within plugins. Plugins should directly import
   the necessary functionality instead.
+* Removed the previously deprecated legacy file upload API.
 
 ## 0.51.0 (2024-07-01)
 

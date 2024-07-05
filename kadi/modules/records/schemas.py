@@ -127,8 +127,6 @@ class RecordSchema(BaseResourceSchema):
             "edit": url_for("api.edit_record", id=obj.id),
             "delete": url_for("api.delete_record", id=obj.id),
             "new_upload": url_for("api.new_upload", id=obj.id),
-            # For backwards compatibility.
-            "upload_file": url_for("api.upload_file_legacy", id=obj.id),
             "link_record": url_for("api.new_record_link", id=obj.id),
             "link_collection": url_for("api.add_record_collection", id=obj.id),
             "add_user_role": url_for("api.add_record_user_role", id=obj.id),
@@ -527,10 +525,6 @@ class UploadSchema(BaseSchema):
                 "api.get_upload", record_id=obj.record_id, upload_id=obj.id
             ),
             "record": url_for("api.get_record", id=obj.record_id),
-            # For backwards compatibility.
-            "status": url_for(
-                "api.get_upload", record_id=obj.record_id, upload_id=obj.id
-            ),
         }
 
     def _generate_actions(self, obj):
@@ -546,10 +540,6 @@ class UploadSchema(BaseSchema):
         if obj.upload_type == UploadType.CHUNKED:
             actions["finish"] = url_for(
                 "api.finish_upload", record_id=obj.record_id, upload_id=obj.id
-            )
-            # For backwards compatibility.
-            actions["upload_chunk"] = url_for(
-                "api.upload_data", record_id=obj.record_id, upload_id=obj.id
             )
             actions["finish_upload"] = url_for(
                 "api.finish_upload", record_id=obj.record_id, upload_id=obj.id

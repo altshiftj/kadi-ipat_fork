@@ -16,7 +16,6 @@ from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
 
-import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_error_response
@@ -25,7 +24,6 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import reqschema
 from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiPermissionError
-from kadi.lib.exceptions import KadiStorageError
 from kadi.lib.format import filesize
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import add_link
@@ -38,7 +36,6 @@ from kadi.modules.collections.schemas import CollectionSchema
 from kadi.modules.groups.models import Group
 from kadi.modules.records.core import create_record
 from kadi.modules.records.core import restore_record as _restore_record
-from kadi.modules.records.forms import LegacyUploadDataForm
 from kadi.modules.records.links import create_record_link
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
@@ -53,7 +50,6 @@ from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.tasks import start_merge_chunks_task
 from kadi.modules.records.tasks import start_purge_record_task
 from kadi.modules.records.uploads import delete_upload
-from kadi.modules.records.uploads import save_upload_data
 from kadi.modules.records.utils import get_user_quota
 
 
@@ -329,62 +325,3 @@ def finish_upload(record_id, upload_id):
         )
 
     return json_response(202, UploadSchema().dump(upload))
-
-
-@bp.post("/records/<int:id>/files")
-@permission_required("update", "record", "id")
-@scopes_required("record.update")
-def upload_file_legacy(id):
-    """Legacy endpoint to directly upload a file to a record."""
-    record = Record.query.get_active_or_404(id)
-    form = LegacyUploadDataForm()
-
-    if not form.validate():
-        return json_error_response(400, errors=form.errors)
-
-    if form.size.data > const.UPLOAD_CHUNKED_BOUNDARY:
-        return json_error_response(413)
-
-    file = record.active_files.filter(File.name == form.name.data).first()
-
-    if file is not None and not form.replace_file.data:
-        return json_error_response(
-            409,
-            description=_("A file with that name already exists."),
-            file=FileSchema().dump(file),
-        )
-
-    upload = Upload.create(
-        creator=current_user,
-        record=record,
-        file=file,
-        name=form.name.data,
-        size=form.size.data,
-        description=form.description.data,
-        mimetype=form.mimetype.data,
-    )
-    db.session.commit()
-
-    max_quota = current_app.config["UPLOAD_USER_QUOTA"]
-
-    if max_quota is not None and get_user_quota() > max_quota:
-        delete_upload(upload)
-        db.session.commit()
-
-        return json_error_response(
-            413,
-            description=_(
-                "Maximum upload quota exceeded (%(filesize)s).",
-                filesize=filesize(max_quota),
-            ),
-        )
-
-    try:
-        file = save_upload_data(upload, form.blob.data, checksum=form.checksum.data)
-    except KadiStorageError as e:
-        return json_error_response(400, description=str(e))
-
-    if file is None:
-        return json_response(400, "Error creating or updating file.")
-
-    return json_response(201, FileSchema().dump(file))

@@ -887,13 +887,7 @@ def get_uploads(id):
         Upload.user_id == current_user.id, Upload.state != UploadState.INACTIVE
     ).order_by(Upload.created_at)
 
-    data = {
-        "items": UploadSchema(many=True).dump(uploads),
-        # For backwards compatibility.
-        "_meta": {"chunk_size": const.UPLOAD_CHUNK_SIZE},
-    }
-
-    return json_response(200, data)
+    return json_response(200, {"items": UploadSchema(many=True).dump(uploads)})
 
 
 @bp.get("/records/<int:record_id>/uploads/<uuid:upload_id>")
@@ -930,15 +924,8 @@ def get_upload(record_id, upload_id):
         if task.state == TaskState.SUCCESS:
             file = File.query.get(task.result["file"])
             task_data["file"] = FileSchema().dump(file)
-            # For backwards compatibility.
-            data["_meta"]["file"] = FileSchema().dump(file)
         elif task.state == TaskState.FAILURE:
             task_data["error"] = task.result["error"]
-            # For backwards compatibility.
-            data["_meta"]["error"] = task.result["error"]
-        else:
-            # For backwards compatibility.
-            data["_meta"]["progress"] = task.progress
 
         data["_meta"]["task"] = task_data
 

@@ -32,10 +32,8 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.format import filesize
 from kadi.lib.forms import BaseForm
-from kadi.lib.forms import BooleanField
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
-from kadi.lib.forms import FileField
 from kadi.lib.forms import IntegerField
 from kadi.lib.forms import JSONField
 from kadi.lib.forms import LFTextAreaField
@@ -711,72 +709,3 @@ class EditFileForm(BaseForm):
 
         if file is not None and self.file != file:
             raise StopValidation(_("Name is already in use."))
-
-
-class LegacyUploadChunkForm(UploadChunkForm):
-    """A form for use in uploading chunks.
-
-    Currently only kept for backwards compatibility.
-    """
-
-    blob = FileField(validators=[DataRequired(message=FORM_VALIDATION_MISSING_DATA)])
-
-
-class LegacyUploadDataForm(BaseForm):
-    """A form for use in directly uploading files.
-
-    Currently only kept for backwards compatibility.
-    """
-
-    class Meta:
-        """Container to store meta class attributes."""
-
-        csrf = False
-
-    name = StringField(
-        filters=[normalize],
-        validators=[
-            DataRequired(message=FORM_VALIDATION_MISSING_DATA),
-            Length(
-                max=Upload.Meta.check_constraints["name"]["length"]["max"],
-                message="Longer than maximum length %(max)s.",
-            ),
-        ],
-    )
-
-    size = IntegerField(
-        validators=[
-            InputRequired(message=FORM_VALIDATION_MISSING_DATA),
-            NumberRange(
-                min=Upload.Meta.check_constraints["size"]["range"]["min"],
-                message=FORM_VALIDATION_RANGE_GTE,
-            ),
-        ],
-    )
-
-    blob = FileField(validators=[DataRequired(message=FORM_VALIDATION_MISSING_DATA)])
-
-    description = StringField(
-        validators=[
-            Length(max=Upload.Meta.check_constraints["description"]["length"]["max"])
-        ],
-    )
-
-    mimetype = StringField(
-        filters=[lower, normalize],
-        validators=[
-            Length(max=Upload.Meta.check_constraints["mimetype"]["length"]["max"]),
-            validate_mimetype,
-        ],
-    )
-
-    checksum = StringField(
-        filters=[strip],
-        validators=[
-            Length(max=Upload.Meta.check_constraints["checksum"]["length"]["max"])
-        ],
-    )
-
-    storage_type = StringField()
-
-    replace_file = BooleanField()
