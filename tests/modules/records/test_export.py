@@ -281,6 +281,7 @@ def test_get_record_export_data_ro_crate(
 ):
     """Test if the record RO-Crate export works correctly."""
     dummy_record.license = dummy_license
+    dummy_record.extras = DUMMY_EXTRAS
 
     export_filter = {"metadata_only": metadata_only}
     export_data = get_record_export_data(
@@ -317,6 +318,7 @@ def test_get_record_export_data_ro_crate(
         assert graph[5]["@id"] == f"./{dummy_record.identifier}/"
         assert graph[5]["@type"] == "Dataset"
         assert len(graph[5]["hasPart"]) == 3
+        assert len(graph[5]["variableMeasured"]) == 2
 
         assert (
             graph[6]["@id"]

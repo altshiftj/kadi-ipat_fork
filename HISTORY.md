@@ -2,6 +2,11 @@
 
 ## 0.52.0 (Unreleased)
 
+**Additions**
+
+* The RO-Crate export now includes the extra-metadata of each record in the
+  metadata file of RO-Crate export with flattened nested entries.
+
 **Changes**
 
 * Changed the parameters of the `kadi_post_resource_change` plugin hook to
