@@ -106,7 +106,7 @@ dev = [
 
 [project.urls]
 Homepage = "https://kadi.iam.kit.edu"
-Documentation = "https://kadi4mat.readthedocs.io/en/stable"
+Documentation = "https://kadi.readthedocs.io/en/stable"
 Source = "https://gitlab.com/iam-cms/kadi"
 Changelog = "https://gitlab.com/iam-cms/kadi/-/blob/master/HISTORY.md"
 

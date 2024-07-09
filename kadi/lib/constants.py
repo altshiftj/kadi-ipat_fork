@@ -400,8 +400,8 @@ URL_ORCID = "https://orcid.org"
 URL_PYPI = "https://pypi.org/pypi/kadi/json"
 
 # URLs where the documentation is hosted.
-URL_RTD_STABLE = "https://kadi4mat.readthedocs.io/en/stable"
-URL_RTD_LATEST = "https://kadi4mat.readthedocs.io/en/latest"
+URL_RTD_STABLE = "https://kadi.readthedocs.io/en/stable"
+URL_RTD_LATEST = "https://kadi.readthedocs.io/en/latest"
 
 
 # Keys for user-specific config items.
