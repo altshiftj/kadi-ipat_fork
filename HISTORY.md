@@ -4,8 +4,8 @@
 
 **Additions**
 
-* The RO-Crate export now includes the extra-metadata of each record in the
-  metadata file of RO-Crate export with flattened nested entries.
+* Added the generic record metadata to the metadata file of the RO-Crate
+  export.
 
 **Changes**
 
