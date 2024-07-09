@@ -797,6 +797,45 @@ class RecordROCrate(ROCrate):
 
         return author_entity
 
+    def get_property_values(self, extras, parent_key=""):
+        """Add extra metadata of a record as Property values to RO-Crate."""
+        variable_measured = []
+        for index, extra in enumerate(extras):
+            key = extra.get("key", str(index))
+
+            if parent_key:
+                key = f"{parent_key}.{key}"
+
+            if is_nested_type(extra["type"]):
+                result = self.get_property_values(extra["value"], key)
+                variable_measured.extend(result)
+            else:
+                property_value = {
+                    "@type": "PropertyValue",
+                    "propertyID": key,
+                    "additionalType": extra["type"],
+                    "value": extra["value"],
+                }
+
+                if unit := extra.get("unit") is not None:
+                    property_value["unitText"] = unit
+
+                if "validation" in extra:
+                    validation = extra["validation"]
+
+                    if "range" in validation:
+                        value_range = validation["range"]
+
+                        if value_range["max"] is not None:
+                            property_value["maxValue"] = value_range["max"]
+
+                        if value_range["min"] is not None:
+                            property_value["minValue"] = value_range["min"]
+
+                variable_measured.append(property_value)
+
+        return variable_measured
+
     def add_record_metadata(self, record, record_export_data):
         """Add the metadata of a record to the RO-Crate."""
 
@@ -854,6 +893,10 @@ class RecordROCrate(ROCrate):
                     license_entity["url"] = record.license.url
 
                 self.root_graph.append(license_entity)
+
+        extra_metadata = self.get_property_values(record_data["extras"])
+        if extra_metadata:
+            record_entity["variableMeasured"] = extra_metadata
 
         self.root_graph.append(record_entity)
 
