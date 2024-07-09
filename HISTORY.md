@@ -12,6 +12,11 @@
   the necessary functionality instead.
 * Removed the previously deprecated legacy file upload API.
 
+**Fixes**
+
+* Fixed certain workflows containing tool nodes not being loadable in the
+  experimental workflow editor.
+
 ## 0.51.0 (2024-07-01)
 
 **Additions**

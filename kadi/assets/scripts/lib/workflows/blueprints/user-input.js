@@ -23,14 +23,13 @@ class UserInputNode extends BuiltinNode {
 class UserInputChooseNode extends UserInputNode {
   constructor(editor, name) {
     const inputs = [commonInputs.dep, {key: 'prompt'}, {key: 'default', socket: sockets.int}];
+    const outputs = [
+      commonOutputs.dep,
+      {key: 'selected', socket: sockets.int, multi: true},
+      {key: 'value', multi: true},
+    ];
 
-    super(
-      editor,
-      name,
-      'User Input: Choose',
-      inputs,
-      [commonOutputs.dep, {key: 'selected', socket: sockets.int, multi: true}, {key: 'value', multi: true}],
-    );
+    super(editor, name, 'User Input: Choose', inputs, outputs);
 
     this.optionStartIndex = inputs.length;
     this.numPrevOptions = 0;
@@ -59,9 +58,9 @@ class UserInputChooseNode extends UserInputNode {
 
       for (let i = this.numPrevOptions; i > numOptions; i--) {
         const key = `${prefix}${i - 1}`;
-        const connection = incomingConnections.find((c) => c.targetInput === key);
+        const connections = incomingConnections.filter((c) => c.targetInput === key);
 
-        if (connection) {
+        for (const connection of connections) {
           await this.editor.removeConnection(connection.id);
         }
 

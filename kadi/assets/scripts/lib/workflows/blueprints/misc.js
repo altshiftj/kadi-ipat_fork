@@ -23,14 +23,9 @@ class MiscNode extends BuiltinNode {
 class FormatStringNode extends MiscNode {
   constructor(editor, name) {
     const inputs = [commonInputs.dep];
+    const outputs = [commonOutputs.dep, {key: 'formattedString', title: 'Formatted String', multi: true}];
 
-    super(
-      editor,
-      name,
-      'Format String',
-      inputs,
-      [commonOutputs.dep, {key: 'formattedString', title: 'Formatted String', multi: true}],
-    );
+    super(editor, name, 'Format String', inputs, outputs);
 
     this.inputStartIndex = inputs.length;
     this.numPrevInputs = 0;
@@ -63,9 +58,9 @@ class FormatStringNode extends MiscNode {
 
       for (let i = this.numPrevInputs; i > numInputs; i--) {
         const key = `${prefix}${i - 1}`;
-        const connection = incomingConnections.find((c) => c.targetInput === key);
+        const connections = incomingConnections.filter((c) => c.targetInput === key);
 
-        if (connection) {
+        for (const connection of connections) {
           await this.editor.removeConnection(connection.id);
         }
 

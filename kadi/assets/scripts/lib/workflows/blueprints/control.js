@@ -23,10 +23,11 @@ class ControlNode extends BuiltinNode {
 class BranchSelectNode extends ControlNode {
   constructor(editor, name) {
     const inputs = [commonInputs.dep, {key: 'selected', socket: sockets.int}];
+    const outputs = [commonOutputs.dep];
 
-    super(editor, name, 'Branch Select', inputs, [commonOutputs.dep]);
+    super(editor, name, 'Branch Select', inputs, outputs);
 
-    this.branchStartIndex = inputs.length;
+    this.branchStartIndex = outputs.length;
     this.numPrevBranches = 0;
     this.branchControl = new PortControl(this.updateBranches.bind(this), 'Branches');
 
@@ -53,9 +54,9 @@ class BranchSelectNode extends ControlNode {
 
       for (let i = this.numPrevBranches; i > numBranches; i--) {
         const key = `${prefix}${i - 1}`;
-        const connection = outgoingConnections.find((c) => c.sourceOutput === key);
+        const connections = outgoingConnections.filter((c) => c.sourceOutput === key);
 
-        if (connection) {
+        for (const connection of connections) {
           await this.editor.removeConnection(connection.id);
         }
 

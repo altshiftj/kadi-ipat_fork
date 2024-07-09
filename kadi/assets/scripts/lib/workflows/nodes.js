@@ -214,9 +214,10 @@ export class ToolNode extends BaseNode {
     this.executionProfile = this.executionProfiles[0];
 
     const isProgram = tool.type === 'program';
-    let index = 0;
 
     // Inputs.
+    let index = 0;
+
     if (isProgram) {
       this.addInput(commonInputs.dep.key, makeInput(commonInputs.dep, index++));
     }
@@ -232,6 +233,8 @@ export class ToolNode extends BaseNode {
     }
 
     // Outputs.
+    index = 0;
+
     if (isProgram) {
       this.addOutput(commonOutputs.dep.key, makeOutput(commonOutputs.dep, index++));
       this.addOutput(commonOutputs.pipe.key, makeOutput(commonOutputs.pipe, index++));
