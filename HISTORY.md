@@ -16,6 +16,8 @@
   functionality of Kadi for use within plugins. Plugins should directly import
   the necessary functionality instead.
 * Removed the previously deprecated legacy file upload API.
+* Record and File descriptions in the metadata file of the RO-Crate export
+  now uses `description` property instead of `text` property.
 
 **Fixes**
 
