@@ -505,7 +505,7 @@ class RecordRDFGraph(RDFGraph):
         self.add((record_ref, RDF.type, SDO.Dataset))
         self.add((record_ref, SDO.identifier, Literal(record_data["identifier"])))
         self.add((record_ref, SDO.name, Literal(record_data["title"])))
-        self.add((record_ref, SDO.text, Literal(record_data["description"])))
+        self.add((record_ref, SDO.description, Literal(record_data["description"])))
         self.add(
             (
                 record_ref,
@@ -561,7 +561,7 @@ class RecordRDFGraph(RDFGraph):
             self.add((file_ref, SDO.isPartOf, record_ref))
             self.add((file_ref, SDO.identifier, Literal(file_data["id"])))
             self.add((file_ref, SDO.name, Literal(file_data["name"])))
-            self.add((file_ref, SDO.text, Literal(file_data["description"])))
+            self.add((file_ref, SDO.description, Literal(file_data["description"])))
             self.add((file_ref, SDO.encodingFormat, Literal(file_data["mimetype"])))
             self.add((file_ref, SDO.contentSize, Literal(str(file_data["size"]))))
             self.add(
@@ -816,6 +816,12 @@ class RecordROCrate(ROCrate):
                     "value": extra["value"],
                 }
 
+                if term_iri := extra.get("term"):
+                    property_value["identifier"] = term_iri
+
+                if description := extra.get("description"):
+                    property_value["description"] = description
+
                 if unit := extra.get("unit"):
                     property_value["unitText"] = unit
 
@@ -854,7 +860,7 @@ class RecordROCrate(ROCrate):
         }
 
         if record_data["description"]:
-            record_entity["text"] = record_data["description"]
+            record_entity["description"] = record_data["description"]
 
         if record_data["tags"]:
             record_entity["keywords"] = ", ".join(record_data["tags"])
@@ -935,7 +941,7 @@ class RecordROCrate(ROCrate):
             }
 
             if file_data["description"]:
-                file_entity["text"] = file_data["description"]
+                file_entity["description"] = file_data["description"]
 
             if "creator" in file_data:
                 author_entity = self._add_author_entity(file_data["creator"])
