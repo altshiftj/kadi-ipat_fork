@@ -40,7 +40,7 @@
                 </div>
                 <small>@{{ props.item.user.identity.username }}</small>
                 <br>
-                <small class="text-muted">{{ $t('Account type') }}: {{ props.item.user.identity.identity_name }}</small>
+                <small class="text-muted">{{ $t('Account type') }}: {{ props.item.user.identity.name }}</small>
               </div>
               <div v-if="props.item.group">
                 <img v-if="hasImage(props.item)"

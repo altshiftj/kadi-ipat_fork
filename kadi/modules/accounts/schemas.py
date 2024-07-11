@@ -31,11 +31,11 @@ class IdentitySchema(BaseSchema):
     See :class:`.Identity`.
     """
 
-    type = fields.String(dump_only=True, data_key="identity_type")
+    type = fields.String(dump_only=True)
 
     username = fields.String(dump_only=True)
 
-    identity_name = fields.Method("_get_identity_name")
+    name = fields.Method("_get_identity_name")
 
     email = fields.Method("_get_email")
 
@@ -43,11 +43,9 @@ class IdentitySchema(BaseSchema):
 
     @post_dump
     def _post_dump(self, data, **kwargs):
-        if "email" in data and data["email"] is None:
-            del data["email"]
-
-        if "email_confirmed" in data and data["email_confirmed"] is None:
-            del data["email_confirmed"]
+        for attr in ["name", "email", "email_confirmed"]:
+            if attr in data and data[attr] is None:
+                del data[attr]
 
         return data
 
@@ -64,7 +62,10 @@ class IdentitySchema(BaseSchema):
         )
 
     def _get_identity_name(self, obj):
-        return str(obj.Meta.identity_type["name"])
+        if self._internal:
+            return str(obj.Meta.identity_type["name"])
+
+        return None
 
     def _get_email(self, obj):
         if self._include_email_fields(obj):
@@ -93,9 +94,9 @@ class UserSchema(BaseSchema):
 
     state = fields.String(dump_only=True)
 
-    identity = fields.Nested(IdentitySchema, dump_only=True)
-
     is_sysadmin = fields.Bool(dump_only=True)
+
+    identity = fields.Method("_get_identity")
 
     created_at = fields.Method("_get_created_at")
 
@@ -125,6 +126,9 @@ class UserSchema(BaseSchema):
         return not has_request_context() or (
             current_user.is_authenticated and current_user.is_sysadmin
         )
+
+    def _get_identity(self, obj):
+        return IdentitySchema(_internal=self._internal).dump(obj.identity)
 
     def _get_created_at(self, obj):
         if (

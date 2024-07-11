@@ -432,7 +432,10 @@ class LocalIdentity(Identity):
         representation = ["id", "username", "email"]
         """See :class:`.SimpleReprMixin`."""
 
-        identity_type = {"type": const.AUTH_PROVIDER_TYPE_LOCAL, "name": _l("Local")}
+        identity_type = {
+            "type": const.AUTH_PROVIDER_TYPE_LOCAL,
+            "name": _l("Local"),
+        }
         """The type and full name of the identity."""
 
         check_constraints = Identity.Meta.common_constraints
@@ -540,7 +543,10 @@ class LDAPIdentity(Identity):
         representation = ["id", "username", "email"]
         """See :class:`.SimpleReprMixin`."""
 
-        identity_type = {"type": const.AUTH_PROVIDER_TYPE_LDAP, "name": "LDAP"}
+        identity_type = {
+            "type": const.AUTH_PROVIDER_TYPE_LDAP,
+            "name": "LDAP",
+        }
         """The type and full name of the identity."""
 
     __tablename__ = "ldap_identity"
@@ -660,7 +666,10 @@ class ShibIdentity(Identity):
         representation = ["id", "username", "email"]
         """See :class:`.SimpleReprMixin`."""
 
-        identity_type = {"type": const.AUTH_PROVIDER_TYPE_SHIB, "name": "Shibboleth"}
+        identity_type = {
+            "type": const.AUTH_PROVIDER_TYPE_SHIB,
+            "name": "Shibboleth",
+        }
         """The type and full name of the identity."""
 
     __tablename__ = "shib_identity"

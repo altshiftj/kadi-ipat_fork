@@ -33,7 +33,7 @@
             <strong class="text-break">{{ user.displayname }}</strong>
             <br>
             <p class="text-break">@{{ user.identity.username }}</p>
-            <span class="text-muted">{{ $t('Account type') }}: {{ user.identity.identity_name }}</span>
+            <span class="text-muted">{{ $t('Account type') }}: {{ user.identity.name }}</span>
           </span>
         </span>
       </template>

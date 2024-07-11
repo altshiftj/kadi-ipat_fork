@@ -16,8 +16,11 @@
   functionality of Kadi for use within plugins. Plugins should directly import
   the necessary functionality instead.
 * Removed the previously deprecated legacy file upload API.
-* Record and File descriptions in the metadata file of the RO-Crate export
-  now uses `description` property instead of `text` property.
+* Record and file descriptions now use the `description` instead of the `text`
+  property of Schema.org in the RO-Crate and RDF exports.
+* Renamed the `identity.identity_type` property to `identity.type` and removed
+  the `identity.identity_name` property when retrieving user information via
+  the API.
 
 **Fixes**
 
