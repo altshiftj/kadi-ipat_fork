@@ -26,6 +26,7 @@
 
 * Fixed certain workflows containing tool nodes not being loadable in the
   experimental workflow editor.
+* Fixed the file upload progress bar sometimes behaving inconsistently.
 
 ## 0.51.0 (2024-07-01)
 

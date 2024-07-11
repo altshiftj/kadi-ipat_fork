@@ -86,14 +86,14 @@ class Upload {
       this.chunkSize = data._meta.chunk_size;
       this.uploadChunkEndpoint = data._actions.upload_data;
       this.finishUploadEndpoint = data._actions.finish;
-      this.progress = this.getChunkProgress();
+      this.updateChunkProgress();
     }
   }
 
-  getChunkProgress(additionalSize = 0) {
+  updateChunkProgress(additionalSize = 0) {
     // eslint-disable-next-line no-param-reassign
     const totalChunkSize = this.chunks.reduce((acc, chunk) => acc += chunk.size, 0);
-    return Math.min((totalChunkSize + additionalSize), this.size) / this.size * 100;
+    this.progress = Math.min((totalChunkSize + additionalSize), this.size) / this.size * 100;
   }
 
   isPausable() {
@@ -165,7 +165,7 @@ class UploadProvider {
     }
 
     if (upload.chunked) {
-      upload.progress = upload.getChunkProgress();
+      upload.updateChunkProgress();
     }
 
     upload.state = UploadState.PAUSED;
@@ -411,6 +411,8 @@ class UploadProvider {
           const controller = new AbortController();
           upload.controller = controller;
 
+          let uploadFinished = false;
+
           const config = {
             headers: {
               'Content-Type': 'application/octet-stream',
@@ -418,15 +420,19 @@ class UploadProvider {
               'Kadi-Chunk-Size': blob.size,
             },
             onUploadProgress: (e) => {
-              upload.progress = upload.getChunkProgress(e.loaded);
+              // The callback sometimes seems to be triggered even if the request is already finished.
+              if (!uploadFinished) {
+                upload.updateChunkProgress(e.loaded);
+              }
             },
             signal: controller.signal,
           };
 
           const response = await axios.put(upload.uploadChunkEndpoint, blob, config);
 
+          uploadFinished = true;
           upload.chunks = response.data.chunks;
-          upload.progress = upload.getChunkProgress();
+          upload.updateChunkProgress();
 
           break;
         } catch (error) {
@@ -442,7 +448,7 @@ class UploadProvider {
           kadi.base.flashWarning(`${errorMsg}`, {timeout});
 
           // Make sure to reset the progress again.
-          upload.progress = upload.getChunkProgress();
+          upload.updateChunkProgress();
 
           await kadi.utils.sleep(timeout);
         } finally {
