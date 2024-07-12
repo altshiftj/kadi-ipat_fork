@@ -30,7 +30,6 @@ from rdflib import URIRef
 import kadi.lib.constants as const
 from kadi.lib.export import RDFGraph
 from kadi.lib.web import url_for
-from kadi.modules.records.export import filter_extras
 from kadi.modules.records.export import get_extras_export_data
 from kadi.modules.records.export import get_record_export_data
 from kadi.modules.records.links import create_record_link
@@ -63,65 +62,6 @@ DUMMY_EXTRAS = [
         ],
     },
 ]
-
-
-@pytest.mark.parametrize(
-    "extras,filter,result",
-    [
-        (
-            [{"key": "foo", "type": "str", "value": None}],
-            {"bar": {}},
-            [{"key": "foo", "type": "str", "value": None}],
-        ),
-        (
-            [{"key": "foo", "type": "str", "value": None}],
-            {"foo": {"bar": {}}},
-            [{"key": "foo", "type": "str", "value": None}],
-        ),
-        (
-            [{"key": "foo", "type": "str", "value": None}],
-            {"foo": {}},
-            [],
-        ),
-        (
-            [
-                {
-                    "key": "foo",
-                    "type": "dict",
-                    "value": [{"key": "bar", "type": "str", "value": None}],
-                }
-            ],
-            {"foo": {"bar": {}}},
-            [
-                {
-                    "key": "foo",
-                    "type": "dict",
-                    "value": [],
-                }
-            ],
-        ),
-        (
-            [
-                {
-                    "key": "foo",
-                    "type": "list",
-                    "value": [{"type": "str", "value": None}],
-                }
-            ],
-            {"foo": {"0": {}}},
-            [
-                {
-                    "key": "foo",
-                    "type": "list",
-                    "value": [],
-                }
-            ],
-        ),
-    ],
-)
-def test_filter_extras(extras, filter, result):
-    """Test if exported extras are filtered correctly."""
-    assert filter_extras(extras, filter) == result
 
 
 def test_get_record_export_data_json(dummy_record, dummy_user, new_record):

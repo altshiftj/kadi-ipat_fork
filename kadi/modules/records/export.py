@@ -13,7 +13,6 @@
 # limitations under the License.
 import mimetypes
 import os
-from copy import deepcopy
 from io import BytesIO
 from urllib.parse import quote
 
@@ -43,6 +42,8 @@ from kadi.lib.utils import is_iterable
 from kadi.lib.utils import utcnow
 from kadi.lib.web import url_for
 
+from .extras import extras_to_plain_json
+from .extras import filter_extras
 from .extras import is_nested_type
 from .links import get_permitted_record_links
 from .models import File
@@ -252,7 +253,7 @@ class RecordPDF(PDF):
         key_text = extra.get("key", f"({index + 1})")
         value_text = ""
         unit_text = ""
-        type_text = pretty_type_name(extra["type"]).capitalize()
+        type_text = pretty_type_name(extra["type"])
 
         if not is_nested_type(extra["type"]):
             key_width = column_width * 4
@@ -983,43 +984,6 @@ class RecordROCrate(ROCrate):
             )
 
 
-def filter_extras(extras, excluded_extras):
-    """Filter the given extra metadata.
-
-    :param extras: The extras to filter
-    :param excluded_extras: A filter mask of extra metadata keys to exclude. See
-        :func:`get_record_export_data`.
-    :return: A copy of the filtered extras.
-    """
-    filtered_extras = []
-
-    if not isinstance(excluded_extras, dict):
-        excluded_extras = {}
-
-    for index, extra in enumerate(extras):
-        filter_key = extra.get("key", str(index))
-
-        # If the dictionary corresponding to the key is empty, the whole extra is
-        # excluded.
-        if (
-            filter_key in excluded_extras
-            and isinstance(excluded_extras[filter_key], dict)
-            and len(excluded_extras[filter_key]) == 0
-        ):
-            continue
-
-        new_extra = deepcopy(extra)
-
-        if is_nested_type(extra["type"]):
-            new_extra["value"] = filter_extras(
-                extra["value"], excluded_extras.get(filter_key)
-            )
-
-        filtered_extras.append(new_extra)
-
-    return filtered_extras
-
-
 def get_record_dict_data(record, export_filter, user):
     """Export a record as a dictionary.
 
@@ -1248,26 +1212,6 @@ def get_record_export_data(record, export_type, export_filter=None, user=None):
     return None
 
 
-def _to_plain_format(extras, nested_type=None):
-    if nested_type == "list":
-        converted_extras = []
-    else:
-        converted_extras = {}
-
-    for extra in extras:
-        if is_nested_type(extra["type"]):
-            value = _to_plain_format(extra["value"], nested_type=extra["type"])
-        else:
-            value = extra["value"]
-
-        if nested_type == "list":
-            converted_extras.append(value)
-        else:
-            converted_extras[extra["key"]] = value
-
-    return converted_extras
-
-
 def get_extras_json_data(record, export_filter):
     """Export the extras of a record as a JSON file.
 
@@ -1281,7 +1225,7 @@ def get_extras_json_data(record, export_filter):
         extras = filter_extras(extras, excluded_extras)
 
     if export_filter.get("format") == "plain":
-        extras = _to_plain_format(extras)
+        extras = extras_to_plain_json(extras)
 
     json_data = formatted_json(extras)
     return BytesIO(json_data.encode())

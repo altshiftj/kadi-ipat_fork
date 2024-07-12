@@ -23,24 +23,11 @@ from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.forms import BaseForm
 from kadi.modules.records.extras import ExtraSchema
 from kadi.modules.records.extras import ExtrasField
+from kadi.modules.records.extras import extras_to_plain_json
+from kadi.modules.records.extras import filter_extras
 from kadi.modules.records.extras import remove_extra_values
 from tests.constants import DUMMY_EXTRA_NO_VALUE
 from tests.constants import DUMMY_EXTRA_VALUE
-
-
-@pytest.mark.parametrize(
-    "data,result",
-    [
-        ([DUMMY_EXTRA_VALUE], [DUMMY_EXTRA_NO_VALUE]),
-        (
-            [{"type": "dict", "key": "test", "value": [DUMMY_EXTRA_VALUE]}],
-            [{"type": "dict", "key": "test", "value": [DUMMY_EXTRA_NO_VALUE]}],
-        ),
-    ],
-)
-def test_remove_extra_values(data, result):
-    """Test if values of extras are removed correctly."""
-    assert remove_extra_values(data) == result
 
 
 def test_extras_jsonb(dummy_record):
@@ -595,3 +582,102 @@ def test_extras_field(data, is_valid, result, formdata):
 
     if not is_valid:
         assert "Invalid data structure." in form.errors["test"]
+
+
+@pytest.mark.parametrize(
+    "extras,filter,result",
+    [
+        (
+            [{"key": "foo", "type": "str", "value": None}],
+            {"bar": {}},
+            [{"key": "foo", "type": "str", "value": None}],
+        ),
+        (
+            [{"key": "foo", "type": "str", "value": None}],
+            {"foo": {"bar": {}}},
+            [{"key": "foo", "type": "str", "value": None}],
+        ),
+        (
+            [{"key": "foo", "type": "str", "value": None}],
+            {"foo": {}},
+            [],
+        ),
+        (
+            [
+                {
+                    "key": "foo",
+                    "type": "dict",
+                    "value": [{"key": "bar", "type": "str", "value": None}],
+                }
+            ],
+            {"foo": {"bar": {}}},
+            [
+                {
+                    "key": "foo",
+                    "type": "dict",
+                    "value": [],
+                }
+            ],
+        ),
+        (
+            [
+                {
+                    "key": "foo",
+                    "type": "list",
+                    "value": [{"type": "str", "value": None}],
+                }
+            ],
+            {"foo": {"0": {}}},
+            [
+                {
+                    "key": "foo",
+                    "type": "list",
+                    "value": [],
+                }
+            ],
+        ),
+    ],
+)
+def test_filter_extras(extras, filter, result):
+    """Test if extras are filtered correctly."""
+    assert filter_extras(extras, filter) == result
+
+
+@pytest.mark.parametrize(
+    "extras,result",
+    [
+        ([DUMMY_EXTRA_VALUE], [DUMMY_EXTRA_NO_VALUE]),
+        (
+            [{"type": "dict", "key": "test", "value": [DUMMY_EXTRA_VALUE]}],
+            [{"type": "dict", "key": "test", "value": [DUMMY_EXTRA_NO_VALUE]}],
+        ),
+    ],
+)
+def test_remove_extra_values(extras, result):
+    """Test if values of extras are removed correctly."""
+    assert remove_extra_values(extras) == result
+
+
+@pytest.mark.parametrize(
+    "extras,result",
+    [
+        ([DUMMY_EXTRA_VALUE], {"test": "test"}),
+        (
+            [{"type": "dict", "key": "test", "value": [DUMMY_EXTRA_VALUE]}],
+            {"test": {"test": "test"}},
+        ),
+        (
+            [
+                {
+                    "type": "list",
+                    "key": "test",
+                    "value": [{"type": "str", "value": "test"}],
+                }
+            ],
+            {"test": ["test"]},
+        ),
+    ],
+)
+def test_extras_to_plain_json(extras, result):
+    """Test if extras are converted to a plain JSON structure correctly."""
+    assert extras_to_plain_json(extras) == result

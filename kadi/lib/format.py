@@ -125,12 +125,12 @@ def pretty_type_name(cls_or_string):
         type_name = type_name.__name__
 
     if type_name == "str":
-        return "string"
+        return "String"
     if type_name == "int":
-        return "integer"
+        return "Integer"
     if type_name == "bool":
-        return "boolean"
+        return "Boolean"
     if type_name == "dict":
-        return "dictionary"
+        return "Dictionary"
 
-    return type_name
+    return type_name.capitalize()

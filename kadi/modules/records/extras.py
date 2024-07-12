@@ -40,36 +40,6 @@ from kadi.lib.utils import is_special_float
 from kadi.lib.validation import validate_iri
 
 
-def is_nested_type(value_type):
-    """Check if the type of an extra metadata entry is nested.
-
-    :param value_type: The type of the extra metadata entry.
-    :return: ``True`` if the given type is nested, ``False`` otherwise.
-    """
-    return value_type in ["dict", "list"]
-
-
-def remove_extra_values(extras):
-    """Remove all values of the the given extra metadata.
-
-    :param extras: The extras for which the values are to be removed.
-    :return: A copy of the extras without values.
-    """
-    new_extras = []
-
-    for extra in extras:
-        new_extra = deepcopy(extra)
-
-        if is_nested_type(extra["type"]):
-            new_extra["value"] = remove_extra_values(extra["value"])
-        else:
-            new_extra["value"] = None
-
-        new_extras.append(new_extra)
-
-    return new_extras
-
-
 class ExtrasJSONB(db.TypeDecorator):
     """Custom JSON type for values (potentially) containing extra metadata.
 
@@ -569,3 +539,95 @@ class ExtrasField(JSONField):
                 self._validation_errors = e.messages
                 self.data = self.default
                 raise ValueError("Invalid data structure.") from e
+
+
+def is_nested_type(value_type):
+    """Check if the type of an extra metadata entry is nested.
+
+    :param value_type: The type of the extra metadata entry.
+    :return: ``True`` if the given type is nested, ``False`` otherwise.
+    """
+    return value_type in ["dict", "list"]
+
+
+def filter_extras(extras, excluded_extras):
+    """Filter the given extra metadata.
+
+    :param extras: The extras to filter
+    :param excluded_extras: A filter mask of extra metadata keys to exclude. See
+        :func:`get_record_export_data`.
+    :return: A copy of the filtered extras.
+    """
+    filtered_extras = []
+
+    if not isinstance(excluded_extras, dict):
+        excluded_extras = {}
+
+    for index, extra in enumerate(extras):
+        filter_key = extra.get("key", str(index))
+
+        # If the dictionary corresponding to the key is empty, the whole extra is
+        # excluded.
+        if (
+            filter_key in excluded_extras
+            and isinstance(excluded_extras[filter_key], dict)
+            and len(excluded_extras[filter_key]) == 0
+        ):
+            continue
+
+        new_extra = deepcopy(extra)
+
+        if is_nested_type(extra["type"]):
+            new_extra["value"] = filter_extras(
+                extra["value"], excluded_extras.get(filter_key)
+            )
+
+        filtered_extras.append(new_extra)
+
+    return filtered_extras
+
+
+def remove_extra_values(extras):
+    """Remove all values of the the given extra metadata.
+
+    :param extras: The extras for which the values are to be removed.
+    :return: A copy of the extras without values.
+    """
+    new_extras = []
+
+    for extra in extras:
+        new_extra = deepcopy(extra)
+
+        if is_nested_type(extra["type"]):
+            new_extra["value"] = remove_extra_values(extra["value"])
+        else:
+            new_extra["value"] = None
+
+        new_extras.append(new_extra)
+
+    return new_extras
+
+
+def extras_to_plain_json(extras, _nested_type=None):
+    """Convert the given extra metadata to a plain JSON structure.
+
+    :param extras: The extras to convert.
+    :return: The converted extras as dictionary.
+    """
+    if _nested_type == "list":
+        converted_extras = []
+    else:
+        converted_extras = {}
+
+    for extra in extras:
+        if is_nested_type(extra["type"]):
+            value = extras_to_plain_json(extra["value"], _nested_type=extra["type"])
+        else:
+            value = extra["value"]
+
+        if _nested_type == "list":
+            converted_extras.append(value)
+        else:
+            converted_extras[extra["key"]] = value
+
+    return converted_extras

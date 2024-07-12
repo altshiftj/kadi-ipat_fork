@@ -76,9 +76,9 @@ def test_timestamp():
 @pytest.mark.parametrize(
     "value,result",
     [
-        ("str", "string"),
-        (str, "string"),
-        ("record", "record"),
+        ("str", "String"),
+        (str, "String"),
+        ("record", "Record"),
         (Record, "Record"),
     ],
 )
