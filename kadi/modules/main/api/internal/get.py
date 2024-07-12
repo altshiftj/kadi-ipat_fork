@@ -138,7 +138,6 @@ def quick_search(qparams):
                 model.identifier,
                 model.last_modified.label("last_modified"),
                 db.literal(resource_type).label("type"),
-                db.literal(str(resource_type_meta["title"])).label("pretty_type"),
             )
         )
 

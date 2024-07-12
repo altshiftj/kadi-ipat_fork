@@ -171,7 +171,6 @@ def get_trash(page, per_page, qparams):
             model.identifier,
             model.last_modified.label("last_modified"),
             db.literal(resource_type).label("type"),
-            db.literal(str(resource_type_meta["title"])).label("pretty_type"),
         )
         queries.append(resources_query)
 

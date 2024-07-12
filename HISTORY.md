@@ -21,6 +21,8 @@
 * Renamed the `identity.identity_type` property to `identity.type` and removed
   the `identity.identity_name` property when retrieving user information via
   the API.
+* Removed the `pretty_type` and `_links` properties when retrieving deleted
+  resources via the API.
 
 **Fixes**
 
