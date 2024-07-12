@@ -30,10 +30,6 @@
                 link-endpoint="{{ url_for('api.select_files') }}"
                 image-endpoint="{{ url_for('api.select_files', mimetype=const.IMAGE_MIMETYPES) }}">
 </markdown-field>
-<dynamic-select-field endpoint="{{ url_for('api.select_licenses') }}"
-                      placeholder="{% trans %}Search for a license{% endtrans %}"
-                      :field="{{ form.record_license }}">
-</dynamic-select-field>
 <dynamic-select-field endpoint="{{ url_for('api.select_tags') }}"
                       placeholder="{% trans %}Enter or search for tags{% endtrans %}"
                       :field="{{ form.record_tags }}"
@@ -49,6 +45,11 @@
               :edit-extra-keys="kadi.context.edit_extra_keys"
               :is-template="true">
 </extras-field>
+<dynamic-select-field endpoint="{{ url_for('api.select_licenses') }}"
+                      placeholder="{% trans %}Search for a license{% endtrans %}"
+                      :field="{{ form.record_license }}">
+</dynamic-select-field>
+<hr>
 <dynamic-select-field endpoint="{{ url_for('api.select_collections', action='link') }}"
                       placeholder="{% trans %}Search for collections{% endtrans %}"
                       :field="{{ form.record_collections }}"

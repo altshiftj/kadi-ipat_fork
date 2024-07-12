@@ -69,11 +69,11 @@ class RecordSchema(BaseResourceSchema):
 
     license = CustomPluck(LicenseSchema, "name", allow_none=True)
 
+    tags = CustomPluck(TagSchema, "name", many=True)
+
     extras = fields.Method(
         "_serialize_extras", deserialize="_deserialize_extras", metadata={"many": True}
     )
-
-    tags = CustomPluck(TagSchema, "name", many=True)
 
     _links = fields.Method("_generate_links")
 

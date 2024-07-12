@@ -197,7 +197,7 @@
   "Identifier is already in use.": "Identifier wird bereits verwendet.",
   "Image": "Bild",
   "Import from file": "Aus Datei importieren",
-  "In the basic metadata highlighted here, only the title and identifier are required, but try filling out all of the highlighted fields regardless. The identifier uniquely identifies records across Kadi4Mat in a human-readable manner and is based on the entered title by default.": "In den hier hervorgehobenen Basis-Metadaten sind nur der Titel und der Identifier erforderlich, aber versuchen Sie trotzdem, alle hervorgehobenen Felder auszufüllen. Der Identifikator kennzeichnet die Records in Kadi4Mat eindeutig und menschenlesbar und basiert standardmäßig auf dem eingegebenen Titel.",
+  "In the basic metadata highlighted here, only the title and identifier are required, but try filling out all of the highlighted fields regardless. The identifier uniquely identifies records across Kadi4Mat in a human-readable manner and is based on the entered title by default.": "In den hier hervorgehobenen, grundlegenden Metadaten sind nur der Titel und der Identifier erforderlich, aber versuchen Sie trotzdem, alle hervorgehobenen Felder auszufüllen. Der Identifier kennzeichnet die Records in Kadi4Mat eindeutig und menschenlesbar und basiert standardmäßig auf dem eingegebenen Titel.",
   "Include export data": "Exportdaten einbeziehen",
   "Incoming": "Eingehend",
   "Increase link depth": "Linktiefe erhöhen",

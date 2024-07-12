@@ -23,6 +23,8 @@
   the API.
 * Removed the `pretty_type` and `_links` properties when retrieving deleted
   resources via the API.
+* Changed the order of various form fields when creating new resources via the
+  GUI.
 
 **Fixes**
 
