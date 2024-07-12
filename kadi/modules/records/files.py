@@ -152,7 +152,8 @@ def stream_files(record):
 
     def _file_wrapper(storage, identifier):
         with storage.open(identifier) as f:
-            yield from f
+            while buf := f.read(const.ONE_MB):
+                yield buf
 
     for file in record.active_files:
         arcname = file.name.replace("/", "_")

@@ -969,7 +969,8 @@ class RecordROCrate(ROCrate):
         # Add the record's files.
         def _file_wrapper(storage, identifier):
             with storage.open(identifier) as f:
-                yield from f
+                while buf := f.read(const.ONE_MB):
+                    yield buf
 
         for file in record.active_files.order_by(File.last_modified.desc()):
             filename = file.name.replace("/", "_")
