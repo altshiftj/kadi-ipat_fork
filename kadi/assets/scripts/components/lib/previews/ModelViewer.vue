@@ -65,8 +65,8 @@
 }
 
 .toolbar {
-  border-bottom-left-radius: 0px;
-  border-bottom-right-radius: 0px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
   border-color: #ced4da;
   margin-bottom: -1px;
 }

@@ -82,15 +82,15 @@
 
 .footer {
   border-color: #ced4da;
-  border-top-left-radius: 0px;
-  border-top-right-radius: 0px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
   margin-top: -1px;
   padding: 2px 10px 2px 10px;
 }
 
 .toolbar {
-  border-bottom-left-radius: 0px;
-  border-bottom-right-radius: 0px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
   border-color: #ced4da;
   margin-bottom: -1px;
 }

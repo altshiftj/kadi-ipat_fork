@@ -142,7 +142,7 @@
 
 <style scoped>
 .paste-area-body {
-  border-radius: 0px;
+  border-radius: 0;
   box-shadow: none;
   font-family: monospace, monospace;
   font-size: 10pt;
@@ -152,8 +152,8 @@
 
 .paste-area-footer {
   border-color: #ced4da;
-  border-top-left-radius: 0px;
-  border-top-right-radius: 0px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
   margin-top: -1px;
   padding: 2px 10px 2px 10px;
 }

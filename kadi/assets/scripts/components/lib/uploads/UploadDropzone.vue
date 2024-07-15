@@ -36,7 +36,7 @@
   display: flex;
   height: 100px;
   justify-content: center;
-  min-height: 0px;
+  min-height: 0;
   text-align: center;
 
   &.dragging {
