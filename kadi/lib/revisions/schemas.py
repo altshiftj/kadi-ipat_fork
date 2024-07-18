@@ -98,32 +98,23 @@ class ObjectRevisionSchema(BaseSchema):
         cols, rels = get_revision_columns(obj.model_class)
         schema = self.schema(only=cols + [rel[0] for rel in rels])
 
+        revision_data = schema.dump(obj)
+
         compared_revision = (
             self.compared_revision if self.compared_revision is not None else obj.parent
         )
-
-        revision_data = schema.dump(obj)
         compared_data = (
             schema.dump(compared_revision) if compared_revision is not None else {}
         )
 
-        # If the compared revision is newer than the current revision, we switch the
-        # data in order to create a correct diff (in terms of which values are taken as
-        # the new and previous ones).
-        if (
-            compared_revision is not None
-            and compared_revision.timestamp > obj.timestamp
-        ):
-            revision_data, compared_data = compared_data, revision_data
-
         diff = {}
 
-        for key, revision_value in revision_data.items():
+        for key, value in revision_data.items():
             compared_value = compared_data.get(key)
 
             # A simple comparison should be sufficient after the deserialization.
-            if revision_value != compared_value:
-                diff[key] = {"new": revision_value, "prev": compared_value}
+            if value != compared_value:
+                diff[key] = compared_value
 
         return diff
 

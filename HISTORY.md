@@ -25,6 +25,9 @@
   resources via the API.
 * Changed the order of various form fields when creating new resources via the
   GUI.
+* Changed the contents of the `diff` property when retrieving revisions via the
+  API to directly list all properties and their respective contents that have
+  changed compared to the current revision.
 
 **Fixes**
 

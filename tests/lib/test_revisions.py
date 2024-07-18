@@ -74,24 +74,39 @@ def test_object_revision_schema(dummy_record, dummy_user):
     """Test if the object revision schema works correctly."""
     update_record(dummy_record, tags=["test"], user=dummy_user)
 
-    revision = dummy_record.ordered_revisions.first()
+    latest_revision = dummy_record.ordered_revisions.first()
+    schema_kwargs = {
+        "api_endpoint": "api.get_record_revision",
+        "view_endpoint": "records.view_record_revision",
+        "endpoint_args": {"record_id": dummy_record.id},
+    }
 
-    schema = ObjectRevisionSchema(
-        RecordRevisionSchema,
-        api_endpoint="api.get_record_revision",
-        view_endpoint="records.view_record_revision",
-        endpoint_args={"record_id": dummy_record.id},
-    )
-    data = schema.dump(revision)
+    # Compare the revision with its parent.
+    schema = ObjectRevisionSchema(RecordRevisionSchema, **schema_kwargs)
+    data = schema.dump(latest_revision)
 
     assert data["object_id"] == dummy_record.id
     assert data["data"]["tags"] == ["test"]
-    assert data["diff"] == {"tags": {"new": ["test"], "prev": []}}
+    assert data["diff"] == {"tags": []}
 
-    # Try to compare the revision with itself.
-    schema = ObjectRevisionSchema(RecordRevisionSchema, compared_revision=revision)
-    data = schema.dump(revision)
+    # Compare the parent revision with its child.
+    schema = ObjectRevisionSchema(
+        RecordRevisionSchema, **schema_kwargs, compared_revision=latest_revision
+    )
+    data = schema.dump(latest_revision.parent)
 
+    assert data["object_id"] == dummy_record.id
+    assert data["data"]["tags"] == []
+    assert data["diff"] == {"tags": ["test"]}
+
+    # Compare the revision with itself.
+    schema = ObjectRevisionSchema(
+        RecordRevisionSchema, compared_revision=latest_revision
+    )
+    data = schema.dump(latest_revision)
+
+    assert data["object_id"] == dummy_record.id
+    assert data["data"]["tags"] == ["test"]
     assert data["diff"] == {}
 
 

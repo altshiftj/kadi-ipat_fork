@@ -169,24 +169,32 @@ export default {
         return Object.keys(this.revision.diff).length > 0;
       }
 
-      return Boolean(this.revision.diff[prop]);
+      return prop in this.revision.diff;
     },
     getDiff(prop) {
-      const diff = this.revision.diff[prop];
+      let revisionData = this.revision.data[prop];
 
-      if (diff) {
-        // As the null values are converted into strings when using 'diffJson', we handle these cases separately instead
-        // in order to visualize null values differently in the DOM.
-        if (diff.prev === null) {
-          return [{removed: true, value: null}, {added: true, value: diff.new}];
-        } else if (diff.new === null) {
-          return [{removed: true, value: diff.prev}, {added: true, value: null}];
+      if (this.hasDiff(prop)) {
+        let diffData = this.revision.diff[prop];
+
+        // When comparing to the latest state, we need to switch the diff around.
+        if (this.compareLatest_) {
+          [revisionData, diffData] = [diffData, revisionData];
         }
 
-        return diffJson(diff.prev, diff.new);
+        // As null values are converted into strings when using 'diffJson', we handle this case separately instead in
+        // order to visualize null values differently.
+        if ([revisionData, diffData].includes(null)) {
+          return [
+            {removed: true, value: diffData},
+            {added: true, value: revisionData},
+          ];
+        }
+
+        return diffJson(diffData, revisionData);
       }
 
-      return [{value: this.revision.data[prop]}];
+      return [{value: revisionData}];
     },
     async loadRevision() {
       this.loading = true;

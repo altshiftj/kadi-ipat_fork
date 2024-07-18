@@ -101,25 +101,22 @@ export default {
   },
   methods: {
     getRevisionType(revision) {
-      // To decide on the revision type, the 'state' property in the revision data and potentially the diff is checked.
       if (revision.data.state === this.activeState) {
-        // For active states, check if there is also a corresponding diff. If so, the revision either represents a
-        // creation or restoration, depending on the previous state. Otherwise, we assume an update.
-        if (revision.diff.state) {
-          if (revision.diff.state.prev === null) {
+        // For active objects, check if there is a state change. If so, the revision either represents a creation or
+        // restoration, depending on the state.
+        if ('state' in revision.diff) {
+          if (revision.diff.state === null) {
             return this.revisionType.created;
           }
+
           return this.revisionType.restored;
         }
-
-        return this.revisionType.updated;
-      }
-
-      // For other state values, we assume the state represents the item's deleted state. If there is a corresponding
-      // diff, we assume a deletion, and an update otherwise.
-      if (revision.diff.state) {
+      } else if ('state' in revision.diff) {
+        // For other state changes, the revision represents a deletion.
         return this.revisionType.deleted;
       }
+
+      // In all other cases, the revision represents an update.
       return this.revisionType.updated;
     },
     // Convenience function for forcing an update from outside.
