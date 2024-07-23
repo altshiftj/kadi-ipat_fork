@@ -7,6 +7,8 @@
 * Added the generic record metadata to the metadata file of the RO-Crate
   export.
 * Added a confirmation dialog when publishing resources.
+* Added a customizable warning message to the Zenodo plugin, shown at the top
+  of the publication page of individual resources.
 
 **Changes**
 

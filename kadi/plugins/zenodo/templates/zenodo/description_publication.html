@@ -12,6 +12,13 @@
  # See the License for the specific language governing permissions and
  # limitations under the License. #}
 
+{% if warning_msg %}
+  <div class="card bg-danger text-white">
+    <div class="card-body">{{ warning_msg }}</div>
+  </div>
+  <hr>
+{% endif %}
+
 <p>
   {% trans a_open='<a href="{}" target="_blank" rel="noopener noreferrer"><strong>'.format(export_url) | safe,
            a_close="</strong></a>" | safe %}

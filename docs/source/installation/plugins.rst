@@ -100,6 +100,14 @@ The following configuration values are supported by this plugin:
 
     Defaults to ``"https://zenodo.org"``.
 
+.. confval:: warning_msg
+    :noindex:
+
+    An additional warning message that will be shown at the top of the publication page
+    of individual resources.
+
+    Defaults to ``None``.
+
 .. _installation-plugins-s3:
 
 S3

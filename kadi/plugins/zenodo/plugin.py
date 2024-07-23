@@ -123,11 +123,14 @@ def kadi_get_oauth2_providers():
 
 @hookimpl
 def kadi_get_publication_providers(resource):
+    plugin_config = get_plugin_config(PLUGIN_NAME)
+
     if isinstance(resource, Record):
         export_endpoint = "records.export_record"
     else:
         export_endpoint = "collections.export_collection"
 
+    warning_msg = plugin_config.get("warning_msg")
     export_url = url_for(
         export_endpoint, id=resource.id, export_type=const.EXPORT_TYPE_RO_CRATE
     )
@@ -135,7 +138,9 @@ def kadi_get_publication_providers(resource):
     return {
         "name": PLUGIN_NAME,
         "description": render_template(
-            "zenodo/description_publication.html", export_url=export_url
+            "zenodo/description_publication.html",
+            warning_msg=warning_msg,
+            export_url=export_url,
         ),
     }
 
