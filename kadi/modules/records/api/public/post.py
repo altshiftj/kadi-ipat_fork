@@ -200,7 +200,7 @@ def purge_record(id):
 
     # In case it takes longer to actually purge the record, this way it will not show up
     # as a deleted resource anymore and will not be picked up by the periodic cleanup
-    # task (even if unlikely).
+    # task.
     record.state = RecordState.PURGED
     db.session.commit()
 

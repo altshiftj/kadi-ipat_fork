@@ -14,8 +14,8 @@
 from flask_login import current_user
 from sqlalchemy.orm.exc import StaleDataError
 
+from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
-from kadi.lib.db import NestedTransaction
 from kadi.lib.db import acquire_lock
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.permissions.core import has_permission
@@ -160,10 +160,13 @@ def purge_collection(collection):
     :param collection: The collection to purge.
     """
 
-    # Avoids possible race conditions when purging records and collections
+    # Avoid possible race conditions when purging linked records and collections
     # simultaneously.
-    with NestedTransaction(exc=StaleDataError):
+    try:
         collection.records = []
+        db.session.commit()
+    except StaleDataError:
+        db.session.rollback()
 
     purge_resource(collection)
 

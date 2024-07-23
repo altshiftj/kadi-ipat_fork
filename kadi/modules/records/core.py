@@ -16,7 +16,6 @@ from sqlalchemy.orm.exc import StaleDataError
 
 from kadi.ext.db import db
 from kadi.lib.conversion import strip_markdown
-from kadi.lib.db import NestedTransaction
 from kadi.lib.licenses.models import License
 from kadi.lib.plugins.utils import signal_resource_change
 from kadi.lib.resources.core import create_resource
@@ -150,10 +149,13 @@ def purge_record(record):
     for upload in record.uploads:
         remove_upload(upload)
 
-    # Avoids possible race conditions when purging records and collections
+    # Avoid possible race conditions when purging linked records and collections
     # simultaneously.
-    with NestedTransaction(exc=StaleDataError):
+    try:
         record.collections = []
+        db.session.commit()
+    except StaleDataError:
+        db.session.rollback()
 
     # Save some references for later use before actually deleting the record, including
     # all record links the record is part of.
