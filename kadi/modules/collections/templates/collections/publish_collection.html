@@ -33,3 +33,19 @@
     </div>
   </div>
 {% endblock %}
+
+{% block scripts %}
+  <script nonce="{{ csp_nonce() }}">
+    kadi.base.newVue({
+      methods: {
+        async publishResource() {
+          const input = await this.$refs.dialog.open($t('Are you sure you want to publish this collection?'));
+
+          if (input.status) {
+            this.$refs.publish.submit();
+          }
+        },
+      },
+    });
+  </script>
+{% endblock %}

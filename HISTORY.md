@@ -6,6 +6,7 @@
 
 * Added the generic record metadata to the metadata file of the RO-Crate
   export.
+* Added a confirmation dialog when publishing resources.
 
 **Changes**
 
