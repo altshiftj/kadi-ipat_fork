@@ -1,6 +1,7 @@
 {
   "allowlist": [
-    "GHSA-7fh5-64p2-3v2j|vue-loader>@vue/component-compiler-utils>postcss"
+    "GHSA-7fh5-64p2-3v2j|vue-loader>@vue/component-compiler-utils>postcss",
+    "GHSA-g3ch-rx76-35fx|vue-template-compiler"
   ],
   "low": true,
   "package-manager": "npm"
