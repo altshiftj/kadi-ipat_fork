@@ -20,14 +20,15 @@
                       :enable-filter="enableFilter">
     <template #default="paginationProps">
       <div class="row align-items-center">
-        <div class="col-md-6 col-xl-8">
+        <div :class="enableSort ? 'col-md-6 col-xl-8' : 'col-6'">
           <p>
             <strong>{{ title }}</strong>
             <span class="badge-total">{{ paginationProps.total }}</span>
           </p>
         </div>
         <div v-if="paginationProps.totalUnfiltered > 0"
-             class="col-md-6 col-xl-4 mb-3 mb-md-2 d-flex justify-content-end">
+             class="mb-3 mb-md-2 d-flex justify-content-end"
+             :class="enableSort ? 'col-md-6 col-xl-4' : 'col-6'">
           <div v-if="enableSort && paginationProps.total > 1" class="flex-grow-1 mr-2">
             <div class="input-group input-group-sm">
               <div class="input-group-prepend">

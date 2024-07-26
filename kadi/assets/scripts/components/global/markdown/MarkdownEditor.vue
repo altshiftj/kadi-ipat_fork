@@ -18,7 +18,7 @@
       <div class="card-body px-1 py-0">
         <button type="button"
                 class="btn btn-link text-primary my-1"
-                :class="(previewActive ? ' border-active' : '')"
+                :class="{'border-active': previewActive}"
                 :title="`${$t('Preview')} (${$t('Ctrl')}+P)`"
                 @click="previewActive = !previewActive">
           <strong>{{ $t('Preview') }}</strong>

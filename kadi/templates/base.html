@@ -107,7 +107,7 @@
               {# Only show the container for breadcrumbs if the respective block is actually used in a template. #}
               {% if self.breadcrumbs() %}
                 <nav class="mb-4">
-                  <ol class="breadcrumb custom-breadcrumb d-block d-sm-flex">
+                  <ol class="breadcrumb d-block d-sm-flex">
                     {% block breadcrumbs %}{% endblock %}
                   </ol>
                 </nav>

@@ -156,6 +156,15 @@ pre {
   border-color: #f7f7f7 !important;
 }
 
+.breadcrumb {
+  background-color: #f7f7f7;
+  border: 1px solid #dfdfdf;
+
+  .breadcrumb-item::before {
+    font-weight: bold;
+  }
+}
+
 .btn-light {
   background-color: #f7f7f7;
   border-color: #ced4da;
@@ -212,12 +221,6 @@ pre {
 
 .cursor-pointer {
   cursor: pointer;
-}
-
-.custom-breadcrumb {
-  background-color: #f7f7f7;
-  border: solid #dfdfdf;
-  border-width: 1px;
 }
 
 .custom-file-label[data-i18n]::after {

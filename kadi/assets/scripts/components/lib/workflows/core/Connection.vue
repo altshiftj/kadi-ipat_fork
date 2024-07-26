@@ -14,7 +14,7 @@
 
 <template>
   <svg>
-    <path :d="path" :class="isPseudo ? 'pseudo' : ''"></path>
+    <path :d="path" :class="{'pseudo': isPseudo}"></path>
   </svg>
 </template>
 

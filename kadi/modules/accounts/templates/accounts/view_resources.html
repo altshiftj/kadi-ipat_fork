@@ -34,7 +34,8 @@
           <resource-view title="{% trans %}Favorite records{% endtrans %}"
                          placeholder="{% trans %}No records.{% endtrans %}"
                          endpoint="{{ url_for('api.get_favorite_resources', resource_type='record') }}"
-                         :enable-sort="false">
+                         :enable-sort="false"
+                         :enable-filter="false">
           </resource-view>
         {% else %}
           <resource-view title="{% trans %}Records shared with this user{% endtrans %}"
@@ -59,7 +60,8 @@
           <resource-view title="{% trans %}Favorite collections{% endtrans %}"
                          placeholder="{% trans %}No collections.{% endtrans %}"
                          endpoint="{{ url_for('api.get_favorite_resources', resource_type='collection') }}"
-                         :enable-sort="false">
+                         :enable-sort="false"
+                         :enable-filter="false">
           </resource-view>
         {% else %}
           <resource-view title="{% trans %}Collections shared with this user{% endtrans %}"
@@ -84,7 +86,8 @@
           <resource-view title="{% trans %}Favorite templates{% endtrans %}"
                          placeholder="{% trans %}No templates.{% endtrans %}"
                          endpoint="{{ url_for('api.get_favorite_resources', resource_type='template') }}"
-                         :enable-sort="false">
+                         :enable-sort="false"
+                         :enable-filter="false">
           </resource-view>
         {% else %}
           <resource-view title="{% trans %}Templates shared with this user{% endtrans %}"
@@ -109,7 +112,8 @@
           <resource-view title="{% trans %}Favorite groups{% endtrans %}"
                          placeholder="{% trans %}No groups.{% endtrans %}"
                          endpoint="{{ url_for('api.get_favorite_resources', resource_type='group') }}"
-                         :enable-sort="false">
+                         :enable-sort="false"
+                         :enable-filter="false">
           </resource-view>
         {% else %}
           <resource-view title="{% trans %}Common groups{% endtrans %}"
