@@ -23,6 +23,13 @@ const dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const scriptsDir = 'kadi/assets/scripts/';
 const entryPoints = {main: `${scriptsDir}main.js`};
 
+const cssLoader = {
+  loader: 'css-loader',
+  options: {
+    esModule: false,
+  },
+};
+
 globSync(`${scriptsDir}app/**/*.js`).forEach((fileName) => {
   entryPoints[fileName.substring(scriptsDir.length, fileName.length - 3)] = fileName;
 });
@@ -69,7 +76,7 @@ export default {
         test: /\.css$/,
         use: [
           'vue-style-loader',
-          {loader: 'css-loader', options: {esModule: false}},
+          cssLoader,
           'postcss-loader',
         ],
       },
@@ -77,7 +84,7 @@ export default {
         test: /\.scss$/,
         use: [
           'vue-style-loader',
-          {loader: 'css-loader', options: {esModule: false}},
+          cssLoader,
           'postcss-loader',
           'sass-loader',
         ],
@@ -86,9 +93,8 @@ export default {
         test: /\/styles\/main\.scss$/,
         use: [
           MiniCssExtractPlugin.loader,
-          {loader: 'css-loader', options: {esModule: false}},
+          cssLoader,
           'postcss-loader',
-          'resolve-url-loader',
           'sass-loader',
         ],
       },
