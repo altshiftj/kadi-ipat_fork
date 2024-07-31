@@ -143,9 +143,9 @@ class RecordPDF(PDF):
 
         # Description.
         if self.record.description:
-            self.set_font(family="DejaVuSansMono")
+            self.set_font(family="NotoSansMono")
             self.write(text=self.record.description)
-            self.set_font(family="DejaVuSans")
+            self.set_font(family="NotoSans")
             self.ln()
         else:
             self._print_placeholder(_("No description."))

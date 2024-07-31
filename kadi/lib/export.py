@@ -46,24 +46,33 @@ class PDF(FPDF):
         fonts_path = current_app.config["FONTS_PATH"]
 
         self.add_font(
-            "DejaVuSans", fname=os.path.join(fonts_path, "dejavu", "DejaVuSans.ttf")
+            "NotoSans",
+            fname=os.path.join(fonts_path, "noto_sans", "NotoSans-Regular.ttf"),
         )
         self.add_font(
-            "DejaVuSans",
-            fname=os.path.join(fonts_path, "dejavu", "DejaVuSans-Bold.ttf"),
+            "NotoSans",
+            fname=os.path.join(fonts_path, "noto_sans", "NotoSans-Bold.ttf"),
             style="B",
         )
         self.add_font(
-            "DejaVuSans",
-            fname=os.path.join(fonts_path, "dejavu", "DejaVuSans-Oblique.ttf"),
+            "NotoSans",
+            fname=os.path.join(fonts_path, "noto_sans", "NotoSans-Italic.ttf"),
             style="I",
         )
         self.add_font(
-            "DejaVuSansMono",
-            fname=os.path.join(fonts_path, "dejavu", "DejaVuSansMono.ttf"),
+            "NotoSansMono",
+            fname=os.path.join(
+                fonts_path, "noto_sans_mono", "NotoSansMono-Regular.ttf"
+            ),
+        )
+        self.add_font(
+            "NotoEmoji",
+            fname=os.path.join(fonts_path, "noto_emoji", "NotoEmoji-Regular.ttf"),
         )
 
-        self.set_font(size=10, family="DejaVuSans")
+        self.set_fallback_fonts(["NotoEmoji"], exact_match=False)
+
+        self.set_font(size=10, family="NotoSans")
         self.set_title(self.title)
         self.add_page()
 

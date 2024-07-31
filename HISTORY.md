@@ -1,5 +1,11 @@
 # Release history
 
+## 0.53.0 (Unreleased)
+
+**Changes**
+
+* Changed the font used in the PDF export and added support for emojis.
+
 ## 0.52.0 (2024-07-24)
 
 **Additions**
