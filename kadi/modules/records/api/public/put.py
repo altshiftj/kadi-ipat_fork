@@ -101,13 +101,11 @@ CHUNK_SIZE_HEADER = "Kadi-Chunk-Size"
             " it will be used to verify the integrity of the data once uploaded.",
         },
         CHUNK_INDEX_HEADER: {
-            "type": "Integer",
             "required": True,
             "description": "The index of an uploaded chunk starting at ``0``. Only"
             " relevant for chunked uploads.",
         },
         CHUNK_SIZE_HEADER: {
-            "type": "Integer",
             "required": True,
             "description": "The size of an uploaded chunk in bytes. Only relevant for"
             " chunked uploads.",

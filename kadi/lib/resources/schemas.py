@@ -125,18 +125,14 @@ class UserResourceRoleSchema(BaseResourceRoleSchema):
         if isinstance(self.obj, Group):
             kwargs = {"group_id": self.obj.id, "user_id": user.id}
 
-            actions["remove_member"] = url_for("api.remove_group_member", **kwargs)
-            actions["change_member"] = url_for("api.change_group_member", **kwargs)
+            actions["remove"] = url_for("api.remove_group_member", **kwargs)
+            actions["change"] = url_for("api.change_group_member", **kwargs)
         else:
             object_name = self.obj.__tablename__
             kwargs = {f"{object_name}_id": self.obj.id, "user_id": user.id}
 
-            actions["remove_role"] = url_for(
-                f"api.remove_{object_name}_user_role", **kwargs
-            )
-            actions["change_role"] = url_for(
-                f"api.change_{object_name}_user_role", **kwargs
-            )
+            actions["remove"] = url_for(f"api.remove_{object_name}_user_role", **kwargs)
+            actions["change"] = url_for(f"api.change_{object_name}_user_role", **kwargs)
 
         return actions
 
@@ -175,12 +171,8 @@ class GroupResourceRoleSchema(BaseResourceRoleSchema):
         object_name = self.obj.__tablename__
         kwargs = {f"{object_name}_id": self.obj.id, "group_id": group.id}
 
-        actions["remove_role"] = url_for(
-            f"api.remove_{object_name}_group_role", **kwargs
-        )
-        actions["change_role"] = url_for(
-            f"api.change_{object_name}_group_role", **kwargs
-        )
+        actions["remove"] = url_for(f"api.remove_{object_name}_group_role", **kwargs)
+        actions["change"] = url_for(f"api.change_{object_name}_group_role", **kwargs)
 
         return actions
 

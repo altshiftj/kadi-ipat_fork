@@ -95,8 +95,7 @@ export default {
       this.$set(subject, 'disabled', true);
 
       try {
-        const endpoint = subject._actions.change_role || subject._actions.change_member;
-        await axios.patch(endpoint, {name: subject.role.name});
+        await axios.patch(subject._actions.change, {name: subject.role.name});
 
         kadi.base.flashSuccess($t('Role changed successfully.'), {scrollTo: false});
       } catch (error) {
@@ -115,8 +114,7 @@ export default {
       this.$set(subject, 'disabled', true);
 
       try {
-        const endpoint = subject._actions.remove_role || subject._actions.remove_member;
-        await axios.delete(endpoint);
+        await axios.delete(subject._actions.remove);
 
         this.$refs.pagination.update();
         kadi.base.flashSuccess($t('Role removed successfully.'), {scrollTo: false});

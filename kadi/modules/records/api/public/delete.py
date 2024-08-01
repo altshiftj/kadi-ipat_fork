@@ -42,7 +42,12 @@ from kadi.modules.records.uploads import delete_upload as _delete_upload
 @scopes_required("record.delete")
 @status(204, "Record successfully marked as deleted.")
 def delete_record(id):
-    """Mark the record specified by the given *id* as deleted."""
+    """Mark the record specified by the given *id* as deleted.
+
+    Until being removed automatically, a deleted record may be :http:post:`restored
+    </api/records/(int:id)/restore>` or :http:post:`purged
+    </api/records/(int:id)/purge>`.
+    """
     record = Record.query.get_active_or_404(id)
     _delete_record(record)
 

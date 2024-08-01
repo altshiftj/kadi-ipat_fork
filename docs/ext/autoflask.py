@@ -48,9 +48,7 @@ import itertools
 import re
 
 from docutils.parsers.rst import directives
-from flask import json
 from marshmallow import fields
-from marshmallow import missing as MISSING
 from sphinxcontrib.autohttp.common import import_object
 from sphinxcontrib.autohttp.flask import AutoflaskDirective
 from sphinxcontrib.autohttp.flask_base import AutoflaskBase as _AutoflaskBase
@@ -86,9 +84,6 @@ def _reqschema(fields, indent=4):
         else:
             line += f" - {meta['type']}"
 
-        if meta.get("default", MISSING) != MISSING:
-            line += f" (*Default:* ``{json.dumps(meta['default'])}``)"
-
         yield line
 
         if "nested" in meta:
@@ -117,7 +112,6 @@ def _get_reqschema_fields(schema, is_partial=False):
 
         field_meta = {
             "required": _get_field_attr(field, "required", False),
-            "default": _get_field_attr(field, "load_default"),
             "many": _get_field_attr(field, "many", False),
             "type": _get_field_attr(
                 field,
@@ -133,7 +127,6 @@ def _get_reqschema_fields(schema, is_partial=False):
 
         if is_partial:
             field_meta["required"] = False
-            field_meta["default"] = MISSING
 
         if isinstance(field, fields.Pluck):
             field_meta["type"] = SCHEMA_TYPE_MAPPING.get(
@@ -141,9 +134,6 @@ def _get_reqschema_fields(schema, is_partial=False):
                 SCHEMA_TYPE_FALLBACK,
             )
         elif isinstance(field, fields.Nested):
-            # For nested types, we only care about the default value in the innermost
-            # schema.
-            field_meta["default"] = MISSING
             # Pass along whether the schema is loaded partially, as we can't retrieve
             # this info from the nested schema directly.
             field_meta["nested"] = _get_reqschema_fields(
@@ -167,13 +157,10 @@ def _reqheaders(headers):
         if meta.get("required", False):
             line += " (*Required*)"
 
-        line += f" - {meta.get('type', 'String')}"
+        if "description" in meta:
+            line += f" - {meta['description']}"
 
         yield line
-
-        if "description" in meta:
-            yield ""
-            yield f"      {meta['description']}"
 
 
 def http_directive(method, paths, docstring, apidoc_meta):
@@ -283,10 +270,17 @@ def http_directive(method, paths, docstring, apidoc_meta):
     if const.APIDOC_REQ_HEADERS_KEY in apidoc_meta:
         reqheaders_meta = apidoc_meta[const.APIDOC_REQ_HEADERS_KEY]
 
+        sorted_headers = sorted(reqheaders_meta.items(), key=lambda field: field[0])
+        sorted_headers = sorted(
+            sorted_headers,
+            key=lambda field: field[1].get("required", False),
+            reverse=True,
+        )
+
         yield ""
         yield "  **Custom request headers**"
         yield ""
-        yield from _reqheaders(reqheaders_meta)
+        yield from _reqheaders(dict(sorted_headers))
 
     # Status codes.
     if const.APIDOC_STATUS_CODES_KEY in apidoc_meta:

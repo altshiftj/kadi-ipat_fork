@@ -74,10 +74,10 @@ def test_get_group_revision(api_client, dummy_group, dummy_personal_token):
     [
         "get_group",
         "get_group_members",
-        "get_group_revisions",
         "get_group_records",
         "get_group_collections",
         "get_group_templates",
+        "get_group_revisions",
     ],
 )
 def test_get_group_endpoints(endpoint, api_client, dummy_group, dummy_personal_token):

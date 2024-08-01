@@ -164,78 +164,6 @@ def get_group_members(id, page, per_page, qparams):
     return json_response(200, data)
 
 
-@bp.get("/groups/<int:id>/revisions")
-@permission_required("read", "group", "id")
-@scopes_required("group.read")
-@paginated
-@status(
-    200,
-    "Return a paginated array of revisions, sorted by revision timestamp in descending"
-    " order.",
-)
-def get_group_revisions(id, page, per_page):
-    """Get revisions of the group specified by the given *id*."""
-    group = Group.query.get_active_or_404(id)
-    paginated_revisions = group.ordered_revisions.paginate(
-        page=page, per_page=per_page, error_out=False
-    )
-
-    schema = ObjectRevisionSchema(
-        GroupSchema,
-        many=True,
-        api_endpoint="api.get_group_revision",
-        view_endpoint="groups.view_revision",
-        endpoint_args={"group_id": group.id},
-    )
-    data = {
-        "items": schema.dump(paginated_revisions),
-        **create_pagination_data(
-            paginated_revisions.total, page, per_page, id=group.id
-        ),
-    }
-
-    return json_response(200, data)
-
-
-@bp.get("/groups/<int:group_id>/revisions/<int:revision_id>")
-@permission_required("read", "group", "group_id")
-@scopes_required("group.read")
-@qparam(
-    "revision",
-    default=None,
-    parse=int,
-    description="The ID of a revision to compare with instead of the previous one.",
-)
-@status(200, "Return the revision.")
-def get_group_revision(group_id, revision_id, qparams):
-    """Get a group revision.
-
-    Will return the revision specified by the given *revision_id* of the group specified
-    by the given *group_id*.
-    """
-    group = Group.query.get_active_or_404(group_id)
-    revision = group.revisions.filter(
-        Group.revision_class.id == revision_id
-    ).first_or_404()
-
-    compared_revision = None
-
-    if qparams["revision"]:
-        compared_revision = group.revisions.filter(
-            Group.revision_class.id == qparams["revision"]
-        ).first()
-
-    schema = ObjectRevisionSchema(
-        GroupSchema,
-        compared_revision=compared_revision,
-        api_endpoint="api.get_group_revision",
-        view_endpoint="groups.view_revision",
-        endpoint_args={"group_id": group.id},
-    )
-
-    return json_response(200, schema.dump(revision))
-
-
 def _get_group_resources(resource_type, group_id, page, per_page, qparams):
     group = Group.query.get_active_or_404(group_id)
 
@@ -314,3 +242,75 @@ def get_group_templates(id, page, per_page, qparams):
     Shared means that the group needs to have explicit read permission for a template.
     """
     return _get_group_resources("template", id, page, per_page, qparams)
+
+
+@bp.get("/groups/<int:id>/revisions")
+@permission_required("read", "group", "id")
+@scopes_required("group.read")
+@paginated
+@status(
+    200,
+    "Return a paginated array of revisions, sorted by revision timestamp in descending"
+    " order.",
+)
+def get_group_revisions(id, page, per_page):
+    """Get revisions of the group specified by the given *id*."""
+    group = Group.query.get_active_or_404(id)
+    paginated_revisions = group.ordered_revisions.paginate(
+        page=page, per_page=per_page, error_out=False
+    )
+
+    schema = ObjectRevisionSchema(
+        GroupSchema,
+        many=True,
+        api_endpoint="api.get_group_revision",
+        view_endpoint="groups.view_revision",
+        endpoint_args={"group_id": group.id},
+    )
+    data = {
+        "items": schema.dump(paginated_revisions),
+        **create_pagination_data(
+            paginated_revisions.total, page, per_page, id=group.id
+        ),
+    }
+
+    return json_response(200, data)
+
+
+@bp.get("/groups/<int:group_id>/revisions/<int:revision_id>")
+@permission_required("read", "group", "group_id")
+@scopes_required("group.read")
+@qparam(
+    "revision",
+    default=None,
+    parse=int,
+    description="The ID of a revision to compare with instead of the previous one.",
+)
+@status(200, "Return the revision.")
+def get_group_revision(group_id, revision_id, qparams):
+    """Get a group revision.
+
+    Will return the revision specified by the given *revision_id* of the group specified
+    by the given *group_id*.
+    """
+    group = Group.query.get_active_or_404(group_id)
+    revision = group.revisions.filter(
+        Group.revision_class.id == revision_id
+    ).first_or_404()
+
+    compared_revision = None
+
+    if qparams["revision"]:
+        compared_revision = group.revisions.filter(
+            Group.revision_class.id == qparams["revision"]
+        ).first()
+
+    schema = ObjectRevisionSchema(
+        GroupSchema,
+        compared_revision=compared_revision,
+        api_endpoint="api.get_group_revision",
+        view_endpoint="groups.view_revision",
+        endpoint_args={"group_id": group.id},
+    )
+
+    return json_response(200, schema.dump(revision))

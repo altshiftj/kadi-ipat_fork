@@ -232,11 +232,8 @@ def reqheaders(headers):
 
             {
                 "<header>": {
-                    # Defaults to "String".
-                    "type": "String",
-                    # Defaults to False.
-                    "required": False,
-                    # Defaults to an empty string. Supports reST syntax.
+                    "required": True,
+                    # Supports reST syntax.
                     "description": "",
                 }
             }

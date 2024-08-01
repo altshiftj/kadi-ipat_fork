@@ -52,6 +52,9 @@ class GroupSchema(BaseResourceSchema):
         links = {
             "self": url_for("api.get_group", id=obj.id),
             "members": url_for("api.get_group_members", id=obj.id),
+            "records": url_for("api.get_group_records", id=obj.id),
+            "collections": url_for("api.get_group_collections", id=obj.id),
+            "templates": url_for("api.get_group_templates", id=obj.id),
             "revisions": url_for("api.get_group_revisions", id=obj.id),
             "view": url_for("groups.view_group", id=obj.id),
         }

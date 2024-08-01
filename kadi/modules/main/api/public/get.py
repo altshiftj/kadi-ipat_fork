@@ -73,7 +73,7 @@ def get_info():
 @login_required
 @status(200, "Return the resource roles and permissions.")
 def get_resource_roles():
-    """Get all possible roles and corresponding permissions of all resources."""
+    """Get all possible roles and corresponding permissions/actions of all resources."""
     roles = {}
 
     for resource_type in const.RESOURCE_TYPES:

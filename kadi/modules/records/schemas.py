@@ -111,6 +111,7 @@ class RecordSchema(BaseResourceSchema):
         return {
             "self": url_for("api.get_record", id=obj.id),
             "files": url_for("api.get_files", id=obj.id),
+            "download_files": url_for("api.download_files", id=obj.id),
             "uploads": url_for("api.get_uploads", id=obj.id),
             "collections": url_for("api.get_record_collections", id=obj.id),
             "records_to": url_for("api.get_record_links", id=obj.id, direction="out"),

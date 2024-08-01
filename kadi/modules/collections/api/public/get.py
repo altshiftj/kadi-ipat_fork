@@ -313,7 +313,7 @@ def get_collection_group_roles(id, page, per_page, qparams):
 
     If a user can manage permissions of this collection, all group roles are returned.
     However, groups that a user can normally not read include only a limited subset of
-    attributes.
+    attributes (``id``, ``title``, ``identifier`` and ``visibility``).
     """
     collection = Collection.query.get_active_or_404(id)
 

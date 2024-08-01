@@ -96,7 +96,7 @@ def restore_group(id):
 def purge_group(id):
     """Purge the deleted group specified by the given *id*.
 
-    Will delete the group permanently. Only the creator of a group can purge it.
+    Will remove the group permanently. Only the creator of a group can purge it.
     """
     group = Group.query.get_or_404(id)
 

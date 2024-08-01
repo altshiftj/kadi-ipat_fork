@@ -190,7 +190,7 @@ def restore_record(id):
 def purge_record(id):
     """Purge the deleted record specified by the given *id*.
 
-    Will delete the record permanently, including all of its files. The actual deletion
+    Will remove the record permanently, including all of its files. The actual deletion
     process will happen in a background task. Only the creator of a record can purge it.
     """
     record = Record.query.get_or_404(id)
@@ -221,7 +221,10 @@ def purge_record(id):
 @status(
     409,
     "A file with the name of the upload already exists. The file will be returned as"
-    " part of the error response as the ``file`` property.",
+    " part of the error response as the ``file`` property and can be updated using the"
+    " following :http:put:`endpoint"
+    " </api/records/(int:record_id)/files/(uuid:file_id)>`, which is also returned as"
+    " the ``_actions.edit_data`` property of the returned file.",
 )
 @status(413, "The user's upload quota was exceeded.")
 def new_upload(id, schema):
@@ -236,8 +239,10 @@ def new_upload(id, schema):
     For both upload types, the following :http:put:`endpoint
     </api/records/(int:record_id)/uploads/(uuid:upload_id)>` is used to upload the file
     data, which is also returned as the ``_actions.upload_data`` property of the
-    returned upload. For chunked uploads, the required size for uploading chunks (except
-    for the last chunk) is returned as the ``_meta.chunk_size`` property.
+    returned upload. The required size for uploading chunks (except for the final chunk
+    for chunked uploads) is returned as the ``_meta.chunk_size`` property of the
+    returned upload. For direct uploads, the chunk size is always equal to the total
+    upload size.
     """
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()

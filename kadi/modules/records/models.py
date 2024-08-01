@@ -211,6 +211,8 @@ class Record(
         also be ``null``, in which case the values are only limited in one direction.
         Note that the range is always inclusive. Only usable in combination with the
         ``"int"`` or ``"float"`` type.
+      * **iri**: A boolean value indicating whether the value of the extra represents an
+        IRI. Only usable in combination with the ``"str"`` type.
     """
 
     visibility = db.Column(db.Text, index=True, nullable=False)

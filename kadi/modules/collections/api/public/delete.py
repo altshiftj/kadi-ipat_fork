@@ -31,7 +31,12 @@ from kadi.modules.records.models import Record
 @scopes_required("collection.delete")
 @status(204, "Collection successfully marked as deleted.")
 def delete_collection(id):
-    """Mark the collection specified by the given *id* as deleted."""
+    """Mark the collection specified by the given *id* as deleted.
+
+    Until being removed automatically, a deleted collection may be :http:post:`restored
+    </api/collections/(int:id)/restore>` or :http:post:`purged
+    </api/collections/(int:id)/purge>`.
+    """
     collection = Collection.query.get_active_or_404(id)
     _delete_collection(collection)
 

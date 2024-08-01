@@ -243,7 +243,8 @@ def get_record_by_identifier(identifier):
     parse=strip,
     description="The direction of the record links. ``out`` will return outgoing"
     " links from the current record, while ``in`` will return incoming links to the"
-    " current record.",
+    " current record. Depending on direction, linked records will be included as"
+    " ``record_to`` or ``record_from`` respectively.",
 )
 @qparam(
     "filter",
@@ -479,7 +480,7 @@ def get_record_group_roles(id, page, per_page, qparams):
 
     If a user can manage permissions of this record, all group roles are returned.
     However, groups that a user can normally not read include only a limited subset of
-    attributes.
+    attributes (``id``, ``title``, ``identifier`` and ``visibility``).
     """
     record = Record.query.get_active_or_404(id)
 
@@ -878,9 +879,10 @@ def get_file_revision(record_id, revision_id, qparams):
 def get_uploads(id):
     """Get all active and processing uploads of the record specified by the given *id*.
 
-    Only uploads owned by the current user will be returned. For chunked uploads, the
-    required size for uploading chunks (except for the last chunk) is returned as the
-    ``_meta.chunk_size`` property of each upload.
+    Only uploads owned by the current user will be returned. The required size for
+    uploading chunks (except for the final chunk for chunked uploads) is returned as the
+    ``_meta.chunk_size`` property of each upload. For direct uploads, the chunk size is
+    always equal to the total upload size.
     """
     record = Record.query.get_active_or_404(id)
     uploads = record.uploads.filter(
@@ -904,7 +906,7 @@ def get_upload(record_id, upload_id):
     processing task after the upload has been finished. The task will be included as the
     ``_meta.task`` property, and includes its ``state`` and, for uploads that have
     finished processing, either the newly created ``file`` when the processing task
-    finished successfully or an ``error`` message.
+    finished successfully or an ``error`` message otherwise.
     """
     record = Record.query.get_active_or_404(record_id)
     upload = record.uploads.filter(

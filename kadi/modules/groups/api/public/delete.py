@@ -28,7 +28,11 @@ from kadi.modules.groups.models import Group
 @scopes_required("group.delete")
 @status(204, "Group successfully marked as deleted.")
 def delete_group(id):
-    """Mark the group specified by the given *id* as deleted."""
+    """Mark the group specified by the given *id* as deleted.
+
+    Until being removed automatically, a deleted group may be :http:post:`restored
+    </api/groups/(int:id)/restore>` or :http:post:`purged </api/groups/(int:id)/purge>`.
+    """
     group = Group.query.get_active_or_404(id)
     _delete_group(group)
 

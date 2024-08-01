@@ -30,7 +30,12 @@ from kadi.modules.templates.models import Template
 @scopes_required("template.delete")
 @status(204, "Template successfully marked as deleted.")
 def delete_template(id):
-    """Mark the template specified by the given *id* as deleted."""
+    """Mark the template specified by the given *id* as deleted.
+
+    Until being removed automatically, a deleted template may be :http:post:`restored
+    </api/templates/(int:id)/restore>` or :http:post:`purged
+    </api/templates/(int:id)/purge>`.
+    """
     template = Template.query.get_active_or_404(id)
 
     _delete_template(template)

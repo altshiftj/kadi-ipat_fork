@@ -107,7 +107,7 @@ def kadi_get_custom_mimetype(file, base_mimetype):
 
     Each plugin has to check the given base MIME type and decide whether it should try
     determining a custom MIME type or not. Otherwise, it has to return ``None``. The
-    returned MIME type should be based on the content a file actually contains.
+    returned MIME type must be based on the content a file actually contains.
 
     Can be used together with :func:`kadi_get_preview_data`. Note that the hook chain
     will stop after the first returned result that is not ``None``.

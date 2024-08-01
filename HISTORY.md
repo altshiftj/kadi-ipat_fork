@@ -5,6 +5,10 @@
 **Changes**
 
 * Changed the font used in the PDF export and added support for emojis.
+* Renamed the `_actions.change_role`/`_actions.change_member` properties to
+  `_actions.change` and the `_actions.remove_role`/`_actions.remove_member`
+  properties to `_actions.remove` when handling user or group roles via the
+  API.
 
 ## 0.52.0 (2024-07-24)
 

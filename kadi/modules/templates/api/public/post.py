@@ -119,7 +119,7 @@ def restore_template(id):
 def purge_template(id):
     """Purge the deleted template specified by the given *id*.
 
-    Will delete the template permanently. Only the creator of a template can purge it.
+    Will remove the template permanently. Only the creator of a template can purge it.
     """
     template = Template.query.get_or_404(id)
 
