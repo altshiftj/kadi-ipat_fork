@@ -67,11 +67,13 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
     Stored in the following form as JSON:
 
-    .. code-block:: js
+    .. code-block:: json
 
         {
             "args": ["value_1"],
-            "kwargs": {"arg_2": "value_2"},
+            "kwargs": {
+                "arg_2": "value_2"
+            }
         }
     """
 

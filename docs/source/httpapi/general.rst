@@ -180,7 +180,7 @@ resources at once, only a chunk of the resources is returned, e.g. the first 10
 requested records ordered by their last modification date. In this case, the response
 includes a ``_pagination`` property like the following:
 
-.. code-block:: js
+.. code-block:: json
 
     {
         "items": [
@@ -194,7 +194,7 @@ includes a ``_pagination`` property like the following:
             "_links": {
                 "prev": "https://...?page=1&...",
                 "self": "https://...?page=2&...",
-                "next": "https://...?page=3&...",
+                "next": "https://...?page=3&..."
             }
         }
     }
@@ -213,7 +213,7 @@ returned, a corresponding error object will be returned as well. This object alw
 includes at least the status code, a message and a description about the error. The
 following example shows a generic error object for the status code ``400``:
 
-.. code-block:: js
+.. code-block:: json
 
     {
         "code": 400,

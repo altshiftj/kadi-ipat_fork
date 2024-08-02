@@ -50,12 +50,12 @@ def json_error_response(status_code, message=None, description=None, **kwargs):
     Uses :func:`json_response` with the given headers and a body in the following form,
     assuming no additional error information was provided:
 
-    .. code-block:: js
+    .. code-block:: json
 
         {
             "code": 404,
             "message": "<message>",
-            "description": "<description>",
+            "description": "<description>"
         }
 
     :param status_code: See :func:`json_response`.

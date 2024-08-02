@@ -237,20 +237,22 @@ def get_selected_resources(
         respective resource query.
     :param user: (optional) The user performing the search. Defaults to the current
         user.
-    :return: A JSON response containing the results in the following form, assuming the
-        search results consist of a single :class:`.Record`:
+    :return: A JSON response containing the results in the following form:
 
-        .. code-block:: js
+        .. code-block:: json
 
             {
                 "results": [
                     {
                         "id": 1,
-                        "text": "@sample-record-1",
-                        "body": "<optional HTML body>",
+                        "text": "@identifier",
+                        "endpoint": "<resource API endpoint",
+                        "body": "<HTML body>"
                     }
                 ],
-                "pagination": {"more": false},
+                "pagination": {
+                    "more": true
+                }
             }
     """
     exclude = exclude if exclude is not None else []
