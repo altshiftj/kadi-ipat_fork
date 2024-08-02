@@ -22,69 +22,67 @@
 {% block content %}
   <div class="card">
     <div class="card-body">
-      <div class="d-flex justify-content-between align-items-end">
-        <a href="https://www.kit.edu" target="_blank" rel="noopener noreferrer">
-          <img class="img-fluid mb-4" src="{{ static_url('images/kit.png') }}" width="140">
-        </a>
-        <a href="https://www.iam.kit.edu/mms" target="_blank" rel="noopener noreferrer">
-          <img class="img-fluid mb-4" src="{{ static_url('images/iam.png') }}" width="120">
-        </a>
-      </div>
       <p>
         {% trans strong_open="<strong>" | safe, strong_close="</strong>" | safe %}
-          Kadi4Mat is the {{ strong_open }}Karlsruhe Data Infrastructure for Materials Science{{ strong_close }}, an
-          open source software for managing research data.
-        {% endtrans %}
-        {% trans strong_open="<strong>" | safe, strong_close="</strong>" | safe %}
-          It is being developed as part of several research projects at the {{ strong_open }}Institute for Applied
-          Materials - Microstructure Modelling and Simulation (IAM-MMS){{ strong_close }} of the {{ strong_open }}
-          Karlsruhe Institute of Technology (KIT){{ strong_close }}.
+          {{ strong_open }}Kadi4Mat{{ strong_close }} is the {{ strong_open }}Karlsruhe Data Infrastructure for
+          Materials Science{{ strong_close }}, an open source software for managing research data. Kadi4Mat is being
+          developed as part of several research projects at the {{ strong_open }}IAM-MMS{{ strong_close }} and the {{
+          strong_open }}INT-MSS{{ strong_close }} of the {{ strong_open }} Karlsruhe Institute of Technology (KIT){{
+          strong_close }}.
         {% endtrans %}
       </p>
       <p>
         {% trans em_open="<em>" | safe, em_close="</em>" | safe %}
           The goal of Kadi4Mat is to combine the ability to manage and exchange data, the {{ em_open }}repository{{
           em_close }} component, with the possibility to analyze, visualize and transform said data, the {{ em_open
-          }}electronic lab notebook (ELN){{ em_close }} component. Kadi4Mat supports a close cooperation between
-          experimenters, theorists and simulators, especially in materials science, to ultimately enable the acquisition
-          of new knowledge and the development of novel materials. This is made possible by employing a modular and
-          generic architecture, which allows to cover the specific needs of different scientists, each utilizing unique
-          workflows. At the same time, this opens up the possibility of covering other research disciplines as well.
+          }}electronic lab notebook (ELN){{ em_close }} component. The focus on the repository component is on {{
+          em_open }}warm data{{ em_close }}, i.e. unpublished data that is yet to be analysed further, while in the ELN
+          component it is on the automated and documented execution of heterogeneous workflows via an application
+          programming interface (API). In this way, a virtual research environment and framework is created that
+          facilitates collaboration between researchers.
         {% endtrans %}
       </p>
       <hr>
-      <h5 class="font-weight-bold">{% trans %}Further links{% endtrans %}</h5>
-      <ul class="mb-0 pl-4">
-        <li>
-          {% trans %}More information{% endtrans %}:
-          <a href="{{ const.URL_INDEX }}" target="_blank" rel="noopener noreferrer">
-            <strong>{{ const.URL_INDEX }}</strong>
-          </a>
-        </li>
-        <li>
-          {% trans %}Source code{% endtrans %}:
-          <a href="https://gitlab.com/iam-cms/kadi" target="_blank" rel="noopener noreferrer">
-            <strong>https://gitlab.com/iam-cms/kadi</strong>
-          </a>
-        </li>
-        <li>
-          {% trans %}Documentation{% endtrans %}:
-          <ul class="mb-0 pl-4">
+      <div class="row">
+        <div class="col-md-8 mb-4 mb-md-0">
+          <ul class="mb-0 pl-3">
             <li>
-              {% trans %}Latest release{% endtrans %}:
-              <a href="{{ const.URL_RTD_STABLE }}" target="_blank" rel="noopener noreferrer">
-                <strong>{{ const.URL_RTD_STABLE }}</strong>
+              {% trans %}More information{% endtrans %}:
+              <a href="{{ const.URL_INDEX }}" target="_blank" rel="noopener noreferrer">
+                <strong>{{ const.URL_INDEX }}</strong>
               </a>
             </li>
             <li>
-              {% trans %}Current state{% endtrans %}:
-              <a href="{{ const.URL_RTD_LATEST }}" target="_blank" rel="noopener noreferrer">
-                <strong>{{ const.URL_RTD_LATEST }}</strong>
+              {% trans %}Source code{% endtrans %}:
+              <a href="https://gitlab.com/iam-cms/kadi" target="_blank" rel="noopener noreferrer">
+                <strong>https://gitlab.com/iam-cms/kadi</strong>
               </a>
+            </li>
+            <li>
+              {% trans %}Documentation{% endtrans %}:
+              <ul class="mb-0 pl-4">
+                <li>
+                  {% trans %}Latest release{% endtrans %}:
+                  <a href="{{ const.URL_RTD_STABLE }}" target="_blank" rel="noopener noreferrer">
+                    <strong>{{ const.URL_RTD_STABLE }}</strong>
+                  </a>
+                </li>
+                <li>
+                  {% trans %}Current state{% endtrans %}:
+                  <a href="{{ const.URL_RTD_LATEST }}" target="_blank" rel="noopener noreferrer">
+                    <strong>{{ const.URL_RTD_LATEST }}</strong>
+                  </a>
+                </li>
+              </ul>
             </li>
           </ul>
-        </li>
-      </ul>
+        </div>
+        <div class="col-md-4 d-md-flex justify-content-end align-items-end">
+          <a href="https://www.kit.edu" target="_blank" rel="noopener noreferrer">
+            <img class="img-fluid" src="{{ static_url('images/kit.png') }}" width="150">
+          </a>
+        </div>
+      </div>
     </div>
     {% if user_active %}
       <div class="card-footer">

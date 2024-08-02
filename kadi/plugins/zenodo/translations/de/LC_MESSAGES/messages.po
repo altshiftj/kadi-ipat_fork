@@ -1,14 +1,14 @@
-# German translations for Kadi4Mat.
-# Copyright (C) 2020 Karlsruhe Institute of Technology
-# This file is distributed under the same license as the Kadi4Mat project.
+# German translations for PROJECT.
+# Copyright (C) 2020 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2020.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Kadi4Mat VERSION\n"
+"Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-07-07 09:14+0200\n"
-"PO-Revision-Date: 2020-11-03 09:51+0100\n"
+"POT-Creation-Date: 2024-08-02 16:15+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
 "Language-Team: de <LL@li.org>\n"
@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.12.1\n"
+"Generated-By: Babel 2.15.0\n"
 
 #, python-format
 msgid "All data will be uploaded as a single ZIP archive corresponding to the exported %(a_open)sRO-Crate data%(a_close)s of this resource, which can be customized below. Note that uploads to Zenodo will not be published directly, i.e. they can be reviewed and adjusted via Zenodo before actually publishing them."

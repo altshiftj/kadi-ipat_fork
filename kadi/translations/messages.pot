@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-07-03 15:25+0200\n"
+"POT-Creation-Date: 2024-08-02 16:15+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -36,6 +36,14 @@ msgid "%(num)d new record revision"
 msgid_plural "%(num)d new record revisions"
 msgstr[0] ""
 msgstr[1] ""
+
+#, python-format
+msgid "%(strong_open)sKadi4Mat%(strong_close)s is the %(strong_open)sKarlsruhe Data Infrastructure for Materials Science%(strong_close)s, an open source software for managing research data."
+msgstr ""
+
+#, python-format
+msgid "%(strong_open)sKadi4Mat%(strong_close)s is the %(strong_open)sKarlsruhe Data Infrastructure for Materials Science%(strong_close)s, an open source software for managing research data. Kadi4Mat is being developed as part of several research projects at the %(strong_open)sIAM-MMS%(strong_close)s and the %(strong_open)sINT-MSS%(strong_close)s of the %(strong_open)s Karlsruhe Institute of Technology (KIT)%(strong_close)s."
+msgstr ""
 
 msgid "A confirmation email has been sent."
 msgstr ""
@@ -847,9 +855,6 @@ msgstr ""
 msgid "Full access"
 msgstr ""
 
-msgid "Further links"
-msgstr ""
-
 msgid "Generated at"
 msgstr ""
 
@@ -976,14 +981,6 @@ msgid "Invalid credentials."
 msgstr ""
 
 msgid "Invalid value."
-msgstr ""
-
-#, python-format
-msgid "It is being developed as part of several research projects at the %(strong_open)sInstitute for Applied Materials - Microstructure Modelling and Simulation (IAM-MMS)%(strong_close)s of the %(strong_open)s Karlsruhe Institute of Technology (KIT)%(strong_close)s."
-msgstr ""
-
-#, python-format
-msgid "Kadi4Mat is the %(strong_open)sKarlsruhe Data Infrastructure for Materials Science%(strong_close)s, an open source software for managing research data."
 msgstr ""
 
 msgid "Kadi4Mat version"
@@ -1875,7 +1872,7 @@ msgid "The following user information in form of SAML attributes is required by 
 msgstr ""
 
 #, python-format
-msgid "The goal of Kadi4Mat is to combine the ability to manage and exchange data, the %(em_open)srepository%(em_close)s component, with the possibility to analyze, visualize and transform said data, the %(em_open)selectronic lab notebook (ELN)%(em_close)s component. Kadi4Mat supports a close cooperation between experimenters, theorists and simulators, especially in materials science, to ultimately enable the acquisition of new knowledge and the development of novel materials. This is made possible by employing a modular and generic architecture, which allows to cover the specific needs of different scientists, each utilizing unique workflows. At the same time, this opens up the possibility of covering other research disciplines as well."
+msgid "The goal of Kadi4Mat is to combine the ability to manage and exchange data, the %(em_open)srepository%(em_close)s component, with the possibility to analyze, visualize and transform said data, the %(em_open)selectronic lab notebook (ELN)%(em_close)s component. The focus on the repository component is on %(em_open)swarm data%(em_close)s, i.e. unpublished data that is yet to be analysed further, while in the ELN component it is on the automated and documented execution of heterogeneous workflows via an application programming interface (API). In this way, a virtual research environment and framework is created that facilitates collaboration between researchers."
 msgstr ""
 
 msgid "The interactive tour will introduce the most important features of Kadi4Mat and is recommended in order to get started. More details and additional information can be found on the help page at any time."

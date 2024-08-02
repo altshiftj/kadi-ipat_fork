@@ -95,7 +95,7 @@ workdir_option = click.option(
     "-w",
     "--workdir",
     help="The working directory to run the message extraction process in, which is"
-    ' relevant for the extraction patterns and paths defined in "setup.cfg". Defaults'
+    ' relevant for the extraction patterns and paths defined in "babel.cfg". Defaults'
     " to the parent directory of the translations path.",
 )
 
