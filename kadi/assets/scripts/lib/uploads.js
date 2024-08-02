@@ -411,8 +411,6 @@ class UploadProvider {
           const controller = new AbortController();
           upload.controller = controller;
 
-          let uploadFinished = false;
-
           const config = {
             headers: {
               'Content-Type': 'application/octet-stream',
@@ -420,17 +418,13 @@ class UploadProvider {
               'Kadi-Chunk-Size': blob.size,
             },
             onUploadProgress: (e) => {
-              // The callback sometimes seems to be triggered even if the request is already finished.
-              if (!uploadFinished) {
-                upload.updateChunkProgress(e.loaded);
-              }
+              upload.updateChunkProgress(e.loaded);
             },
             signal: controller.signal,
           };
 
           const response = await axios.put(upload.uploadChunkEndpoint, blob, config);
 
-          uploadFinished = true;
           upload.chunks = response.data.chunks;
           upload.updateChunkProgress();
 

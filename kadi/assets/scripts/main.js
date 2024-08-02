@@ -102,16 +102,10 @@ componentsContext.keys().forEach((fileName) => {
 
 // Global Bootstrap settings.
 const whiteList = $.fn.popover.Constructor.Default.whiteList;
-whiteList.button = [];
-whiteList.dd = [];
-whiteList.dl = [];
-whiteList.dt = [];
-whiteList.table = [];
-whiteList.tbody = [];
-whiteList.td = [];
-whiteList.th = [];
-whiteList.thead = [];
-whiteList.tr = [];
+
+for (const elem of ['button', 'dd', 'dl', 'dt', 'table', 'tbody', 'td', 'th', 'thead', 'tr']) {
+  whiteList[elem] = [];
+}
 
 // Global Select2 settings.
 $.fn.select2.defaults.set('theme', 'bootstrap4');
