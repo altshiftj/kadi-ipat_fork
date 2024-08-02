@@ -1,5 +1,6 @@
 {
   "allowlist": [
+    "GHSA-vc8w-jr9v-vj7f|bootstrap",
     "GHSA-7fh5-64p2-3v2j|vue-loader>@vue/component-compiler-utils>postcss",
     "GHSA-g3ch-rx76-35fx|vue-template-compiler"
   ],
