@@ -54,17 +54,7 @@ def smtpd(port):
     echo(f"Listening on localhost:{port}...")
 
     try:
-        subprocess.run(
-            [
-                "python",
-                "-m",
-                "smtpd",
-                "-n",
-                "-c",
-                "DebuggingServer",
-                f"localhost:{port}",
-            ]
-        )
+        subprocess.run(["python", "-m", "aiosmtpd", "-n", "-l", f"localhost:{port}"])
     except KeyboardInterrupt:
         pass
 
