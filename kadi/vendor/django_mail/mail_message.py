@@ -16,7 +16,7 @@
 # The following code is a slightly modified version of Django's email message module,
 # which is licensed under the three-clause BSD license and available at:
 #
-# https://github.com/django/django/blob/5.0.1/django/core/mail/message.py
+# https://github.com/django/django/blob/5.1/django/core/mail/message.py
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
@@ -226,7 +226,8 @@ class SafeMIMEText(MIMEMixin, MIMEText):
     def set_payload(self, payload, charset=None):
         if charset == "utf-8" and not isinstance(charset, Charset.Charset):
             has_long_lines = any(
-                len(line.encode()) > RFC5322_EMAIL_LINE_LENGTH_LIMIT
+                len(line.encode(errors="surrogateescape"))
+                > RFC5322_EMAIL_LINE_LENGTH_LIMIT
                 for line in payload.splitlines()
             )
             # Quoted-Printable encoding has the side effect of shortening long

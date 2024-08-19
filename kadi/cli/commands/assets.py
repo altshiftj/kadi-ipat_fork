@@ -107,7 +107,7 @@ def _run_npm(args, prefix):
 # The following code is a slightly modified version of flask-static-digest's core
 # functionality, which is licensed under the MIT license and available at:
 #
-# https://github.com/nickjj/flask-static-digest/tree/v0.4.0
+# https://github.com/nickjj/flask-static-digest/tree/v0.4.1
 #
 # The MIT License (MIT)
 #

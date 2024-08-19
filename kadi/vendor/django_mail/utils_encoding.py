@@ -17,7 +17,7 @@
 # encoding utilities, which are licensed under the three-clause BSD license and
 # available at:
 #
-# https://github.com/django/django/blob/5.0.1/django/utils/encoding.py
+# https://github.com/django/django/blob/5.1/django/utils/encoding.py
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
@@ -57,12 +57,10 @@ DEFAULT_CHARSET = "utf-8"
 
 
 class DjangoUnicodeDecodeError(UnicodeDecodeError):
-    def __init__(self, obj, *args):
-        self.obj = obj
-        super().__init__(*args)
-
     def __str__(self):
-        return f"{super().__str__()}. You passed in {self.obj!r} ({type(self.obj)})"
+        return (
+            f"{super().__str__()}. You passed in {self.object!r} ({type(self.object)})"
+        )
 
 
 _PROTECTED_TYPES = (
@@ -103,7 +101,7 @@ def force_str(s, encoding="utf-8", strings_only=False, errors="strict"):
         else:
             s = str(s)
     except UnicodeDecodeError as e:
-        raise DjangoUnicodeDecodeError(s, *e.args) from e
+        raise DjangoUnicodeDecodeError(*e.args) from None
     return s
 
 

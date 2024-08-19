@@ -17,7 +17,7 @@
 # SMTP email backends, which are licensed under the three-clause BSD license and
 # available at:
 #
-# https://github.com/django/django/tree/5.0.1/django/core/mail/backends
+# https://github.com/django/django/tree/5.1/django/core/mail/backends
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.

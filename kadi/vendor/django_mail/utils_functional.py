@@ -16,7 +16,7 @@
 # The following code is a slightly modified version of some of Django's functional
 # utilities, which are licensed under the three-clause BSD license and available at:
 #
-# https://github.com/django/django/blob/5.0.1/django/utils/functional.py
+# https://github.com/django/django/blob/5.1/django/utils/functional.py
 #
 # Copyright (c) Django Software Foundation and individual contributors.
 # All rights reserved.
