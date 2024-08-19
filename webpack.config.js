@@ -19,10 +19,6 @@ import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import VueLoaderPlugin from 'vue-loader/lib/plugin.js';
 import {globSync} from 'glob';
 
-const dirname = path.dirname(url.fileURLToPath(import.meta.url));
-const scriptsDir = 'kadi/assets/scripts/';
-const entryPoints = {main: `${scriptsDir}main.js`};
-
 const cssLoader = {
   loader: 'css-loader',
   options: {
@@ -30,110 +26,107 @@ const cssLoader = {
   },
 };
 
+const currentDir = path.dirname(url.fileURLToPath(import.meta.url));
+const scriptsDir = 'kadi/assets/scripts/';
+const entryPoints = {main: `${scriptsDir}main.js`};
+
 globSync(`${scriptsDir}app/**/*.js`).forEach((fileName) => {
   entryPoints[fileName.substring(scriptsDir.length, fileName.length - 3)] = fileName;
 });
 
-function sourceMapFilename(info, fallback = false) {
-  let absPath = info.absoluteResourcePath;
-  // Manually try to bend some incorrect paths into shape.
-  absPath = absPath.replace('ignored|', '').replace('|.', '');
-  return `webpack:///${path.relative(dirname, absPath)}${fallback ? info.hash : ''}`;
-}
-
-export default {
-  devtool: 'source-map',
-  entry: entryPoints,
-  optimization: {
-    splitChunks: {
-      chunks() {
-        return false;
+export default (env, argv) => {
+  return {
+    devtool: argv.mode === 'development' ? 'source-map' : false,
+    entry: entryPoints,
+    optimization: {
+      splitChunks: {
+        chunks() {
+          return false;
+        },
       },
     },
-  },
-  output: {
-    chunkFilename: 'chunks/[name]-[contenthash].js',
-    clean: true,
-    devtoolFallbackModuleFilenameTemplate: (info) => sourceMapFilename(info, true),
-    devtoolModuleFilenameTemplate: (info) => sourceMapFilename(info),
-    hashDigestLength: 32,
-    hashFunction: 'md5',
-    path: path.join(dirname, 'kadi/static/dist'),
-  },
-  module: {
-    rules: [
-      {
-        test: /\.m?js$/,
-        resolve: {
-          fullySpecified: false,
+    output: {
+      chunkFilename: 'chunks/[name]-[contenthash].js',
+      clean: true,
+      hashDigestLength: 32,
+      hashFunction: 'md5',
+      path: path.join(currentDir, 'kadi/static/dist'),
+    },
+    module: {
+      rules: [
+        {
+          test: /\.m?js$/,
+          resolve: {
+            fullySpecified: false,
+          },
         },
-      },
-      {
-        test: /\.vue$/,
-        loader: 'vue-loader',
-      },
-      {
-        test: /\.css$/,
-        use: [
-          'vue-style-loader',
-          cssLoader,
-          'postcss-loader',
-        ],
-      },
-      {
-        test: /\.scss$/,
-        use: [
-          'vue-style-loader',
-          cssLoader,
-          'postcss-loader',
-          'sass-loader',
-        ],
-      },
-      {
-        test: /\/styles\/main\.scss$/,
-        use: [
-          MiniCssExtractPlugin.loader,
-          cssLoader,
-          'postcss-loader',
-          'sass-loader',
-        ],
-      },
-      {
-        test: /fa-.*\.(ttf|woff2)$/,
-        type: 'asset/resource',
-        generator: {
-          filename: 'fonts/[name]-v6.6.0[ext]',
+        {
+          test: /\.vue$/,
+          loader: 'vue-loader',
         },
-      },
-      {
-        test: /lato-.*\.woff2?$/,
-        type: 'asset/resource',
-        generator: {
-          filename: 'fonts/[name]-v3.0.0[ext]',
+        {
+          test: /\.css$/,
+          use: [
+            'vue-style-loader',
+            cssLoader,
+            'postcss-loader',
+          ],
         },
-      },
-      {
-        test: /KaTeX_.*\.(ttf|woff2?)$/,
-        type: 'asset/resource',
-        generator: {
-          filename: 'fonts/[name]-v0.16.11[ext]',
+        {
+          test: /\.scss$/,
+          use: [
+            'vue-style-loader',
+            cssLoader,
+            'postcss-loader',
+            'sass-loader',
+          ],
         },
-      },
+        {
+          test: /\/styles\/main\.scss$/,
+          use: [
+            MiniCssExtractPlugin.loader,
+            cssLoader,
+            'postcss-loader',
+            'sass-loader',
+          ],
+        },
+        {
+          test: /fa-.*\.(ttf|woff2)$/,
+          type: 'asset/resource',
+          generator: {
+            filename: 'fonts/[name]-v6.6.0[ext]',
+          },
+        },
+        {
+          test: /lato-.*\.woff2?$/,
+          type: 'asset/resource',
+          generator: {
+            filename: 'fonts/[name]-v3.0.0[ext]',
+          },
+        },
+        {
+          test: /KaTeX_.*\.(ttf|woff2?)$/,
+          type: 'asset/resource',
+          generator: {
+            filename: 'fonts/[name]-v0.16.11[ext]',
+          },
+        },
+      ],
+    },
+    performance: {
+      hints: false,
+    },
+    plugins: [
+      new MiniCssExtractPlugin({
+        filename: '[name].css',
+      }),
+      new VueLoaderPlugin(),
     ],
-  },
-  performance: {
-    hints: false,
-  },
-  plugins: [
-    new MiniCssExtractPlugin({
-      filename: '[name].css',
-    }),
-    new VueLoaderPlugin(),
-  ],
-  resolve: {
-    alias: {
-      vue: 'vue/dist/vue.esm.js',
+    resolve: {
+      alias: {
+        vue: 'vue/dist/vue.esm.js',
+      },
+      modules: ['.', './node_modules'],
     },
-    modules: ['.', './node_modules'],
-  },
+  };
 };

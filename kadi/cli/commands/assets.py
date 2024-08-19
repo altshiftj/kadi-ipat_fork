@@ -142,7 +142,6 @@ def _skip_file(filepath):
     return (
         _is_compiled_file(filepath)
         or re.search(r"\.(ttf|woff2?)$", filepath)
-        or filepath.endswith(".map")
         or filepath.endswith(".LICENSE.txt")
     )
 
