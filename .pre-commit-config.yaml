@@ -37,11 +37,11 @@ repos:
         args:
           - "-i"
   - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 24.4.2
+    rev: 24.8.0
     hooks:
       - id: black
   - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: v9.8.0
+    rev: v9.9.0
     hooks:
       - id: eslint
         types:
@@ -52,9 +52,9 @@ repos:
           - "--fix"
           - "--max-warnings=0"
         additional_dependencies:
-          - "@eslint/js@9.8.0"
-          - "@stylistic/eslint-plugin-js@2.6.1"
-          - eslint@9.8.0
+          - "@eslint/js@9.9.0"
+          - "@stylistic/eslint-plugin-js@2.6.4"
+          - eslint@9.9.0
           - eslint-plugin-html@8.1.1
           - eslint-plugin-vue@9.27.0
           - globals@15.9.0
