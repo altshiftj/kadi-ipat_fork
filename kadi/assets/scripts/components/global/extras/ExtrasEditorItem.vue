@@ -24,7 +24,7 @@
           </div>
           <select v-model="extra.type.value"
                   class="custom-select"
-                  :class="{'has-error': extra.type.errors.length > 0 && !extra.isDragging}"
+                  :class="[typeInputClass, {'has-error': extra.type.errors.length > 0 && !extra.isDragging}]"
                   :disabled="!editingMode || (hasOptions && !extra.editValidation)"
                   @change="changeType">
             <option value="str">String</option>
@@ -365,6 +365,15 @@ export default {
     };
   },
   computed: {
+    typeInputClass() {
+      return `type-input-${this.extra.id}`;
+    },
+    keyInputClass() {
+      return `key-input-${this.extra.id}`;
+    },
+    valueInputClass() {
+      return `value-input-${this.extra.id}`;
+    },
     keyModel: {
       get() {
         return this.isInList ? `(${this.index + 1})` : this.extra.key.value;
@@ -372,9 +381,6 @@ export default {
       set(value) {
         this.extra.key.value = value;
       },
-    },
-    keyInputClass() {
-      return `key-input-${this.extra.id}`;
     },
     valueModel() {
       if (this.isNestedType) {
@@ -386,9 +392,6 @@ export default {
       }
 
       return this.extra.value.value;
-    },
-    valueInputClass() {
-      return `value-input-${this.extra.id}`;
     },
     valueTooltip() {
       const validation = this.extra.validation.value;

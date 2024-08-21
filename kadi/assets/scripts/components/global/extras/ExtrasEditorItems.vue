@@ -204,16 +204,15 @@ export default {
     async focusExtra(extra) {
       await this.$nextTick();
 
-      // Try to focus the key input first and fallback to the respective value input.
-      let input = document.getElementsByClassName(`key-input-${extra.id}`)[0];
+      // Focus the first input that is enabled.
+      for (const inputType of ['type', 'key', 'value']) {
+        const input = document.getElementsByClassName(`${inputType}-input-${extra.id}`)[0];
 
-      if (!input || input.readOnly) {
-        input = document.getElementsByClassName(`value-input-${extra.id}`)[0];
-      }
-
-      if (input) {
-        input.focus();
-        kadi.utils.scrollIntoView(input);
+        if (input && !input.disabled && !input.readOnly) {
+          input.focus();
+          kadi.utils.scrollIntoView(input);
+          return;
+        }
       }
     },
     async initNestedValue(extra, templateEndpoint = null) {
