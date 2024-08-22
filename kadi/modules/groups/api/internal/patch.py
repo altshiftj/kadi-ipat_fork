@@ -18,7 +18,7 @@ from kadi.lib.resources.api import toggle_favorite_resource
 from kadi.modules.groups.models import Group
 
 
-@bp.patch("/groups/<int:id>/favorite", v=None)
+@bp.patch("/groups/<int:id>/favorite")
 @permission_required("read", "group", "id")
 @internal
 def toggle_favorite_group(id):

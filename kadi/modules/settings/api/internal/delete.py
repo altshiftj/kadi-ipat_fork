@@ -22,7 +22,7 @@ from kadi.lib.api.models import PersonalToken
 from kadi.lib.oauth.models import OAuth2ServerToken
 
 
-@bp.delete("/settings/personal-tokens/<int:id>", v=None)
+@bp.delete("/settings/personal-tokens/<int:id>")
 @login_required
 @internal
 def remove_personal_token(id):
@@ -37,7 +37,7 @@ def remove_personal_token(id):
     return json_response(204)
 
 
-@bp.delete("/settings/oauth-tokens/<int:id>", v=None)
+@bp.delete("/settings/oauth-tokens/<int:id>")
 @login_required
 @internal
 def remove_oauth2_server_token(id):

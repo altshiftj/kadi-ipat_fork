@@ -18,7 +18,7 @@ from kadi.lib.resources.api import toggle_favorite_resource
 from kadi.modules.records.models import Record
 
 
-@bp.patch("/records/<int:id>/favorite", v=None)
+@bp.patch("/records/<int:id>/favorite")
 @permission_required("read", "record", "id")
 @internal
 def toggle_favorite_record(id):

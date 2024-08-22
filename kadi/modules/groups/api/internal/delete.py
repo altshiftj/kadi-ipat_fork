@@ -22,7 +22,7 @@ from kadi.lib.permissions.utils import permission_required
 from kadi.modules.groups.models import Group
 
 
-@bp.delete("/groups/<int:group_id>/rules/<int:rule_id>", v=None)
+@bp.delete("/groups/<int:group_id>/rules/<int:rule_id>")
 @permission_required("members", "group", "group_id")
 @internal
 def remove_group_role_rule(group_id, rule_id):

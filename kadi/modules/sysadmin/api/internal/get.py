@@ -23,7 +23,7 @@ from kadi.lib.api.core import json_response
 from kadi.modules.sysadmin.utils import sysadmin_required
 
 
-@bp.get("/sysadmin/info", v=None)
+@bp.get("/sysadmin/info")
 @sysadmin_required
 @internal
 def get_system_information():

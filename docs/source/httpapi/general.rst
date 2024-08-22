@@ -21,8 +21,7 @@ version, e.g. ``/api/v1`` (see the :ref:`Endpoints <httpapi-endpoints>` section 
 possible version values). This way, an explicit API version to use can be specified,
 which may be useful to ensure that applications or scripts that make use of the API do
 not break in case backwards incompatible changes to the API are introduced. When
-omitting the explicit version, the latest (in development) version will always be used
-by default.
+omitting the explicit version, the latest stable version will be used by default.
 
 Using the API requires a suitable client that can send HTTP requests. Some examples
 include simple command line tools such as `curl <https://curl.se>`__, graphical tools

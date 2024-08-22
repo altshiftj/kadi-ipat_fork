@@ -23,7 +23,7 @@ from kadi.lib.search.models import SavedSearch
 from kadi.lib.search.schemas import SavedSearchSchema
 
 
-@bp.patch("/saved-searches/<int:id>", v=None)
+@bp.patch("/saved-searches/<int:id>")
 @login_required
 @internal
 def edit_saved_search(id):

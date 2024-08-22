@@ -45,7 +45,7 @@ from kadi.modules.main.utils import get_licenses
 from kadi.modules.main.utils import get_tags
 
 
-@bp.get("/notifications", v=None)
+@bp.get("/notifications")
 @login_required
 @internal
 def get_notifications():
@@ -70,7 +70,7 @@ def get_terms(page, per_page, qparams):
     )
 
 
-@bp.get("/saved-searches/<int:id>", v=None)
+@bp.get("/saved-searches/<int:id>")
 @login_required
 @internal
 def get_saved_search(id):
@@ -82,7 +82,7 @@ def get_saved_search(id):
     return json_response(200, SavedSearchSchema().dump(saved_search))
 
 
-@bp.get("/index-image", v=None)
+@bp.get("/index-image")
 @internal
 def preview_index_image():
     """Preview the configured index image directly in the browser."""
@@ -105,7 +105,7 @@ def preview_index_image():
     return json_error_response(404)
 
 
-@bp.get("/quick-search", v=None)
+@bp.get("/quick-search")
 @login_required
 @internal
 @qparam("query", parse=normalize)
@@ -153,7 +153,7 @@ def quick_search(qparams):
     return json_response(200, BasicResourceSchema(many=True).dump(resources))
 
 
-@bp.get("/check-identifier/<resource_type>", v=None)
+@bp.get("/check-identifier/<resource_type>")
 @login_required
 @internal
 @qparam("identifier")
@@ -178,7 +178,7 @@ def check_identifier(resource_type, qparams):
     return json_response(200, data)
 
 
-@bp.get("/saved-searches/select", v=None)
+@bp.get("/saved-searches/select")
 @login_required
 @internal
 @qparam("page", default=1, parse=int)
@@ -211,7 +211,7 @@ def select_saved_searches(qparams):
     return json_response(200, data)
 
 
-@bp.get("/tags/select", v=None)
+@bp.get("/tags/select")
 @login_required
 @internal
 @qparam("page", default=1, parse=int)
@@ -237,7 +237,7 @@ def select_tags(qparams):
     return json_response(200, data)
 
 
-@bp.get("/licenses/select", v=None)
+@bp.get("/licenses/select")
 @login_required
 @internal
 @qparam("page", default=1, parse=int)

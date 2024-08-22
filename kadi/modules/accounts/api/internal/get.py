@@ -35,7 +35,7 @@ from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.utils import get_filtered_user_ids
 
 
-@bp.get("/users/<int:id>/image", v=None)
+@bp.get("/users/<int:id>/image")
 @login_required
 @internal
 def preview_user_image(id):
@@ -51,7 +51,7 @@ def preview_user_image(id):
     return json_error_response(404)
 
 
-@bp.get("/users/favorites/<resource_type>", v=None)
+@bp.get("/users/favorites/<resource_type>")
 @login_required
 @internal
 @paginated
@@ -87,7 +87,7 @@ def get_favorite_resources(resource_type, page, per_page):
     return json_response(200, data)
 
 
-@bp.get("/users/select", v=None)
+@bp.get("/users/select")
 @login_required
 @internal
 @qparam("page", default=1, parse=int)

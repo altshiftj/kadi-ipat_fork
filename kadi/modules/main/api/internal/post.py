@@ -22,7 +22,7 @@ from kadi.lib.search.models import SavedSearch
 from kadi.lib.search.schemas import SavedSearchSchema
 
 
-@bp.post("/saved-searches", v=None)
+@bp.post("/saved-searches")
 @login_required
 @internal
 def new_saved_search():

@@ -18,7 +18,6 @@ from flask import Blueprint
 import kadi.lib.constants as const
 from kadi.ext.csrf import csrf
 from kadi.lib.utils import as_list
-from kadi.lib.web import get_apidoc_meta
 
 
 class APIBlueprint(Blueprint):
@@ -27,8 +26,8 @@ class APIBlueprint(Blueprint):
     def route(self, rule, **options):
         r"""Decorator to register a view function for a given URL rule.
 
-        Adds a new option ``v`` to Flask's ``route`` decorator, allowing to set an API
-        endpoint for one or multiple specific API versions.
+        Adds a new option ``v`` to Flask's ``route`` decorator to support API versioning
+        within endpoints.
 
         **Example:**
 
@@ -40,28 +39,21 @@ class APIBlueprint(Blueprint):
 
         The specified API versions all have to be valid, i.e. they have to be part of
         the available API versions defined in :const:`kadi.lib.constants.API_VERSIONS`.
-        If no versions are given, the endpoint defaults to all available versions. In
-        any case, the normal endpoint without any version will be created as well,
-        pointing to the same function as the endpoint with the latest version.
+        If no versions are given, the endpoint defaults to all available versions. The
+        regular endpoint without any version will be created as well, pointing to the
+        same function as the endpoint correponding to the version defined in
+        :const:`kadi.lib.constants.API_VERSION_DEFAULT`.
 
-        For example, the above code would lead to the following endpoints and URLs
-        (assuming an URL prefix of ``"/api"``), where the last two endpoints would point
-        to the same function:
+        The code snippet above would lead to the following endpoints and URLs, assuming
+        one of the given versions corresponds to the default API version:
 
-        * ``"api.get_records_v1"`` -> ``"/api/v1/records"``
-        * ``"api.get_records_v2"`` -> ``"/api/v2/records"``
-        * ``"api.get_records"`` -> ``"/api/records"``
-
-        Alternatively, the version can be set to ``None`` explicitly, in which case this
-        decorator will behave like the standard ``route`` decorator, i.e. no versioning
-        will be used at all. This is especially useful for internal endpoints where
-        versioning is unnecessary.
-
-        The version is also used when generating the API documentation.
+        * ``api.get_records``    -> ``/api/records``
+        * ``api.get_records_v1`` -> ``/api/v1/records``
+        * ``api.get_records_v2`` -> ``/api/v2/records``
 
         :param rule: The URL rule as string.
         :param endpoint: (optional) The endpoint for the registered URL rule. Defaults
-            to the name of the function with the version appended, if present.
+            to the name of the function.
         :param v: (optional) A string or list of strings specifying the supported API
             versions.
         :param \**options: Additional options to be forwarded to the underlying rule
@@ -72,26 +64,16 @@ class APIBlueprint(Blueprint):
             endpoint = options.pop("endpoint", func.__name__)
             versions = as_list(options.pop("v", const.API_VERSIONS))
 
-            versions_meta = []
+            for version in versions:
+                if version not in const.API_VERSIONS:
+                    continue
 
-            if versions is None:
-                self.add_url_rule(rule, endpoint, func, **options)
-            else:
-                for version in versions:
-                    if version not in const.API_VERSIONS:
-                        continue
+                self.add_url_rule(
+                    f"{version}{rule}", f"{endpoint}_{version}", func, **options
+                )
 
-                    versions_meta.append(version)
-
-                    self.add_url_rule(
-                        f"{version}{rule}", f"{endpoint}_{version}", func, **options
-                    )
-
-                    if version == const.API_VERSIONS[-1]:
-                        self.add_url_rule(rule, endpoint, func, **options)
-
-            apidoc_meta = get_apidoc_meta(func)
-            apidoc_meta[const.APIDOC_VERSIONS_KEY] = versions_meta
+                if version == const.API_VERSION_DEFAULT:
+                    self.add_url_rule(rule, endpoint, func, **options)
 
             return func
 

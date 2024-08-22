@@ -52,7 +52,7 @@ from kadi.modules.records.utils import get_user_quota
 @status(201, "Return the new upload.")
 @status(413, "The user's upload quota was exceeded.")
 def edit_file_data(record_id, file_id, schema):
-    """Update the data of a file of a record with a new file upload.
+    """Update the data of a file of a record.
 
     This endpoint will initiate a new upload with the given metadata in the record
     specified by the given *record_id*, replacing the data of the file specified by the

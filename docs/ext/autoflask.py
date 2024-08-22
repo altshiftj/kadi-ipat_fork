@@ -179,18 +179,6 @@ def http_directive(method, paths, docstring, apidoc_meta):
     for line in docstring:
         yield f"  {line}"
 
-    # Versions.
-    versions = apidoc_meta.get(const.APIDOC_VERSIONS_KEY, const.API_VERSIONS)
-
-    if versions:
-        yield ""
-        versions = [
-            f"``{v}``" + (" (*latest*)" if v == const.API_VERSIONS[-1] else "")
-            for v in versions
-        ]
-        versions.reverse()
-        yield f"  **Versions:** {', '.join(versions)}"
-
     # Required scopes.
     if const.APIDOC_SCOPES_KEY in apidoc_meta:
         scopes = apidoc_meta[const.APIDOC_SCOPES_KEY]["scopes"]

@@ -45,7 +45,7 @@ from kadi.modules.records.models import RecordState
 from kadi.modules.records.previews import get_preview_data
 
 
-@bp.get("/records/<int:id>/export/internal/<export_type>", v=None)
+@bp.get("/records/<int:id>/export/internal/<export_type>")
 @permission_required("read", "record", "id")
 @internal
 @qparam("filter", default=lambda: {}, parse=parse_json_object)
@@ -61,7 +61,7 @@ def get_record_export_internal(id, export_type, qparams):
     )
 
 
-@bp.get("/records/<int:id>/graph", v=None)
+@bp.get("/records/<int:id>/graph")
 @permission_required("read", "record", "id")
 @internal
 @qparam("depth", default=1, parse=[int, lambda x: clamp(x, 1, 3)])
@@ -74,7 +74,7 @@ def get_record_links_graph(id, qparams):
     return json_response(200, data)
 
 
-@bp.get("/records/<int:record_id>/files/<uuid:file_id>/preview", v=None)
+@bp.get("/records/<int:record_id>/files/<uuid:file_id>/preview")
 @permission_required("read", "record", "record_id")
 @internal
 def get_file_preview(record_id, file_id):
@@ -95,7 +95,7 @@ def get_file_preview(record_id, file_id):
     return json_response(200, {"type": preview_data[0], "data": preview_data[1]})
 
 
-@bp.get("/records/<int:record_id>/files/<uuid:file_id>/preview/file", v=None)
+@bp.get("/records/<int:record_id>/files/<uuid:file_id>/preview/file")
 @permission_required("read", "record", "record_id")
 @internal
 def preview_file(record_id, file_id):
@@ -114,7 +114,7 @@ def preview_file(record_id, file_id):
     return json_error_response(404)
 
 
-@bp.get("/records/select", v=None)
+@bp.get("/records/select")
 @login_required
 @internal
 @qparam("page", default=1, parse=int)
@@ -152,7 +152,7 @@ def select_records(qparams):
     )
 
 
-@bp.get("/records/types/select", v=None)
+@bp.get("/records/types/select")
 @login_required
 @internal
 @qparam("page", default=1, parse=int)
@@ -186,7 +186,7 @@ def select_record_types(qparams):
     return json_response(200, data)
 
 
-@bp.get("/records/mimetypes/select", v=None)
+@bp.get("/records/mimetypes/select")
 @login_required
 @internal
 @qparam("page", default=1, parse=int)
@@ -221,7 +221,7 @@ def select_mimetypes(qparams):
     return json_response(200, data)
 
 
-@bp.get("/records/files/select", v=None)
+@bp.get("/records/files/select")
 @login_required
 @internal
 @qparam("page", default=1, parse=int)
@@ -279,7 +279,7 @@ def select_files(qparams):
     return json_response(200, data)
 
 
-@bp.get("/records/links/select", v=None)
+@bp.get("/records/links/select")
 @login_required
 @internal
 @qparam("page", default=1, parse=int)

@@ -158,8 +158,6 @@ def scopes_required(*scopes, operator="and"):
     usually only makes sense for public API endpoints that can be accessed by using an
     access token.
 
-    The scope values are also used when generating the API documentation.
-
     **Example:**
 
     .. code-block:: python3
@@ -169,6 +167,9 @@ def scopes_required(*scopes, operator="and"):
         @scopes_required("record.read")
         def get_records():
             pass
+
+    The information about the scope values is also used when generating the API
+    documentation.
 
     :param \*scopes: See :func:`check_access_token_scopes`.
     :param operator: (optional) See :func:`check_access_token_scopes`.
@@ -199,11 +200,11 @@ def scopes_required(*scopes, operator="and"):
 def internal(func):
     """Decorator to mark an API endpoint as internal.
 
-    The information about an endpoint being internal is also used when generating the
-    API documentation.
-
     Internal endpoints can only be accessed via the session, not via access tokens. This
     is not to be confused with :func:`kadi.lib.api.utils.is_internal_api_request`.
+
+    The information about an endpoint being internal is also used when generating the
+    API documentation.
     """
     apidoc_meta = get_apidoc_meta(func)
     apidoc_meta[const.APIDOC_INTERNAL_KEY] = True
@@ -223,11 +224,11 @@ def internal(func):
 def experimental(func):
     """Decorator to mark an API endpoint as experimental.
 
-    The information about an endpoint being experimental is also used when generating
-    the API documentation.
-
     Experimental endpoints can only be called if the ``EXPERIMENTAL_FEATURES`` flag in
     the application's configuration is set.
+
+    The information about an endpoint being experimental is also used when generating
+    the API documentation.
     """
     apidoc_meta = get_apidoc_meta(func)
     apidoc_meta[const.APIDOC_EXPERIMENTAL_KEY] = True

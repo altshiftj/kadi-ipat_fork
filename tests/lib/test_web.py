@@ -127,26 +127,30 @@ def test_url_for(api_client, dummy_personal_token):
         f"{current_app.config['SERVER_NAME']}"
     )
 
-    # Test the general URL generation without a request context.
+    # Test the URL generation without a request context.
     assert url_for("main.index") == f"{base_url}/"
     assert url_for("api.index") == f"{base_url}/api"
-    assert url_for("api.index_v1") == f"{base_url}/api/v1"
-    assert url_for("api.index_v1", _ignore_version=True) == f"{base_url}/api/v1"
+    assert (
+        url_for(f"api.index_{const.API_VERSION_DEFAULT}")
+        == f"{base_url}/api/{const.API_VERSION_DEFAULT}"
+    )
+    assert (
+        url_for(f"api.index_{const.API_VERSION_DEFAULT}", _ignore_version=True)
+        == f"{base_url}/api/{const.API_VERSION_DEFAULT}"
+    )
 
-    # Test the API versioning with a request context.
+    # Test the URL generation with a request context.
     with api_client(dummy_personal_token) as _api_client:
-        # Make a request to a non-versioned endpoint.
+        # Make a request to an endpoint without explicit API version.
         _api_client.get(url_for("api.index"))
 
         assert url_for("api.index") == f"{base_url}/api"
 
-        # Make a request to a versioned endpoint.
-        _api_client.get(url_for("api.index_v1"))
+        # Make a request to an endpoint with an explicit API version.
+        _api_client.get(url_for(f"api.index_{const.API_VERSION_DEFAULT}"))
 
-        assert url_for("api.index") == f"{base_url}/api/v1"
+        assert url_for("api.index") == f"{base_url}/api/{const.API_VERSION_DEFAULT}"
         assert url_for("api.index", _ignore_version=True) == f"{base_url}/api"
-        # Check an endpoint that is not versioned.
-        assert url_for("api.select_tags") == f"{base_url}/api/tags/select"
 
 
 def test_static_url(monkeypatch):

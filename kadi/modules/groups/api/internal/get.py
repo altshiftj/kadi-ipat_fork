@@ -35,7 +35,7 @@ from kadi.lib.web import qparam
 from kadi.modules.groups.models import Group
 
 
-@bp.get("/groups/<int:id>/image", v=None)
+@bp.get("/groups/<int:id>/image")
 @permission_required("read", "group", "id")
 @internal
 def preview_group_image(id):
@@ -48,7 +48,7 @@ def preview_group_image(id):
     return json_error_response(404)
 
 
-@bp.get("/groups/<int:id>/rules", v=None)
+@bp.get("/groups/<int:id>/rules")
 @permission_required("members", "group", "id")
 @internal
 @paginated
@@ -68,7 +68,7 @@ def get_group_role_rules(id, page, per_page):
     return json_response(200, data)
 
 
-@bp.get("/groups/select", v=None)
+@bp.get("/groups/select")
 @login_required
 @internal
 @qparam("page", default=1, parse=int)

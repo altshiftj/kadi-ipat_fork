@@ -18,7 +18,7 @@ from kadi.lib.resources.api import toggle_favorite_resource
 from kadi.modules.templates.models import Template
 
 
-@bp.patch("/templates/<int:id>/favorite", v=None)
+@bp.patch("/templates/<int:id>/favorite")
 @permission_required("read", "template", "id")
 @internal
 def toggle_favorite_template(id):

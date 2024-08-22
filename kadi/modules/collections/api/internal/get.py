@@ -35,7 +35,7 @@ from kadi.modules.collections.utils import get_parent_collections
 from kadi.modules.records.models import Record
 
 
-@bp.get("/collections/<int:id>/export/internal/<export_type>", v=None)
+@bp.get("/collections/<int:id>/export/internal/<export_type>")
 @permission_required("read", "collection", "id")
 @internal
 @qparam("filter", default=lambda: {}, parse=parse_json_object)
@@ -51,7 +51,7 @@ def get_collection_export_internal(id, export_type, qparams):
     )
 
 
-@bp.get("/collections/<int:id>/graph", v=None)
+@bp.get("/collections/<int:id>/graph")
 @permission_required("read", "collection", "id")
 @internal
 @qparam("links", default="records")
@@ -67,7 +67,7 @@ def get_collection_links_graph(id, qparams):
     return json_response(200, data)
 
 
-@bp.get("/collections/select", v=None)
+@bp.get("/collections/select")
 @login_required
 @internal
 @qparam("page", default=1, parse=int)

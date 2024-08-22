@@ -23,7 +23,7 @@ from kadi.lib.notifications.models import Notification
 from kadi.lib.search.models import SavedSearch
 
 
-@bp.delete("/notifications/<int:id>", v=None)
+@bp.delete("/notifications/<int:id>")
 @login_required
 @internal
 def dismiss_notification(id):
@@ -38,7 +38,7 @@ def dismiss_notification(id):
     return json_response(204)
 
 
-@bp.delete("/saved-searches/<int:id>", v=None)
+@bp.delete("/saved-searches/<int:id>")
 @login_required
 @internal
 def remove_saved_search(id):

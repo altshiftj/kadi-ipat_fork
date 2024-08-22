@@ -335,7 +335,8 @@ def qparam(
     argument ``qparams``. The dictionary maps each given parameter name to its
     respective value.
 
-    The query parameter is also used when generating the API documentation.
+    The information about the query parameter is also used when generating the API
+    documentation.
 
     :param name: The name of both the query parameter and the dictionary key that is
         injected into the decorated function.
@@ -430,7 +431,8 @@ def paginated(page_max=None, per_page_max=100):
     will be injected into the decorated function as keyword arguments ``page`` and
     ``per_page``.
 
-    The query parameters are also used when generating the API documentation.
+    The information about the query parameters is also used when generating the API
+    documentation.
 
     :param page_max: (optional) The maximum possible value of the ``"page"`` parameter.
     :param per_page_max: (optional) The maximum possible value of the ``"per_page"``

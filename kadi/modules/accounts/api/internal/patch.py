@@ -23,7 +23,7 @@ from kadi.modules.accounts.models import UserState
 from kadi.modules.sysadmin.utils import sysadmin_required
 
 
-@bp.patch("/users/<int:id>/system-role", v=None)
+@bp.patch("/users/<int:id>/system-role")
 @sysadmin_required
 @internal
 def change_system_role(id):
@@ -40,7 +40,7 @@ def change_system_role(id):
     return json_error_response(400, description="A role with that name does not exist.")
 
 
-@bp.patch("/users/<int:id>/state", v=None)
+@bp.patch("/users/<int:id>/state")
 @sysadmin_required
 @internal
 def toggle_user_state(id):
@@ -59,7 +59,7 @@ def toggle_user_state(id):
     return json_response(204)
 
 
-@bp.patch("/users/<int:id>/sysadmin", v=None)
+@bp.patch("/users/<int:id>/sysadmin")
 @sysadmin_required
 @internal
 def toggle_user_sysadmin(id):

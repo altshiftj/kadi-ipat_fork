@@ -85,6 +85,9 @@ ACTIVE_UPLOADS_MAX_AGE = ONE_DAY
 # All API versions that are currently available.
 API_VERSIONS = ["v1"]
 
+# The default API version to use when no version is specified in a request.
+API_VERSION_DEFAULT = "v1"
+
 
 # Name of the attribute to store the API documentation meta dictionary in view functions
 # for use in the API documentation.
@@ -99,7 +102,6 @@ APIDOC_REQ_HEADERS_KEY = "reqheaders"
 APIDOC_REQ_SCHEMA_KEY = "reqschema"
 APIDOC_SCOPES_KEY = "scopes"
 APIDOC_STATUS_CODES_KEY = "status_codes"
-APIDOC_VERSIONS_KEY = "versions"
 
 
 # Type values for all built-in authentication providers and identities.

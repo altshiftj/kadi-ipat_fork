@@ -49,7 +49,7 @@ def get_workflows(page, per_page, qparams):
     return json_response(200, data)
 
 
-@bp.get("/workflows/tools/select", v=None)
+@bp.get("/workflows/tools/select")
 @login_required
 @internal
 @paginated

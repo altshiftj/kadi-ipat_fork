@@ -27,7 +27,7 @@ from kadi.lib.oauth.schemas import OAuth2ServerTokenSchema
 from kadi.lib.web import paginated
 
 
-@bp.get("/settings/personal-tokens", v=None)
+@bp.get("/settings/personal-tokens")
 @login_required
 @internal
 @paginated
@@ -44,7 +44,7 @@ def get_personal_tokens(page, per_page):
     return json_response(200, data)
 
 
-@bp.get("/settings/applications/registered", v=None)
+@bp.get("/settings/applications/registered")
 @login_required
 @internal
 @paginated
@@ -61,7 +61,7 @@ def get_registered_applications(page, per_page):
     return json_response(200, data)
 
 
-@bp.get("/settings/applications/authorized", v=None)
+@bp.get("/settings/applications/authorized")
 @login_required
 @internal
 @paginated

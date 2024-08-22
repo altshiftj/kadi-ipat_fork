@@ -21,7 +21,7 @@ from kadi.lib.web import qparam
 from kadi.modules.templates.models import Template
 
 
-@bp.get("/templates/select", v=None)
+@bp.get("/templates/select")
 @login_required
 @internal
 @qparam("page", default=1, parse=int)

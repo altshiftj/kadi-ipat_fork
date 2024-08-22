@@ -21,7 +21,7 @@ from kadi.modules.accounts.models import UserState
 from kadi.modules.sysadmin.utils import sysadmin_required
 
 
-@bp.delete("/users/<int:id>", v=None)
+@bp.delete("/users/<int:id>")
 @sysadmin_required
 @internal
 def delete_user(id):
