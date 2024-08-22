@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-08-02 16:15+0200\n"
+"POT-Creation-Date: 2024-08-22 14:09+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.15.0\n"
+"Generated-By: Babel 2.16.0\n"
 
 #, python-format
 msgid "%(em_open)sExtras%(em_close)s templates are focused on the generic extra metadata of a record. These kind of templates can be selected and combined wherever such metadata can be specified, including when creating other templates."
@@ -196,6 +196,9 @@ msgstr "Eine optionale Liste von Schlüsselwörtern zur weiteren Beschreibung de
 msgid "An optional list of keywords further describing the record."
 msgstr "Eine optionale Liste von Schlüsselwörtern zur weiteren Beschreibung des Records."
 
+msgid "An unknown error occured."
+msgstr "Ein unbekannter Fehler ist aufgetreten."
+
 msgid "Application deleted successfully."
 msgstr "Applikation erfolgreich gelöscht."
 
@@ -277,7 +280,7 @@ msgid "Besides managing members directly, it is possible to automate the assignm
 msgstr "Neben der direkten Verwaltung der Mitglieder ist es möglich, die Zuweisung von Rollen innerhalb einer Gruppe zu automatisieren, indem Regeln mit verschiedenen Bedingungen festgelegt werden. Jede Regel wird angewandt, wenn sich ein neuer Benutzer anmeldet, kann aber auch rückwirkend auf alle bestehenden Benutzer angewandt werden."
 
 msgid "Besides managing the permissions of collections themselves, it is also possible to manage the roles of users and groups of all linked records in a collection in the corresponding tab, as collection permissions are currently not inherited by linked resources. Specifically, this applies to all linked records where the current user can manage permissions. When selecting an empty role, any existing permissions of the corresponding user or group will be removed instead."
-msgstr "Neben der Verwaltung der Zugriffsrechte von Collections selbst ist es ebenfalls möglich, die Rollen von Benutzern und Gruppen aller verlinkten Records in einer Collection in dem entsprechenden Tab zu verwalten, da die Zugriffsrechte von Collections derzeit nicht an verlinkte Ressourcen vererbt werden. Dies gilt genauer gesagt für alle verlinkten Records, bei denen der aktuelle Benutzer Zugriffsrechte verwalten kann. Wenn eine leere Rolle ausgewählt wird, werden stattdessen alle bestehenden Berechtigungen des entsprechenden Benutzers oder der Gruppe entfernt."
+msgstr "Neben der Verwaltung der Zugriffsrechte von Collections selbst ist es ebenfalls möglich, die Rollen von Benutzern und Gruppen aller verlinkten Records in einer Collection in dem entsprechenden Tab zu verwalten, da die Zugriffsrechte von Collections derzeit nicht an verlinkte Ressourcen vererbt werden. Dies gilt genauer gesagt für alle verlinkten Records, bei denen der aktuelle Benutzer Zugriffsrechte verwalten kann. Wenn eine leere Rolle ausgewählt wird, werden stattdessen alle bestehenden Zugriffsrechte des entsprechenden Benutzers oder der Gruppe entfernt."
 
 msgid "Broadcast message"
 msgstr "Broadcast-Nachricht"
@@ -1157,7 +1160,7 @@ msgid "Merge users"
 msgstr "Benutzer zusammenführen"
 
 msgid "Merging users allows permanently combining multiple accounts into one. The primary user determines the user ID as well as other user attributes that will be taken over, such as the displayname or profile information, while all resources, permissions and settings of the secondary user will be migrated to the primary user. This also includes the identities used for authentication, i.e. the merged user will be able to log in with the credentials of both users afterwards."
-msgstr "Das Zusammenführen von Benutzern ermöglicht es, mehrere Konten dauerhaft zu einem einzigen zusammenzufassen. Der primäre Benutzer bestimmt die Benutzer-ID sowie andere Benutzerattribute, die übernommen werden, wie z. B. den Anzeigenamen oder Profilinformationen, während alle Ressourcen, Berechtigungen und Einstellungen des sekundären Benutzers auf den primären Benutzer migriert werden. Dies gilt auch für die zur Authentifizierung verwendeten Identitäten, d. h. der zusammengeführte Benutzer kann sich anschließend mit den Anmeldeinformationen beider Benutzer anmelden."
+msgstr "Das Zusammenführen von Benutzern ermöglicht es, mehrere Konten dauerhaft zu einem einzigen zusammenzufassen. Der primäre Benutzer bestimmt die Benutzer-ID sowie andere Benutzerattribute, die übernommen werden, wie z. B. den Anzeigenamen oder Profilinformationen, während alle Ressourcen, Zugriffsrechte und Einstellungen des sekundären Benutzers auf den primären Benutzer migriert werden. Dies gilt auch für die zur Authentifizierung verwendeten Identitäten, d. h. der zusammengeführte Benutzer kann sich anschließend mit den Anmeldeinformationen beider Benutzer anmelden."
 
 msgid "Metadata"
 msgstr "Metadaten"
@@ -1578,6 +1581,9 @@ msgstr "Passwort wiederholen"
 msgid "Report problem to your home organization's help desk"
 msgstr "Problem an den Helpdesk Ihrer Heimatorganisation melden"
 
+msgid "Request limit exceeded, please try again later."
+msgstr "Anfragelimit überschritten, bitte versuchen Sie es später noch einmal."
+
 msgid "Require all users to accept the terms of use and/or privacy policy, if at least one of them is configured."
 msgstr "Verlangen Sie von allen Benutzern, dass sie die Nutzungsbedingungen und/oder die Datenschutzerklärung akzeptieren, wenn mindestens eine von diesen konfiguriert ist."
 
@@ -1908,6 +1914,9 @@ msgstr "Der Anbieter scheiterte mit einem unerwarteten Fehler."
 msgid "The provider is configured incorrectly."
 msgstr "Der Provider ist falsch konfiguriert."
 
+msgid "The requested URL could not be found."
+msgstr "Die angeforderte URL konnte nicht gefunden werden."
+
 msgid "The service that redirected you here made an invalid authorization request."
 msgstr "Der Dienst, der Sie hierher umgeleitet hat, hat eine ungültige Autorisierungsanfrage gestellt."
 
@@ -1999,7 +2008,7 @@ msgid "This tab provides an overview of the resources a record is linked with, w
 msgstr "Dieser Tab bietet einen Überblick über die Ressourcen, mit denen ein Record verlinkt ist, was andere Records und Collections umfasst. Collections stellen logische Gruppierungen mehrerer Records dar, während Links zwischen Records deren Beziehung angeben können und auch zusätzliche Metadaten enthalten. Außerdem können Record-Links in einem interaktiven Graphen visualisiert werden. Ein Klick auf einen Record-Link führt zu einer separaten Ansicht, die einen detaillierteren Überblick über den Link und die zugehörigen Records bietet."
 
 msgid "This view allows easier management of access permissions of records within this collection. The specified permissions will be applied to all records listed below, which are all linked records whose permissions can be changed by the current user."
-msgstr "Diese Ansicht ermöglicht die einfachere Verwaltung von Zugriffsrechten der Records innerhalb dieser Collection. Die ausgewählten Berechtigungen werden auf alle unten aufgeführten Records angewendet, wobei es sich um sämtliche verlinkten Records handelt, deren Zugriffsrechte vom aktuellen Benutzer geändert werden können."
+msgstr "Diese Ansicht ermöglicht die einfachere Verwaltung von Zugriffsrechten der Records innerhalb dieser Collection. Die ausgewählten Zugriffsrechte werden auf alle unten aufgeführten Records angewendet, wobei es sich um sämtliche verlinkten Records handelt, deren Zugriffsrechte vom aktuellen Benutzer geändert werden können."
 
 msgid "This view allows the automated assignment of roles within this group using rules with different conditions. Currently, only username conditions can be specified. The selected role is applied to all users of the selected account type whose username matches the specified one. Wildcards are supported in the username by using asterisks (*), each corresponding to a sequence of zero or more arbitrary characters."
 msgstr "Diese Ansicht ermöglicht die automatische Zuweisung von Rollen innerhalb dieser Gruppe anhand von Regeln mit verschiedenen Bedingungen. Derzeit können nur Bedingungen für Benutzernamen angegeben werden. Die ausgewählte Rolle wird auf alle Benutzer des ausgewählten Kontotyps angewendet, deren Benutzername mit dem angegebenen übereinstimmt. Wildcards werden im Benutzernamen durch die Verwendung von Sternchen (*) unterstützt, die jeweils einer Folge von null oder mehr beliebigen Zeichen entsprechen."
@@ -2132,7 +2141,7 @@ msgid "Welcome to Kadi4Mat."
 msgstr "Willkommen bei Kadi4Mat."
 
 msgid "When selecting an empty role, any existing permissions of the corresponding user or group will be removed instead."
-msgstr "Wenn eine leere Rolle ausgewählt wird, werden stattdessen alle bestehenden Berechtigungen des entsprechenden Benutzers oder der Gruppe entfernt."
+msgstr "Wenn eine leere Rolle ausgewählt wird, werden stattdessen alle bestehenden Zugriffsrechte des entsprechenden Benutzers oder der Gruppe entfernt."
 
 msgid "Workflows"
 msgstr "Workflows"
@@ -2142,6 +2151,9 @@ msgstr "Falsche E-Mail-Adresse? Geben Sie hier Ihre neue E-Mail-Adresse ein:"
 
 msgid "You are currently logged in as"
 msgstr "Sie sind momentan eingeloggt als"
+
+msgid "You do not have permission to access the requested resource."
+msgstr "Sie haben keine Berechtigung für den Zugriff auf die angeforderte Ressource."
 
 msgid "You have to be logged in to access this page."
 msgstr "Sie müssen eingeloggt sein, um auf diese Seite zugreifen zu können."

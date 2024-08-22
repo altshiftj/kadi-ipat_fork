@@ -17,6 +17,7 @@ from flask import abort
 from flask import current_app
 from flask import has_request_context
 from flask import request
+from werkzeug.http import HTTP_STATUS_CODES
 
 import kadi.lib.constants as const
 from kadi.lib.cache import memoize_request
@@ -24,7 +25,6 @@ from kadi.lib.oauth.models import OAuth2ServerToken
 from kadi.lib.utils import compact_json
 from kadi.lib.web import get_apidoc_meta
 from kadi.lib.web import get_error_description
-from kadi.lib.web import get_error_message
 
 from .models import PersonalToken
 
@@ -59,26 +59,32 @@ def json_error_response(status_code, message=None, description=None, **kwargs):
         }
 
     :param status_code: See :func:`json_response`.
-    :param message: (optional) The error message. Defaults to the result of
-        :func:`kadi.lib.web.get_error_message` using the given status code.
+    :param message: (optional) The error message. Defaults to a message corresponding to
+        the given status code.
     :param description: (optional) The error description. Defaults to the result of
         :func:`kadi.lib.web.get_error_description` using the given status code.
     :param \**kwargs: Additional error information that will be included in the response
         body. All values need to be JSON serializable.
     :return: The JSON response.
     """
-    message = message if message is not None else get_error_message(status_code)
+    message = (
+        message
+        if message is not None
+        else HTTP_STATUS_CODES.get(status_code, "Unknown Error")
+    )
     description = (
         description if description is not None else get_error_description(status_code)
     )
 
-    body = {
-        "code": status_code,
-        "message": message,
-        "description": description,
-        **kwargs,
-    }
-    return json_response(status_code, body=body)
+    return json_response(
+        status_code,
+        {
+            "code": status_code,
+            "message": message,
+            "description": description,
+            **kwargs,
+        },
+    )
 
 
 @memoize_request

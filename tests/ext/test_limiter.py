@@ -34,10 +34,8 @@ def _exhaust_rate_limit(
         else:
             if is_api_response:
                 check_api_response(response, status_code=429)
-                assert "Rate limit exceeded" in response.get_json()["description"]
             else:
                 check_view_response(response, status_code=429)
-                assert "Rate limit exceeded" in response.get_data(as_text=True)
 
             assert "X-RateLimit-Limit" in response.headers
             assert "X-RateLimit-Remaining" in response.headers

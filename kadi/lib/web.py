@@ -27,9 +27,9 @@ from flask import render_template
 from flask import request
 from flask import session
 from flask import url_for as _url_for
+from flask_babel import gettext as _
 from werkzeug.datastructures import Headers
 from werkzeug.exceptions import default_exceptions
-from werkzeug.http import HTTP_STATUS_CODES
 from werkzeug.routing import BaseConverter
 
 import kadi.lib.constants as const
@@ -262,40 +262,35 @@ def get_next_url(fallback=None):
     return fallback if fallback is not None else url_for("main.index")
 
 
-def get_error_message(status_code):
-    """Get an error message corresponding to an HTTP status code.
-
-    :param status_code: The HTTP status code.
-    :return: The error message.
-    """
-    return HTTP_STATUS_CODES.get(status_code, "Unknown error")
-
-
 def get_error_description(status_code):
     """Get an error description corresponding to an HTTP status code.
 
     :param status_code: The HTTP status code.
     :return: The error description.
     """
+    if status_code == 403:
+        return _("You do not have permission to access the requested resource.")
+    if status_code == 404:
+        return _("The requested URL could not be found.")
+    if status_code == 429:
+        return _("Request limit exceeded, please try again later.")
+
     exc = default_exceptions.get(status_code)
 
     if exc is not None:
         return exc.description
 
-    return "An unknown error occured."
+    return _("An unknown error occured.")
 
 
-def html_error_response(status_code, message=None, description=None):
-    r"""Return an HTML error response to a client.
+def html_error_response(status_code, description=None):
+    """Return an HTML error response to a client.
 
     :param status_code: The HTTP status code of the response.
-    :param message: (optional) The error message. Defaults to the result of
-        :func:`get_error_message` using the given status code.
     :param description: (optional) The error description. Defaults to the result of
         :func:`get_error_description` using the given status code.
     :return: The HTML response.
     """
-    message = message if message is not None else get_error_message(status_code)
     description = (
         description if description is not None else get_error_description(status_code)
     )
@@ -304,7 +299,6 @@ def html_error_response(status_code, message=None, description=None):
         "error.html",
         title=status_code,
         status_code=status_code,
-        message=message,
         description=description,
     )
     return current_app.response_class(response=template, status=status_code)

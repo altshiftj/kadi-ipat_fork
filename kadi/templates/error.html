@@ -16,10 +16,8 @@
 
 {% block content %}
   <div class="text-center">
-    <h1>{{ status_code }}</h1>
-    <h5>{{ message }}</h5>
-    <hr>
-    {{ description }}
+    <h1 class="text-primary font-weight-bold">{{ status_code }}</h1>
+    <h5>{{ description }}</h5>
     <hr>
     <a href="{{ url_for('main.index') }}">
       <strong>{% trans %}Return to the homepage.{% endtrans %}</strong>

@@ -134,16 +134,23 @@ def oauth2_server_authorize():
     try:
         grant = oauth_server.get_consent_grant(end_user=current_user)
     except OAuth2Error as e:
+        description = e.description
+
+        if not description:
+            description = _(
+                "The service that redirected you here made an invalid authorization"
+                " request."
+            )
+
         return render_template(
-            "main/oauth_error.html",
-            title=e.error,
+            "error.html",
+            title=e.status_code,
             status_code=e.status_code,
-            message=e.error,
-            description=e.description,
+            description=description,
         )
 
     return render_template(
-        "main/oauth_request_consent.html",
+        "main/oauth_consent.html",
         title=_("Authorize application"),
         form=form,
         client=grant.client,

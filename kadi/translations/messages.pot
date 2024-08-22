@@ -8,14 +8,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-08-02 16:15+0200\n"
+"POT-Creation-Date: 2024-08-22 14:09+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.15.0\n"
+"Generated-By: Babel 2.16.0\n"
 
 #, python-format
 msgid "%(em_open)sExtras%(em_close)s templates are focused on the generic extra metadata of a record. These kind of templates can be selected and combined wherever such metadata can be specified, including when creating other templates."
@@ -193,6 +193,9 @@ msgid "An optional list of keywords further describing the collection."
 msgstr ""
 
 msgid "An optional list of keywords further describing the record."
+msgstr ""
+
+msgid "An unknown error occured."
 msgstr ""
 
 msgid "Application deleted successfully."
@@ -1566,6 +1569,9 @@ msgstr ""
 msgid "Report problem to your home organization's help desk"
 msgstr ""
 
+msgid "Request limit exceeded, please try again later."
+msgstr ""
+
 msgid "Require all users to accept the terms of use and/or privacy policy, if at least one of them is configured."
 msgstr ""
 
@@ -1896,6 +1902,9 @@ msgstr ""
 msgid "The provider is configured incorrectly."
 msgstr ""
 
+msgid "The requested URL could not be found."
+msgstr ""
+
 msgid "The service that redirected you here made an invalid authorization request."
 msgstr ""
 
@@ -2129,6 +2138,9 @@ msgid "Wrong email address? Enter your new email address here:"
 msgstr ""
 
 msgid "You are currently logged in as"
+msgstr ""
+
+msgid "You do not have permission to access the requested resource."
 msgstr ""
 
 msgid "You have to be logged in to access this page."

@@ -248,7 +248,7 @@ def get_oauth2_provider(provider, user=None):
 
 
 def new_oauth2_access_token(*args, include_prefix=True, **kwargs):
-    r"""Create a new random access token value for use in OAuth2 server tokens.
+    """Create a new random access token value for use in OAuth2 server tokens.
 
     :param include_prefix: (optional) Whether to include a prefix before the actual
         access token value to distinguish it with other types of access tokens.
@@ -263,7 +263,7 @@ def new_oauth2_access_token(*args, include_prefix=True, **kwargs):
 
 
 def new_oauth2_refresh_token(*args, **kwargs):
-    r"""Create a new random refresh token value for use in OAuth2 server tokens.
+    """Create a new random refresh token value for use in OAuth2 server tokens.
 
     :return: The generated refresh token value.
     """

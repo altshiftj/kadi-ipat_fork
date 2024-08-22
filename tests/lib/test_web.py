@@ -17,8 +17,6 @@ from urllib.parse import urlparse
 import pytest
 from flask import current_app
 from flask import session
-from werkzeug.exceptions import default_exceptions
-from werkzeug.http import HTTP_STATUS_CODES
 
 import kadi.lib.constants as const
 from kadi.lib.conversion import lower
@@ -189,19 +187,9 @@ def test_get_next_url(request_context):
 
 def test_html_error_response(request_context):
     """Test if HTML error responses work correctly."""
-    response = html_error_response(404, message="message", description="description")
+    response = html_error_response(404, description="description")
     data = response.get_data(as_text=True)
 
     check_view_response(response, status_code=404)
     assert "404" in data
-    assert "message" in data
     assert "description" in data
-
-    # Check the default content.
-    response = html_error_response(404)
-    data = response.get_data(as_text=True)
-
-    check_view_response(response, status_code=404)
-    assert "404" in data
-    assert HTTP_STATUS_CODES.get(404) in data
-    assert default_exceptions.get(404).description in data

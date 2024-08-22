@@ -23,8 +23,12 @@ from flask import Flask
 from flask import Request
 from flask import current_app
 from flask import json
+from flask import redirect
+from flask import request
+from flask import session
 from flask.logging import default_handler
 from flask_babel import format_number
+from flask_babel import gettext as _
 from flask_limiter.errors import RateLimitExceeded
 from flask_login import current_user
 from flask_wtf.csrf import CSRFError
@@ -74,6 +78,7 @@ from kadi.lib.utils import flatten_list
 from kadi.lib.utils import has_capabilities
 from kadi.lib.utils import is_http_url
 from kadi.lib.web import IdentifierConverter
+from kadi.lib.web import flash_danger
 from kadi.lib.web import get_locale
 from kadi.lib.web import html_error_response
 from kadi.lib.web import static_url
@@ -84,6 +89,7 @@ from kadi.modules.accounts.providers.core import get_auth_provider
 from kadi.modules.accounts.providers.core import init_auth_providers
 from kadi.modules.accounts.tasks import _merge_users_task
 from kadi.modules.accounts.utils import json_user
+from kadi.modules.accounts.utils import logout_user
 from kadi.modules.main.tasks import _periodic_cleanup_task
 from kadi.modules.records.tasks import _merge_chunks_task
 from kadi.modules.records.tasks import _purge_record_task
@@ -100,13 +106,14 @@ class KadiRequest(Request):
     def _get_file_stream(
         self, total_content_length, content_type, filename=None, content_length=None
     ):
-        # Increase the maximum size until which the temporary file switches from an
-        # in-memory buffer to an actual file.
-        return SpooledTemporaryFile(max_size=50 * const.ONE_MB, mode="rb+")
+        # Increase the maximum size up to which the temporary file switches from an
+        # in-memory buffer to an actual file. Note that this is only relevant for form
+        # data parsing.
+        return SpooledTemporaryFile(max_size=self.max_content_length, mode="rb+")
 
 
 class Kadi(Flask):
-    r"""The main application class.
+    """The main application class.
 
     :param environment: (optional) The environment the application should run in.
         Defaults to the value of the ``KADI_ENV`` environment variable or the production
@@ -396,9 +403,9 @@ def _init_celery(app):
         celery.tasks.register(task)
 
 
-def _app_error_handler(e):
+def _error_handler(e):
     # Do not show error information to unauthenticated users, except for errors related
-    # to CSRF, rate limits and internal errors.
+    # to CSRF, rate limits and server errors.
     if (
         not isinstance(e, (CSRFError, RateLimitExceeded))
         and not e.code >= 500
@@ -410,10 +417,7 @@ def _app_error_handler(e):
     # if another pre-request handler raises an exception.
     talisman._make_nonce()
 
-    if isinstance(e, RateLimitExceeded):
-        description = f"Rate limit exceeded ({e.description}). Please try again later."
-    else:
-        description = e.description
+    description = e.description if isinstance(e, CSRFError) else None
 
     if is_api_request():
         response = json_error_response(e.code, description=description)
@@ -422,6 +426,89 @@ def _app_error_handler(e):
 
     talisman._set_response_headers(response)
     return response
+
+
+def _before_request_handler():
+    if not current_user.is_authenticated:
+        return None
+
+    # Clean up the session.
+    session.pop(const.SESSION_KEY_NEXT_URL, None)
+    session.pop(const.SESSION_KEY_OIDC_DATA, None)
+
+    inactive_error_msg = _("This account is currently inactive.")
+
+    # If the current user was merged or does not have a valid (current) identity, they
+    # are logged out completely.
+    if (
+        current_user.is_merged
+        or current_user.identity is None
+        or current_user.identity.type not in current_app.config["AUTH_PROVIDERS"]
+    ):
+        redirect_url = logout_user()
+
+        if is_api_request():
+            return json_error_response(401, description=inactive_error_msg)
+
+        flash_danger(inactive_error_msg)
+        return redirect(redirect_url)
+
+    # These endpoints should still work even if the current user needs email
+    # confirmation, is inactive or needs to accept the legal notices before proceeding.
+    if request.endpoint in [
+        "accounts.logout",
+        "main.about",
+        "main.help",
+        "main.terms_of_use",
+        "main.privacy_policy",
+        "main.legal_notice",
+        "static",
+    ]:
+        return None
+
+    # Check if the current user's latest identity needs email confirmation. We check
+    # this before the user state, so inactive users can still confirm their email
+    # address.
+    if current_user.identity.needs_email_confirmation:
+        endpoint = "accounts.request_email_confirmation"
+
+        if request.endpoint in [endpoint, "accounts.confirm_email"]:
+            return None
+
+        if is_api_request():
+            return json_error_response(
+                401, description="Please confirm your email address."
+            )
+
+        return redirect(url_for(endpoint))
+
+    # Check if the state of the current user is active.
+    if current_user.state != UserState.ACTIVE:
+        endpoint = "accounts.inactive_user"
+
+        if request.endpoint == endpoint:
+            return None
+
+        if is_api_request():
+            return json_error_response(401, description=inactive_error_msg)
+
+        return redirect(url_for(endpoint))
+
+    # Check if the current user needs to accept the legal notices.
+    if current_user.needs_legals_acceptance:
+        endpoint = "accounts.request_legals_acceptance"
+
+        if request.endpoint == endpoint:
+            return None
+
+        if is_api_request():
+            return json_error_response(
+                401, description="Please accept all legal notices."
+            )
+
+        return redirect(url_for(endpoint))
+
+    return None
 
 
 def _init_storage_providers(app):
@@ -462,7 +549,9 @@ def _check_database(app):
 
 def _init_app(app):
     # Register a global error handler for all exceptions.
-    app.register_error_handler(HTTPException, _app_error_handler)
+    app.register_error_handler(HTTPException, _error_handler)
+    # Register a global before request handler.
+    app.before_request(_before_request_handler)
 
     # Register custom URL converters.
     app.url_map.converters["identifier"] = IdentifierConverter

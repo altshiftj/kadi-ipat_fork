@@ -13,8 +13,6 @@
 # limitations under the License.
 import pytest
 from flask import current_app
-from werkzeug.exceptions import default_exceptions
-from werkzeug.http import HTTP_STATUS_CODES
 
 from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.api.core import get_access_token
@@ -46,15 +44,6 @@ def test_json_error_response():
     assert data["message"] == "message"
     assert data["description"] == "description"
     assert data["test"] == "test"
-
-    # Check the default content.
-    response = json_error_response(404)
-    data = response.get_json()
-
-    check_api_response(response, status_code=404)
-    assert data["code"] == 404
-    assert data["message"] == HTTP_STATUS_CODES.get(404)
-    assert data["description"] == default_exceptions.get(404).description
 
 
 @pytest.mark.parametrize("token_type", ["pat", "oat"])
