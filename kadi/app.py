@@ -248,11 +248,14 @@ def _init_logging(app):
     formatter = logging.Formatter(
         "%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]"
     )
+    log_level = (
+        logging.DEBUG if app.environment == const.ENV_DEVELOPMENT else logging.INFO
+    )
 
     # Flasks default handler is a "StreamHandler" writing to the stream specified by the
     # WSGI server or to stderr outside of a request.
     default_handler.setFormatter(formatter)
-    app.logger.setLevel(logging.INFO)
+    app.logger.setLevel(log_level)
 
     # Setup SMTP logging, if applicable.
     mail_error_logs = app.config["MAIL_ERROR_LOGS"]
