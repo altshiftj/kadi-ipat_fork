@@ -251,7 +251,7 @@ case for most of them:
 
 .. code-block:: bash
 
-    sudo a2enmod deflate headers proxy_uwsgi socache_shmcb ssl xsendfile
+    sudo a2enmod deflate headers http2 proxy_uwsgi socache_shmcb ssl xsendfile
 
 Note that any potential errors regarding Apache can be found inside the log files at
 ``/var/log/apache2``.
