@@ -46,8 +46,8 @@ def kadi_get_blueprints():
             static_folder="static",
         )
 
-    Next to the unique name of the blueprint, which should preferably correspond to the
-    plugin name, the optional parameters of this example blueprint specify a custom URL
+    Next to the unique name of the blueprint, which may e.g. correspond to the name of
+    the plugin, the optional parameters of this example blueprint specify a custom URL
     prefix, which will also be used for the static URL, a folder for searching HTML
     templates and a folder for static files, respectively.
 
@@ -176,9 +176,10 @@ def kadi_get_nav_footer_items():
 def kadi_get_oauth2_providers():
     """Hook for collecting OAuth2 providers.
 
-    Each OAuth2 provider has to be returned as a dictionary containing all necessary
-    information about the provider. A provider must at least provide the unique name
-    that was also used to register it.
+    Either a single OAuth2 provider or a list of providers can be returned by each
+    plugin. Each provider has to be specified as a dictionary containing all necessary
+    information about it, but at least the unique name that was also used to register
+    it via :func:`kadi_register_oauth2_providers`.
 
     An example dictionary may look like the following:
 
@@ -305,11 +306,11 @@ def kadi_get_publication_form(provider, resource):
 def kadi_get_publication_providers(resource):
     """Hook for collecting publication providers.
 
-    Each publication provider has to be returned as a dictionary containing all
-    necessary information about the provider. A provider must at least provide the
-    unique name that was also used to register the OAuth2 provider that this provider
-    should use. The given resource can be used to adjust the returned information based
-    on the resource type.
+    Either a single publication provider or a list of providers can be returned by each
+    plugin. Each provider has to be specified as a dictionary containing all necessary
+    information about it, but at least the unique name that was also used to register
+    the OAuth2 provider that this publication provider should use. The given resource
+    can be used to adjust the returned information based on the resource type.
 
     An example dictionary may look like the following:
 
@@ -446,8 +447,8 @@ def kadi_get_translations_bundles(locale):
 
     Each plugin has to return a single translation bundle consisting of a dictionary
     that maps the strings to translate to their corresponding translated values
-    according to the given locale. This dictionary may also be constructed by loading an
-    external JSON file, containing the actual translations.
+    according to the given locale. This dictionary may also be constructed by e.g.
+    loading an external JSON file, containing the actual translations.
 
     If a certain locale should be ignored, ``None`` can be returned instead. The same
     can be done to limit the translations to certain pages based on e.g. the current
@@ -506,7 +507,7 @@ def kadi_post_resource_change(revision):
     """Hook to run operations after a resource was created or changed.
 
     This hook is only executed after all changes have been persisted in the database and
-    if the creation or change triggered the creation of a new revision of the given
+    if the creation or change triggered the creation of a new revision of the respective
     resource. The given revision can be used to react to specific changes, e.g. based on
     the revisioned resource (``revision.object``), the user that triggered the revision
     (``revision.user``) or whether a parent revision (``revision.parent``) exists, i.e.
@@ -552,7 +553,7 @@ def kadi_register_oauth2_providers(registry):
 
     Currently, only the authorization code grant type is supported. Each provider needs
     to register itself to the given registry provided by the `Authlib
-    <https://docs.authlib.org>`__ library using a unique name, preferably by using the
+    <https://docs.authlib.org>`__ library using a unique name, e.g. corresponding to the
     name of the plugin.
 
     Needs to be used together with :func:`kadi_get_oauth2_providers`.

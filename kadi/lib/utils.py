@@ -260,7 +260,7 @@ def find_dict_in_list(dict_list, key, value):
 
 
 def flatten_list(values):
-    """Flattens a list.
+    """Flatten a list of lists.
 
     Flattens a list containing single values or nested lists. Multiple layers of nested
     lists are not supported.

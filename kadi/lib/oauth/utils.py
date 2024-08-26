@@ -25,6 +25,7 @@ from kadi.lib.exceptions import KadiDecryptionKeyError
 from kadi.lib.plugins.core import run_hook
 from kadi.lib.security import random_bytes
 from kadi.lib.utils import find_dict_in_list
+from kadi.lib.utils import flatten_list
 
 from .core import update_oauth2_client_token
 from .models import OAuth2ClientToken
@@ -146,7 +147,7 @@ def has_oauth2_providers():
         otherwise.
     """
     try:
-        providers = run_hook("kadi_get_oauth2_providers")
+        providers = flatten_list(run_hook("kadi_get_oauth2_providers"))
     except Exception as e:
         current_app.logger.exception(e)
         return False
@@ -183,7 +184,7 @@ def get_oauth2_providers(user=None):
     user = user if user is not None else current_user
 
     try:
-        providers = run_hook("kadi_get_oauth2_providers")
+        providers = flatten_list(run_hook("kadi_get_oauth2_providers"))
     except Exception as e:
         current_app.logger.exception(e)
         return []

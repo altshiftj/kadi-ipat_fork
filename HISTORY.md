@@ -9,6 +9,9 @@
   `_actions.change` and the `_actions.remove_role`/`_actions.remove_member`
   properties to `_actions.remove` when handling user or group roles via the
   API.
+* The `kadi_get_oauth2_providers` and `kadi_get_publication_providers` plugin
+  hooks may now be used to return multiple OAuth2 or publication providers per
+  plugin.
 
 ## 0.52.0 (2024-07-24)
 

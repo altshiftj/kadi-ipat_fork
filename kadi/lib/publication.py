@@ -22,6 +22,7 @@ from kadi.lib.oauth.utils import get_oauth2_client_token
 from kadi.lib.oauth.utils import get_oauth2_providers
 from kadi.lib.plugins.core import run_hook
 from kadi.lib.utils import find_dict_in_list
+from kadi.lib.utils import flatten_list
 
 
 def get_publication_providers(resource, user=None):
@@ -56,7 +57,9 @@ def get_publication_providers(resource, user=None):
     user = user if user is not None else current_user
 
     try:
-        providers = run_hook("kadi_get_publication_providers", resource=resource)
+        providers = flatten_list(
+            run_hook("kadi_get_publication_providers", resource=resource)
+        )
     except Exception as e:
         current_app.logger.exception(e)
         return []
