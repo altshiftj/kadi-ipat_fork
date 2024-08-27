@@ -15,7 +15,7 @@
 <dynamic-pagination ref="pagination"
                     endpoint="{{ url_for('api.get_users') }}"
                     placeholder="{% trans %}No users.{% endtrans %}"
-                    :args="{inactive: !active, sysadmins}"
+                    :args="{inactive: !active}"
                     :per-page="5"
                     :enable-filter="true">
   <template #default="props">
@@ -54,19 +54,13 @@
       <div class="card bg-light my-3">
         <div class="card-body py-1">
           <div class="row align-items-center">
-            <div class="col-xl-3">
+            <div class="col-xl-4">
               <div class="form-check">
                 <input id="active" v-model="active" type="checkbox" class="form-check-input">
                 <label class="form-check-label" for="active">{% trans %}Show active users only{% endtrans %}</label>
               </div>
             </div>
-            <div class="col-xl-3">
-              <div class="form-check">
-                <input id="sysadmins" v-model="sysadmins" type="checkbox" class="form-check-input">
-                <label class="form-check-label" for="sysadmins">{% trans %}Show sysadmins only{% endtrans %}</label>
-              </div>
-            </div>
-            <div class="col-xl-6 d-xl-flex justify-content-end">
+            <div class="col-xl-8 d-xl-flex justify-content-end">
               <small class="text-muted">
                 <i class="fa-solid fa-circle-info"></i>
                 {% trans %}Note that it may take a little while for a user to be completely deleted.{% endtrans %}

@@ -12,6 +12,7 @@
 * The `kadi_get_oauth2_providers` and `kadi_get_publication_providers` plugin
   hooks may now be used to return multiple OAuth2 or publication providers per
   plugin.
+* Removed the `sysadmins` filter when retrieving users via the API.
 
 ## 0.52.0 (2024-07-24)
 

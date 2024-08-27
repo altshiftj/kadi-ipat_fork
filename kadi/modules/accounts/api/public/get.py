@@ -14,7 +14,6 @@
 from flask import current_app
 from flask_login import current_user
 from flask_login import login_required
-from sqlalchemy import true
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
@@ -60,13 +59,6 @@ from kadi.modules.groups.utils import get_user_groups as _get_user_groups
     parse=parse_boolean_string,
     description="Flag indicating whether inactive users should be returned as well.",
 )
-@qparam(
-    "sysadmins",
-    default=False,
-    parse=parse_boolean_string,
-    description="Flag indicating whether only users marked as sysadmin should be"
-    " returned. Only usable by sysadmins.",
-)
 @status(
     200,
     "Return a paginated array of users, sorted by creation date in descending order.",
@@ -78,16 +70,13 @@ def get_users(page, per_page, qparams):
     if qparams["inactive"]:
         states.append(UserState.INACTIVE)
 
-    users_query = User.query.filter(
-        User.id.in_(get_filtered_user_ids(qparams["filter"])), User.state.in_(states)
-    )
-
-    # Limit the use of this filter to sysadmins.
-    if current_user.is_sysadmin and qparams["sysadmins"]:
-        users_query = users_query.filter(User.is_sysadmin == true())
-
-    paginated_users = users_query.order_by(User.created_at.desc()).paginate(
-        page=page, per_page=per_page, error_out=False
+    paginated_users = (
+        User.query.filter(
+            User.id.in_(get_filtered_user_ids(qparams["filter"])),
+            User.state.in_(states),
+        )
+        .order_by(User.created_at.desc())
+        .paginate(page=page, per_page=per_page, error_out=False)
     )
 
     data = {
