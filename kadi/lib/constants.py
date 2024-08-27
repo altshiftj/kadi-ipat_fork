@@ -227,6 +227,9 @@ INACTIVE_FILES_MAX_AGE = ONE_DAY
 INACTIVE_UPLOADS_MAX_AGE = 5 * ONE_MINUTE
 
 
+# Time in seconds after which JWTs sent via email expire.
+JWT_MAIL_EXPIRES_IN = 10 * ONE_MINUTE
+
 # Type values for different kinds of JWTs.
 JWT_TYPE_EMAIL_CONFIRMATION = "email_confirmation"
 JWT_TYPE_PASSWORD_RESET = "password_reset"

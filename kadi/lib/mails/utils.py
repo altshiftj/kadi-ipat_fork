@@ -32,14 +32,14 @@ def send_email_confirmation_mail(identity, email=None):
     """
     email = email if email is not None else identity.email
 
-    expires_in = 10 * const.ONE_MINUTE
-    token = identity.get_email_confirmation_token(expires_in, email=email)
-
+    token = identity.get_email_confirmation_token(
+        const.JWT_MAIL_EXPIRES_IN, email=email
+    )
     message = render_template(
         "mails/email_confirmation.txt",
         displayname=identity.user.displayname,
         token=token,
-        expires_in=expires_in,
+        expires_in=const.JWT_MAIL_EXPIRES_IN,
     )
     subject_header = current_app.config["MAIL_SUBJECT_HEADER"]
 
@@ -58,14 +58,12 @@ def send_password_reset_mail(identity):
     :param identity: The local identity of the user whose password should be reset.
     :return: See :func:`kadi.lib.mails.tasks.start_send_mail_task`.
     """
-    expires_in = 10 * const.ONE_MINUTE
-    token = identity.get_password_reset_token(expires_in)
-
+    token = identity.get_password_reset_token(const.JWT_MAIL_EXPIRES_IN)
     message = render_template(
         "mails/password_reset.txt",
         displayname=identity.user.displayname,
         token=token,
-        expires_in=expires_in,
+        expires_in=const.JWT_MAIL_EXPIRES_IN,
     )
     subject_header = current_app.config["MAIL_SUBJECT_HEADER"]
 
