@@ -37,10 +37,8 @@ def _exhaust_rate_limit(
             else:
                 check_view_response(response, status_code=429)
 
-            assert "X-RateLimit-Limit" in response.headers
-            assert "X-RateLimit-Remaining" in response.headers
-            assert "X-RateLimit-Reset" in response.headers
             assert "Retry-After" in response.headers
+            assert int(response.headers["Retry-After"]) >= 1
 
         # Make sure that static endpoints are always excluded.
         response = client.get(url_for("static", filename="favicons/favicon.ico"))

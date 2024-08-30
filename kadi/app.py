@@ -12,7 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import logging
+import math
 import os
+import time
 from functools import partial
 from importlib import metadata
 from logging.handlers import SMTPHandler
@@ -514,6 +516,16 @@ def _before_request_handler():
     return None
 
 
+def _after_request_handler(response):
+    # Customize the returned headers when a rate limit has been reached.
+    if limiter.current_limit:
+        response.headers["Retry-After"] = math.ceil(
+            limiter.current_limit.reset_at - time.time()
+        )
+
+    return response
+
+
 def _init_storage_providers(app):
     storage_providers = {}
 
@@ -553,8 +565,9 @@ def _check_database(app):
 def _init_app(app):
     # Register a global error handler for all exceptions.
     app.register_error_handler(HTTPException, _error_handler)
-    # Register a global before request handler.
+    # Register global before and after request handlers.
     app.before_request(_before_request_handler)
+    app.after_request(_after_request_handler)
 
     # Register custom URL converters.
     app.url_map.converters["identifier"] = IdentifierConverter

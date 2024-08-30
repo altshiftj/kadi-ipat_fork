@@ -14,6 +14,11 @@
   plugin.
 * Removed the `sysadmins` filter when retrieving users via the API.
 
+**Fixes**
+
+* Fixed the `Retry-After` header potentially being `0` when a rate limit is
+  reached. Values are now always rounded up to the next integer.
+
 ## 0.52.0 (2024-07-24)
 
 **Additions**

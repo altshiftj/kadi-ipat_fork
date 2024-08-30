@@ -83,8 +83,6 @@ class BaseConfig:
     # Flask-Limiter #
     #################
 
-    RATELIMIT_HEADERS_ENABLED = True
-
     RATELIMIT_STORAGE_URI = "redis://localhost:6379/0"
 
     ###############
