@@ -53,7 +53,7 @@ repos:
           - "--max-warnings=0"
         additional_dependencies:
           - "@eslint/js@9.9.1"
-          - "@stylistic/eslint-plugin-js@2.6.4"
+          - "@stylistic/eslint-plugin-js@2.7.2"
           - eslint@9.9.1
           - eslint-plugin-html@8.1.1
           - eslint-plugin-vue@9.27.0
