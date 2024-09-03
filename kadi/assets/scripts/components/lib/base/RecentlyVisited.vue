@@ -14,7 +14,7 @@
 
 <template>
   <div v-show="items.length > 0" v-if="kadi.globals.user_active" class="card">
-    <div class="card-header border-bottom-0 py-1">
+    <div class="card-header py-1" :class="{'border-bottom-0': collapsed}">
       <collapse-item :id="id"
                      class="text-default stretched-link d-flex align-items-center"
                      :is-collapsed="collapsed"

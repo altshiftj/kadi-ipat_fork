@@ -20,12 +20,12 @@
                    cookie-name="{{ const.LOCALE_COOKIE_NAME }}"
                    :cookie-secure="{{ config['LOCALE_COOKIE_SECURE'] | tojson_escaped }}">
   </language-prompt>
-  <div class="card bg-primary text-white">
+  <div class="card text-white border-0 gradient">
     <div class="row align-items-center">
-      <div class="col-lg-7 d-none d-lg-block">
-        <img class="img-fluid" width="500" src="{{ static_url('images/kadi_bg.png') }}">
+      <div class="col-lg-5 d-none d-lg-block">
+        <img class="img-fluid rounded" width="425" src="{{ static_url('images/kadi_bg.png') }}">
       </div>
-      <div class="col-lg-5 m-3 m-lg-0 text-center">
+      <div class="offset-lg-2 col-lg-5 text-center py-2 py-lg-0">
         <h5>
           <strong>{% trans %}Karlsruhe Data Infrastructure{% endtrans %}</strong>
         </h5>

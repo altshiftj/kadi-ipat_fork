@@ -21,19 +21,19 @@
                    cookie-name="{{ const.LOCALE_COOKIE_NAME }}"
                    :cookie-secure="{{ config['LOCALE_COOKIE_SECURE'] | tojson_escaped }}">
   </language-prompt>
-  <div class="card bg-primary text-white mb-4">
+  <div class="card text-white border-0 mb-4 gradient">
     <div class="row align-items-center">
-      <div class="col-md-7 d-none d-md-block">
-        <img class="img-fluid" width="425" src="{{ static_url('images/kadi_bg.png') }}">
+      <div class="col-lg-5 d-none d-lg-block">
+        <img class="img-fluid rounded" width="425" src="{{ static_url('images/kadi_bg.png') }}">
       </div>
-      <div class="col-md-5 m-3 m-md-0 text-center">
+      <div class="col-lg-7 text-center py-2 py-lg-0 mx-3 mx-lg-0">
         <h5>
           <strong>{% trans %}Welcome to Kadi4Mat.{% endtrans %}</strong>
         </h5>
         {% trans %}You are currently logged in as{% endtrans %}
         <identity-popover :user="{{ json_user(current_user) }}">
           <template #default="props">
-            <strong class="text-white">{$ kadi.utils.truncate(props.user.displayname, 50) $}</strong>
+            <strong class="text-white">{$ kadi.utils.truncate(props.user.displayname, 25) $}</strong>
           </template>
         </identity-popover>.
       </div>
@@ -49,7 +49,7 @@
         <strong>{% trans %}Hide{% endtrans %}</strong>
       </a>
     </div>
-    <div class="card mb-4">
+    <div class="card mb-4 bg-light">
       <div class="card-body">
         <div class="row align-items-center">
           <div class="col-lg-5 mb-2 mb-lg-0">
@@ -63,12 +63,12 @@
                 </button>
               </div>
               <div v-if="tourActive" class="col-xl-6">
-                <button type="button" class="btn btn-sm btn-block btn-light mt-2 mt-xl-0" @click="startTour">
+                <button type="button" class="btn btn-sm btn-block btn-white mt-2 mt-xl-0" @click="startTour">
                   <i class="fa-solid fa-rotate"></i> {% trans %}Restart tour{% endtrans %}
                 </button>
               </div>
             </div>
-            <a href="{{ url_for('main.help') }}" class="btn btn-sm btn-light btn-block">
+            <a href="{{ url_for('main.help') }}" class="btn btn-sm btn-white btn-block">
               <i class="fa-regular fa-circle-question"></i> {% trans %}Check out the help page{% endtrans %}
             </a>
           </div>

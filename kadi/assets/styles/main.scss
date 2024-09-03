@@ -195,6 +195,11 @@ pre {
   }
 }
 
+.btn-white {
+  @extend .btn-light;
+  background-color: white;
+}
+
 .card-action .card-body {
   &:active {
     background-color: $list-group-action-active-bg;
@@ -246,13 +251,13 @@ pre {
   font-size: 1.1em;
 }
 
-.flex-shrink-0 {
-  flex-shrink: 0;
-}
-
 .form-group.required .form-control-label::after {
   content: '*';
   color: red;
+}
+
+.gradient {
+  background: linear-gradient(to right, #2c3e50 40%, #1c5f63);
 }
 
 .has-error {
