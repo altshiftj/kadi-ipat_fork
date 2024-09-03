@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-08-27 15:38+0200\n"
+"POT-Creation-Date: 2024-09-03 13:54+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -153,9 +153,6 @@ msgstr "Nach dem Einloggen ermöglicht das Menü oben links in der Navigationsle
 
 msgid "All"
 msgstr "Alle"
-
-msgid "All links"
-msgstr "Alle Links"
 
 msgid "Also known as"
 msgstr "Auch bekannt als"
@@ -849,9 +846,6 @@ msgstr "Nach Anzeigename oder Benutzernamen filtern"
 msgid "Filter by file MIME type"
 msgstr "Nach Datei-MIME-Typ filtern"
 
-msgid "Filter by identifier"
-msgstr "Nach Identifier filtern"
-
 msgid "Filter by tag"
 msgstr "Nach Tag filtern"
 
@@ -961,9 +955,6 @@ msgstr "Inaktiv"
 
 msgid "Include child collections"
 msgstr "Kind-Collections einbeziehen"
-
-msgid "Incoming links"
-msgstr "Eingehende Links"
 
 msgid "Incoming record links"
 msgstr "Eingehende Record-Links"
@@ -1390,9 +1381,6 @@ msgstr "Optionaler Typ dieses Records, z. B. Datensatz, Versuchsgerät, etc."
 
 msgid "Options"
 msgstr "Optionen"
-
-msgid "Outgoing links"
-msgstr "Ausgehende Links"
 
 msgid "Outgoing record links"
 msgstr "Ausgehende Record-Links"

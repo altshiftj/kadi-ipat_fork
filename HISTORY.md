@@ -13,6 +13,8 @@
   hooks may now be used to return multiple OAuth2 or publication providers per
   plugin.
 * Removed the `sysadmins` filter when retrieving users via the API.
+* Improved the filter in the interactive graph visualizations to also take
+  record link names into account.
 
 **Fixes**
 

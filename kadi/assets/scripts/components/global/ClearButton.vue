@@ -38,10 +38,6 @@
 export default {
   props: {
     input: String,
-    focusOnClear: {
-      type: Boolean,
-      default: true,
-    },
     inputId: {
       type: String,
       default: null,
@@ -51,7 +47,7 @@ export default {
     clearInput() {
       this.$emit('clear-input');
 
-      if (this.focusOnClear && this.inputId !== null) {
+      if (this.inputId !== null) {
         const elem = document.getElementById(this.inputId);
 
         if (elem) {

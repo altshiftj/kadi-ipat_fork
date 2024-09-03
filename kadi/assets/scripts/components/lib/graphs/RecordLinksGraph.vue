@@ -16,64 +16,91 @@
   <div ref="container">
     <div ref="toolbar" class="card toolbar">
       <div class="card-body px-1 py-0">
-        <button type="button"
-                :title="$t('Toggle forces')"
-                :class="toolbarBtnClasses + (forceDisabled ? ' border-active' : '')"
-                :disabled="!initialized"
-                @click="forceDisabled = !forceDisabled">
-          <i class="fa-solid fa-thumbtack"></i>
-        </button>
-        <button type="button"
-                :title="$t('Toggle legend')"
-                :class="toolbarBtnClasses + (legendHidden ? ' border-active' : '')"
-                :disabled="!initialized"
-                @click="toggleLegend">
-          <i class="fa-solid fa-tags"></i>
-        </button>
-        <button type="button"
-                :title="$t('Toggle labels')"
-                :class="toolbarBtnClasses + (labelsHidden ? ' border-active' : '')"
-                :disabled="!initialized"
-                @click="toggleLabels">
-          <i class="fa-solid fa-font"></i>
-        </button>
-        <button type="button"
-                :title="$t('Download graph')"
-                :class="toolbarBtnClasses"
-                :disabled="!initialized"
-                @click="downloadGraph">
-          <i class="fa-solid fa-download"></i>
-        </button>
-        <button type="button"
-                :title="$t('Reset view')"
-                :class="toolbarBtnClasses"
-                :disabled="!initialized"
-                @click="resetView">
-          <i class="fa-solid fa-eye"></i>
-        </button>
-        <button type="button"
-                :title="$t('Toggle fullscreen')"
-                :class="toolbarBtnClasses"
-                :disabled="!initialized"
-                @click="toggleFullscreen">
-          <i class="fa-solid fa-expand"></i>
-        </button>
-        <button type="button"
-                :title="$t('Decrease link depth')"
-                :class="toolbarBtnClasses"
-                :disabled="!initialized || depth <= minDepth"
-                @click="depth--">
-          <i class="fa-solid fa-angle-left"></i>
-        </button>
-        <strong :class="{'text-muted': !initialized}">{{ $t('Link depth') }}: {{ depth }}</strong>
-        <button type="button"
-                :title="$t('Increase link depth')"
-                :class="toolbarBtnClasses"
-                :disabled="!initialized || depth >= maxDepth"
-                @click="depth++">
-          <i class="fa-solid fa-angle-right"></i>
-        </button>
-        <i v-if="loading" class="fa-solid fa-circle-notch fa-spin text-muted mx-3"></i>
+        <div class="form-row align-items-center">
+          <div class="col-lg-6">
+            <button type="button"
+                    :title="$t('Toggle forces')"
+                    :class="toolbarBtnClasses + (forceDisabled ? ' border-active' : '')"
+                    :disabled="!initialized"
+                    @click="forceDisabled = !forceDisabled">
+              <i class="fa-solid fa-thumbtack"></i>
+            </button>
+            <button type="button"
+                    :title="$t('Toggle legend')"
+                    :class="toolbarBtnClasses + (legendHidden ? ' border-active' : '')"
+                    :disabled="!initialized"
+                    @click="toggleLegend">
+              <i class="fa-solid fa-tags"></i>
+            </button>
+            <button type="button"
+                    :title="$t('Toggle labels')"
+                    :class="toolbarBtnClasses + (labelsHidden ? ' border-active' : '')"
+                    :disabled="!initialized"
+                    @click="toggleLabels">
+              <i class="fa-solid fa-font"></i>
+            </button>
+            <button type="button"
+                    :title="$t('Download graph')"
+                    :class="toolbarBtnClasses"
+                    :disabled="!initialized"
+                    @click="downloadGraph">
+              <i class="fa-solid fa-download"></i>
+            </button>
+            <button type="button"
+                    :title="$t('Reset view')"
+                    :class="toolbarBtnClasses"
+                    :disabled="!initialized"
+                    @click="resetView">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+            <button type="button"
+                    :title="$t('Toggle fullscreen')"
+                    :class="toolbarBtnClasses"
+                    :disabled="!initialized"
+                    @click="toggleFullscreen">
+              <i class="fa-solid fa-expand"></i>
+            </button>
+            <div class="d-inline-block">
+              <button type="button"
+                      :title="$t('Decrease link depth')"
+                      :class="toolbarBtnClasses"
+                      :disabled="!initialized || depth <= minDepth"
+                      @click="depth--">
+                <i class="fa-solid fa-angle-left"></i>
+              </button>
+              <strong :class="{'text-muted': !initialized}">{{ $t('Link depth') }}: {{ depth }}</strong>
+              <button type="button"
+                      :title="$t('Increase link depth')"
+                      :class="toolbarBtnClasses"
+                      :disabled="!initialized || depth >= maxDepth"
+                      @click="depth++">
+                <i class="fa-solid fa-angle-right"></i>
+              </button>
+            </div>
+            <i v-if="loading" class="fa-solid fa-circle-notch fa-spin text-muted ml-2"></i>
+          </div>
+          <div class="col-lg-6 mb-2 mb-lg-0">
+            <div class="form-row">
+              <div class="col-sm-6 mb-2 mb-sm-0">
+                <select v-model="direction" class="custom-select custom-select-sm">
+                  <option value="">{{ $t('All links') }}</option>
+                  <option value="out">{{ $t('Outgoing links') }}</option>
+                  <option value="in">{{ $t('Incoming links') }}</option>
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <div class="input-group input-group-sm">
+                  <input :id="`filter-${suffix}`"
+                         v-model="filter"
+                         class="form-control"
+                         :placeholder="$t('Filter by identifier or link name')">
+                  <clear-button :input="filter" :input-id="`filter-${suffix}`" @clear-input="filter = ''">
+                  </clear-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
     <div ref="graphContainer" class="card graph"></div>
@@ -109,16 +136,13 @@ export default {
       type: Number,
       default: 1,
     },
-    direction: {
-      type: String,
-      default: '',
-    },
   },
   data() {
     return {
       depth: null,
       minDepth: 1,
       maxDepth: 3,
+      direction: '',
       updateTimeoutHandle: null,
     };
   },

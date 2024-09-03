@@ -25,7 +25,6 @@ kadi.base.newVue({
       renderLinksGraph: false,
       visualizeLinks: false,
       visualizeLinksParam: 'visualize',
-      linkFilter: '',
     };
   },
   computed: {

@@ -17,10 +17,6 @@ import * as d3 from 'd3';
 export default {
   props: {
     endpoint: String,
-    filter: {
-      type: String,
-      default: '',
-    },
     isRendered: {
       type: Boolean,
       default: true,
@@ -50,6 +46,7 @@ export default {
       excludedTypes: [],
       excludedRecords: [],
       excludedCollections: [],
+      filter: '',
       fontFamily: 'Arial, sans-serif',
       types: {
         record: 'record',
@@ -269,14 +266,12 @@ export default {
       return `translate(${posX + marginX} ${posY - marginY}) rotate(${rotation})`;
     },
 
-    isNodeDisplayed(node) {
-      return this.nodesContainer
-        .select(`#${this.prefixes.node}-${node.id}-${this.suffix}`)
-        .attr('display') === this.displays.inline;
+    getNodeById(id) {
+      return this.nodesContainer.select(`#${this.prefixes.node}-${id}-${this.suffix}`);
     },
 
     filterNodes() {
-      // First, filter all nodes depending on the identifier filter, excluded types and excluded collections.
+      // First, filter all nodes based on the filter, excluded types and excluded collections.
       this.nodesContainer.selectAll(`.${this.prefixes.node}-${this.suffix}`).each((d, i, nodes) => {
         const node = d3.select(nodes[i]);
 
@@ -299,11 +294,21 @@ export default {
         }
       });
 
-      // Next, filter all links depending on the node visibilities.
+      // Next, filter all links depending on the filter and the corresponding nodes.
       this.linksContainer.selectAll(`.${this.prefixes.link}-${this.suffix}`).each((d, i, nodes) => {
         const link = d3.select(nodes[i]);
 
-        if (this.isNodeDisplayed(d.source) && this.isNodeDisplayed(d.target)) {
+        if (d.source._type === this.types.record && d.name_full.includes(this.filter.trim())) {
+          for (const node of [d.source, d.target]) {
+            // Only consider linked records that have not been excluded via their type or collection.
+            if (!this.excludedTypes.includes(node.type_full) && !this.excludedRecords.includes(node.id)) {
+              this.getNodeById(node.id).attr('display', this.displays.inline);
+            }
+          }
+        }
+
+        if (this.getNodeById(d.source.id).attr('display') === this.displays.inline
+            && this.getNodeById(d.target.id).attr('display') === this.displays.inline) {
           link.attr('display', this.displays.inline);
         } else {
           link.attr('display', this.displays.none);

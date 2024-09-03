@@ -57,17 +57,8 @@
                  :per-page="9">
   </resource-view>
 </div>
-<div v-show="visualizeLinks">
-  <div class="input-group input-group-sm mb-3">
-    <input id="link-filter"
-           v-model="linkFilter"
-           class="form-control"
-           placeholder="{% trans %}Filter by identifier{% endtrans %}">
-    <clear-button input-id="link-filter" :input="linkFilter" @clear-input="linkFilter = ''"></clear-button>
-  </div>
-  <collection-links-graph v-if="renderLinksGraph"
-                          endpoint="{{ url_for('api.get_collection_links_graph', id=collection.id) }}"
-                          :filter="linkFilter"
-                          :is-rendered="currentTab === 'links' && visualizeLinks">
-  </collection-links-graph>
-</div>
+<collection-links-graph v-show="visualizeLinks"
+                        v-if="renderLinksGraph"
+                        endpoint="{{ url_for('api.get_collection_links_graph', id=collection.id) }}"
+                        :is-rendered="currentTab === 'links' && visualizeLinks">
+</collection-links-graph>

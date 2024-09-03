@@ -253,11 +253,11 @@ def get_collection_links_graph(collection, records=False, children=False, user=N
     data = _get_collection_data(collection)
 
     if records:
-        # Limit the records of the collection to a maximum of 500.
+        # Limit the records of the collection to a maximum of 1000.
         records_query = (
             get_linked_resources(Record, collection.records, user=user)
             .order_by(Record.last_modified.desc())
-            .limit(500)
+            .limit(1000)
         )
 
         record_ids = []
@@ -282,14 +282,14 @@ def get_collection_links_graph(collection, records=False, children=False, user=N
             )
 
         # Also limit the links between the records of the collection to a maximum of
-        # 500.
+        # 1000.
         record_links_query = (
             RecordLink.query.filter(
                 RecordLink.record_from_id.in_(record_ids),
                 RecordLink.record_to_id.in_(record_ids),
             )
             .order_by(RecordLink.last_modified.desc())
-            .limit(500)
+            .limit(1000)
         )
 
         data["record_links"] = []

@@ -37,8 +37,6 @@ kadi.base.newVue({
       visualizeLinksParam: 'visualize',
       linkDepth: 1,
       linkDepthParam: 'depth',
-      linkDirection: '',
-      linkFilter: '',
       dashboardComponent: null,
     };
   },
