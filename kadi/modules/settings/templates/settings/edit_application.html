@@ -68,9 +68,9 @@
       </submission-form>
     </div>
   </div>
-  <form ref="delete" action="{{ url_for('settings.delete_application', id=application.id) }}" method="post">
+  <submission-form ref="delete" action="{{ url_for('settings.delete_application', id=application.id) }}">
     {{ render_csrf() }}
-  </form>
+  </submission-form>
 {% endblock %}
 
 {% block scripts %}

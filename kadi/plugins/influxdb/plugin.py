@@ -96,7 +96,9 @@ def influxdb_query(name, qparams):
     plugin_config = get_plugin_config(PLUGIN_NAME)
 
     if not _validate_instance_config(plugin_config, name):
-        return json_error_response(500, f"InfluxDB '{name}' is configured incorrectly.")
+        return json_error_response(
+            500, description=f"InfluxDB '{name}' is configured incorrectly."
+        )
 
     used_plugin_config = plugin_config[name]
 
@@ -116,7 +118,7 @@ def influxdb_query(name, qparams):
         used_token = user_config[name]["token"]
     else:
         return json_error_response(
-            401, f"No access token was supplied for InfluxDB '{name}'."
+            401, description=f"No access token was supplied for InfluxDB '{name}'."
         )
 
     # Set the headers required by InfluxDB.

@@ -214,7 +214,7 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
     form = ZenodoForm(formdata=MultiDict(form_data))
 
     if not form.validate():
-        return False, render_template("zenodo/validation_error.html")
+        return False, _("Invalid form data.")
 
     deposit = None
 

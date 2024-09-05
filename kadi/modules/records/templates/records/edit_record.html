@@ -41,9 +41,9 @@
 
     {% snippet "snippets/resources/submit_edit.html", resource=record, form=form, delete_text=_("Delete record") %}
   </submission-form>
-  <form ref="delete" action="{{ url_for('records.delete_record', id=record.id) }}" method="post">
+  <submission-form ref="delete" action="{{ url_for('records.delete_record', id=record.id) }}">
     {{ render_csrf() }}
-  </form>
+  </submission-form>
 {% endblock %}
 
 {% block scripts %}

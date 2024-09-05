@@ -166,8 +166,7 @@ def get_oauth2_providers(user=None):
     :param user: (optional) The user who should be checked for whether they are
         connected with an OAuth2 provider, in which case ``"is_connected"`` will be set
         to ``True`` for the respective provider. Defaults to the current user.
-    :return: A list of provider dictionaries in the following form, sorted by whether
-        the provider is connected first and the name of the provider second:
+    :return: A list of provider dictionaries in the following form, sorted by title:
 
         .. code-block:: python3
 
@@ -225,10 +224,7 @@ def get_oauth2_providers(user=None):
             }
         )
 
-    return sorted(
-        oauth2_providers,
-        key=lambda provider: (not provider["is_connected"], provider["name"]),
-    )
+    return sorted(oauth2_providers, key=lambda provider: provider["title"])
 
 
 def get_oauth2_provider(provider, user=None):

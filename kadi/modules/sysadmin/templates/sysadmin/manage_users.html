@@ -122,7 +122,7 @@
           const input = await this.$refs.dialog.open(msg);
 
           if (input.status) {
-            this.$refs.merge.submit();
+            HTMLFormElement.prototype.submit.call(e.target);
           }
         },
       },

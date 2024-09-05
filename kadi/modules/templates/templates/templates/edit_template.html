@@ -41,9 +41,9 @@
     {% snippet "templates/snippets/base_template_data_form.html", template_type=template.type, form=form %}
     {% snippet "snippets/resources/submit_edit.html", resource=template, form=form, delete_text=_("Delete template") %}
   </submission-form>
-  <form ref="delete" action="{{ url_for('templates.delete_template', id=template.id) }}" method="post">
+  <submission-form ref="delete" action="{{ url_for('templates.delete_template', id=template.id) }}">
     {{ render_csrf() }}
-  </form>
+  </submission-form>
 {% endblock %}
 
 {% block scripts %}

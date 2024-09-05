@@ -43,11 +43,10 @@
           <button type="button" class="btn btn-danger" @click="deleteFile">{% trans %}Delete file{% endtrans %}</button>
         </div>
       </submission-form>
-      <form ref="delete"
-            action="{{ url_for('records.delete_file', record_id=record.id, file_id=file.id) }}"
-            method="post">
+      <submission-form ref="delete"
+                       action="{{ url_for('records.delete_file', record_id=record.id, file_id=file.id) }}">
         {{ render_csrf() }}
-      </form>
+      </submission-form>
     </div>
   </div>
 {% endblock %}

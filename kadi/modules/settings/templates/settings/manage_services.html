@@ -20,6 +20,8 @@
 {% endblock %}
 
 {% block content %}
+  <confirm-dialog ref="dialog"></confirm-dialog>
+
   <div class="card">
     {% include "settings/snippets/menu.html" %}
 
@@ -58,7 +60,7 @@
             </a>
           {% endif %}
           {% if provider.is_connected %}
-            <submission-form action="?disconnect={{ provider.name }}" :check-dirty="false">
+            <submission-form action="?disconnect={{ provider.name }}" @submit="disconnectService">
               {{ render_csrf() }}
               <input type="submit" class="btn btn-sm btn-danger" value="{% trans %}Disconnect service{% endtrans %}">
             </submission-form>
@@ -76,4 +78,22 @@
       {% endfor %}
     </div>
   </div>
+{% endblock %}
+
+{% block scripts %}
+  <script nonce="{{ csp_nonce() }}">
+    kadi.base.newVue({
+      methods: {
+        async disconnectService(e) {
+          e.preventDefault();
+
+          const input = await this.$refs.dialog.open($t('Are you sure you want to disconnect this service?'));
+
+          if (input.status) {
+            e.target.submit();
+          }
+        },
+      },
+    });
+  </script>
 {% endblock %}

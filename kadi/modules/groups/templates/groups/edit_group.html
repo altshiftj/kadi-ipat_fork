@@ -53,9 +53,9 @@
 
     {% snippet "snippets/resources/submit_edit.html", resource=group, form=form, delete_text=_("Delete group") %}
   </submission-form>
-  <form id="delete-group" ref="delete" action="{{ url_for('groups.delete_group', id=group.id) }}" method="post">
+  <submission-form ref="delete" action="{{ url_for('groups.delete_group', id=group.id) }}">
     {{ render_csrf() }}
-  </form>
+  </submission-form>
 {% endblock %}
 
 {% block scripts %}

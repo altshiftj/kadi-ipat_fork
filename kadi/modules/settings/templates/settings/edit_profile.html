@@ -20,7 +20,7 @@
 
     <div class="card-body">
       {% if not identity.email_confirmed %}
-        <submission-form action="?action=confirm_email" :check-dirty="false">
+        <submission-form action="?action=confirm_email">
           {{ render_csrf() }}
 
           <div class="card bg-light">

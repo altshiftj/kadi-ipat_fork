@@ -70,11 +70,11 @@
           </button>
         </div>
       </submission-form>
-      <form ref="delete"
-            action="{{ url_for('records.remove_record_link', record_id=record.id, link_id=record_link.id) }}"
-            method="post">
+      <submission-form ref="delete"
+                       action="{{ url_for('records.remove_record_link', record_id=record.id,
+                                          link_id=record_link.id) }}">
         {{ render_csrf() }}
-      </form>
+      </submission-form>
       <term-search ref="termSearch" endpoint="{{ url_for('api.get_terms') }}" @select-term="selectTerm"></term-search>
     </div>
   </div>

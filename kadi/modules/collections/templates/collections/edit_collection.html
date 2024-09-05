@@ -56,9 +56,9 @@
                form=form,
                delete_text=_("Delete collection") %}
   </submission-form>
-  <form ref="delete" action="{{ url_for('collections.delete_collection', id=collection.id) }}" method="post">
+  <submission-form ref="delete" action="{{ url_for('collections.delete_collection', id=collection.id) }}">
     {{ render_csrf() }}
-  </form>
+  </submission-form>
 {% endblock %}
 
 {% block scripts %}

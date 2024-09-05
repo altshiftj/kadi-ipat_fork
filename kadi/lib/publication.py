@@ -172,4 +172,4 @@ def publish_resource(provider, resource, form_data=None, user=None, task=None):
     if not isinstance(result, tuple) or len(result) != 2:
         return False, _("The provider is configured incorrectly.")
 
-    return result[0], Markup(result[1])
+    return bool(result[0]), Markup(result[1])
