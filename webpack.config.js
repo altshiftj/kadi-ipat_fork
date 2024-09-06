@@ -36,7 +36,7 @@ globSync(`${scriptsDir}app/**/*.js`).forEach((fileName) => {
 
 export default (env, argv) => {
   return {
-    devtool: argv.mode === 'development' ? 'source-map' : false,
+    devtool: argv.mode === 'development' ? 'eval-source-map' : false,
     entry: entryPoints,
     optimization: {
       splitChunks: {
@@ -48,6 +48,12 @@ export default (env, argv) => {
     output: {
       chunkFilename: 'chunks/[name]-[contenthash].js',
       clean: true,
+      devtoolFallbackModuleFilenameTemplate: 'webpack:///[resource-path]?[hash]',
+      devtoolModuleFilenameTemplate: (info) => {
+        return info.resourcePath.match(/\.vue$/) && info.allLoaders
+          ? `webpack-generated:///${info.resourcePath}?${info.hash}`
+          : `webpack:///${path.normalize(info.resourcePath)}`;
+      },
       hashDigestLength: 32,
       hashFunction: 'md5',
       path: path.join(currentDir, 'kadi/static/dist'),
