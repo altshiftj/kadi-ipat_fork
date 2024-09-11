@@ -56,6 +56,7 @@ dependencies = [
   "Pillow==10.4.0",
   "pluggy==1.5.0",
   "psycopg2==2.9.9",
+  "pyasn1==0.6.1",
   "PyJWT==2.9.0",
   "python-magic==0.4.27",
   "qrcode==7.4.2",
@@ -145,6 +146,7 @@ filterwarnings = [
   "error",
   "ignore::sqlalchemy.exc.RemovedIn20Warning",
   "ignore:.*utcfromtimestamp.*:DeprecationWarning:dateutil",
+  "ignore:.*(tagMap|typeMap).*:DeprecationWarning:pyasn1",
 ]
 
 [tool.coverage.run]
