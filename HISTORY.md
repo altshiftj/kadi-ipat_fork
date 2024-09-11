@@ -15,6 +15,8 @@
 * Removed the `sysadmins` filter when retrieving users via the API.
 * Improved the filter in the interactive graph visualizations to also take
   record link names into account.
+* Changed the `description` of records and files to use the `TextObject` type
+  in order to include the description encoding format in the RO-Crate export.
 
 **Fixes**
 

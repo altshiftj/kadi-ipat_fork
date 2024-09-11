@@ -608,26 +608,30 @@ def remove_extra_values(extras):
     return new_extras
 
 
-def extras_to_plain_json(extras, _nested_type=None):
-    """Convert the given extra metadata to a plain JSON structure.
-
-    :param extras: The extras to convert.
-    :return: The converted extras as dictionary.
-    """
-    if _nested_type == "list":
+def _extras_to_plain_json(extras, nested_type=None):
+    if nested_type == "list":
         converted_extras = []
     else:
         converted_extras = {}
 
     for extra in extras:
         if is_nested_type(extra["type"]):
-            value = extras_to_plain_json(extra["value"], _nested_type=extra["type"])
+            value = _extras_to_plain_json(extra["value"], nested_type=extra["type"])
         else:
             value = extra["value"]
 
-        if _nested_type == "list":
+        if nested_type == "list":
             converted_extras.append(value)
         else:
             converted_extras[extra["key"]] = value
 
     return converted_extras
+
+
+def extras_to_plain_json(extras):
+    """Convert the given extra metadata to a plain JSON structure.
+
+    :param extras: The extras to convert.
+    :return: The converted extras as dictionary.
+    """
+    return _extras_to_plain_json(extras)

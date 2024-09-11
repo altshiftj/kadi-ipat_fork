@@ -85,23 +85,21 @@ class TemplateShaclGraph(RDFGraph):
         self.add(
             (
                 template_ref,
-                DCTERMS.description,
-                Literal(template_data["description"], lang="en"),
-            )
-        )
-        self.add(
-            (
-                template_ref,
                 DCTERMS.created,
                 Literal(template_data["created_at"], datatype=XSD.date),
             )
         )
 
+        if description := template_data["description"]:
+            self.add(
+                (template_ref, DCTERMS.description, Literal(description, lang="en"))
+            )
+
         if "creator" in template_data:
             user_data = template_data["creator"]
 
-            if user_data["orcid"]:
-                author_ref = URIRef(f"{const.URL_ORCID}/{user_data['orcid']}")
+            if orcid := user_data["orcid"]:
+                author_ref = URIRef(f"{const.URL_ORCID}/{orcid}")
             else:
                 author_ref = URIRef(url_for("accounts.view_user", id=user_data["id"]))
 
@@ -166,12 +164,12 @@ class TemplateShaclGraph(RDFGraph):
 
                 self.add((extras_node, SH.datatype, datatype))
 
-                if extra["value"] is not None:
+                if (extra_value := extra["value"]) is not None:
                     self.add(
                         (
                             extras_node,
                             SH.defaultValue,
-                            Literal(extra["value"], datatype=datatype),
+                            Literal(extra_value, datatype=datatype),
                         )
                     )
 
@@ -194,22 +192,11 @@ class TemplateShaclGraph(RDFGraph):
                     if "range" in validation:
                         value_range = validation["range"]
 
-                        if value_range["min"] is not None:
-                            self.add(
-                                (
-                                    extras_node,
-                                    SH.minInclusive,
-                                    Literal(value_range["min"]),
-                                )
-                            )
-                        if value_range["max"] is not None:
-                            self.add(
-                                (
-                                    extras_node,
-                                    SH.maxInclusive,
-                                    Literal(value_range["max"]),
-                                )
-                            )
+                        if (min_value := value_range["min"]) is not None:
+                            self.add((extras_node, SH.minInclusive, Literal(min_value)))
+
+                        if (max_value := value_range["max"]) is not None:
+                            self.add((extras_node, SH.maxInclusive, Literal(max_value)))
 
         return extras_node
 
@@ -284,8 +271,8 @@ def _extras_to_json_schema(extras):
         else:
             extras_schema[extra_key] = deepcopy(JSON_SCHEMA_TYPE_MAPPING[extra["type"]])
 
-            if extra["value"] is not None:
-                extras_schema[extra_key]["default"] = extra["value"]
+            if (extra_value := extra["value"]) is not None:
+                extras_schema[extra_key]["default"] = extra_value
 
             # We simply add the unit as a custom property in the JSON schema for now to
             # keep the validation of the actual values consistent across types.
@@ -298,25 +285,26 @@ def _extras_to_json_schema(extras):
                     extras_schema[extra_key]["unit"]["default"] = extra["unit"]
 
             if "validation" in extra:
-                required = extra["validation"].get("required", False)
+                validation = extra["validation"]
+                required = validation.get("required", False)
 
                 if required:
                     # Remove the "null" type to implicitely make the value required.
                     type_list = extras_schema[extra_key]["type"]
                     extras_schema[extra_key]["type"] = type_list[0]
 
-                if "range" in extra["validation"]:
-                    value_range = extra["validation"]["range"]
+                if "range" in validation:
+                    value_range = validation["range"]
 
-                    if value_range["min"] is not None:
-                        extras_schema[extra_key]["minimum"] = value_range["min"]
+                    if (min_value := value_range["min"]) is not None:
+                        extras_schema[extra_key]["minimum"] = min_value
 
-                    if value_range["max"] is not None:
-                        extras_schema[extra_key]["maximum"] = value_range["max"]
+                    if (max_value := value_range["max"]) is not None:
+                        extras_schema[extra_key]["maximum"] = max_value
 
-                if "options" in extra["validation"]:
+                if "options" in validation:
                     # Make sure we work on a copy of the options list.
-                    options = list(extra["validation"]["options"])
+                    options = list(validation["options"])
 
                     # To still allow for "null" values, the enum needs to include "null"
                     # as well.

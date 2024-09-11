@@ -58,7 +58,6 @@ class CollectionRDFGraph(RDFGraph):
             (collection_ref, SDO.identifier, Literal(collection_data["identifier"]))
         )
         self.add((collection_ref, SDO.name, Literal(collection_data["title"])))
-        self.add((collection_ref, SDO.text, Literal(collection_data["description"])))
         self.add(
             (collection_ref, SDO.dateCreated, Literal(collection_data["created_at"]))
         )
@@ -69,6 +68,9 @@ class CollectionRDFGraph(RDFGraph):
                 Literal(collection_data["last_modified"]),
             )
         )
+
+        if description := collection_data["description"]:
+            self.add((collection_ref, SDO.description, Literal(description)))
 
         for tag in collection_data["tags"]:
             self.add((collection_ref, SDO.keywords, Literal(tag)))

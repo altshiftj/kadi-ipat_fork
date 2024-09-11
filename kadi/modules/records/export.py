@@ -506,7 +506,6 @@ class RecordRDFGraph(RDFGraph):
         self.add((record_ref, RDF.type, SDO.Dataset))
         self.add((record_ref, SDO.identifier, Literal(record_data["identifier"])))
         self.add((record_ref, SDO.name, Literal(record_data["title"])))
-        self.add((record_ref, SDO.description, Literal(record_data["description"])))
         self.add(
             (
                 record_ref,
@@ -522,8 +521,11 @@ class RecordRDFGraph(RDFGraph):
             )
         )
 
-        if record_data["type"] is not None:
-            self.add((record_ref, SDO.additionalType, Literal(record_data["type"])))
+        if (record_type := record_data["type"]) is not None:
+            self.add((record_ref, SDO.additionalType, Literal(record_type)))
+
+        if description := record_data["description"]:
+            self.add((record_ref, SDO.description, Literal(description)))
 
         for tag in record_data["tags"]:
             self.add((record_ref, SDO.keywords, Literal(tag)))
@@ -562,7 +564,6 @@ class RecordRDFGraph(RDFGraph):
             self.add((file_ref, SDO.isPartOf, record_ref))
             self.add((file_ref, SDO.identifier, Literal(file_data["id"])))
             self.add((file_ref, SDO.name, Literal(file_data["name"])))
-            self.add((file_ref, SDO.description, Literal(file_data["description"])))
             self.add((file_ref, SDO.encodingFormat, Literal(file_data["mimetype"])))
             self.add((file_ref, SDO.contentSize, Literal(str(file_data["size"]))))
             self.add(
@@ -579,6 +580,9 @@ class RecordRDFGraph(RDFGraph):
                     Literal(file_data["last_modified"], datatype=XSD.dateTime),
                 )
             )
+
+            if description := file_data["description"]:
+                self.add((file_ref, SDO.description, Literal(description)))
 
             if "creator" in file_data:
                 author_ref = self.author_ref(file_data["creator"])
@@ -610,8 +614,8 @@ class RecordRDFGraph(RDFGraph):
                 )
             )
 
-            if link_data["term"] is not None:
-                self.add((record_link_ref, RDF.type, URIRef(link_data["term"])))
+            if (term := link_data["term"]) is not None:
+                self.add((record_link_ref, RDF.type, URIRef(term)))
 
             # The outgoing record will always be represented as rdf:subject, the
             # incoming one as rdf:object.
@@ -779,8 +783,8 @@ class RecordROCrate(ROCrate):
                 self.add_record_data(record, record_export_data[record.id])
 
     def _add_author_entity(self, user_data):
-        if user_data["orcid"]:
-            author_id = f"{const.URL_ORCID}/{user_data['orcid']}"
+        if orcid := user_data["orcid"]:
+            author_id = f"{const.URL_ORCID}/{orcid}"
         else:
             author_id = url_for("accounts.view_user", id=user_data["id"])
 
@@ -829,11 +833,11 @@ class RecordROCrate(ROCrate):
                 if (validation := extra.get("validation")) and (
                     value_range := validation.get("range")
                 ):
-                    if (max_value := value_range["max"]) is not None:
-                        property_value["maxValue"] = max_value
-
                     if (min_value := value_range["min"]) is not None:
                         property_value["minValue"] = min_value
+
+                    if (max_value := value_range["max"]) is not None:
+                        property_value["maxValue"] = max_value
 
                 property_values.append(property_value)
 
@@ -860,11 +864,15 @@ class RecordROCrate(ROCrate):
             "name": record_data["title"],
         }
 
-        if record_data["description"]:
-            record_entity["description"] = record_data["description"]
+        if description := record_data["description"]:
+            record_entity["description"] = {
+                "@type": "TextObject",
+                "encodingFormat": const.MIMETYPE_MD,
+                "text": description,
+            }
 
-        if record_data["tags"]:
-            record_entity["keywords"] = ", ".join(record_data["tags"])
+        if tags := record_data["tags"]:
+            record_entity["keywords"] = ", ".join(tags)
 
         if "creator" in record_data:
             author_entity = self._add_author_entity(record_data["creator"])
@@ -914,9 +922,13 @@ class RecordROCrate(ROCrate):
                 "@type": "File",
                 "contentSize": str(record_export_data[export_type].getbuffer().nbytes),
                 "dateCreated": utcnow().isoformat(),
-                "description": f"{export_meta['title']} export of {record_identifier}.",
+                "description": {
+                    "@type": "TextObject",
+                    "encodingFormat": const.MIMETYPE_TEXT,
+                    "text": f"{export_meta['title']} export of {record_identifier}.",
+                },
                 "encodingFormat": mimetypes.guess_type(file_id)[0],
-                "name": f"{record_data['identifier']}.{export_meta['ext']}",
+                "name": f"{record_identifier}.{export_meta['ext']}",
             }
 
             self.root_graph.append(export_entity)
@@ -941,8 +953,12 @@ class RecordROCrate(ROCrate):
                 "name": file_data["name"],
             }
 
-            if file_data["description"]:
-                file_entity["description"] = file_data["description"]
+            if description := file_data["description"]:
+                file_entity["description"] = {
+                    "@type": "TextObject",
+                    "encodingFormat": const.MIMETYPE_MD,
+                    "text": description,
+                }
 
             if "creator" in file_data:
                 author_entity = self._add_author_entity(file_data["creator"])
