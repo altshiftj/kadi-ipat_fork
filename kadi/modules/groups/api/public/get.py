@@ -300,9 +300,9 @@ def get_group_revision(group_id, revision_id, qparams):
 
     compared_revision = None
 
-    if qparams["revision"]:
+    if compared_revision_id := qparams["revision"]:
         compared_revision = group.revisions.filter(
-            Group.revision_class.id == qparams["revision"]
+            Group.revision_class.id == compared_revision_id
         ).first()
 
     schema = ObjectRevisionSchema(

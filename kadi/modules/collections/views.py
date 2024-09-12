@@ -68,8 +68,8 @@ def collections(qparams):
     """
     users = []
 
-    if qparams["user"]:
-        users_query = User.query.filter(User.id.in_(qparams["user"]))
+    if user_ids := qparams["user"]:
+        users_query = User.query.filter(User.id.in_(user_ids))
         users = [(u.id, f"@{u.identity.username}") for u in users_query]
 
     return render_template(

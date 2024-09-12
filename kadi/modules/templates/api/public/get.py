@@ -260,9 +260,9 @@ def get_template_revision(template_id, revision_id, qparams):
 
     compared_revision = None
 
-    if qparams["revision"]:
+    if compared_revision_id := qparams["revision"]:
         compared_revision = template.revisions.filter(
-            Template.revision_class.id == qparams["revision"]
+            Template.revision_class.id == compared_revision_id
         ).first()
 
     schema = ObjectRevisionSchema(

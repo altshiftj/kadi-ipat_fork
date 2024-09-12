@@ -551,9 +551,9 @@ def get_record_revision(record_id, revision_id, qparams):
 
     compared_revision = None
 
-    if qparams["revision"]:
+    if compared_revision_id := qparams["revision"]:
         compared_revision = record.revisions.filter(
-            Record.revision_class.id == qparams["revision"]
+            Record.revision_class.id == compared_revision_id
         ).first()
 
     schema = ObjectRevisionSchema(
@@ -855,9 +855,9 @@ def get_file_revision(record_id, revision_id, qparams):
 
     compared_revision = None
 
-    if qparams["revision"]:
+    if compared_revision_id := qparams["revision"]:
         compared_revision = revision.file.revisions.filter(
-            File.revision_class.id == qparams["revision"]
+            File.revision_class.id == compared_revision_id
         ).first()
 
     schema = ObjectRevisionSchema(

@@ -240,14 +240,14 @@ def select_files(qparams):
     )
 
     # Exclude files not matching the MIME types.
-    if qparams["mimetype"]:
-        files_query = files_query.filter(File.magic_mimetype.in_(qparams["mimetype"]))
+    if mimetypes := qparams["mimetype"]:
+        files_query = files_query.filter(File.magic_mimetype.in_(mimetypes))
 
     order = [File.name]
 
     # List all files belonging to a certain record first.
-    if qparams["order_by_record"] is not None:
-        order.insert(0, Record.id != qparams["order_by_record"])
+    if (order_by_record_id := qparams["order_by_record"]) is not None:
+        order.insert(0, Record.id != order_by_record_id)
 
     paginated_files = files_query.order_by(*order).paginate(
         page=qparams["page"], per_page=10, error_out=False

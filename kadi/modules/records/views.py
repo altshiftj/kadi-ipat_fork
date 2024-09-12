@@ -86,16 +86,16 @@ def records(qparams):
     users = []
     collections = []
 
-    if qparams["user"]:
-        users_query = User.query.filter(User.id.in_(qparams["user"]))
+    if user_ids := qparams["user"]:
+        users_query = User.query.filter(User.id.in_(user_ids))
         users = [(u.id, f"@{u.identity.username}") for u in users_query]
 
-    if qparams["collection"]:
+    if collection_ids := qparams["collection"]:
         collections_query = (
             get_permitted_objects(current_user, "read", "collection")
             .filter(
                 Collection.state == CollectionState.ACTIVE,
-                Collection.id.in_(qparams["collection"]),
+                Collection.id.in_(collection_ids),
             )
             .with_entities(Collection.id, Collection.identifier)
         )

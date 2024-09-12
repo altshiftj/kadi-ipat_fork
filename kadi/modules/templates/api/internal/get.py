@@ -34,8 +34,8 @@ def select_templates(qparams):
     """
     filters = []
 
-    if qparams["type"]:
-        filters.append(Template.type.in_(qparams["type"]))
+    if template_type := qparams["type"]:
+        filters.append(Template.type.in_(template_type))
 
     return get_selected_resources(
         Template, page=qparams["page"], filter_term=qparams["term"], filters=filters

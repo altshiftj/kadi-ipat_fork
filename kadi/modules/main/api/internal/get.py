@@ -122,8 +122,8 @@ def quick_search(qparams):
     for resource_type, resource_type_meta in const.RESOURCE_TYPES.items():
         model = get_class_by_name(resource_type_meta["model"])
 
-        if qparams["id"] is not None:
-            filter_expr = model.id == qparams["id"]
+        if resource_id := qparams["id"] is not None:
+            filter_expr = model.id == resource_id
         else:
             filter_expr = db.or_(
                 model.title.ilike(f"%{query}%"), model.identifier.ilike(f"%{query}%")
@@ -194,8 +194,8 @@ def select_saved_searches(qparams):
         SavedSearch.name.ilike(f"%{escape_like(qparams['term'])}%"),
     )
 
-    if qparams["object"]:
-        searches_query = searches_query.filter(SavedSearch.object == qparams["object"])
+    if object_type := qparams["object"]:
+        searches_query = searches_query.filter(SavedSearch.object == object_type)
 
     paginated_searches = searches_query.order_by(SavedSearch.name).paginate(
         page=qparams["page"], per_page=10, error_out=False

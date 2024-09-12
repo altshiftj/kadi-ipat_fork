@@ -384,9 +384,9 @@ def get_collection_revision(collection_id, revision_id, qparams):
 
     compared_revision = None
 
-    if qparams["revision"]:
+    if compared_revision_id := qparams["revision"]:
         compared_revision = collection.revisions.filter(
-            Collection.revision_class.id == qparams["revision"]
+            Collection.revision_class.id == compared_revision_id
         ).first()
 
     schema = ObjectRevisionSchema(

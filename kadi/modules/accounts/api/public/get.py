@@ -161,13 +161,13 @@ def _get_user_resources(resource_type, user_id, page, per_page, qparams):
     resource_creator = user
     resource_viewer = current_user
 
-    if qparams["shared"]:
+    if shared := qparams["shared"]:
         resource_creator = current_user
         resource_viewer = user
 
     paginated_resources = (
         get_permitted_objects(
-            resource_viewer, "read", resource_type, check_defaults=not qparams["shared"]
+            resource_viewer, "read", resource_type, check_defaults=not shared
         )
         .filter(
             model.state == const.MODEL_STATE_ACTIVE,
