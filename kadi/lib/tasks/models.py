@@ -144,7 +144,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
     def revoke(self):
         """Revoke a task if it is still pending or running."""
-        if self.state in [TaskState.PENDING, TaskState.RUNNING]:
+        if self.state in {TaskState.PENDING, TaskState.RUNNING}:
             self.state = TaskState.REVOKED
 
     def update_progress(self, percent):

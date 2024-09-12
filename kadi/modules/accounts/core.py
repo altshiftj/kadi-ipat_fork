@@ -106,7 +106,7 @@ def merge_users(primary_user, secondary_user):
             # If any of the two users is the creator of the resource corresponding to
             # the current role, make sure that the primary user only has one single
             # "admin" role.
-            if object_instance.creator in [primary_user, secondary_user]:
+            if object_instance.creator in {primary_user, secondary_user}:
                 role_args = [primary_user, role.object, role.object_id]
                 remove_role(*role_args, update_timestamp=False)
                 add_role(*role_args, "admin", update_timestamp=False)
@@ -165,13 +165,13 @@ def merge_users(primary_user, secondary_user):
 
     # Migrate all remaining many-relationships.
     for relationship in inspect(User).relationships.keys():
-        if is_many_relationship(User, relationship) and relationship not in [
+        if is_many_relationship(User, relationship) and relationship not in {
             "roles",
             "favorites",
             "config_items",
             "oauth2_client_tokens",
             "oauth2_server_tokens",
-        ]:
+        }:
             # Note that this way of updating won't trigger the automatic timestamp
             # updates.
             getattr(secondary_user, relationship).update({"user_id": primary_user.id})

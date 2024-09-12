@@ -103,7 +103,7 @@ def preview_file(record_id, file_id):
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()
 
-    if file.magic_mimetype in [const.MIMETYPE_PDF, *const.IMAGE_MIMETYPES]:
+    if file.magic_mimetype in {const.MIMETYPE_PDF, *const.IMAGE_MIMETYPES}:
         return file.storage.download(
             file.identifier,
             filename=file.name,

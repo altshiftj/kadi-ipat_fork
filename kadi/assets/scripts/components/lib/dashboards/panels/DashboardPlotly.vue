@@ -94,7 +94,7 @@ export default {
       for (const key of Object.keys(object)) {
         if (key === searchedKey) {
           return object[key];
-        } else if (typeof object[key] === 'object') {
+        } else if (kadi.utils.isObject(object[key])) {
           const result = this.searchForKey(object[key], searchedKey, depth + 1);
           if (result) {
             return result;

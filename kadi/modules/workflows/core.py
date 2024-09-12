@@ -26,10 +26,10 @@ def get_custom_mimetype(file, base_mimetype):
         MIME type.
     :return: The custom MIME type or ``None`` if no custom MIME type was found.
     """
-    if file.size > 10 * const.ONE_MB or base_mimetype not in [
+    if file.size > 10 * const.ONE_MB or base_mimetype not in {
         const.MIMETYPE_JSON,
         const.MIMETYPE_XML,
-    ]:
+    }:
         return None
 
     with file.storage.open(file.identifier) as f:
@@ -57,7 +57,7 @@ def get_custom_mimetype(file, base_mimetype):
 
             # Tools can currently either be normal "programs" or "environments", which
             # only differ in their root tag.
-            if root.tag in ["program", "env"] and "name" in root.attrib:
+            if root.tag in {"program", "env"} and "name" in root.attrib:
                 for child in root:
                     if child.tag != "param" or any(
                         attr not in child.attrib for attr in ["name", "type"]

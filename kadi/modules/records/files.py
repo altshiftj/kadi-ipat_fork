@@ -212,11 +212,11 @@ def get_direct_upload_type(file):
         if file.magic_mimetype in const.IMAGE_MIMETYPES:
             return "image"
 
-        if file.magic_mimetype.startswith("text/") or file.magic_mimetype in [
+        if file.magic_mimetype.startswith("text/") or file.magic_mimetype in {
             const.MIMETYPE_JSON,
             const.MIMETYPE_XML,
             const.MIMETYPE_TOOL,
-        ]:
+        }:
             try:
                 # As only UTF-8 encoded files are supported for direct editing, try to
                 # read a decent amount of data using this encoding first.

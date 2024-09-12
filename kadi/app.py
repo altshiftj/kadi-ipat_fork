@@ -128,11 +128,11 @@ class Kadi(Flask):
         if environment is None:
             environment = os.environ.get(const.VAR_ENV, const.ENV_PRODUCTION)
 
-        if environment not in [
+        if environment not in {
             const.ENV_PRODUCTION,
             const.ENV_DEVELOPMENT,
             const.ENV_TESTING,
-        ]:
+        }:
             raise KadiConfigurationError(
                 f"Invalid environment, must be one of '{const.ENV_PRODUCTION}',"
                 f" '{const.ENV_DEVELOPMENT}' or '{const.ENV_TESTING}'."
@@ -460,7 +460,7 @@ def _before_request_handler():
 
     # These endpoints should still work even if the current user needs email
     # confirmation, is inactive or needs to accept the legal notices before proceeding.
-    if request.endpoint in [
+    if request.endpoint in {
         "accounts.logout",
         "main.about",
         "main.help",
@@ -468,7 +468,7 @@ def _before_request_handler():
         "main.privacy_policy",
         "main.legal_notice",
         "static",
-    ]:
+    }:
         return None
 
     # Check if the current user's latest identity needs email confirmation. We check
@@ -477,7 +477,7 @@ def _before_request_handler():
     if current_user.identity.needs_email_confirmation:
         endpoint = "accounts.request_email_confirmation"
 
-        if request.endpoint in [endpoint, "accounts.confirm_email"]:
+        if request.endpoint in {endpoint, "accounts.confirm_email"}:
             return None
 
         if is_api_request():

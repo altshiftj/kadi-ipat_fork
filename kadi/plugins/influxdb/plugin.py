@@ -124,7 +124,7 @@ def influxdb_query(name, qparams):
     # Set the headers required by InfluxDB.
     content_type = request.content_type
 
-    if content_type not in [DEFAULT_CONTENT_TYPE, const.MIMETYPE_JSON]:
+    if content_type not in {DEFAULT_CONTENT_TYPE, const.MIMETYPE_JSON}:
         content_type = DEFAULT_CONTENT_TYPE
 
     headers = {

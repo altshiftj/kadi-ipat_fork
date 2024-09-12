@@ -128,7 +128,7 @@ def _get_current_template(template_id):
 
     if (
         template is not None
-        and template.type in [TemplateType.RECORD, TemplateType.EXTRAS]
+        and template.type in {TemplateType.RECORD, TemplateType.EXTRAS}
         and has_permission(current_user, "read", "template", template.id)
     ):
         return template

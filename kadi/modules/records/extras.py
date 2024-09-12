@@ -93,7 +93,7 @@ def _validate_extra_value(value, value_type):
 
     elif value_type == "float":
         # Allow integer values as well.
-        if type_name in ["int", "float"]:
+        if type_name in {"int", "float"}:
             value = float(value)
 
             if not is_special_float(value):
@@ -338,7 +338,7 @@ class ExtraSchema(BaseSchema):
 
     @post_load
     def _post_load(self, data, **kwargs):
-        if "unit" in data and data.get("type") not in ["int", "float"]:
+        if "unit" in data and data.get("type") not in {"int", "float"}:
             del data["unit"]
 
         if "validation" in data and not data["validation"]:
@@ -369,7 +369,7 @@ class ExtraSchema(BaseSchema):
 
             value_type = extra.get("type")
 
-            if value_type in ["str", "int", "float", "bool", "date", "dict", "list"]:
+            if value_type in {"str", "int", "float", "bool", "date", "dict", "list"}:
                 if is_nested_type(value_type):
                     # Set the value to an empty list if it is not present or None.
                     if extra.get("value") is None:
@@ -418,7 +418,7 @@ class ExtraSchema(BaseSchema):
                             for message in schema._flatten_errors(e.messages):
                                 add_validation_error("validation", message)
 
-                if value_type not in ["int", "float"]:
+                if value_type not in {"int", "float"}:
                     if extra.get("unit") is not None:
                         add_validation_error(
                             "unit",
@@ -547,7 +547,7 @@ def is_nested_type(value_type):
     :param value_type: The type of the extra metadata entry.
     :return: ``True`` if the given type is nested, ``False`` otherwise.
     """
-    return value_type in ["dict", "list"]
+    return value_type in {"dict", "list"}
 
 
 def filter_extras(extras, excluded_extras):

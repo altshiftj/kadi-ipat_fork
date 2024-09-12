@@ -129,7 +129,7 @@ def check_access_token_scopes(*scopes, operator="and"):
         full access or the current request contains no valid access token at all,
         ``False`` otherwise or if the given operator is invalid.
     """
-    if operator not in ["and", "or"]:
+    if operator not in {"and", "or"}:
         return False
 
     access_token = get_access_token()

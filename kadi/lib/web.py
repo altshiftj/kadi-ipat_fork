@@ -256,7 +256,7 @@ def get_next_url(fallback=None):
         ref_url = urlparse(request.host_url)
         test_url = urlparse(urljoin(request.host_url, next_url))
 
-        if test_url.scheme in ["http", "https"] and ref_url.netloc == test_url.netloc:
+        if test_url.scheme in {"http", "https"} and ref_url.netloc == test_url.netloc:
             return next_url
 
     return fallback if fallback is not None else url_for("main.index")

@@ -61,7 +61,7 @@ def create_notification_data(notification):
                 body = render_template(
                     "notifications/publish_resource.html", progress=task.progress
                 )
-            elif task.state in [TaskState.SUCCESS, TaskState.FAILURE]:
+            elif task.state in {TaskState.SUCCESS, TaskState.FAILURE}:
                 template = (
                     task.result.get("template") if task.result is not None else None
                 )

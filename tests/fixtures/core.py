@@ -160,7 +160,7 @@ def api_client(_app, clear_user):
             self.token = token
 
         def __getattribute__(self, attr):
-            if attr in ["get", "post", "put", "patch", "delete"]:
+            if attr in {"get", "post", "put", "patch", "delete"}:
                 request_method = partial(
                     super().__getattribute__(attr),
                     headers={"Authorization": f"Bearer {self.token}"},

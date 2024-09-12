@@ -60,10 +60,10 @@ def get_filtered_resources(
         user, "read", model.__tablename__, check_defaults=not explicit_permissions
     ).filter(model.state == const.MODEL_STATE_ACTIVE)
 
-    if visibility in [
+    if visibility in {
         const.RESOURCE_VISIBILITY_PRIVATE,
         const.RESOURCE_VISIBILITY_PUBLIC,
-    ]:
+    }:
         resources_query = resources_query.filter(model.visibility == visibility)
 
     if user_ids:
@@ -162,7 +162,7 @@ def search_resources(
         else:
             es_query = extra_es_query
 
-    if sort not in [
+    if sort not in {
         "_score",
         "last_modified",
         "-last_modified",
@@ -172,7 +172,7 @@ def search_resources(
         "-title",
         "identifier",
         "-identifier",
-    ]:
+    }:
         sort = "_score"
 
     if sort == "_score":
@@ -180,7 +180,7 @@ def search_resources(
         # of no search query being used at all.
         sort = ["_score", "-last_modified"]
 
-    elif sort in ["title", "-title", "identifier", "-identifier"]:
+    elif sort in {"title", "-title", "identifier", "-identifier"}:
         # We need to use the keyword field to sort by text property.
         sort += ".keyword"
 
