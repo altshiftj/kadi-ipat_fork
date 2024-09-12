@@ -2,6 +2,10 @@
 
 ## 0.53.0 (Unreleased)
 
+**Additions**
+
+* Added a shortcut to copy textual previews of exported data to the clipboard.
+
 **Changes**
 
 * Changed the font used in the PDF export and added support for emojis.

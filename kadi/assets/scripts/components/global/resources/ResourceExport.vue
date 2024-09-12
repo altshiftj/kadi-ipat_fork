@@ -15,27 +15,33 @@
 <template>
   <div>
     <div class="row mb-4">
-      <div class="col-sm-4 mb-2 mb-sm-0">
+      <div class="col-md-6 mb-2 mb-md-0">
         <a class="btn btn-sm btn-light" :href="downloadEndpoint">
           <i class="fa-solid fa-download"></i>
           {{ $t('Download') }}
         </a>
+        <clipboard-button v-if="hasTextPreview" class="btn-sm" :content="serializedExportData" :show-tooltip="false">
+          <i class="fa-solid fa-copy"></i>
+          {{ $t('Copy preview') }}
+        </clipboard-button>
       </div>
-      <div v-if="isCustomizable" class="col-sm-8 d-sm-flex justify-content-end">
-        <button v-if="showUpdateButton"
-                type="button"
-                class="btn btn-sm btn-light mr-2"
-                :disabled="loading"
-                @click="updatePreview">
-          <i class="fa-solid fa-eye"></i>
-          {{ $t('Update preview') }}
-        </button>
-        <collapse-item :id="`collapse-${suffix}`"
-                       :is-collapsed="true"
-                       class="btn btn-sm btn-light"
-                       @collapse="showUpdateButton = !$event">
-          {{ $t('Customize') }}
-        </collapse-item>
+      <div v-if="isCustomizable" class="col-md-6 d-md-flex justify-content-end">
+        <div>
+          <button v-if="showUpdateButton"
+                  type="button"
+                  class="btn btn-sm btn-light"
+                  :disabled="loading"
+                  @click="updatePreview">
+            <i class="fa-solid fa-eye"></i>
+            {{ $t('Update preview') }}
+          </button>
+          <collapse-item :id="`collapse-${suffix}`"
+                         :is-collapsed="true"
+                         class="btn btn-sm btn-light"
+                         @collapse="showUpdateButton = !$event">
+            {{ $t('Customize') }}
+          </collapse-item>
+        </div>
       </div>
     </div>
     <div v-if="isCustomizable" :id="`collapse-${suffix}`" class="mb-4">
@@ -49,8 +55,8 @@
     <div v-if="!loading" ref="preview">
       <div v-if="hasTextPreview">
         <div class="card bg-light">
-          <div class="mt-3 ml-3">
-            <pre class="max-vh-75 mb-0 pb-3">{{ exportData }}</pre>
+          <div class="my-1 ml-2 mr-0">
+            <pre class="max-vh-75 mb-0">{{ exportData }}</pre>
           </div>
         </div>
       </div>
@@ -92,14 +98,21 @@ export default {
     downloadEndpoint() {
       return `${this.endpoint}?download=true&filter=${JSON.stringify(this.filter)}`;
     },
+    serializedExportData() {
+      if (typeof this.exportData === 'string') {
+        return this.exportData;
+      }
+
+      return JSON.stringify(this.exportData, null, 2);
+    },
     isCustomizable() {
       return this.exportType !== 'qr';
     },
-    allowsExtrasPropagation() {
-      return ['json', 'ro-crate'].includes(this.exportType);
-    },
     hasTextPreview() {
       return ['json', 'json-schema', 'rdf', 'ro-crate', 'shacl'].includes(this.exportType);
+    },
+    allowsExtrasPropagation() {
+      return ['json', 'ro-crate'].includes(this.exportType);
     },
   },
   mounted() {
