@@ -21,6 +21,42 @@
 
 {% block content %}
   <confirm-dialog ref="dialog"></confirm-dialog>
+
+  {% if current_collection %}
+    <div class="card mb-2">
+      <div class="card-body py-2">
+        <div class="row">
+          <div class="col-md-4">
+            {% if prev_record %}
+              <a href="{{ url_for('records.view_record', id=prev_record.id, collection=current_collection.id) }}">
+                <i class="fa-solid fa-angle-left mr-2"></i>
+                <strong>{% trans %}Previous record{% endtrans %}</strong>
+              </a>
+              <hr class="my-2 d-md-none d-block">
+            {% endif %}
+          </div>
+          <div class="col-md-4 d-flex justify-content-center">
+            <a href="{{ url_for('collections.view_collection', id=current_collection.id) }}"
+               title="{{ current_collection.title }}">
+              <strong>{{ current_collection.title | truncate(50) }}</strong>
+            </a>
+          </div>
+          <div class="col-md-4">
+            {% if next_record %}
+              <hr class="my-2 d-md-none d-block">
+              <div class="d-flex justify-content-end">
+                <a href="{{ url_for('records.view_record', id=next_record.id, collection=current_collection.id) }}">
+                  <strong class="mr-2">{% trans %}Next record{% endtrans %}</strong>
+                  <i class="fa-solid fa-angle-right"></i>
+                </a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
   <div data-tour="record" class="card">
     <nav-tabs ref="navTabs"
               :tabs="['overview', 'files', 'links', 'permissions', 'revisions'

@@ -5,6 +5,8 @@
 **Additions**
 
 * Added a shortcut to copy textual previews of exported data to the clipboard.
+* Added a navigation to quickly navigate between records of a collection, based
+  on the default record ordering.
 
 **Changes**
 

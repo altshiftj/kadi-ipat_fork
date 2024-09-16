@@ -435,9 +435,9 @@ def _error_handler(e):
 
 def _before_request_handler():
     if not current_user.is_authenticated:
+        session.pop(const.SESSION_KEY_COLLECTION_CONTEXT, None)
         return None
 
-    # Clean up the session.
     session.pop(const.SESSION_KEY_NEXT_URL, None)
     session.pop(const.SESSION_KEY_OIDC_DATA, None)
 

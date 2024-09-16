@@ -16,6 +16,7 @@ from io import BytesIO
 import pytest
 from flask import get_flashed_messages
 from flask import json
+from flask import session
 
 import kadi.lib.constants as const
 from kadi.lib.permissions.models import Role
@@ -90,11 +91,40 @@ def test_edit_record(client, dummy_record, user_session):
         assert dummy_record.identifier == "test"
 
 
-def test_view_record(client, dummy_record, user_session):
+def test_view_record(client, dummy_collection, dummy_record, new_record, user_session):
     """Test the "records.view_record" endpoint."""
     with user_session():
+        # Regular request.
         response = client.get(url_for("records.view_record", id=dummy_record.id))
+
         check_view_response(response)
+        assert const.SESSION_KEY_COLLECTION_CONTEXT not in session
+
+        # Collection as context via the query parameter. It does not matter whether it
+        # is actually linked.
+        response = client.get(
+            url_for(
+                "records.view_record",
+                id=dummy_record.id,
+                collection=dummy_collection.id,
+            )
+        )
+
+        check_view_response(response)
+        assert const.SESSION_KEY_COLLECTION_CONTEXT in session
+
+        # Collection as context via the session from the previous request.
+        response = client.get(url_for("records.view_record", id=dummy_record.id))
+
+        check_view_response(response)
+        assert const.SESSION_KEY_COLLECTION_CONTEXT in session
+
+        # Different record and no collection as context, session should be cleared.
+        record = new_record()
+        response = client.get(url_for("records.view_record", id=record.id))
+
+        check_view_response(response)
+        assert const.SESSION_KEY_COLLECTION_CONTEXT not in session
 
 
 @pytest.mark.parametrize("export_type", const.EXPORT_TYPES["record"])

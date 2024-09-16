@@ -331,6 +331,7 @@ RESOURCE_VISIBILITY_PUBLIC = "public"
 
 
 # Keys for storing custom values in the Flask session cookie.
+SESSION_KEY_COLLECTION_CONTEXT = "collection_context"
 SESSION_KEY_NEXT_URL = "next_url"
 SESSION_KEY_OIDC_DATA = "oidc_data"
 

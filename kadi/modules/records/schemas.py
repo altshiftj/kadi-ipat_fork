@@ -108,7 +108,7 @@ class RecordSchema(BaseResourceSchema):
         return ExtraSchema(is_template=self.is_template, many=True).load(value)
 
     def _generate_links(self, obj):
-        return {
+        links = {
             "self": url_for("api.get_record", id=obj.id),
             "files": url_for("api.get_files", id=obj.id),
             "download_files": url_for("api.download_files", id=obj.id),
@@ -120,8 +120,16 @@ class RecordSchema(BaseResourceSchema):
             "group_roles": url_for("api.get_record_group_roles", id=obj.id),
             "revisions": url_for("api.get_record_revisions", id=obj.id),
             "file_revisions": url_for("api.get_file_revisions", id=obj.id),
-            "view": url_for("records.view_record", id=obj.id),
         }
+
+        if self._internal and self.linked_collection:
+            links["view"] = url_for(
+                "records.view_record", id=obj.id, collection=self.linked_collection.id
+            )
+        else:
+            links["view"] = url_for("records.view_record", id=obj.id)
+
+        return links
 
     def _generate_actions(self, obj):
         actions = {

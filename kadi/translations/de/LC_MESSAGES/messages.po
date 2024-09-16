@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-09-03 13:54+0200\n"
+"POT-Creation-Date: 2024-09-16 16:03+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1225,6 +1225,9 @@ msgstr "Neues Template"
 msgid "Next file"
 msgstr "Nächste Datei"
 
+msgid "Next record"
+msgstr "Nächster Record"
+
 msgid "Next revision"
 msgstr "Nächste Revision"
 
@@ -1433,6 +1436,9 @@ msgstr "Drücken Sie x, um abzubrechen."
 
 msgid "Previous file"
 msgstr "Vorherige Datei"
+
+msgid "Previous record"
+msgstr "Vorheriger Record"
 
 msgid "Previous revision"
 msgstr "Vorherige Revision"
@@ -1738,8 +1744,8 @@ msgstr "Größe der Datenbank"
 msgid "Sort by"
 msgstr "Sortieren nach"
 
-msgid "Source code"
-msgstr "Quellcode"
+msgid "Source code and issue tracking"
+msgstr "Quellcode und Issue-Tracking"
 
 msgid "Specifying an optional license can determine the conditions for the correct reuse of data and metadata when the record is published or simply shared with other users. A license can also be uploaded as a file, in which case one of the \"Other\" licenses can be chosen."
 msgstr "Durch die Angabe einer optionalen Lizenz können die Bedingungen für die korrekte Wiederverwendung von Daten und Metadaten festgelegt werden, wenn der Record publiziert oder einfach nur mit anderen Benutzern geteilt wird. Eine Lizenz kann auch als Datei hochgeladen werden. In diesem Fall kann eine der \"Other\"-Lizenzen gewählt werden."

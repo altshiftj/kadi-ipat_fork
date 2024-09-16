@@ -113,3 +113,8 @@ if (kadi.globals.user_active) {
 
   kadi.base.getNotifications = nmComponent.getNotifications;
 }
+
+// Initializations that should only be performed in production environments.
+if (kadi.globals.environment === 'production') {
+  console.info('If you found a bug, please report it at https://gitlab.com/iam-cms/kadi');
+}

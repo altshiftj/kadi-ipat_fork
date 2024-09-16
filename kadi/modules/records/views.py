@@ -15,6 +15,7 @@ from flask import abort
 from flask import redirect
 from flask import render_template
 from flask import request
+from flask import session
 from flask_babel import gettext as _
 from flask_login import current_user
 from flask_login import login_required
@@ -30,6 +31,7 @@ from kadi.lib.permissions.utils import permission_required
 from kadi.lib.publication import get_publication_provider
 from kadi.lib.publication import get_publication_providers
 from kadi.lib.resources.tasks import start_publish_resource_task
+from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.resources.views import add_links
 from kadi.lib.resources.views import update_roles
 from kadi.lib.revisions.models import Revision
@@ -271,14 +273,55 @@ def edit_record(id, qparams):
 
 @bp.get("/<int:id>")
 @permission_required("read", "record", "id")
-def view_record(id):
+@qparam("collection", default=None, parse=int)
+def view_record(id, qparams):
     """Page to view a record."""
     record = Record.query.get_active_or_404(id)
     schema = RecordSchema(only=["id", "title", "identifier"])
 
+    current_collection = None
+    prev_record = None
+    next_record = None
+
+    # Set up a collection as context based on a query parameter or the session. The
+    # latter requires the user to not have navigated to another record in the meantime.
+    if collection_id := qparams["collection"]:
+        current_collection = Collection.query.get(collection_id)
+    elif (
+        context := session.get(const.SESSION_KEY_COLLECTION_CONTEXT)
+    ) is not None and context["record"] == record.id:
+        current_collection = Collection.query.get(context["collection"])
+
+    if current_collection is not None and has_permission(
+        current_user, "read", "collection", current_collection.id
+    ):
+        prev_record = (
+            get_linked_resources(Record, current_collection.records)
+            .filter(Record.last_modified > record.last_modified)
+            .order_by(Record.last_modified)
+            .first()
+        )
+        next_record = (
+            get_linked_resources(Record, current_collection.records)
+            .filter(Record.last_modified < record.last_modified)
+            .order_by(Record.last_modified.desc())
+            .first()
+        )
+
+        session[const.SESSION_KEY_COLLECTION_CONTEXT] = {
+            "record": record.id,
+            "collection": current_collection.id,
+        }
+    else:
+        session.pop(const.SESSION_KEY_COLLECTION_CONTEXT, None)
+        current_collection = None
+
     return render_template(
         "records/view_record.html",
         record=record,
+        current_collection=current_collection,
+        prev_record=prev_record,
+        next_record=next_record,
         publication_providers=get_publication_providers(record),
         js_context={"record": schema.dump(record)},
     )
