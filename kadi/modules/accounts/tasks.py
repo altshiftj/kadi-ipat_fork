@@ -52,5 +52,5 @@ def start_merge_users_task(primary_user, secondary_user):
     :return: ``True`` if the task was started successfully, ``False`` otherwise.
     """
     return launch_task(
-        const.TASK_MERGE_USERS, args=(primary_user.id, secondary_user.id)
+        const.TASK_MERGE_USERS, args=[primary_user.id, secondary_user.id]
     )

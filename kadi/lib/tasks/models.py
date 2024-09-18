@@ -70,9 +70,9 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     .. code-block:: json
 
         {
-            "args": ["value_1"],
+            "args": ["foo"],
             "kwargs": {
-                "arg_2": "value_2"
+                "bar": "baz"
             }
         }
     """

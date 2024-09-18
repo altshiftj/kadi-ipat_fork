@@ -81,7 +81,7 @@ def start_merge_chunks_task(upload, user=None):
     user = user if user is not None else current_user
 
     return launch_task(
-        const.TASK_MERGE_CHUNKS, args=(str(upload.id),), user=user, keep=True
+        const.TASK_MERGE_CHUNKS, args=[str(upload.id)], user=user, keep=True
     )
 
 
@@ -114,4 +114,4 @@ def start_purge_record_task(record):
 
     :param record: The record to purge.
     """
-    return launch_task(const.TASK_PURGE_RECORD, args=(record.id,))
+    return launch_task(const.TASK_PURGE_RECORD, args=[record.id])

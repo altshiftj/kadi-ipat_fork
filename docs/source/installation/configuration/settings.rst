@@ -14,7 +14,8 @@ System
 
 .. confval:: SERVER_NAME
 
-    The name or IP of the host that |kadi| runs on, e.g. ``"kadi4mat.example.edu"``.
+    The name or IP (and potentially port) of the host that |kadi| runs on, e.g.
+    ``"kadi4mat.example.edu"``.
 
     Defaults to ``None``.
 

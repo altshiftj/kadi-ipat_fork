@@ -72,7 +72,7 @@ class BasicResourceSchema(BaseSchema):
 class DeletedResourceSchema(BasicResourceSchema):
     """Schema to represent the basic attributes of deleted resources."""
 
-    # We simply use the last modification date, as it should not change anymore for
+    # We simply reuse the last modification date, as it should not change anymore for
     # deleted resources even when updating them.
     last_modified = fields.DateTime(dump_only=True, data_key="deleted_at")
 

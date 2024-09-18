@@ -112,13 +112,13 @@ def start_publish_resource_task(
 
     return True, launch_task(
         const.TASK_PUBLISH_RESOURCE,
-        args=(
+        args=[
             provider,
             resource.__class__.__tablename__,
             resource.id,
             form_data,
             locale,
-        ),
+        ],
         user=user,
         keep=True,
         notify=True,

@@ -60,7 +60,7 @@ def _task_postrun(task_id, state, **kwargs):
 
 def launch_task(
     name,
-    args=(),
+    args=None,
     kwargs=None,
     user=None,
     keep=False,
@@ -72,13 +72,13 @@ def launch_task(
     Note that this function issues one or more database commits if ``keep`` is ``True``.
 
     :param name: The name of the task.
-    :param args: (optional) Positional arguments to pass to the task as tuple. All
+    :param args: (optional) Positional arguments to pass to the task as list. All
         arguments need to be JSON serializable.
     :param kwargs: (optional) Keyword arguments to pass to the task as dictionary. All
         arguments need to be JSON serializable.
     :param user: (optional) The user who started the task.
     :param keep: (optional) Flag indicating whether the task should be kept in the
-        database until their expiration date (via the periodic cleanup task). See also
+        database until its expiration date (via the periodic cleanup task). See also
         :class:`.Task`.
     :param notify: (optional) Flag indicating whether the user who started the task
         should be notified about its status, in which case a new instance of
@@ -94,6 +94,7 @@ def launch_task(
         ``keep`` is ``False``. A new :class:`.Task` object or ``None`` if ``keep`` is
         ``True``.
     """
+    args = args if args is not None else []
     kwargs = kwargs if kwargs is not None else {}
 
     if name not in celery.tasks:
@@ -103,7 +104,7 @@ def launch_task(
     task = None
 
     if keep:
-        task = Task.create(creator=user, name=name, args=list(args), kwargs=kwargs)
+        task = Task.create(creator=user, name=name, args=args, kwargs=kwargs)
         db.session.commit()
 
     kwargs["_meta"] = {
@@ -114,7 +115,7 @@ def launch_task(
 
     try:
         task_id = str(task.id) if task else str(uuid4())
-        celery.send_task(name, args=args, kwargs=kwargs, task_id=task_id)
+        celery.send_task(name, args=tuple(args), kwargs=kwargs, task_id=task_id)
     except Exception as e:
         current_app.logger.exception(e)
 

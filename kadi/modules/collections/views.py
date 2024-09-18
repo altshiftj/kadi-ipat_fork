@@ -245,7 +245,7 @@ def publish_collection(id, provider):
 
         if not status:
             flash_info(_("A publishing task is already in progress."))
-        elif not task:
+        elif task is None:
             flash_danger(_("Error starting publishing task."))
         else:
             flash_success(_("Publishing task started successfully."))

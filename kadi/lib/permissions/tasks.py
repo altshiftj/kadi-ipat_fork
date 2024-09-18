@@ -69,4 +69,4 @@ def start_apply_role_rules_task(role_rule=None, user=None):
     if user is not None:
         user_id = user.id
 
-    return launch_task(const.TASK_APPLY_ROLE_RULES, args=(role_rule_id, user_id))
+    return launch_task(const.TASK_APPLY_ROLE_RULES, args=[role_rule_id, user_id])

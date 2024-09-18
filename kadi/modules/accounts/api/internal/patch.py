@@ -37,7 +37,7 @@ def change_system_role(id):
         db.session.commit()
         return json_response(204)
 
-    return json_error_response(400, description="A role with that name does not exist.")
+    return json_error_response(400)
 
 
 @bp.patch("/users/<int:id>/state")
