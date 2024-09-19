@@ -17,9 +17,11 @@ from flask_login import current_user
 import kadi.lib.constants as const
 from kadi.lib.permissions.core import apply_role_rule
 from kadi.lib.permissions.models import RoleRule
+from kadi.lib.resources.utils import purge_resources
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
 from kadi.lib.utils import named_tuple
+from kadi.lib.utils import utcnow
 from kadi.modules.accounts.core import merge_users
 from kadi.modules.accounts.providers.ldap import LDAPProvider
 from kadi.modules.accounts.providers.oidc import OIDCProvider
@@ -126,6 +128,58 @@ def _apply_role_rules_task(monkeypatch, db):
 
 
 @pytest.fixture(autouse=True)
+def _purge_resources_task(monkeypatch, db):
+    """Fixture to patch the "purge_resources" background task.
+
+    Simulates the result the actual task would produce. The function to launch the task
+    is patched in all relevant modules where it is used.
+
+    Executed automatically for each test.
+    """
+
+    def _start_purge_resources_task(user=None):
+        user = user if user is not None else current_user
+
+        purge_resources(user=user)
+
+        task = Task.create(
+            creator=user,
+            name=const.TASK_PURGE_RESOURCES,
+            args=[utcnow().isoformat()],
+            state=TaskState.SUCCESS,
+        )
+        db.session.commit()
+
+        return True, task
+
+    monkeypatch.setattr(
+        "kadi.modules.main.api.internal.delete.start_purge_resources_task",
+        _start_purge_resources_task,
+    )
+
+
+@pytest.fixture(autouse=True)
+def _merge_users_tasks(monkeypatch, db):
+    """Fixture to patch the "merge_users" background task.
+
+    Simulates the result the actual task would produce. The function to launch the task
+    is patched in all relevant modules where it is used.
+
+    Executed automatically for each test.
+    """
+
+    def _start_merge_users_task(primary_user, secondary_user):
+        merge_users(primary_user, secondary_user)
+        db.session.commit()
+
+        return True
+
+    monkeypatch.setattr(
+        "kadi.modules.sysadmin.views.start_merge_users_task", _start_merge_users_task
+    )
+
+
+@pytest.fixture(autouse=True)
 def _purge_record_task(monkeypatch):
     """Fixture to patch the "purge_record" background task.
 
@@ -174,25 +228,4 @@ def _merge_chunks_task(monkeypatch, db):
     monkeypatch.setattr(
         "kadi.modules.records.api.public.post.start_merge_chunks_task",
         _start_merge_chunks_task,
-    )
-
-
-@pytest.fixture(autouse=True)
-def _merge_users_tasks(monkeypatch, db):
-    """Fixture to patch the "merge_users" background task.
-
-    Simulates the result the actual task would produce. The function to launch the task
-    is patched in all relevant modules where it is used.
-
-    Executed automatically for each test.
-    """
-
-    def _start_merge_users_task(primary_user, secondary_user):
-        merge_users(primary_user, secondary_user)
-        db.session.commit()
-
-        return True
-
-    monkeypatch.setattr(
-        "kadi.modules.sysadmin.views.start_merge_users_task", _start_merge_users_task
     )

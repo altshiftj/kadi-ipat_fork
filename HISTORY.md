@@ -7,6 +7,7 @@
 * Added a shortcut to copy textual previews of exported data to the clipboard.
 * Added a navigation to quickly navigate between records of a collection, based
   on the default record ordering.
+* Added a button to permanently delete all resources in the trash at once.
 
 **Changes**
 

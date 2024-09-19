@@ -608,5 +608,8 @@ def view_resources(id):
 def manage_trash():
     """Page for the current user to manage their deleted resources."""
     return render_template(
-        "accounts/manage_trash.html", title=_("Trash"), user=current_user
+        "accounts/manage_trash.html",
+        title=_("Trash"),
+        user=current_user,
+        js_context={"empty_trash_endpoint": url_for("api.empty_trash")},
     )

@@ -19,7 +19,9 @@ from kadi.lib.resources.utils import add_link
 from kadi.lib.resources.utils import clean_resources
 from kadi.lib.resources.utils import get_filtered_resources
 from kadi.lib.resources.utils import get_linked_resources
+from kadi.lib.resources.utils import purge_resources
 from kadi.lib.resources.utils import remove_link
+from kadi.lib.utils import utcnow
 from kadi.modules.collections.core import delete_collection
 from kadi.modules.collections.models import Collection
 from kadi.modules.groups.core import delete_group
@@ -120,7 +122,7 @@ def test_get_linked_resources(dummy_collection, dummy_record, dummy_user, new_us
 def test_clean_resources(
     monkeypatch, dummy_collection, dummy_group, dummy_record, dummy_template, dummy_user
 ):
-    """Test if cleaning resources works correctly."""
+    """Test if cleaning expired, deleted resources works correctly."""
     delete_collection(dummy_collection, user=dummy_user)
     delete_group(dummy_group, user=dummy_user)
     delete_record(dummy_record, user=dummy_user)
@@ -139,4 +141,30 @@ def test_clean_resources(
     assert not Collection.query.all()
     assert not Group.query.all()
     assert not Record.query.all()
+    assert not Template.query.all()
+
+
+def test_purge_resources(
+    dummy_collection, dummy_group, dummy_record, dummy_template, dummy_user
+):
+    """Test if purging resources works correctly."""
+    delete_collection(dummy_collection, user=dummy_user)
+    delete_group(dummy_group, user=dummy_user)
+    delete_record(dummy_record, user=dummy_user)
+
+    timestamp = utcnow()
+
+    delete_template(dummy_template, user=dummy_user)
+
+    purge_resources(user=dummy_user, timestamp=timestamp)
+
+    # Only the template should remain.
+    assert not Collection.query.all()
+    assert not Group.query.all()
+    assert not Record.query.all()
+    assert Template.query.one()
+
+    purge_resources(user=dummy_user)
+
+    # The template should now be deleted as well.
     assert not Template.query.all()

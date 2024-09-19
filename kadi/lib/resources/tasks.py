@@ -18,11 +18,14 @@ from flask_login import current_user
 import kadi.lib.constants as const
 from kadi.ext.celery import celery
 from kadi.ext.db import db
+from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.publication import publish_resource
+from kadi.lib.resources.utils import purge_resources
 from kadi.lib.tasks.core import launch_task
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
+from kadi.lib.utils import utcnow
 from kadi.lib.web import get_locale
 from kadi.modules.accounts.models import User
 
@@ -89,8 +92,8 @@ def start_publish_resource_task(
     :param force_locale: (optional) Flag indicating whether the current locale as
         returned by :func:`kadi.lib.web.get_locale` should be used inside the task. If
         ``False``, the default locale will be used instead.
-    :return: A tuple containing a flag whether a previous publishing task was already
-        started by the given user (in which case no new task will be started) and either
+    :return: A tuple containing a flag whether a task started by the given user is
+        already pending/running, in which case no new task will be started, and either
         the new task object or ``None``, depending on whether the task was started
         successfully.
     """
@@ -122,4 +125,49 @@ def start_publish_resource_task(
         user=user,
         keep=True,
         notify=True,
+    )
+
+
+@celery.task(name=const.TASK_PURGE_RESOURCES, soft_time_limit=const.ONE_HOUR)
+def _purge_resources_task(timestamp, **kwargs):
+    user = User.query.get(kwargs["_meta"]["user"])
+    timestamp = parse_datetime_string(timestamp)
+
+    try:
+        purge_resources(user=user, timestamp=timestamp, inside_task=True)
+
+    # Catches time limit exceeded exceptions as well.
+    except Exception as e:
+        current_app.logger.exception(e)
+        return False
+
+    return True
+
+
+def start_purge_resources_task(user=None):
+    """Purge all deleted resources created by a given user in a background task.
+
+    :param user: (optional) The user who started the task and whose resources should be
+        purged. Defaults to the current user.
+    :return: A tuple containing a flag whether a task started by the given user is
+        already pending/running, in which case no new task will be started, and either
+        the new task object or ``None``, depending on whether the task was started
+        successfully.
+    """
+    user = user if user is not None else current_user
+
+    task = user.tasks.filter(
+        Task.name == const.TASK_PURGE_RESOURCES,
+        Task.state.in_([TaskState.PENDING, TaskState.RUNNING]),
+    ).first()
+
+    if task is not None:
+        return False, None
+
+    # Use a timestamp of the current time to ensure that only resources that were
+    # deleted at the time of starting the task will be purged.
+    timestamp = utcnow().isoformat()
+
+    return True, launch_task(
+        const.TASK_PURGE_RESOURCES, args=[timestamp], user=user, keep=True
     )

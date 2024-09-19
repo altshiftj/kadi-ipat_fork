@@ -25,55 +25,66 @@
     {% include "accounts/snippets/view_user_menu.html" %}
 
     <div class="card-body">
-      <dynamic-pagination ref="pagination"
+      <dynamic-pagination v-if="!trashEmptied"
+                          ref="pagination"
                           endpoint="{{ url_for('api.get_trash') }}"
                           placeholder="{% trans %}No deleted resources.{% endtrans %}"
                           :per-page="5"
                           :enable-filter="true">
         <template #default="props">
-          <div class="row mb-3">
-            <div class="col-lg-4">
-              <strong>{% trans %}Deleted resources{% endtrans %}</strong>
-              <span class="badge-total">{$ props.total $}</span>
+          <div v-if="props.totalUnfiltered > 0" class="row">
+            <div class="col-md-6">
+              <p>
+                <strong>{% trans %}Deleted resources{% endtrans %}</strong>
+                <span class="badge-total">{$ props.total $}</span>
+              </p>
             </div>
-            <div class="col-lg-8 d-lg-flex justify-content-end">
-              <small class="text-muted">
-                <i class="fa-solid fa-circle-info"></i>
-                {% trans duration=const.DELETED_RESOURCES_MAX_AGE | duration %}
-                  Resources will be deleted permanently after {{ duration }}.
-                {% endtrans %}
-              </small>
+            <div class="col-md-6 mb-3 mb-md-0 d-md-flex justify-content-end">
+              <div>
+                <button type="button" class="btn btn-sm btn-danger" @click="emptyTrash">
+                  {% trans %}Empty trash{% endtrans %}
+                </button>
+              </div>
             </div>
+          </div>
+          <div v-if="props.total > 0" class="mb-1">
+            <small class="text-muted">
+              <i class="fa-solid fa-circle-info"></i>
+              {% trans duration=const.DELETED_RESOURCES_MAX_AGE | duration %}
+                Note that resources will be deleted automatically after {{ duration }} and that manually emptying the
+                trash may take some time.
+              {% endtrans %}
+            </small>
           </div>
           <ul v-if="props.total > 0" class="list-group">
             <li class="list-group-item bg-light py-2">
               <div class="row">
-                <span class="col-xl-3">{% trans %}Identifier{% endtrans %}</span>
-                <span class="col-xl-2">{% trans %}Type{% endtrans %}</span>
-                <span class="col-xl-4">{% trans %}Deleted at{% endtrans %}</span>
+                <span class="col-md-3">{% trans %}Identifier{% endtrans %}</span>
+                <span class="col-md-2">{% trans %}Type{% endtrans %}</span>
+                <span class="col-md-4">{% trans %}Deleted at{% endtrans %}</span>
               </div>
             </li>
             <li v-for="resource in props.items" :key="`${resource.type}${resource.id}`" class="list-group-item py-2">
               <div class="row align-items-center">
-                <span class="col-xl-3 mb-2 mb-xl-0">@{$ resource.identifier $}</span>
-                <div class="col-xl-2 mb-2 mb-xl-0">
+                <span class="col-md-3 mb-2 mb-md-0">@{$ resource.identifier $}</span>
+                <div class="col-md-2 mb-2 mb-md-0">
                   <span class="badge badge-light border font-weight-normal">{$ resource.pretty_type $}</span>
                 </div>
-                <div class="col-xl-4 mb-2 mb-xl-0">
+                <div class="col-md-4 mb-2 mb-md-0">
                   <local-timestamp :timestamp="resource.deleted_at"></local-timestamp>
                   <br>
                   <small class="text-muted">
                     (<from-now :timestamp="resource.deleted_at"></from-now>)
                   </small>
                 </div>
-                <div class="col-xl-3 mb-2 mb-xl-0 d-xl-flex justify-content-end">
+                <div class="col-md-3 mb-2 mb-md-0 d-md-flex justify-content-end">
                   <div class="btn-group">
                     <button type="button"
                             class="btn btn-sm btn-light"
                             title="{% trans %}Restore{% endtrans %}"
                             :disabled="resource.disabled"
                             @click="restoreResource(resource)">
-                      <i class="fa-solid fa-trash-arrow-up"></i> {% trans %}Restore{% endtrans %}
+                      {% trans %}Restore{% endtrans %}
                     </button>
                     <button type="button"
                             class="btn btn-sm btn-danger"
@@ -89,6 +100,9 @@
           </ul>
         </template>
       </dynamic-pagination>
+      <em v-else class="text-muted">
+        {% trans %}No deleted resources.{% endtrans %}
+      </em>
     </div>
   </div>
 {% endblock %}
@@ -96,7 +110,36 @@
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
+      data() {
+        return {
+          trashEmptied: false,
+        };
+      },
       methods: {
+        async emptyTrash() {
+          // Refresh the data once again in case additional resources were deleted since the last load.
+          await this.$refs.pagination.update();
+
+          const msg = $t('Are you sure you want to permanently delete all resources in the trash?');
+          const input = await this.$refs.dialog.open(msg);
+
+          if (!input.status) {
+            return;
+          }
+
+          try {
+            await axios.delete(kadi.context.empty_trash_endpoint);
+
+            this.trashEmptied = true;
+            kadi.base.flashSuccess($t('Trash emptied successfully.'));
+          } catch (error) {
+            if (error.request.status === 429) {
+              kadi.base.flashInfo($t('A cleanup task is already in progress.'));
+            } else {
+              kadi.base.flashDanger($t('Error emptying trash.'), {request: error.request});
+            }
+          }
+        },
         async restoreResource(resource) {
           const input = await this.$refs.dialog.open($t('Are you sure you want to restore this resource?'));
 
@@ -117,8 +160,7 @@
           }
         },
         async purgeResource(resource) {
-          const msg = $t('Are you sure you want to permanently delete this resource?');
-          const input = await this.$refs.dialog.open(msg);
+          const input = await this.$refs.dialog.open($t('Are you sure you want to permanently delete this resource?'));
 
           if (!input.status) {
             return;

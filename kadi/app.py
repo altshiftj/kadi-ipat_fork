@@ -71,6 +71,7 @@ from kadi.lib.plugins.core import template_hook
 from kadi.lib.plugins.utils import get_plugin_frontend_translations
 from kadi.lib.plugins.utils import get_plugin_scripts
 from kadi.lib.resources.tasks import _publish_resource_task
+from kadi.lib.resources.tasks import _purge_resources_task
 from kadi.lib.revisions.core import setup_revisions
 from kadi.lib.search.core import SearchableMixin
 from kadi.lib.security import hash_value
@@ -395,7 +396,7 @@ def _init_celery(app):
 
     celery.Task = ContextTask
 
-    # Manually register all tasks.
+    # Register all tasks.
     for task in [
         _apply_role_rules_task,
         _merge_chunks_task,
@@ -403,6 +404,7 @@ def _init_celery(app):
         _periodic_cleanup_task,
         _publish_resource_task,
         _purge_record_task,
+        _purge_resources_task,
         _send_mail_task,
     ]:
         celery.tasks.register(task)

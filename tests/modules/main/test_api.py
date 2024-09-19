@@ -23,6 +23,7 @@ from kadi.lib.web import url_for
 from kadi.modules.collections.core import delete_collection
 from kadi.modules.groups.core import delete_group
 from kadi.modules.records.core import delete_record
+from kadi.modules.records.models import Record
 from kadi.modules.sysadmin.utils import save_index_image
 from kadi.modules.templates.core import delete_template
 from tests.utils import check_api_response
@@ -80,6 +81,17 @@ def test_remove_saved_search(client, db, dummy_user, user_session):
 
         check_api_response(response, status_code=204)
         assert not SavedSearch.query.all()
+
+
+def test_empty_trash(client, dummy_record, dummy_user, user_session):
+    """Test the internal "api.empty_trash" endpoint."""
+    delete_record(dummy_record, user=dummy_user)
+
+    with user_session():
+        response = client.delete(url_for("api.empty_trash"))
+
+        check_api_response(response, status_code=202)
+        assert not Record.query.all()
 
 
 def test_get_terms(client, user_session):

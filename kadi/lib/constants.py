@@ -380,6 +380,7 @@ TASK_MERGE_USERS = "kadi.accounts.merge_users"
 TASK_PERIODIC_CLEANUP = "kadi.main.periodic_cleanup"
 TASK_PUBLISH_RESOURCE = "kadi.resources.publish_resource"
 TASK_PURGE_RECORD = "kadi.records.purge_record"
+TASK_PURGE_RESOURCES = "kadi.resources.purge_resources"
 TASK_SEND_MAIL = "kadi.notifications.send_mail"
 
 

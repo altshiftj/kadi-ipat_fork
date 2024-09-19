@@ -87,57 +87,46 @@ export default {
     },
   },
   mounted() {
-    this.updateData(true);
+    this.update();
   },
   methods: {
     onUpdatePage(page) {
       this.page = page;
-      this.updateData();
+
+      window.clearTimeout(this.updateTimeoutHandle);
+      this.updateTimeoutHandle = window.setTimeout(this.update, 500);
     },
     resetPage() {
       this.$refs.pagination.updatePage(1, true);
     },
-    updateData(forceUpdate = false) {
+    async update() {
       this.loading = true;
 
-      const _updateData = async() => {
-        const args = {...this.args};
+      const args = {...this.args};
 
-        if (this.enableFilter) {
-          args.filter = this.filter;
-        }
-
-        try {
-          const params = {page: this.page, per_page: this.perPage, ...args};
-          const response = await axios.get(this.endpoint, {params});
-
-          this.items = response.data.items;
-          this.total = response.data._pagination.total_items;
-
-          // Only update the unfiltered total amount if no filter is currently specified. This should at least be the
-          // case once after mounting.
-          if (!this.filter) {
-            this.totalUnfiltered = this.total;
-          }
-
-          this.initialized = true;
-        } catch (error) {
-          kadi.base.flashDanger($t('Error loading data.'), {request: error.request, scrollTo: false});
-        } finally {
-          this.loading = false;
-        }
-      };
-
-      if (forceUpdate) {
-        _updateData();
-      } else {
-        window.clearTimeout(this.updateTimeoutHandle);
-        this.updateTimeoutHandle = window.setTimeout(_updateData, 500);
+      if (this.enableFilter) {
+        args.filter = this.filter;
       }
-    },
-    // Convenience function for forcing an update from outside.
-    update() {
-      this.updateData(true);
+
+      try {
+        const params = {page: this.page, per_page: this.perPage, ...args};
+        const response = await axios.get(this.endpoint, {params});
+
+        this.items = response.data.items;
+        this.total = response.data._pagination.total_items;
+
+        // Only update the unfiltered total amount if no filter is currently specified. This should at least be the
+        // case once after mounting.
+        if (!this.filter) {
+          this.totalUnfiltered = this.total;
+        }
+
+        this.initialized = true;
+      } catch (error) {
+        kadi.base.flashDanger($t('Error loading data.'), {request: error.request, scrollTo: false});
+      } finally {
+        this.loading = false;
+      }
     },
   },
 };

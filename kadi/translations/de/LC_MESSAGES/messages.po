@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-09-16 16:03+0200\n"
+"POT-Creation-Date: 2024-09-19 09:24+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -693,6 +693,9 @@ msgstr "E-Mail-Bestätigung"
 msgid "Email confirmed successfully."
 msgstr "E-Mail erfolgreich bestätigt."
 
+msgid "Empty trash"
+msgstr "Papierkorb leeren"
+
 msgid "Enforce legal notices"
 msgstr "Rechtliche Hinweise durchsetzen"
 
@@ -1320,8 +1323,8 @@ msgstr "Beachten Sie, dass eine Änderung der Scopes dazu führt, dass bestehend
 msgid "Note that group roles are always shown to users being able to manage permissions, even if the group would normally not be visible. This way, existing group roles can always be changed and/or removed. Such group roles only contain very limited information about the group itself (its ID, title, identifier and visibility)."
 msgstr "Beachten Sie, dass Gruppenrollen für Benutzer, die Zugriffsrechte verwalten können, immer angezeigt werden, auch wenn die Gruppe normalerweise nicht sichtbar wäre. Auf diese Weise können bestehende Gruppenrollen jederzeit geändert und/oder entfernt werden. Solche Gruppenrollen enthalten nur sehr begrenzte Informationen über die Gruppe selbst (ihre ID, ihren Titel, ihren Identifier und ihre Sichtbarkeit)."
 
-msgid "Note that it may take a little while for a user to be completely deleted."
-msgstr "Beachten Sie, dass es ein wenig dauern kann, bis ein Benutzer vollständig gelöscht ist."
+msgid "Note that it may take some time for a user to be completely deleted."
+msgstr "Beachten Sie, dass es etwas dauern kann, bis ein Benutzer vollständig gelöscht ist."
 
 msgid "Note that keys in the generic extra metadata of records will be URL-encoded in order to produce valid references when not using term IRIs."
 msgstr "Beachten Sie, dass die Schlüssel in den generischen Extra-Metadaten von Records URL-kodiert werden, um gültige Referenzen zu erzeugen, wenn keine Term-IRIs verwendet werden."
@@ -1333,11 +1336,19 @@ msgid "Note that preview data may be truncated."
 msgstr "Beachten Sie, dass Vorschaudaten möglicherweise gekürzt sind."
 
 #, python-format
+msgid "Note that resources will be deleted automatically after %(duration)s and that manually emptying the trash may take some time."
+msgstr "Beachten Sie, dass Ressourcen nach %(duration)s automatisch gelöscht werden und dass das manuelle Leeren des Papierkorbs etwas dauern kann."
+
+#, python-format
 msgid "Note that this link is only valid for a duration of %(duration)s."
 msgstr "Beachten Sie, dass dieser Link nur für eine Dauer von %(duration)s gültig ist."
 
 msgid "Note that to completely disconnect a previously connected service, access must also be revoked on the service's website."
 msgstr "Beachten Sie, dass zum vollständigen Trennen eines zuvor verbundenen Dienstes auch der Zugang auf der Website des Dienstes widerrufen werden muss."
+
+#, python-format
+msgid "Note that unfinished uploads will be deleted automatically after %(duration)s."
+msgstr "Beachten Sie, dass nicht abgeschlossene Uploads nach %(duration)s automatisch gelöscht werden."
 
 msgid "OR"
 msgstr "ODER"
@@ -1592,10 +1603,6 @@ msgstr "Ressourcentypen und entsprechende Filter, die auf der Startseite im Absc
 
 msgid "Resources"
 msgstr "Ressourcen"
-
-#, python-format
-msgid "Resources will be deleted permanently after %(duration)s."
-msgstr "Ressourcen werden nach %(duration)s dauerhaft gelöscht."
 
 msgid "Restart tour"
 msgstr "Tour neustarten"
@@ -2024,10 +2031,6 @@ msgstr "Typ"
 
 msgid "Unexpected error."
 msgstr "Unerwarteter Fehler."
-
-#, python-format
-msgid "Unfinished uploads will be deleted automatically after %(duration)s."
-msgstr "Unvollendete Uploads werden nach %(duration)s automatisch gelöscht."
 
 msgid "Unique identifier of a record."
 msgstr "Eindeutiger Identifier eines Records."

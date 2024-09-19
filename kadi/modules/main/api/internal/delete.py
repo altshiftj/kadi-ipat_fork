@@ -17,9 +17,11 @@ from flask_login import login_required
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
+from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.notifications.core import dismiss_notification as _dismiss_notification
 from kadi.lib.notifications.models import Notification
+from kadi.lib.resources.tasks import start_purge_resources_task
 from kadi.lib.search.models import SavedSearch
 
 
@@ -51,3 +53,18 @@ def remove_saved_search(id):
     db.session.commit()
 
     return json_response(204)
+
+
+@bp.delete("/trash")
+@login_required
+@internal
+def empty_trash():
+    """Empty the trash of the current user."""
+    status, task = start_purge_resources_task()
+
+    if not status:
+        return json_error_response(429)
+    if task is None:
+        return json_error_response(503)
+
+    return json_response(202)

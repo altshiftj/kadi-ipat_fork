@@ -331,7 +331,7 @@ def get_linked_resources(model, relationship, actions=None, user=None):
     return relationship.filter(model.id.in_(object_ids_query))
 
 
-def _purge_resources(model, purge_func, inside_task):
+def _clean_resources(model, purge_func, inside_task):
     expiration_date = utcnow() - timedelta(seconds=const.DELETED_RESOURCES_MAX_AGE)
     resources = model.query.filter(
         model.state == const.MODEL_STATE_DELETED, model.last_modified < expiration_date
@@ -354,7 +354,47 @@ def clean_resources(inside_task=False):
     :param inside_task: (optional) A flag indicating whether the function is executed in
         a task. In that case, additional information will be logged.
     """
-    _purge_resources(Record, purge_record, inside_task)
-    _purge_resources(Collection, purge_collection, inside_task)
-    _purge_resources(Template, purge_template, inside_task)
-    _purge_resources(Group, purge_group, inside_task)
+    _clean_resources(Record, purge_record, inside_task)
+    _clean_resources(Collection, purge_collection, inside_task)
+    _clean_resources(Template, purge_template, inside_task)
+    _clean_resources(Group, purge_group, inside_task)
+
+
+def _purge_resources(model, purge_func, user, timestamp, inside_task):
+    resources = model.query.filter(
+        model.user_id == user.id, model.state == const.MODEL_STATE_DELETED
+    )
+
+    if timestamp is not None:
+        resources = resources.filter(model.last_modified < timestamp)
+
+    if inside_task and resources.count() > 0:
+        current_app.logger.info(
+            f"Purging {resources.count()} deleted {model.__tablename__}(s)."
+        )
+
+    for resource in resources:
+        purge_func(resource)
+
+
+def purge_resources(user=None, timestamp=None, inside_task=False):
+    """Purge all deleted resources created by a given user.
+
+    Note that this function may issue one or more database commits.
+
+    :param user: (optional) The user the resources to purge were created by. Defaults to
+        the current user.
+    :param timestamp: (optional) A timestamp as datetime object to limit the resources
+        to be purged to the ones older than this timestamp regarding their last
+        modification date.
+    :param inside_task: (optional) A flag indicating whether the function is executed in
+        a task. In that case, additional information will be logged.
+    """
+    user = user if user is not None else current_user
+
+    args = [user, timestamp, inside_task]
+
+    _purge_resources(Record, purge_record, *args)
+    _purge_resources(Collection, purge_collection, *args)
+    _purge_resources(Template, purge_template, *args)
+    _purge_resources(Group, purge_group, *args)

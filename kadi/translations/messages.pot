@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-09-16 16:03+0200\n"
+"POT-Creation-Date: 2024-09-19 09:24+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -681,6 +681,9 @@ msgstr ""
 msgid "Email confirmed successfully."
 msgstr ""
 
+msgid "Empty trash"
+msgstr ""
+
 msgid "Enforce legal notices"
 msgstr ""
 
@@ -1308,7 +1311,7 @@ msgstr ""
 msgid "Note that group roles are always shown to users being able to manage permissions, even if the group would normally not be visible. This way, existing group roles can always be changed and/or removed. Such group roles only contain very limited information about the group itself (its ID, title, identifier and visibility)."
 msgstr ""
 
-msgid "Note that it may take a little while for a user to be completely deleted."
+msgid "Note that it may take some time for a user to be completely deleted."
 msgstr ""
 
 msgid "Note that keys in the generic extra metadata of records will be URL-encoded in order to produce valid references when not using term IRIs."
@@ -1321,10 +1324,18 @@ msgid "Note that preview data may be truncated."
 msgstr ""
 
 #, python-format
+msgid "Note that resources will be deleted automatically after %(duration)s and that manually emptying the trash may take some time."
+msgstr ""
+
+#, python-format
 msgid "Note that this link is only valid for a duration of %(duration)s."
 msgstr ""
 
 msgid "Note that to completely disconnect a previously connected service, access must also be revoked on the service's website."
+msgstr ""
+
+#, python-format
+msgid "Note that unfinished uploads will be deleted automatically after %(duration)s."
 msgstr ""
 
 msgid "OR"
@@ -1579,10 +1590,6 @@ msgid "Resource types and corresponding filters to be shown on the home page in 
 msgstr ""
 
 msgid "Resources"
-msgstr ""
-
-#, python-format
-msgid "Resources will be deleted permanently after %(duration)s."
 msgstr ""
 
 msgid "Restart tour"
@@ -2011,10 +2018,6 @@ msgid "Type"
 msgstr ""
 
 msgid "Unexpected error."
-msgstr ""
-
-#, python-format
-msgid "Unfinished uploads will be deleted automatically after %(duration)s."
 msgstr ""
 
 msgid "Unique identifier of a record."
