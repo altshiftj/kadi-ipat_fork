@@ -48,10 +48,7 @@ def test_dismiss_notification(db, dummy_user):
         name=NotificationNames.TASK_STATUS,
         data={"task_id": str(task.id)},
     )
-    db.session.commit()
-
     dismiss_notification(notification)
-    db.session.commit()
 
     assert not Notification.query.all()
     assert task.state == TaskState.REVOKED

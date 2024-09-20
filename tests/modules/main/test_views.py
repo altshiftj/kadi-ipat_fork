@@ -82,7 +82,7 @@ def test_oauth2_server_authorize_error(monkeypatch, client, user_session):
     with user_session():
         response = client.get(url_for("main.oauth2_server_authorize"))
 
-        check_view_response(response)
+        check_view_response(response, status_code=400)
         assert "invalid authorization request" in response.get_data(as_text=True)
 
 

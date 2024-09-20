@@ -26,16 +26,16 @@ from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
+from kadi.lib.licenses.core import get_licenses as _get_licenses
 from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.permissions.utils import get_object_roles
+from kadi.lib.tags.core import get_tags as _get_tags
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.main.schemas import DeletedResourceSchema
-from kadi.modules.main.utils import get_licenses as _get_licenses
-from kadi.modules.main.utils import get_tags as _get_tags
 
 
 @bp.get("")

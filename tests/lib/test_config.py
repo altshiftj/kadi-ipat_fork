@@ -65,7 +65,7 @@ def test_get_sys_config(monkeypatch):
     assert get_sys_config("FOO", use_fallback=False) == "BAZ"
 
 
-def test_set_sys_config(db):
+def test_set_sys_config():
     """Test if setting global config items works correctly."""
 
     # Key does not exist in the config.
@@ -73,30 +73,20 @@ def test_set_sys_config(db):
 
     # Key does exist in the config.
     assert set_sys_config("TESTING", False) is not None
-
-    db.session.commit()
-
     assert ConfigItem.query.filter_by(key="TESTING").first().value is False
 
     # Value is equal to the default config value.
     assert set_sys_config("TESTING", True) is None
-
-    db.session.commit()
-
     assert not ConfigItem.query.all()
 
 
-def test_remove_sys_config(db):
+def test_remove_sys_config():
     """Test if removing global config items works correctly."""
     assert remove_sys_config("FOO") is False
 
     ConfigItem.create(key="FOO", value="BAR")
-    db.session.commit()
 
     assert remove_sys_config("FOO") is True
-
-    db.session.commit()
-
     assert not ConfigItem.query.all()
 
 
@@ -146,15 +136,11 @@ def test_set_user_config(encrypt, dummy_user):
     )
 
 
-def test_remove_user_config(db, dummy_user):
+def test_remove_user_config(dummy_user):
     """Test if removing user-specific config items works correctly."""
     assert remove_user_config("FOO", user=dummy_user) is False
 
     ConfigItem.create(key="FOO", value="BAR", user=dummy_user)
-    db.session.commit()
 
     assert remove_user_config("FOO", user=dummy_user) is True
-
-    db.session.commit()
-
     assert not ConfigItem.query.all()

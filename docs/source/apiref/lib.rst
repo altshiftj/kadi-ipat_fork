@@ -76,6 +76,8 @@ Jinja
 Licenses
 --------
 
+.. automodule:: kadi.lib.licenses.core
+
 .. automodule:: kadi.lib.licenses.models
 
 .. automodule:: kadi.lib.licenses.schemas

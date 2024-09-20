@@ -11,44 +11,57 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm.exc import StaleDataError
+from flask_login import current_user
 
-from kadi.lib.db import NestedTransaction
+import kadi.lib.constants as const
+from kadi.lib.db import escape_like
+from kadi.lib.permissions.core import get_permitted_objects
+from kadi.lib.tags.models import Tag
+from kadi.modules.collections.models import Collection
+from kadi.modules.records.models import Record
 
 from .models import Tag
 
 
-class TaggingMixin:
-    """Mixin for SQLALchemy models to add support for tagging.
+def get_tags(filter_term="", resource_type=None, user=None):
+    """Get all distinct tags of resources a user can access.
 
-    The model needs a many-to-many ``tags`` relationship connecting itself with the
-    :class:`.Tag` model.
+    :param filter_term: (optional) A (case insensitive) term to filter the tags by their
+        name.
+    :param resource_type: (optional) A resource type to limit the tags to. One of
+        ``"record"`` or ``"collection"``.
+    :param user: (optional) The user who will be checked for access permissions.
+        Defaults to the current user.
+    :return: The tags as query, ordered by their name in ascending order.
     """
+    user = user if user is not None else current_user
 
-    def set_tags(self, names):
-        """Set one or more tags.
+    if resource_type == "record":
+        models = [Record]
+    elif resource_type == "collection":
+        models = [Collection]
+    else:
+        models = [Record, Collection]
 
-        Will create a new tag object for each tag name that does not yet exist in the
-        database and add it to the relationship. Existing tags from the relationship
-        that are not in the given list are removed.
+    tags_queries = []
 
-        :param names: A list of tag names.
-        :return: ``True`` if the tags were set successfully, ``False`` otherwise.
-        """
-        with NestedTransaction(exc=StaleDataError) as t:
-            for tag in self.tags:
-                if tag.name not in names:
-                    self.tags.remove(tag)
+    for model in models:
+        tags_query = Tag.query.join(model.tags).filter(
+            model.state == const.MODEL_STATE_ACTIVE,
+            model.id.in_(
+                get_permitted_objects(user, "read", model.__tablename__).with_entities(
+                    model.id
+                )
+            ),
+        )
+        tags_queries.append(tags_query)
 
-        if not t.success:
-            return False
+    tags_query = (
+        tags_queries[0]
+        .union(*tags_queries[1:])
+        .filter(Tag.name.ilike(f"%{escape_like(filter_term)}%"))
+        .distinct()
+        .order_by(Tag.name)
+    )
 
-        with NestedTransaction(exc=IntegrityError) as t:
-            for name in names:
-                tag = Tag.get_or_create(name)
-
-                if tag not in self.tags:
-                    self.tags.append(tag)
-
-        return t.success
+    return tags_query

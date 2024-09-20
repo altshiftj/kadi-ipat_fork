@@ -29,10 +29,10 @@ from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import StateTimestampMixin
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.db import unique_constraint
-from kadi.lib.favorites.core import FavoriteMixin
-from kadi.lib.search.core import SearchableMixin
+from kadi.lib.favorites.models import FavoriteMixin
+from kadi.lib.search.models import SearchableMixin
 from kadi.lib.storage.core import get_storage_provider
-from kadi.lib.tags.core import TaggingMixin
+from kadi.lib.tags.models import TaggingMixin
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
 

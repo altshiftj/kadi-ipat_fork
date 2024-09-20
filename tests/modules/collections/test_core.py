@@ -97,13 +97,7 @@ def test_restore_collection(dummy_collection, dummy_user):
 
 
 def test_purge_collection(
-    db,
-    dummy_collection,
-    dummy_record,
-    dummy_template,
-    dummy_user,
-    new_collection,
-    new_user,
+    dummy_collection, dummy_record, dummy_template, dummy_user, new_collection, new_user
 ):
     """Test if collections are purged correctly."""
     user = new_user()
@@ -112,7 +106,6 @@ def test_purge_collection(
     add_role(user, "collection", collection.id, "member")
     add_link(collection.records, dummy_record, user=dummy_user)
     link_collections(collection, dummy_collection, user=dummy_user)
-    db.session.commit()
 
     purge_collection(collection)
 

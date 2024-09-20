@@ -18,23 +18,6 @@ from kadi.ext.db import db
 from .models import Favorite
 
 
-class FavoriteMixin:
-    """Mixin for SQLALchemy models to check whether an object is favorited."""
-
-    def is_favorite(self, user=None):
-        """Check if the current object is favorited by the given user.
-
-        Wraps :func:`is_favorite` with the type and ID of the current object.
-
-        :param user: (optional) The user the favorite belongs to. Defaults to the
-            current user.
-        :return: See :func:`is_favorite`.
-        """
-        user = user if user is not None else current_user
-
-        return is_favorite(self.__tablename__, self.id, user=user)
-
-
 def is_favorite(object_name, object_id, user=None):
     """Check if the given object is favorited by the given user.
 

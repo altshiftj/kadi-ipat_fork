@@ -190,8 +190,8 @@ def new_upload(db, dummy_record, dummy_user):
             name=f"dummy_{count}.txt",
             **kwargs,
         )
-
         db.session.commit()
+
         return upload
 
     return _new_upload
@@ -207,8 +207,8 @@ def dummy_upload(db, dummy_record, dummy_user):
         name="dummy.txt",
         upload_type=UploadType.CHUNKED,
     )
-
     db.session.commit()
+
     return upload
 
 
@@ -326,8 +326,8 @@ def new_personal_token(db, dummy_user):
         token = token if token is not None else PersonalToken.new_token()
 
         PersonalToken.create(user=user, name=name, token=token, **kwargs)
-
         db.session.commit()
+
         return token
 
     return _new_personal_token
@@ -341,9 +341,10 @@ def dummy_personal_token(db, dummy_user):
     returned.
     """
     token = PersonalToken.new_token()
-    PersonalToken.create(user=dummy_user, name="dummy-token", token=token)
 
+    PersonalToken.create(user=dummy_user, name="dummy-token", token=token)
     db.session.commit()
+
     return token
 
 
@@ -364,8 +365,8 @@ def new_oauth2_server_client(db, dummy_user):
             client_uri="https://foo.bar",
             **kwargs,
         )
-
         db.session.commit()
+
         return oauth2_server_client
 
     return _new_oauth2_server_client
@@ -380,8 +381,8 @@ def dummy_oauth2_server_client(db, dummy_user):
         client_uri="https://foo.bar",
         redirect_uris=["https://foo.bar/callback"],
     )
-
     db.session.commit()
+
     return oauth2_server_client
 
 
@@ -403,8 +404,8 @@ def new_oauth2_server_token(db, dummy_oauth2_server_client, dummy_user):
             expires_in=100,
             **kwargs,
         )
-
         db.session.commit()
+
         return oauth2_server_token
 
     return _new_oauth2_server_token
@@ -414,8 +415,8 @@ def new_oauth2_server_token(db, dummy_oauth2_server_client, dummy_user):
 def dummy_license(db):
     """Fixture to create a dummy license."""
     license = License.create(name="test", title="test", url="https://example.org/test")
-
     db.session.commit()
+
     return license
 
 

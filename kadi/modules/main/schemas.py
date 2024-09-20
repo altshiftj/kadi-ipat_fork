@@ -20,7 +20,7 @@ from kadi.lib.web import url_for
 
 
 class BasicResourceSchema(BaseSchema):
-    """Schema to represent the basic attributes of resources.
+    """Schema to represent the basic attributes and different types of resources.
 
     These resources may refer to instances of :class:`.Record`, :class:`.Collection`,
     :class:`.Template` or :class:`.Group`.

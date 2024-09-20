@@ -27,9 +27,9 @@ from kadi.cli.utils import echo_success
 from kadi.cli.utils import echo_warning
 from kadi.ext.db import db as database
 from kadi.lib.db import update_object
+from kadi.lib.licenses.core import get_builtin_licenses
+from kadi.lib.licenses.core import get_plugin_licenses
 from kadi.lib.licenses.models import License
-from kadi.lib.licenses.utils import get_builtin_licenses
-from kadi.lib.licenses.utils import get_plugin_licenses
 from kadi.lib.licenses.utils import initialize_builtin_licenses
 from kadi.lib.permissions.utils import initialize_system_roles
 from kadi.modules.accounts.providers import LocalProvider

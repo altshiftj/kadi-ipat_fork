@@ -68,11 +68,9 @@ def test_initialize_roles(resource_fixture, get_fixture):
         ).one()
 
 
-def test_delete_roles(db, dummy_record):
+def test_delete_roles(dummy_record):
     """Test if roles are deleted correctly."""
     delete_roles("record", dummy_record.id)
-    db.session.commit()
-
     assert not Role.query.filter_by(object="record", object_id=dummy_record.id).all()
 
 
@@ -119,7 +117,7 @@ def test_initialize_system_roles(new_user):
     assert not initialize_system_roles()
 
 
-def test_create_username_role_rule(db, dummy_record):
+def test_create_username_role_rule(dummy_record):
     """Test if username role rules are created correctly."""
 
     # Try to create an invalid username role rules using an invalid identity type.
@@ -130,22 +128,19 @@ def test_create_username_role_rule(db, dummy_record):
 
     # Try to create a valid username role rule.
     identity_type = const.AUTH_PROVIDER_TYPE_LOCAL
-
     role_rule = create_username_role_rule(
         "record", dummy_record.id, "member", identity_type, "*"
     )
-    db.session.commit()
 
     assert RoleRule.query.filter_by(type=RoleRuleType.USERNAME).one() == role_rule
     assert role_rule.condition == {"identity_type": identity_type, "pattern": "*"}
 
 
-def test_get_role_rules(db, dummy_record):
+def test_get_role_rules(dummy_record):
     """Test if role rules are retrieved correctly."""
     role_rule = create_username_role_rule(
         "record", dummy_record.id, "member", const.AUTH_PROVIDER_TYPE_LOCAL, "*"
     )
-    db.session.commit()
 
     assert get_role_rules("record", dummy_record.id).one() == role_rule
     assert (

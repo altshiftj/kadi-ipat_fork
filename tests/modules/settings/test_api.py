@@ -34,7 +34,7 @@ def test_get_endpoints(endpoint, client, user_session):
         check_api_response(response)
 
 
-def test_remove_personal_token(client, db, dummy_personal_token, user_session):
+def test_remove_personal_token(client, dummy_personal_token, user_session):
     """Test the internal "api.remove_personal_token" endpoint."""
     personal_token = PersonalToken.get_by_token(dummy_personal_token)
 
@@ -42,13 +42,12 @@ def test_remove_personal_token(client, db, dummy_personal_token, user_session):
         response = client.delete(
             url_for("api.remove_personal_token", id=personal_token.id)
         )
-        db.session.commit()
 
         check_api_response(response, status_code=204)
         assert not PersonalToken.query.all()
 
 
-def test_remove_oauth2_server_token(client, db, new_oauth2_server_token, user_session):
+def test_remove_oauth2_server_token(client, new_oauth2_server_token, user_session):
     """Test the internal "api.remove_oauth2_server_token" endpoint."""
     oauth2_server_token = new_oauth2_server_token()
 
@@ -56,7 +55,6 @@ def test_remove_oauth2_server_token(client, db, new_oauth2_server_token, user_se
         response = client.delete(
             url_for("api.remove_oauth2_server_token", id=oauth2_server_token.id)
         )
-        db.session.commit()
 
         check_api_response(response, status_code=204)
         assert not OAuth2ServerToken.query.all()

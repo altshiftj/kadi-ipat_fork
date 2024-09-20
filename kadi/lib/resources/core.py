@@ -24,7 +24,7 @@ from kadi.lib.permissions.utils import initialize_roles
 from kadi.lib.plugins.utils import signal_resource_change
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
-from kadi.lib.tags.core import TaggingMixin
+from kadi.lib.tags.models import TaggingMixin
 
 
 def create_resource(model, tags=None, creator=None, **kwargs):

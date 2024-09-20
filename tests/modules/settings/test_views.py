@@ -185,25 +185,23 @@ def test_edit_application(client, dummy_oauth2_server_client, user_session):
         assert dummy_oauth2_server_client.client_name == new_client_name
 
 
-def test_delete_application(client, db, dummy_oauth2_server_client, user_session):
+def test_delete_application(client, dummy_oauth2_server_client, user_session):
     """Test the "settings.delete_application" endpoint."""
     with user_session():
         response = client.post(
             url_for("settings.delete_application", id=dummy_oauth2_server_client.id)
         )
-        db.session.commit()
 
         check_view_response(response, status_code=302)
         assert not OAuth2ServerClient.query.all()
 
 
-def test_manage_services(client, db, dummy_user, user_session):
+def test_manage_services(client, dummy_user, user_session):
     """Test the "settings.manage_services" endpoint."""
     provider_name = "zenodo"
     endpoint = url_for("settings.manage_services")
 
     create_oauth2_client_token(name=provider_name, access_token="test", user=dummy_user)
-    db.session.commit()
 
     assert OAuth2ClientToken.query.one()
 
@@ -212,7 +210,6 @@ def test_manage_services(client, db, dummy_user, user_session):
         check_view_response(response)
 
         response = client.post(f"{endpoint}?disconnect={provider_name}")
-        db.session.commit()
 
         check_view_response(response, status_code=302)
         assert not OAuth2ClientToken.query.all()

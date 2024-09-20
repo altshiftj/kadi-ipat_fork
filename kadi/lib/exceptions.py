@@ -18,36 +18,36 @@ class KadiException(Exception):
 
 
 class KadiConfigurationError(KadiException):
-    """For general configuration errors."""
+    """For errors related to invalid configuration."""
 
 
 class KadiStorageError(KadiException):
-    """For general file storage errors."""
+    """Base file storage error class."""
 
 
 class KadiFilesizeExceededError(KadiStorageError):
-    """For errors relating to exceeded file size."""
+    """For errors related to exceeded file size."""
 
 
 class KadiFilesizeMismatchError(KadiStorageError):
-    """For errors relating to file size validation."""
+    """For errors related to file size validation."""
 
 
 class KadiChecksumMismatchError(KadiStorageError):
-    """For errors relating to file checksum validation."""
+    """For errors related to file checksum validation."""
 
 
 class KadiValidationError(KadiException):
-    """For general validation errors."""
+    """For errors related to value format validation."""
 
 
 class KadiPermissionError(KadiException):
-    """For general permissions errors."""
+    """For errors related to permissions."""
 
 
 class KadiDatabaseError(KadiException):
-    """For general database errors."""
+    """Base database error class."""
 
 
 class KadiDecryptionKeyError(KadiDatabaseError):
-    """For errors relating to an invalid decryption key for encrypted fields."""
+    """For errors related to an invalid database value decryption key."""

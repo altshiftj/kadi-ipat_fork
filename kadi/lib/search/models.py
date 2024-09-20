@@ -13,11 +13,144 @@
 # limitations under the License.
 from urllib.parse import parse_qs
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import SimpleTimestampMixin
 from kadi.lib.db import composite_index
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.utils import SimpleReprMixin
+from kadi.lib.utils import get_class_by_name
+
+from .core import add_to_index
+from .core import remove_from_index
+from .core import search_index
+
+
+class SearchableMixin:
+    """Mixin for SQLALchemy models to add support for searching.
+
+    The columns to index have to be specified in a mapping class, which has to be
+    configured with its fully qualified name using ``Meta.search_mapping``.
+
+    **Example:**
+
+    .. code-block:: python3
+
+        class Foo:
+            class Meta:
+                search_mapping = "kadi.modules.record.mapping.RecordMapping"
+
+    After calling :meth:`register_search_listeners`, the search index will automatically
+    get updated whenever an object is created or deleted or if any of the indexed
+    columns (or the ``state`` column, if present) are updated using :func:`add_to_index`
+    and :func:`remove_from_index`.
+    """
+
+    @classmethod
+    def get_mapping_class(cls):
+        """Convenience method to get the mapping class of a model."""
+        return get_class_by_name(cls.Meta.search_mapping)
+
+    @classmethod
+    def search(cls, query=None, sort="_score", filter_ids=None, start=0, end=10):
+        """Query the search index corresponding to this model.
+
+        Uses :func:`search_index`, but returns the actual results instead of the raw
+        search response.
+
+        :param query: (optional) See :func:`search_index`.
+        :param sort: (optional) See :func:`search_index`.
+        :param filter_ids: (optional) See :func:`search_index`.
+        :param start: (optional) See :func:`search_index`.
+        :param end: (optional) See :func:`search_index`.
+        :return: A tuple containing a list of the search results and the total amount of
+            hits.
+        :raises elasticsearch.exceptions.ConnectionError: If no connection could be
+            established to Elasticsearch.
+        """
+        response = search_index(
+            cls.__tablename__,
+            query=query,
+            sort=sort,
+            filter_ids=filter_ids,
+            start=start,
+            end=end,
+        )
+
+        if response is None or not response.hits:
+            return [], 0
+
+        ids = [int(hit.meta.id) for hit in response.hits]
+        whens = []
+
+        for index, id in enumerate(ids):
+            whens.append((id, index))
+
+        results = (
+            cls.query.filter(cls.id.in_(ids))
+            .order_by(db.case(*whens, value=cls.id))
+            .all()
+        )
+
+        return results, response.hits.total.value
+
+    @classmethod
+    def _before_flush_search(cls, session, flush_context, instances):
+        if not hasattr(session, "_changes"):
+            session._changes = {"add": set(), "remove": set()}
+
+        for obj in session.new:
+            if isinstance(obj, cls):
+                session._changes["add"].add(obj)
+
+        for obj in session.deleted:
+            if isinstance(obj, cls):
+                session._changes["remove"].add(obj)
+
+        for obj in session.dirty:
+            if isinstance(obj, cls) and session.is_modified(obj):
+                if (
+                    getattr(obj, "state", const.MODEL_STATE_ACTIVE)
+                    == const.MODEL_STATE_ACTIVE
+                ):
+                    session._changes["add"].add(obj)
+                    session._changes["remove"].discard(obj)
+                else:
+                    session._changes["remove"].add(obj)
+                    session._changes["add"].discard(obj)
+
+    @classmethod
+    def _after_commit_search(cls, session):
+        if hasattr(session, "_changes"):
+            for obj in session._changes["add"]:
+                add_to_index(obj)
+
+            for obj in session._changes["remove"]:
+                remove_from_index(obj)
+
+            del session._changes
+
+    @classmethod
+    def _after_rollback_search(cls, session):
+        if hasattr(session, "_changes"):
+            del session._changes
+
+    @classmethod
+    def register_search_listeners(cls):
+        """Register listeners to automatically update the search index.
+
+        Uses SQLAlchemy's ``before_flush``, ``after_commit`` and ``after_rollback``
+        events and propagates to all inheriting models.
+        """
+        db.event.listen(
+            db.session, "before_flush", cls._before_flush_search, propagate=True
+        )
+        db.event.listen(
+            db.session, "after_commit", cls._after_commit_search, propagate=True
+        )
+        db.event.listen(
+            db.session, "after_rollback", cls._after_rollback_search, propagate=True
+        )
 
 
 class SavedSearch(SimpleReprMixin, SimpleTimestampMixin, db.Model):

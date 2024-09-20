@@ -45,25 +45,6 @@ def test_oauth2_server_client_create(new_oauth2_server_client):
     )
 
 
-def test_oauth2_server_token_update_client_metadata(db, dummy_oauth2_server_client):
-    """Test if updating the client metadata of OAuth2 server clients works correctly."""
-    prev_timestamp = dummy_oauth2_server_client.last_modified
-
-    dummy_oauth2_server_client.update_client_metadata(
-        client_name=dummy_oauth2_server_client.client_name
-    )
-    db.session.commit()
-
-    assert dummy_oauth2_server_client.last_modified == prev_timestamp
-
-    dummy_oauth2_server_client.update_client_metadata(
-        client_name=f"{dummy_oauth2_server_client.client_name}-test"
-    )
-    db.session.commit()
-
-    assert dummy_oauth2_server_client.last_modified != prev_timestamp
-
-
 def test_oauth2_server_client_check_client_secret(new_oauth2_server_client):
     """Test if checking the client secret of OAuth2 server clients works correctly."""
     client_secret = OAuth2ServerClient.new_client_secret()

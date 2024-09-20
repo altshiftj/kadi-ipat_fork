@@ -83,7 +83,7 @@ def test_restore_template(template_type, dummy_user, new_template):
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
 def test_purge_template(
-    template_type, db, dummy_collection, dummy_user, new_template, new_user
+    template_type, dummy_collection, dummy_user, new_template, new_user
 ):
     """Test if templates are purged correctly."""
     user = new_user()
@@ -95,8 +95,6 @@ def test_purge_template(
         )
 
     add_role(user, "template", template.id, "member")
-    db.session.commit()
-
     prev_timestamp = dummy_collection.last_modified
 
     purge_template(template)

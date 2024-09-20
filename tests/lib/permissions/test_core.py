@@ -188,7 +188,7 @@ def test_add_role(dummy_group, dummy_record, new_user):
     assert dummy_record.last_modified != prev_timestamp
 
 
-def test_remove_role(db, dummy_record, new_user):
+def test_remove_role(dummy_record, new_user):
     """Test if removing roles works correctly."""
     user = new_user()
     role = "member"
@@ -206,13 +206,9 @@ def test_remove_role(db, dummy_record, new_user):
     assert not remove_role(user, "record", dummy_record.id, role)
 
     add_role(user, "record", dummy_record.id, role)
-    db.session.commit()
     prev_timestamp = dummy_record.last_modified
 
     assert remove_role(user, "record", dummy_record.id, role)
-
-    db.session.commit()
-
     assert (
         user.roles.filter(
             Role.object == "record", Role.object_id == dummy_record.id
@@ -235,7 +231,7 @@ def test_set_system_role(dummy_user):
     assert role_query.one().name == "admin"
 
 
-def test_create_role_rule(db, dummy_record):
+def test_create_role_rule(dummy_record):
     """Test if role rules are created correctly."""
     role_name = "member"
     prev_timestamp = dummy_record.last_modified
@@ -254,7 +250,6 @@ def test_create_role_rule(db, dummy_record):
 
     # Try to create a valid role rule.
     role_rule = create_role_rule("record", dummy_record.id, role_name, "test", {})
-    db.session.commit()
 
     assert RoleRule.query.filter_by(type="test").one() == role_rule
     assert role_rule.role.object == "record"
@@ -270,13 +265,12 @@ def test_remove_role_rule(db, dummy_record):
 
     prev_timestamp = dummy_record.last_modified
     remove_role_rule(role_rule)
-    db.session.commit()
 
     assert not RoleRule.query.all()
     assert dummy_record.last_modified != prev_timestamp
 
 
-def test_apply_role_rule(db, dummy_record, new_user):
+def test_apply_role_rule(dummy_record, new_user):
     """Test if role rules are applied correctly."""
     role_name = "member"
     role_filter = [
@@ -295,7 +289,6 @@ def test_apply_role_rule(db, dummy_record, new_user):
         RoleRuleType.USERNAME,
         {"identity_type": const.AUTH_PROVIDER_TYPE_LOCAL, "pattern": "test*123_"},
     )
-    db.session.commit()
 
     # Only "user_1" should receive the role.
     apply_role_rule(role_rule, user=user_1)

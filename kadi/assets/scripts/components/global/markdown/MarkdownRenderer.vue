@@ -86,8 +86,8 @@ export default {
       const token = tokens[idx];
       const src = token.attrGet('src') || '';
 
-      // For images loaded via Kadi, we only use the path of the image source to stay domain-independent, which also
-      // ensures that even full URLs with an incorrect domain work correctly.
+      // For images (presumably) loaded via Kadi, we only use the path of the image source to stay domain-independent,
+      // which also ensures that even full URLs with an incorrect or old domain work correctly.
       if (src.includes('/api/records')) {
         let srcPath = '';
 

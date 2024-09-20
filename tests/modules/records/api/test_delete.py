@@ -54,11 +54,10 @@ def test_remove_record_link(
 
 
 def test_remove_record_collection(
-    api_client, db, dummy_collection, dummy_personal_token, dummy_record, dummy_user
+    api_client, dummy_collection, dummy_personal_token, dummy_record, dummy_user
 ):
     """Test the "api.remove_record_collection" endpoint."""
     add_link(dummy_record.collections, dummy_collection, user=dummy_user)
-    db.session.commit()
 
     response = api_client(dummy_personal_token).delete(
         url_for(
@@ -67,7 +66,6 @@ def test_remove_record_collection(
             collection_id=dummy_collection.id,
         )
     )
-    db.session.commit()
 
     check_api_response(response, status_code=204)
     assert not dummy_record.collections.all()

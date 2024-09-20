@@ -19,10 +19,9 @@ from tests.modules.utils import check_api_delete_subject_resource_role
 from tests.utils import check_api_response
 
 
-def test_remove_group_role_rule(client, db, user_session, dummy_group):
+def test_remove_group_role_rule(client, user_session, dummy_group):
     """Test the internal "api.remove_group_role_rule" endpoint."""
     role_rule = create_role_rule("group", dummy_group.id, "member", "test", {})
-    db.session.commit()
 
     with user_session():
         response = client.delete(
@@ -32,7 +31,6 @@ def test_remove_group_role_rule(client, db, user_session, dummy_group):
                 rule_id=role_rule.id,
             )
         )
-        db.session.commit()
 
         check_api_response(response, status_code=204)
         assert not RoleRule.query.all()

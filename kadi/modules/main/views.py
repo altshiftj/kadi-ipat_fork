@@ -24,6 +24,7 @@ from kadi.ext.oauth import oauth_server
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.oauth.core import RevocationEndpoint
 from kadi.lib.web import get_preferred_locale
+from kadi.lib.web import html_error_response
 from kadi.lib.web import url_for
 
 from .blueprint import bp
@@ -142,12 +143,7 @@ def oauth2_server_authorize():
                 " request."
             )
 
-        return render_template(
-            "error.html",
-            title=e.status_code,
-            status_code=e.status_code,
-            description=description,
-        )
+        return html_error_response(e.status_code, description=description)
 
     return render_template(
         "main/oauth_consent.html",

@@ -56,28 +56,25 @@ def test_edit_saved_search(client, dummy_user, user_session):
         assert saved_search.name == "test2"
 
 
-def test_dismiss_notification(client, db, dummy_user, user_session):
+def test_dismiss_notification(client, dummy_user, user_session):
     """Test the internal "api.dismiss_notification" endpoint."""
     notification = Notification.create(user=dummy_user, name="test")
-    db.session.commit()
 
     with user_session():
         response = client.delete(
             url_for("api.dismiss_notification", id=notification.id)
         )
-        db.session.commit()
 
         check_api_response(response, status_code=204)
         assert not Notification.query.all()
 
 
-def test_remove_saved_search(client, db, dummy_user, user_session):
+def test_remove_saved_search(client, dummy_user, user_session):
     """Test the internal "api.remove_saved_search" endpoint."""
     saved_search = SavedSearch.create(user=dummy_user, **SAVED_SEARCH_PARAMS)
 
     with user_session():
         response = client.delete(url_for("api.remove_saved_search", id=saved_search.id))
-        db.session.commit()
 
         check_api_response(response, status_code=204)
         assert not SavedSearch.query.all()

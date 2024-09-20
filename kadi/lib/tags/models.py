@@ -12,11 +12,47 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
 
 from kadi.ext.db import db
 from kadi.lib.db import NestedTransaction
 from kadi.lib.db import generate_check_constraints
 from kadi.lib.utils import SimpleReprMixin
+
+
+class TaggingMixin:
+    """Mixin for SQLALchemy models to add support for tagging.
+
+    The model needs a many-to-many ``tags`` relationship connecting itself with the
+    :class:`.Tag` model.
+    """
+
+    def set_tags(self, names):
+        """Set one or more tags.
+
+        Will create a new tag object for each tag name that does not yet exist in the
+        database and add it to the relationship. Existing tags from the relationship
+        that are not in the given list are removed.
+
+        :param names: A list of tag names.
+        :return: ``True`` if the tags were set successfully, ``False`` otherwise.
+        """
+        with NestedTransaction(exc=StaleDataError) as t:
+            for tag in self.tags:
+                if tag.name not in names:
+                    self.tags.remove(tag)
+
+        if not t.success:
+            return False
+
+        with NestedTransaction(exc=IntegrityError) as t:
+            for name in names:
+                tag = Tag.get_or_create(name)
+
+                if tag not in self.tags:
+                    self.tags.append(tag)
+
+        return t.success
 
 
 class Tag(SimpleReprMixin, db.Model):

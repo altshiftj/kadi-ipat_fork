@@ -18,8 +18,8 @@ import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import StateTimestampMixin
 from kadi.lib.db import generate_check_constraints
-from kadi.lib.favorites.core import FavoriteMixin
-from kadi.lib.search.core import SearchableMixin
+from kadi.lib.favorites.models import FavoriteMixin
+from kadi.lib.search.models import SearchableMixin
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import StringEnum
 

@@ -11,11 +11,32 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask_login import current_user
+
 from kadi.ext.db import db
 from kadi.lib.db import UTCDateTime
 from kadi.lib.db import unique_constraint
 from kadi.lib.utils import SimpleReprMixin
 from kadi.lib.utils import utcnow
+
+
+class FavoriteMixin:
+    """Mixin for SQLALchemy models to check whether an object is favorited."""
+
+    def is_favorite(self, user=None):
+        """Check if the current object is favorited by the given user.
+
+        Wraps :func:`is_favorite` with the type and ID of the current object.
+
+        :param user: (optional) The user the favorite belongs to. Defaults to the
+            current user.
+        :return: See :func:`is_favorite`.
+        """
+        from .core import is_favorite
+
+        user = user if user is not None else current_user
+
+        return is_favorite(self.__tablename__, self.id, user=user)
 
 
 class Favorite(SimpleReprMixin, db.Model):

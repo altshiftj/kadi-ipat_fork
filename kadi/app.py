@@ -73,7 +73,7 @@ from kadi.lib.plugins.utils import get_plugin_scripts
 from kadi.lib.resources.tasks import _publish_resource_task
 from kadi.lib.resources.tasks import _purge_resources_task
 from kadi.lib.revisions.core import setup_revisions
-from kadi.lib.search.core import SearchableMixin
+from kadi.lib.search.models import SearchableMixin
 from kadi.lib.security import hash_value
 from kadi.lib.utils import as_list
 from kadi.lib.utils import compact_json

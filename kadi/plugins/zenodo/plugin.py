@@ -27,7 +27,7 @@ from werkzeug.datastructures import MultiDict
 
 import kadi.lib.constants as const
 from kadi.lib.conversion import markdown_to_html
-from kadi.lib.licenses.utils import get_builtin_licenses
+from kadi.lib.licenses.core import get_builtin_licenses
 from kadi.lib.plugins.core import get_plugin_config
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.web import url_for

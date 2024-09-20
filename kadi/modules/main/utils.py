@@ -15,79 +15,12 @@ from flask_login import current_user
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
-from kadi.lib.db import escape_like
 from kadi.lib.favorites.models import Favorite
-from kadi.lib.licenses.models import License
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.search.models import SavedSearch
 from kadi.lib.search.schemas import SavedSearchSchema
-from kadi.lib.tags.models import Tag
 from kadi.lib.utils import get_class_by_name
 from kadi.lib.web import url_for
-from kadi.modules.collections.models import Collection
-from kadi.modules.records.models import Record
-
-
-def get_tags(filter_term="", resource_type=None, user=None):
-    """Get all distinct tags of resources a user can access.
-
-    :param filter_term: (optional) A (case insensitive) term to filter the tags by their
-        name.
-    :param resource_type: (optional) A resource type to limit the tags to. One of
-        ``"record"`` or ``"collection"``.
-    :param user: (optional) The user who will be checked for access permissions.
-        Defaults to the current user.
-    :return: The tags as query, ordered by their name in ascending order.
-    """
-    user = user if user is not None else current_user
-
-    tag_queries = []
-
-    if resource_type == "record":
-        models = [Record]
-    elif resource_type == "collection":
-        models = [Collection]
-    else:
-        models = [Record, Collection]
-
-    for model in models:
-        tags_query = Tag.query.join(model.tags).filter(
-            model.state == const.MODEL_STATE_ACTIVE,
-            model.id.in_(
-                get_permitted_objects(user, "read", model.__tablename__).with_entities(
-                    model.id
-                )
-            ),
-        )
-        tag_queries.append(tags_query)
-
-    tags_query = (
-        tag_queries[0]
-        .union(*tag_queries[1:])
-        .filter(Tag.name.ilike(f"%{escape_like(filter_term)}%"))
-        .distinct()
-        .order_by(Tag.name)
-    )
-
-    return tags_query
-
-
-def get_licenses(filter_term=""):
-    """Get all licenses.
-
-    :param filter_term: (optional) A (case insensitive) term to filter the licenses by
-        their title or name.
-    :return: The licenses as query, ordered by their title in ascending order.
-    """
-    filter_term = escape_like(filter_term)
-    licenses_query = License.query.filter(
-        db.or_(
-            License.title.ilike(f"%{filter_term}%"),
-            License.name.ilike(f"%{filter_term}%"),
-        )
-    ).order_by(License.title)
-
-    return licenses_query
 
 
 def get_favorite_resources(max_items=6, user=None):
