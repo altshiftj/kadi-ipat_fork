@@ -172,6 +172,8 @@ ignore-init-module-imports = true
 remove-all-unused-imports = true
 
 [tool.pylint."MAIN"]
+bad-functions = "print"
+load-plugins = "pylint.extensions.bad_builtin"
 max-line-length = 88
 
 [tool.pylint."MESSAGES CONTROL"]
