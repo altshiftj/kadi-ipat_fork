@@ -14,8 +14,10 @@
 
 <template>
   <div>
-    <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
-      <i class="fa-regular fa-lg fa-circle-question"></i>
+    <a class="nav-link" href="#" data-toggle="dropdown">
+      <span class="navbar-icon">
+        <i class="fa-regular fa-lg fa-circle-question"></i>
+      </span>
       <span v-if="showNotification" id="notification-toggle" class="notification"></span>
     </a>
     <div class="dropdown-menu dropdown-menu-right mt-3">
@@ -48,11 +50,10 @@
 
 #notification-toggle {
   border: 2px solid #2c3e50;
-  bottom: 7px;
   height: 12px;
-  margin-right: -12px;
-  position: relative;
+  position: absolute;
   right: 10px;
+  top: 8px;
   width: 12px;
 }
 </style>

@@ -105,7 +105,7 @@
 }
 
 .dropdown-menu {
-  margin-top: 1.25rem;
+  margin-top: 24px;
   padding-bottom: 2px;
   padding-top: 2px;
 }

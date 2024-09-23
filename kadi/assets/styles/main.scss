@@ -366,6 +366,26 @@ pre {
   }
 }
 
+.navbar-icon {
+  align-items: center;
+  display: inline-flex;
+  height: 30px;
+  justify-content: center;
+  width: 30px;
+
+  > i {
+    line-height: inherit;
+  }
+}
+
+.navbar-image {
+  background-color: white;
+  border-radius: 50%;
+  height: 30px;
+  object-fit: contain;
+  width: 30px;
+}
+
 .popover {
   max-width: none;
   width: 350px;

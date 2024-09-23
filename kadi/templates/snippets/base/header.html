@@ -43,14 +43,17 @@
   <ul data-tour="navbar-right" class="navbar-nav ml-md-auto">
     {% if user_active %}
       {% if any([can_create_records, can_create_collections, can_create_templates, can_create_groups]) %}
-        <li class="nav-item dropdown align-self-center mr-2">
-          <a data-toggle="dropdown" href="#" class="nav-link dropdown-toggle">
-            <i class="fa-solid fa-lg fa-square-plus"></i>
+        <li class="nav-item dropdown align-self-center">
+          <a data-toggle="dropdown" href="#" class="nav-link">
+            <span class="navbar-icon">
+              <i class="fa-solid fa-lg fa-square-plus"></i>
+            </span>
           </a>
           <div class="dropdown-menu dropdown-menu-left dropdown-menu-md-right dropdown-menu-xl-left mt-3">
             <div class="dropdown-header">
               <strong>{% trans %}New resource{% endtrans %}</strong>
             </div>
+
             {% if can_create_records %}
               <a href="{{ url_for('records.new_record') }}" class="dropdown-item">
                 {% trans %}Record{% endtrans %}
@@ -81,7 +84,7 @@
         </li>
       {% endif %}
 
-      <li id="base-quick-search" class="nav-item align-self-center d-flex d-md-none d-xl-flex ml-2 mr-4">
+      <li id="base-quick-search" class="nav-item align-self-center d-flex d-md-none d-xl-flex mx-3">
         <quick-search v-cloak endpoint="{{ url_for('api.quick_search') }}"></quick-search>
         <div id="base-quick-search-placeholder" data-placeholder class="input-group input-group-sm">
           <div class="input-group-prepend">
@@ -93,20 +96,28 @@
         </div>
       </li>
 
-      <li id="base-help-item" class="nav-item dropdown align-self-center mr-2">
+      <li id="base-help-item" class="nav-item dropdown align-self-center">
         <help-item v-cloak
                    help-url="{{ url_for('main.help') }}"
                    about-url="{{ url_for('main.about') }}"
                    news-url="{{ const.URL_RTD_STABLE }}/HISTORY.html">
         </help-item>
-        <a data-placeholder class="nav-link dropdown-toggle">
-          <i class="fa-regular fa-lg fa-circle-question"></i>
+        <a data-placeholder class="nav-link">
+          <span class="navbar-icon">
+            <i class="fa-regular fa-lg fa-circle-question"></i>
+          </span>
         </a>
       </li>
 
       <li class="nav-item dropdown align-self-center">
-        <a data-toggle="dropdown" href="#" class="nav-link dropdown-toggle">
-          <i class="fa-solid fa-lg fa-user"></i>
+        <a data-toggle="dropdown" href="#" class="nav-link">
+          {% if current_user.image_name %}
+            <img class="navbar-image ml-1" src="{{ url_for('api.preview_user_image', id=current_user.id) }}">
+          {% else %}
+            <span class="navbar-icon">
+              <i class="fa-solid fa-lg fa-user"></i>
+            </span>
+          {% endif %}
         </a>
         <div class="dropdown-menu dropdown-menu-right mt-3">
           <a href="{{ url_for('accounts.view_user', id=current_user.id) }}" class="dropdown-item">
@@ -122,11 +133,13 @@
           <a href="{{ url_for('settings.edit_profile') }}" class="dropdown-item">
             <i class="fa-solid fa-gear"></i> {% trans %}Settings{% endtrans %}
           </a>
+
           {% if current_user.is_sysadmin %}
             <a href="{{ url_for('sysadmin.view_information') }}" class="dropdown-item">
               <i class="fa-solid fa-screwdriver-wrench"></i> {% trans %}Sysadmin{% endtrans %}
             </a>
           {% endif %}
+
           <div class="dropdown-divider"></div>
           <a href="{{ url_for('accounts.logout') }}" class="dropdown-item">
             <i class="fa-solid fa-arrow-right-from-bracket"></i> {% trans %}Logout{% endtrans %}
