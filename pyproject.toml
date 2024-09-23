@@ -89,6 +89,7 @@ dev = [
   "myst-parser==3.0.1",
   # Version >=3.6 requires Python >=3.9.
   "pre-commit==3.5.0",
+  # Version >=3.3 requires Python >=3.9.
   "pylint==3.2.7",
   "pyproject-parser==0.11.1",
   "pytest==8.3.3",
@@ -102,7 +103,7 @@ dev = [
   # Version >=2024.2.24 requires Sphinx >=7.2.
   "Sphinx-Substitution-Extensions==2022.2.16",
   "sphinxcontrib-httpdomain==1.8.1",
-  "tox==4.18.1",
+  "tox==4.20.0",
   "twine==5.1.1",
   # Version >=5 requires Python >=3.9.
   "watchdog==4.0.2",
@@ -202,6 +203,7 @@ disable = [
   "too-many-lines",
   "too-many-locals",
   "too-many-nested-blocks",
+  "too-many-positional-arguments",
   "too-many-public-methods",
   "too-many-return-statements",
   "too-many-statements",
