@@ -49,11 +49,11 @@ import re
 
 from docutils.parsers.rst import directives
 from marshmallow import fields
+from sphinx.util.docstrings import prepare_docstring as _prepare_docstring
 from sphinxcontrib.autohttp.common import import_object
 from sphinxcontrib.autohttp.flask import AutoflaskDirective
 from sphinxcontrib.autohttp.flask_base import AutoflaskBase as _AutoflaskBase
 from sphinxcontrib.autohttp.flask_base import get_routes
-from sphinxcontrib.autohttp.flask_base import prepare_docstring
 from werkzeug.http import HTTP_STATUS_CODES
 
 import kadi.lib.constants as const
@@ -163,7 +163,16 @@ def _reqheaders(headers):
         yield line
 
 
-def http_directive(method, paths, docstring, apidoc_meta):
+def _replace_api_version(value, version=None):
+    # Ensure that references to other endpoints point to the correct API version.
+    if version:
+        ref_prefix = "</api"
+        return value.replace(ref_prefix, f"{ref_prefix}/{version}")
+
+    return value
+
+
+def http_directive(method, paths, docstring, apidoc_meta, version):
     # Method and endpoint.
     method = method.lower().strip()
     paths = [paths] if isinstance(paths, str) else paths
@@ -277,6 +286,7 @@ def http_directive(method, paths, docstring, apidoc_meta):
         yield ""
 
         for status, description in apidoc_meta[const.APIDOC_STATUS_CODES_KEY].items():
+            description = _replace_api_version(description, version)
             yield (
                 f"    * **{status}** (*{HTTP_STATUS_CODES.get(status, 'Unknown')}*)"
                 f" - {description}"
@@ -300,6 +310,11 @@ def quickref_directive(method, path, docstring):
 
     yield f"    * - `{method.upper()} {path} <#{method.lower()}-{ref}>`_"
     yield f"      - {description}"
+
+
+def prepare_docstring(docstring, version=None):
+    docstring = _replace_api_version(docstring, version=version)
+    return _prepare_docstring(docstring)
 
 
 class AutoflaskBase(_AutoflaskBase):
@@ -346,7 +361,7 @@ class AutoflaskBase(_AutoflaskBase):
             routes_iter = self.get_routes_iter(app)
 
             for method, paths, view_func, view_doc in routes_iter:
-                docstring = prepare_docstring(view_doc)
+                docstring = prepare_docstring(view_doc, self.version)
 
                 for path in paths:
                     yield from quickref_directive(method, path, docstring)
@@ -354,10 +369,12 @@ class AutoflaskBase(_AutoflaskBase):
         routes_iter = self.get_routes_iter(app)
 
         for method, paths, view_func, view_doc in routes_iter:
-            docstring = prepare_docstring(view_doc)
+            docstring = prepare_docstring(view_doc, self.version)
             apidoc_meta = getattr(view_func, const.APIDOC_META_ATTR, {})
 
-            yield from http_directive(method, paths, docstring, apidoc_meta)
+            yield from http_directive(
+                method, paths, docstring, apidoc_meta, self.version
+            )
 
     def inspect_routes(self, app):
         order = self.order or "path"

@@ -77,11 +77,11 @@ Before reading this chapter, make sure you have a working :ref:`development
     :caption: HTTP API
     :maxdepth: 1
 
-    httpapi/general
-    httpapi/endpoints
+    httpapi/intro
+    httpapi/endpoints/index
 
-This chapter covers the HTTP API provided by |kadi|, namely some :ref:`general
-<httpapi-general>` information as well as a list of all available API :ref:`endpoints
+This chapter covers the HTTP API provided by |kadi|, namely some :ref:`introductory
+<httpapi-intro>` information as well as a list of all available API :ref:`endpoints
 <httpapi-endpoints>`.
 
 ----

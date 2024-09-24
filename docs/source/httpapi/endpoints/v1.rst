@@ -1,0 +1,232 @@
+v1 (stable)
+===========
+
+This section documents the endpoints of the stable version ``v1`` of the HTTP API of
+|kadi|. This version also marks the current default API version, whenever no explicit
+version is requested.
+
+Records
+-------
+
+The following subsections describe all endpoints related to records, grouped by HTTP
+method. To get more detailed information about the contents of the requested/returned
+representation of resources related to records, see also :class:`.Record`, especially
+:attr:`.Record.extras`, :class:`.RecordLink`, :class:`.File` and :class:`.Upload`. Note
+that for tags (:class:`.Tag`) and licenses (:class:`.License`), only their names are
+relevant for the API. For possible license and role values, see also the
+:ref:`Miscellaneous <httpapi-endpoints-v1-misc>` endpoints.
+
+GET
+~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.records.api
+    :methods: get
+    :autoquickref:
+
+POST
+~~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.records.api
+    :methods: post
+    :autoquickref:
+
+PATCH
+~~~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.records.api
+    :methods: patch
+    :autoquickref:
+
+PUT
+~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.records.api
+    :methods: put
+    :autoquickref:
+
+DELETE
+~~~~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.records.api
+    :methods: delete
+    :autoquickref:
+
+Collections
+-----------
+
+The following subsections describe all endpoints related to collections, grouped by HTTP
+method. To get more detailed information about the contents of the requested/returned
+representation of resources related to collections, see also :class:`.Collection`. Note
+that for tags (:class:`.Tag`), only their names are relevant for the API. For possible
+role values, see also the :ref:`Miscellaneous <httpapi-endpoints-v1-misc>` endpoints.
+
+GET
+~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.collections.api
+    :methods: get
+    :autoquickref:
+
+POST
+~~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.collections.api
+    :methods: post
+    :autoquickref:
+
+PATCH
+~~~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.collections.api
+    :methods: patch
+    :autoquickref:
+
+DELETE
+~~~~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.collections.api
+    :methods: delete
+    :autoquickref:
+
+Templates
+---------
+
+The following subsections describe all endpoints related to templates, grouped by HTTP
+method. To get more detailed information about the contents of the requested/returned
+representation of resources related to templates, see also :class:`.Template`,
+especially :attr:`.Template.data`. For possible role values, see also the
+:ref:`Miscellaneous <httpapi-endpoints-v1-misc>` endpoints.
+
+GET
+~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.templates.api
+    :methods: get
+    :autoquickref:
+
+POST
+~~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.templates.api
+    :methods: post
+    :autoquickref:
+
+PATCH
+~~~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.templates.api
+    :methods: patch
+    :autoquickref:
+
+DELETE
+~~~~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.templates.api
+    :methods: delete
+    :autoquickref:
+
+Users
+-----
+
+The following subsections describe all endpoints related to users, grouped by HTTP
+method. To get more detailed information about some the contents of the
+requested/returned representation of resources related to users, see also :class:`.User`
+and the different :class:`.Identity` classes.
+
+GET
+~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.accounts.api
+    :methods: get
+    :autoquickref:
+
+Groups
+------
+
+The following subsections describe all endpoints related to groups, grouped by HTTP
+method. To get more detailed information about the contents of the requested/returned
+representation of resources related to groups, see also :class:`.Group`. For possible
+role values, see also the :ref:`Miscellaneous <httpapi-endpoints-v1-misc>` endpoints.
+
+GET
+~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.groups.api
+    :methods: get
+    :autoquickref:
+
+POST
+~~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.groups.api
+    :methods: post
+    :autoquickref:
+
+PATCH
+~~~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.groups.api
+    :methods: patch
+    :autoquickref:
+
+DELETE
+~~~~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.groups.api
+    :methods: delete
+    :autoquickref:
+
+.. _httpapi-endpoints-v1-misc:
+
+Miscellaneous
+-------------
+
+The following subsections describe all miscellaneous endpoints, grouped by HTTP method.
+To get more detailed information about the contents of the requested/returned
+representation of resources, see also :class:`.License`, :class:`.Role` and
+:class:`.Tag`.
+
+GET
+~~~
+
+.. autoflask:: kadi.wsgi:app
+    :version: v1
+    :packages: kadi.modules.main.api
+    :methods: get
+    :autoquickref:

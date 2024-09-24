@@ -46,9 +46,9 @@
     {% trans a_docs_open='<a href="{}#httpapi" target="_blank" rel="noopener noreferrer"><strong>'
                          .format(const.URL_RTD_STABLE) | safe,
              a_api_open='<a href="{}" target="_blank" rel="noopener noreferrer"><strong>'
-                        .format(url_for("api.index")) | safe,
+                        .format(url_for("api.index_v1")) | safe,
              a_close="</strong></a>" | safe,
-             api_link=url_for("api.index") %}
+             api_link=url_for("api.index_v1") %}
       This menu can be used to create and manage personal access tokens (PATs). Creating a PAT makes it possible to
       directly interact with the HTTP API that Kadi4Mat provides. Detailed information about the API and PATs can be
       found in Kadi4Mat's {{ a_docs_open }}documentation{{ a_close }}. Some parts of the API may also be tested out
