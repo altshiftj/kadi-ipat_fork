@@ -1,6 +1,6 @@
 {
   "name": "kadi",
-  "description": "Karlsruhe Data Infrastructure for Materials Science",
+  "description": "A generic and open source virtual research environment",
   "author": "Karlsruhe Institute of Technology",
   "private": true,
   "type": "module",

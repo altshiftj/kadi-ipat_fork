@@ -15,8 +15,10 @@ Welcome to |kadi|'s documentation!
     :target: https://doi.org/10.5281/zenodo.4088269
     :alt: Zenodo
 
-**Kadi4Mat** is the **Karlsruhe Data Infrastructure for Materials Science**, an open
-source software for managing research data.
+**Kadi4Mat**, or **Kadi** for short, is a generic and open source virtual research
+environment. Originally developed in the context of materials science, Kadi4Mat can be
+used for the management of any type of research data within different research
+disciplines and use cases.
 
 ----
 
@@ -25,9 +27,9 @@ This documentation is mainly focused on the administration and development of an
 general topics about developing or contributing to |kadi|, information about the HTTP
 API |kadi| provides as well as an overview and API reference of the source code itself.
 
-For more end-user oriented information about |kadi|, including a public demo instance,
-check out its `website <https://kadi.iam.kit.edu>`__. The source code of the project can
-be found on `GitLab <https://gitlab.com/iam-cms/kadi>`__.
+For user-oriented information about |kadi|, including a public demo instance, please see
+its `website <https://kadi.iam.kit.edu>`__. The source code of the project can be found
+on `GitLab <https://gitlab.com/iam-cms/kadi>`__.
 
 ----
 

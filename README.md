@@ -1,7 +1,9 @@
 # Kadi4Mat
 
-**Kadi4Mat** is the **Karlsruhe Data Infrastructure for Materials Science**, an
-open source software for managing research data. For more information about the
+**Kadi4Mat**, or **Kadi** for short, is a generic and open source virtual
+research environment. Originally developed in the context of materials science,
+Kadi4Mat can be used for the management of any type of research data within
+different research disciplines and use cases. For more information about the
 project, please see its [website](https://kadi.iam.kit.edu) and
 [documentation](https://kadi.readthedocs.io/en/stable).
 
@@ -41,8 +43,8 @@ For any issues regarding Kadi4Mat (bugs, suggestions, discussions, etc.) please
 use the [issue tracker](https://gitlab.com/iam-cms/kadi/-/issues) of this
 project. Make sure to add one or more fitting labels to each issue in order to
 keep them organized. Before creating a new issue, please also check whether a
-similar issue is already open first. Note that creating new issues requires a
-GitLab account.
+similar issue is already open. Note that creating or interacting with issues
+requires a GitLab account.
 
 For **bugs** in particular, please use the provided [`Bug`
 template](https://gitlab.com/iam-cms/kadi/-/issues/new?issuable_template=Bug)

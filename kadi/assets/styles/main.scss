@@ -251,13 +251,23 @@ pre {
   font-size: 1.1em;
 }
 
+.font-index {
+  font-size: 1.05rem;
+}
+
 .form-group.required .form-control-label::after {
   content: '*';
   color: red;
 }
 
-.gradient {
+.banner-gradient {
   background: linear-gradient(to right, #2c3e50 40%, #1c5f63);
+
+  &.responsive {
+    @include media-breakpoint-down(md) {
+      background: $primary;
+    }
+  }
 }
 
 .has-error {

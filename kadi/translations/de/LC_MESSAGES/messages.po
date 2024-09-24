@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-09-19 09:24+0200\n"
+"POT-Creation-Date: 2024-09-24 13:05+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -39,12 +39,8 @@ msgstr[0] "%(num)d neue Recordrevision"
 msgstr[1] "%(num)d neue Recordrevisionen"
 
 #, python-format
-msgid "%(strong_open)sKadi4Mat%(strong_close)s is the %(strong_open)sKarlsruhe Data Infrastructure for Materials Science%(strong_close)s, an open source software for managing research data."
-msgstr "%(strong_open)sKadi4Mat%(strong_close)s ist die %(strong_open)sKarlsruher Dateninfrastruktur für die Materialwissenschaften%(strong_close)s, eine Open-Source-Software zur Verwaltung von Forschungsdaten."
-
-#, python-format
-msgid "%(strong_open)sKadi4Mat%(strong_close)s is the %(strong_open)sKarlsruhe Data Infrastructure for Materials Science%(strong_close)s, an open source software for managing research data. Kadi4Mat is being developed as part of several research projects at the %(strong_open)sIAM-MMS%(strong_close)s and the %(strong_open)sINT-MSS%(strong_close)s of the %(strong_open)s Karlsruhe Institute of Technology (KIT)%(strong_close)s."
-msgstr "%(strong_open)sKadi4Mat%(strong_close)s ist die %(strong_open)sKarlsruher Dateninfrastruktur für die Materialwissenschaften%(strong_close)s, eine Open-Source-Software zur Verwaltung von Forschungsdaten. Kadi4Mat wird im Rahmen mehrerer Forschungsprojekte am %(strong_open)sIAM-MMS%(strong_close)s und dem %(strong_open)sINT-MSS%(strong_close)s des %(strong_open)sKarlsruher Instituts für Technologie (KIT)%(strong_close)s entwickelt."
+msgid "%(strong_open)sKadi4Mat%(strong_close)s, or %(strong_open)sKadi%(strong_close)s for short, is a generic and open source virtual research environment. Originally developed in the context of materials science, Kadi4Mat can be used for the management of any type of research data within different research disciplines and use cases. Kadi4Mat is being developed as part of several research projects at the %(strong_open)sKarlsruhe Institute of Technology (KIT)%(strong_close)s."
+msgstr "%(strong_open)sKadi4Mat%(strong_close)s, oder kurz %(strong_open)sKadi%(strong_close)s, ist eine generische und quelloffene virtuelle Forschungsumgebung. Ursprünglich im Kontext der Materialwissenschaften entwickelt, kann Kadi4Mat für die Verwaltung jeglicher Art von Forschungsdaten innerhalb verschiedener Forschungsdisziplinen und Anwendungsfälle verwendet werden. Kadi4Mat wird im Rahmen mehrerer Forschungsprojekte am %(strong_open)sKarlsruher Institut für Technologie (KIT)%(strong_close)s entwickelt."
 
 msgid "A confirmation email has been sent."
 msgstr "Eine Bestätigungs-E-Mail wurde gesendet."
@@ -995,9 +991,6 @@ msgstr "Ungültiger Wert."
 msgid "Kadi4Mat version"
 msgstr "Kadi4Mat-Version"
 
-msgid "Karlsruhe Data Infrastructure"
-msgstr "Karlsruher Dateninfrastruktur"
-
 msgid "Last modified"
 msgstr "Zuletzt geändert"
 
@@ -1888,8 +1881,8 @@ msgid "The following user information in form of SAML attributes is required by 
 msgstr "Die folgenden Benutzerinformationen in Form von SAML-Attributen werden von diesem Dienst benötigt:"
 
 #, python-format
-msgid "The goal of Kadi4Mat is to combine the ability to manage and exchange data, the %(em_open)srepository%(em_close)s component, with the possibility to analyze, visualize and transform said data, the %(em_open)selectronic lab notebook (ELN)%(em_close)s component. The focus on the repository component is on %(em_open)swarm data%(em_close)s, i.e. unpublished data that is yet to be analysed further, while in the ELN component it is on the automated and documented execution of heterogeneous workflows via an application programming interface (API). In this way, a virtual research environment and framework is created that facilitates collaboration between researchers."
-msgstr "Das Ziel von Kadi4Mat ist es, die Fähigkeit Daten zu verwalten und auszutauschen, die %(em_open)sRepositorium%(em_close)s-Komponente, mit der Möglichkeit zu kombinieren, diese Daten zu analysieren, zu visualisieren und zu transformieren, die %(em_open)selektronische Laborbuch (ELN)%(em_close)s-Komponente. Bei der Repositorium-Komponente liegt der Fokus auf %(em_open)swarmen%(em_close)s, d.h. unveröffentlichten, noch weiter zu analysierenden Daten, während bei der ELN-Komponente die automatisierte und dokumentierte Ausführung heterogener Workflows über eine Programmierschnittstelle (API) im Vordergrund steht. Auf diese Weise wird eine virtuelle Forschungsumgebung und ein Framework geschaffen, das die Zusammenarbeit zwischen Forschern erleichtert."
+msgid "The goal of Kadi4Mat is to combine the ability to manage and exchange data, the %(em_open)srepository%(em_close)s component, with the possibility to analyze, visualize and transform said data, the %(em_open)selectronic lab notebook (ELN)%(em_close)s component. The focus on the repository component is on %(em_open)swarm data%(em_close)s, i.e. unpublished data that is yet to be analyzed further, while in the ELN component it is on the automated and documented execution of heterogeneous workflows via an application programming interface (API). In this way, a customizable framework is created that facilitates good research data management practices and collaboration between researchers."
+msgstr "Das Ziel von Kadi4Mat ist es, die Fähigkeit Daten zu verwalten und auszutauschen, die %(em_open)sRepositorium%(em_close)s-Komponente, mit der Möglichkeit zu kombinieren, diese Daten zu analysieren, zu visualisieren und zu transformieren, die %(em_open)selektronische Laborbuch (ELN)%(em_close)s-Komponente. Bei der Repositorium-Komponente liegt der Fokus auf %(em_open)swarmen%(em_close)s, d.h. unveröffentlichten, noch weiter zu analysierenden Daten, während bei der ELN-Komponente die automatisierte und dokumentierte Ausführung heterogener Workflows über eine Programmierschnittstelle (API) im Vordergrund steht. Auf diese Weise wird ein anpassungsfähiges Framework geschaffen, das gute Praktiken für die Verwaltung von Forschungsdaten und die Zusammenarbeit zwischen Forschern erleichtert."
 
 msgid "The interactive tour will introduce the most important features of Kadi4Mat and is recommended in order to get started. More details and additional information can be found on the help page at any time."
 msgstr "Die interaktive Tour stellt die wichtigsten Funktionen von Kadi4Mat vor und wird für den Einstieg empfohlen. Weitere Details und zusätzliche Informationen können jederzeit auf der Hilfeseite gefunden werden."
@@ -2131,6 +2124,10 @@ msgstr "Website"
 msgid "Website URL"
 msgstr "Website-URL"
 
+#, python-format
+msgid "Welcome to %(strong_open)sKadi4Mat%(strong_close)s, the generic and open source %(strong_open)svirtual research environment%(strong_close)s."
+msgstr "Willkommen bei %(strong_open)sKadi4Mat%(strong_close)s, der generischen und quelloffenen %(strong_open)svirtuellen Forschungsumgebung%(strong_close)s."
+
 msgid "Welcome to Kadi4Mat."
 msgstr "Willkommen bei Kadi4Mat."
 
@@ -2170,9 +2167,6 @@ msgstr "Tag"
 
 msgid "days"
 msgstr "Tage"
-
-msgid "for Materials Science"
-msgstr "für die Materialwissenschaften"
 
 msgid "hour"
 msgstr "Stunde"

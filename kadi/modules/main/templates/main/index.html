@@ -20,32 +20,25 @@
                    cookie-name="{{ const.LOCALE_COOKIE_NAME }}"
                    :cookie-secure="{{ config['LOCALE_COOKIE_SECURE'] | tojson_escaped }}">
   </language-prompt>
-  <div class="card text-white border-0 gradient">
+  <div class="card text-white border-0 banner-gradient responsive mb-4">
     <div class="row align-items-center">
-      <div class="col-lg-5 d-none d-lg-block">
-        <img class="img-fluid rounded" width="425" src="{{ static_url('images/kadi_bg.png') }}">
-      </div>
-      <div class="offset-lg-2 col-lg-5 text-center py-2 py-lg-0">
-        <h5>
-          <strong>{% trans %}Karlsruhe Data Infrastructure{% endtrans %}</strong>
-        </h5>
-        {% trans %}for Materials Science{% endtrans %}
+      <div class="col-lg-6">
+        <img class="img-fluid rounded" width="375" src="{{ static_url('images/kadi_bg.png') }}">
       </div>
     </div>
   </div>
-  <div class="card mt-4">
+  <div class="card">
     <div class="card-body">
       <div class="row align-items-center">
-        <div class="col-lg-7 mb-4 mb-lg-0">
-          <h5>
-            <strong>{% trans %}Welcome to Kadi4Mat.{% endtrans %}</strong>
-          </h5>
-          {% trans strong_open="<strong>" | safe, strong_close="</strong>" | safe %}
-            {{ strong_open }}Kadi4Mat{{ strong_close }} is the {{ strong_open }}Karlsruhe Data Infrastructure for
-            Materials Science{{ strong_close }}, an open source software for managing research data.
-          {% endtrans %}
+        <div class="col-lg-6 mb-3 mb-lg-0">
+          <span class="font-index">
+            {% trans strong_open="<strong>" | safe, strong_close="</strong>" | safe %}
+              Welcome to {{ strong_open }}Kadi4Mat{{ strong_close }}, the generic and open source {{ strong_open
+              }}virtual research environment{{ strong_close }}.
+            {% endtrans %}
+          </span>
         </div>
-        <div class="col-lg-5">
+        <div class="col-lg-6">
           <a href="{{ url_for('main.about') }}" class="btn btn-sm btn-block btn-light">
             {% trans %}About{% endtrans %}
           </a>
@@ -57,15 +50,15 @@
     </div>
     <div class="card-footer">
       <div class="row">
-        <div class="col-lg-5 offset-lg-7">
+        <div class="col-12 col-lg-6">
           <div class="form-row">
-            <div class="{% if allow_registration() %}col-lg-6 mb-2 mb-lg-0{% else %}col-lg-12{% endif %}">
+            <div class="{% if allow_registration() %}col-md-6 mb-2 mb-md-0{% else %}col-md-12{% endif %}">
               <a href="{{ url_for('accounts.login') }}" class="btn btn-block btn-primary">
                 {% trans %}Login{% endtrans %}
               </a>
             </div>
             {% if allow_registration() %}
-              <div class="col-lg-6">
+              <div class="col-md-6">
                 <a href="{{ url_for('accounts.local_provider_register') }}" class="btn btn-block btn-light">
                   {% trans %}Register{% endtrans %}
                 </a>
