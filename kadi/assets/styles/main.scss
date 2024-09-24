@@ -386,6 +386,14 @@ pre {
   width: 30px;
 }
 
+.navbar-mt {
+  margin-top: 21px;
+
+  @include media-breakpoint-up(md) {
+    margin-top: 15px;
+  }
+}
+
 .popover {
   max-width: none;
   width: 350px;

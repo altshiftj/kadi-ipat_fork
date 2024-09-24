@@ -14,7 +14,7 @@
 
 <template>
   <div :id="`dropdown-${id}`" class="dropdown" :class="{'active': dropdownActive}">
-    <div class="input-group input-group-sm responsive-width" @click="showDropdown">
+    <div class="input-group input-group-sm responsive-width p-2" @click="showDropdown">
       <div class="input-group-prepend">
         <button type="button" class="btn toggle-btn" :title="$t('Toggle search mode')" @click.stop="toggleSearchMode">
           <i v-if="searchByQuery" class="fa-solid fa-magnifying-glass fa-sm"></i>
@@ -34,7 +34,7 @@
         </button>
       </div>
     </div>
-    <div class="dropdown-menu responsive-width" :class="{'d-block': dropdownActive}">
+    <div class="dropdown-menu responsive-width navbar-mt" :class="{'d-block': dropdownActive}">
       <div v-if="initialized">
         <div v-if="items.length === 0" class="px-2 my-1">
           <strong class="font-identifier text-muted">{{ $t('No results.') }}</strong>
@@ -105,7 +105,6 @@
 }
 
 .dropdown-menu {
-  margin-top: 24px;
   padding-bottom: 2px;
   padding-top: 2px;
 }

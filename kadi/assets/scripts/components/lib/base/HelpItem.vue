@@ -20,7 +20,7 @@
       </span>
       <span v-if="showNotification" id="notification-toggle" class="notification"></span>
     </a>
-    <div class="dropdown-menu dropdown-menu-right mt-3">
+    <div class="dropdown-menu dropdown-menu-right navbar-mt">
       <a class="dropdown-item" :href="helpUrl">
         <i class="fa-regular fa-circle-question"></i> {{ $t('Help') }}
       </a>

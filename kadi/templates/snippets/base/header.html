@@ -49,7 +49,7 @@
               <i class="fa-solid fa-lg fa-square-plus"></i>
             </span>
           </a>
-          <div class="dropdown-menu dropdown-menu-left dropdown-menu-md-right dropdown-menu-xl-left mt-3">
+          <div class="dropdown-menu dropdown-menu-left dropdown-menu-md-right dropdown-menu-xl-left navbar-mt">
             <div class="dropdown-header">
               <strong>{% trans %}New resource{% endtrans %}</strong>
             </div>
@@ -84,9 +84,9 @@
         </li>
       {% endif %}
 
-      <li id="base-quick-search" class="nav-item align-self-center d-flex d-md-none d-xl-flex mx-3">
+      <li id="base-quick-search" class="nav-item align-self-center d-flex d-md-none d-xl-flex mx-2">
         <quick-search v-cloak endpoint="{{ url_for('api.quick_search') }}"></quick-search>
-        <div id="base-quick-search-placeholder" data-placeholder class="input-group input-group-sm">
+        <div id="base-quick-search-placeholder" data-placeholder class="input-group input-group-sm p-2">
           <div class="input-group-prepend">
             <span class="btn">
               <i class="fa-solid fa-magnifying-glass fa-sm"></i>
@@ -119,7 +119,7 @@
             </span>
           {% endif %}
         </a>
-        <div class="dropdown-menu dropdown-menu-right mt-3">
+        <div class="dropdown-menu dropdown-menu-right navbar-mt">
           <a href="{{ url_for('accounts.view_user', id=current_user.id) }}" class="dropdown-item">
             <i class="fa-solid fa-user"></i> {% trans %}Profile{% endtrans %}
           </a>
