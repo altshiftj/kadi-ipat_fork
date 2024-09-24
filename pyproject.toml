@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kadi"
-version = "0.52.0"
+version = "1.0.0"
 description = "A generic and open source virtual research environment"
 authors = [{name = "Karlsruhe Institute of Technology"}]
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.8,<3.13"
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "License :: OSI Approved :: Apache Software License",
   "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",

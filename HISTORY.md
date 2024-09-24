@@ -1,6 +1,10 @@
 # Release history
 
-## 0.53.0 (Unreleased)
+## 1.0.0 (2024-09-24)
+
+This release marks the first official stable version of Kadi4Mat. Aside from
+the usual additions, improvements and fixes, this release also includes the
+first stable version `v1` of Kadi4Mat's HTTP API.
 
 **Additions**
 

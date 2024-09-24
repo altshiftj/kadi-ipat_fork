@@ -6,5 +6,5 @@ the current
 directly via email rather than creating an issue on GitLab.
 
 Once a confirmed security vulnerability is fixed, a new release will be issued
-as soon as possible. **Note that security fixes will currently only be released
-for the latest version of Kadi4Mat**.
+as soon as possible. Note that security fixes will only be released for the
+**latest** version of Kadi4Mat.
