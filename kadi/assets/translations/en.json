@@ -399,6 +399,7 @@
   "This is where you may add files to the newly created record. Besides uploading local files, some file types can also be created directly via the web interface by clicking on the different tabs at the top of the highlighted content.": "",
   "This menu allows searching the generic extra metadata of records, including keys, types and different kinds of values based on the selected types. Multiple such queries can be combined with an \"AND\" or an \"OR\" operation in the form of \"(Q1 AND Q2) OR (Q3 AND Q4)\".": "",
   "This part of the navigation bar can be used to quickly create and find resources. It also provides access to various informational pages, including a detailed help page, as well as to your profile, your created/deleted resources and personal settings.": "",
+  "This record": "",
   "This section focuses on the access permissions that have been granted for this record. Unless you already specified additional users or groups while creating this record, only your own user will appear here for now.": "",
   "This section focuses on the links of this record with other resources, namely collections and other records. Unless you already specified linked resources while creating this record, no contents will be shown here yet.": "",
   "This section gives a general overview of this record's metadata. The buttons at the top of the higlighted content provide different ways to interact with this record, e.g. editing or exporting it. Most sections provide similar buttons, depending on the respective content.": "",

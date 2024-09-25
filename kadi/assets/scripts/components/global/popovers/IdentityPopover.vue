@@ -14,7 +14,7 @@
 
 <template>
   <span v-trim-ws>
-    <popover-toggle toggle-class="" placement="top" trigger="hover" :width="300">
+    <popover-toggle toggle-class="" placement="top" trigger="hover" :width="315">
       <template #toggle>
         <a :href="user._links.view"
            :target="openInNewTab ? '_blank' : false"

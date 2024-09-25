@@ -117,7 +117,7 @@ pre {
   input {
     background-color: #1a252f;
     border: none;
-    border-left: 1px solid #2c3e50;
+    border-left: 1px solid $primary;
     box-shadow: none;
     -webkit-appearance: none;
   }
@@ -261,10 +261,14 @@ pre {
 }
 
 .banner-gradient {
-  background: linear-gradient(to right, #2c3e50 40%, #1c5f63);
+  background: linear-gradient(to right, $primary 50%, $success);
 
   &.responsive {
-    @include media-breakpoint-down(md) {
+    @include media-breakpoint-between(sm, md) {
+      background: linear-gradient(to right, $primary 60%, $success);
+    }
+
+    @include media-breakpoint-down(sm) {
       background: $primary;
     }
   }
@@ -390,6 +394,7 @@ pre {
 
 .navbar-image {
   background-color: white;
+  border: 1px solid white;
   border-radius: 50%;
   height: 30px;
   object-fit: contain;

@@ -31,7 +31,7 @@
       <div class="card">
         <div class="card-body p-2">
           <div v-for="(link, index) in links" :key="link.id">
-            <div v-if="showPreview" class="card bg-light mb-1">
+            <div v-if="showPreview && (link.record !== null || link.name !== null)" class="card bg-light mb-1">
               <div class="card-body py-1 px-2">
                 <div class="row align-items-center">
                   <div class="col-md-4">
@@ -39,7 +39,7 @@
                       <span v-if="currentRecordIdentifier" :title="currentRecordIdentifier">
                         @{{ kadi.utils.truncate(currentRecordIdentifier, 25) }}
                       </span>
-                      <em v-else>{{ $t('New record') }}</em>
+                      <em v-else>{{ $t('This record') }}</em>
                     </small>
                   </div>
                   <div class="col-md-4 d-md-flex justify-content-center">
