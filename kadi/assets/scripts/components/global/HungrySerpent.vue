@@ -88,7 +88,6 @@ export default {
         x: 0,
         y: 0,
       },
-      foodBucket: [],
       rank: null,
       ranks: [
         [1, 'S', 'gold'],
@@ -127,20 +126,25 @@ export default {
       this.snake.numSegments = this.initialSegments;
       this.snake.segments = [];
 
-      this.foodBucket = [];
-
-      for (let x = 0; x < this.width; x += this.grid) {
-        for (let y = 0; y < this.width; y += this.grid) {
-          this.foodBucket.push({x, y});
-        }
-      }
-
-      this.generatedFood();
-
       this.rank = this.ranks[this.ranks.length - 1];
       this.state = 'play';
 
+      this.generateFood();
+
       window.requestAnimationFrame(this.gameLoop);
+    },
+    endGame() {
+      for (const rank of this.ranks) {
+        const threshold = Math.floor(rank[0] * this.maxScore);
+
+        if (this.score >= threshold) {
+          this.rank = rank;
+          break;
+        }
+      }
+
+      this.state = 'over';
+      this.context.clearRect(0, 0, this.width, this.width);
     },
     renderGame() {
       this.context.clearRect(0, 0, this.width, this.width);
@@ -157,9 +161,26 @@ export default {
         this.context.fillStyle = '#009682';
       }
     },
-    generatedFood() {
-      const index = Math.floor(Math.random() * this.foodBucket.length);
-      this.food = this.foodBucket.splice(index, 1)[0];
+    generateFood() {
+      const foodBucket = [];
+
+      for (let x = 0; x < this.width; x += this.grid) {
+        for (let y = 0; y < this.width; y += this.grid) {
+          if (this.snake.segments.some((segment) => segment.x === x && segment.y === y)) {
+            continue;
+          }
+
+          foodBucket.push({x, y});
+        }
+      }
+
+      if (foodBucket.length === 0) {
+        this.endGame();
+        return;
+      }
+
+      const index = Math.floor(Math.random() * foodBucket.length);
+      this.food = foodBucket[index];
     },
     gameLoop() {
       if (this.state !== 'play') {
@@ -212,25 +233,14 @@ export default {
           this.score++;
           this.snake.numSegments++;
 
-          this.generatedFood();
+          this.generateFood();
           this.renderGame();
         }
 
         // Check collision with all segments after the current one.
         for (let i = index + 1; i < this.snake.segments.length; i++) {
           if (segment.x === this.snake.segments[i].x && segment.y === this.snake.segments[i].y) {
-            for (const rank of this.ranks) {
-              const threshold = Math.floor(rank[0] * this.maxScore);
-
-              if (this.score >= threshold) {
-                this.rank = rank;
-                break;
-              }
-            }
-
-            this.state = 'over';
-            this.context.clearRect(0, 0, this.width, this.width);
-
+            this.endGame();
             return;
           }
         }

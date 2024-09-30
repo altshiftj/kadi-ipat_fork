@@ -47,17 +47,23 @@ def downgrade():
             "ck_calculated_checksum_length", "char_length(calculated_checksum) <= 256"
         )
 
-        batch_op.alter_column(
-            "mimetype",
-            existing_type=sa.TEXT(),
-            nullable=False,
-            server_default="application/octet-stream",
+        batch_op.execute(
+            """
+            UPDATE upload
+            SET mimetype='application/octet-stream'
+            WHERE mimetype is NULL
+            """
         )
-        batch_op.alter_column("mimetype", server_default=None)
-        batch_op.alter_column(
-            "description", existing_type=sa.TEXT(), nullable=False, server_default=""
+        batch_op.alter_column("mimetype", existing_type=sa.TEXT(), nullable=False)
+
+        batch_op.execute(
+            """
+            UPDATE upload
+            SET description=''
+            WHERE description is NULL
+            """
         )
-        batch_op.alter_column("description", server_default=None)
+        batch_op.alter_column("description", existing_type=sa.TEXT(), nullable=False)
 
         batch_op.drop_constraint("ck_upload_type_values", type_="check")
 
