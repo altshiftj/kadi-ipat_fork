@@ -414,11 +414,8 @@ def new_oauth2_server_token(dummy_oauth2_server_client, dummy_user):
 
 @pytest.fixture
 def dummy_license():
-    """Fixture to create a dummy license."""
-    license = License.create(name="test", title="test", url="https://example.org/test")
-    db.session.commit()
-
-    return license
+    """Fixture to retrieve a dummy license from the database."""
+    return License.query.first()
 
 
 @pytest.fixture

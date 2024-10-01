@@ -26,6 +26,7 @@ import kadi.lib.constants as const
 from kadi.app import create_app
 from kadi.ext.db import db
 from kadi.ext.elasticsearch import Elasticsearch
+from kadi.lib.licenses.utils import initialize_builtin_licenses
 from kadi.lib.permissions.utils import initialize_system_roles
 from kadi.lib.utils import suppress_stderr
 from kadi.lib.web import url_for
@@ -188,6 +189,8 @@ def _db(_app):
             upgrade(directory=migrations_path, revision="head")
 
         initialize_system_roles()
+        initialize_builtin_licenses()
+
         db.session.commit()
 
     yield db

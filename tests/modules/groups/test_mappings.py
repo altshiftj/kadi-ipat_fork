@@ -15,7 +15,7 @@ from kadi.modules.groups.mappings import GroupMapping
 
 
 def test_group_mapping(dummy_group):
-    """Test if the mapping for groups works correctly."""
+    """Test if the search mapping of groups works correctly."""
     doc = GroupMapping.create_document(dummy_group)
 
     assert doc.meta.id == dummy_group.id

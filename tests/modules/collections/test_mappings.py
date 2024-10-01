@@ -15,7 +15,7 @@ from kadi.modules.collections.mappings import CollectionMapping
 
 
 def test_collection_mapping(dummy_collection):
-    """Test if the mapping for collections works correctly."""
+    """Test if the search mapping of collections works correctly."""
     doc = CollectionMapping.create_document(dummy_collection)
 
     assert doc.meta.id == dummy_collection.id

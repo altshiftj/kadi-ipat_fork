@@ -32,8 +32,7 @@ from tests.constants import DUMMY_EXTRA_VALUE
                 "identifier": "test",
                 "type": "test",
                 "description": "test",
-                # Use the name of the dummy license.
-                "license": "test",
+                "license": None,
                 "tags": ["test"],
                 "extras": [DUMMY_EXTRA_VALUE],
                 "collections": [123],

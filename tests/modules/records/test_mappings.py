@@ -15,7 +15,7 @@ from kadi.modules.records.mappings import RecordMapping
 
 
 def test_record_mapping(dummy_record):
-    """Test if the mapping for records works correctly."""
+    """Test if the search mapping of records works correctly."""
     dummy_record.extras = [
         {
             "type": "str",
