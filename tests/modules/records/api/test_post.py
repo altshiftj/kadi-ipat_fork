@@ -63,26 +63,22 @@ def test_add_record_collection(
     assert dummy_record.collections.one() == dummy_collection
 
 
-def test_add_record_user_role(
-    api_client, db, dummy_personal_token, dummy_record, new_user
-):
+def test_add_record_user_role(api_client, dummy_personal_token, dummy_record, new_user):
     """Test the "api.add_record_user_role" endpoint."""
     client = api_client(dummy_personal_token)
     endpoint = url_for("api.add_record_user_role", id=dummy_record.id)
 
-    check_api_post_subject_resource_role(db, client, endpoint, new_user(), dummy_record)
+    check_api_post_subject_resource_role(client, endpoint, new_user(), dummy_record)
 
 
 def test_add_record_group_role(
-    api_client, db, dummy_personal_token, dummy_record, dummy_group
+    api_client, dummy_personal_token, dummy_record, dummy_group
 ):
     """Test the "api.add_record_group_role" endpoint."""
     client = api_client(dummy_personal_token)
     endpoint = url_for("api.add_record_group_role", id=dummy_record.id)
 
-    check_api_post_subject_resource_role(
-        db, client, endpoint, dummy_group, dummy_record
-    )
+    check_api_post_subject_resource_role(client, endpoint, dummy_group, dummy_record)
 
 
 def test_restore_record(api_client, dummy_personal_token, dummy_record, dummy_user):

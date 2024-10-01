@@ -11,13 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.ext.db import db
 from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.models import Role
 from tests.utils import check_api_response
 
 
 def check_api_post_subject_resource_role(
-    db, client, endpoint, subject, obj, new_role="member"
+    client, endpoint, subject, obj, new_role="member"
 ):
     """Helper function to test adding new roles to resources."""
     response = client.post(
@@ -38,7 +39,6 @@ def check_api_post_subject_resource_role(
 
 
 def check_api_patch_subject_resource_role(
-    db,
     client,
     endpoint,
     subject,
@@ -70,7 +70,7 @@ def check_api_patch_subject_resource_role(
 
 
 def check_api_delete_subject_resource_role(
-    db, client, endpoint, subject, obj, remove_creator_endpoint=None, role="member"
+    client, endpoint, subject, obj, remove_creator_endpoint=None, role="member"
 ):
     """Helper function to test changing existing roles of resources."""
     add_role(subject, obj.__class__.__tablename__, obj.id, role)

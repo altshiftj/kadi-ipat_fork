@@ -17,6 +17,7 @@ import pytest
 from PIL import Image
 
 import kadi.lib.constants as const
+from kadi.ext.db import db
 from kadi.lib.api.models import PersonalToken
 from kadi.lib.licenses.models import License
 from kadi.lib.oauth.models import OAuth2ServerClient
@@ -35,7 +36,7 @@ from kadi.modules.templates.models import TemplateType
 
 
 @pytest.fixture
-def new_user(db):
+def new_user():
     """Fixture to create a factory for creating new local users."""
     count = 0
 
@@ -63,7 +64,7 @@ def new_user(db):
 
 
 @pytest.fixture
-def dummy_user(db):
+def dummy_user():
     """Fixture to create a local dummy user."""
     username = password = "dummy-user"
 
@@ -77,7 +78,7 @@ def dummy_user(db):
 
 
 @pytest.fixture
-def new_record(db, dummy_user):
+def new_record(dummy_user):
     """Fixture to create a factory for creating new records."""
     count = 0
 
@@ -98,7 +99,7 @@ def new_record(db, dummy_user):
 
 
 @pytest.fixture
-def dummy_record(db, dummy_user):
+def dummy_record(dummy_user):
     """Fixture to create a dummy record."""
     return create_record(
         creator=dummy_user, identifier="dummy-record", title="Dummy record"
@@ -106,7 +107,7 @@ def dummy_record(db, dummy_user):
 
 
 @pytest.fixture
-def new_file(db, dummy_record, dummy_image, dummy_user):
+def new_file(dummy_record, dummy_image, dummy_user):
     """Fixture to create a factory for creating new files."""
     count = 0
 
@@ -144,7 +145,7 @@ def new_file(db, dummy_record, dummy_image, dummy_user):
 
 
 @pytest.fixture
-def dummy_file(db, dummy_image, dummy_record, dummy_user):
+def dummy_file(dummy_image, dummy_record, dummy_user):
     """Fixture to create a local dummy file.
 
     The content of the file consists of the content of the "dummy_image" fixture.
@@ -169,7 +170,7 @@ def dummy_file(db, dummy_image, dummy_record, dummy_user):
 
 
 @pytest.fixture
-def new_upload(db, dummy_record, dummy_user):
+def new_upload(dummy_record, dummy_user):
     """Fixture to create a factory for creating new uploads."""
     count = 0
 
@@ -198,7 +199,7 @@ def new_upload(db, dummy_record, dummy_user):
 
 
 @pytest.fixture
-def dummy_upload(db, dummy_record, dummy_user):
+def dummy_upload(dummy_record, dummy_user):
     """Fixture to create a chunked dummy upload."""
     upload = Upload.create(
         creator=dummy_user,
@@ -213,7 +214,7 @@ def dummy_upload(db, dummy_record, dummy_user):
 
 
 @pytest.fixture
-def new_collection(db, dummy_user):
+def new_collection(dummy_user):
     """Fixture to create a factory for creating new collections."""
     count = 0
 
@@ -234,7 +235,7 @@ def new_collection(db, dummy_user):
 
 
 @pytest.fixture
-def dummy_collection(db, dummy_user):
+def dummy_collection(dummy_user):
     """Fixture to create a dummy collection."""
     return create_collection(
         creator=dummy_user, identifier="dummy-collection", title="Dummy collection"
@@ -242,7 +243,7 @@ def dummy_collection(db, dummy_user):
 
 
 @pytest.fixture
-def new_group(db, dummy_user):
+def new_group(dummy_user):
     """Fixture to create a factory for creating new groups."""
     count = 0
 
@@ -263,7 +264,7 @@ def new_group(db, dummy_user):
 
 
 @pytest.fixture
-def dummy_group(db, dummy_user):
+def dummy_group(dummy_user):
     """Fixture to create a dummy group."""
     return create_group(
         creator=dummy_user, identifier="dummy-group", title="Dummy group"
@@ -271,7 +272,7 @@ def dummy_group(db, dummy_user):
 
 
 @pytest.fixture
-def new_template(db, dummy_user):
+def new_template(dummy_user):
     """Fixture to create a factory for creating new templates."""
     count = 0
 
@@ -301,7 +302,7 @@ def new_template(db, dummy_user):
 
 
 @pytest.fixture
-def dummy_template(db, dummy_user):
+def dummy_template(dummy_user):
     """Fixture to create a dummy record template."""
     return create_template(
         creator=dummy_user,
@@ -313,7 +314,7 @@ def dummy_template(db, dummy_user):
 
 
 @pytest.fixture
-def new_personal_token(db, dummy_user):
+def new_personal_token(dummy_user):
     """Fixture to create a factory for creating new personal tokens.
 
     Note that instead of the personal token object, the actual token value will be
@@ -334,7 +335,7 @@ def new_personal_token(db, dummy_user):
 
 
 @pytest.fixture
-def dummy_personal_token(db, dummy_user):
+def dummy_personal_token(dummy_user):
     """Fixture to create a dummy personal token.
 
     Note that instead of the personal token object, the actual token value will be
@@ -349,7 +350,7 @@ def dummy_personal_token(db, dummy_user):
 
 
 @pytest.fixture
-def new_oauth2_server_client(db, dummy_user):
+def new_oauth2_server_client(dummy_user):
     """Fixture to create a factory for creating new OAuth2 server clients."""
 
     def _new_oauth2_server_client(user=None, redirect_uris=None, **kwargs):
@@ -373,7 +374,7 @@ def new_oauth2_server_client(db, dummy_user):
 
 
 @pytest.fixture
-def dummy_oauth2_server_client(db, dummy_user):
+def dummy_oauth2_server_client(dummy_user):
     """Fixture to create a dummy OAuth2 server clients."""
     oauth2_server_client = OAuth2ServerClient.create(
         user=dummy_user,
@@ -387,7 +388,7 @@ def dummy_oauth2_server_client(db, dummy_user):
 
 
 @pytest.fixture
-def new_oauth2_server_token(db, dummy_oauth2_server_client, dummy_user):
+def new_oauth2_server_token(dummy_oauth2_server_client, dummy_user):
     """Fixture to create a factory for creating new OAuth2 server tokens."""
 
     def _new_oauth2_server_token(
@@ -412,7 +413,7 @@ def new_oauth2_server_token(db, dummy_oauth2_server_client, dummy_user):
 
 
 @pytest.fixture
-def dummy_license(db):
+def dummy_license():
     """Fixture to create a dummy license."""
     license = License.create(name="test", title="test", url="https://example.org/test")
     db.session.commit()

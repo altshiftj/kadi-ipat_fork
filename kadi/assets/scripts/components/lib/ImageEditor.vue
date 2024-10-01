@@ -541,7 +541,7 @@ export default {
         return;
       }
 
-      // Taken from https://stackoverflow.com/a/7058606
+      // Smoothen the drawn lines, see also https://stackoverflow.com/a/7058606
       let i = 0;
       this.ctx.moveTo(this.points[0].x, this.points[0].y);
 

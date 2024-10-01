@@ -38,7 +38,7 @@ def test_edit_template(api_client, dummy_personal_token, dummy_template):
 
 
 def test_change_template_user_role(
-    api_client, db, dummy_personal_token, dummy_template, dummy_user, new_user
+    api_client, dummy_personal_token, dummy_template, dummy_user, new_user
 ):
     """Test the "api.change_template_user_role" endpoint."""
     user = new_user()
@@ -53,7 +53,6 @@ def test_change_template_user_role(
     )
 
     check_api_patch_subject_resource_role(
-        db,
         client,
         endpoint,
         user,
@@ -63,7 +62,7 @@ def test_change_template_user_role(
 
 
 def test_change_template_group_role(
-    api_client, db, dummy_group, dummy_personal_token, dummy_template
+    api_client, dummy_group, dummy_personal_token, dummy_template
 ):
     """Test the "api.change_template_group_role" endpoint."""
     client = api_client(dummy_personal_token)
@@ -73,6 +72,4 @@ def test_change_template_group_role(
         group_id=dummy_group.id,
     )
 
-    check_api_patch_subject_resource_role(
-        db, client, endpoint, dummy_group, dummy_template
-    )
+    check_api_patch_subject_resource_role(client, endpoint, dummy_group, dummy_template)

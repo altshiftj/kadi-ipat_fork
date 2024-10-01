@@ -15,6 +15,7 @@ import pytest
 from flask_login import current_user
 
 import kadi.lib.constants as const
+from kadi.ext.db import db
 from kadi.lib.permissions.core import apply_role_rule
 from kadi.lib.permissions.models import RoleRule
 from kadi.lib.resources.utils import purge_resources
@@ -97,7 +98,7 @@ def _send_mail_task(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _apply_role_rules_task(monkeypatch, db):
+def _apply_role_rules_task(monkeypatch):
     """Fixture to patch the "apply_role_rules" background task.
 
     Simulates the result the actual task would produce. The function to launch the task
@@ -128,7 +129,7 @@ def _apply_role_rules_task(monkeypatch, db):
 
 
 @pytest.fixture(autouse=True)
-def _purge_resources_task(monkeypatch, db):
+def _purge_resources_task(monkeypatch):
     """Fixture to patch the "purge_resources" background task.
 
     Simulates the result the actual task would produce. The function to launch the task
@@ -159,7 +160,7 @@ def _purge_resources_task(monkeypatch, db):
 
 
 @pytest.fixture(autouse=True)
-def _merge_users_tasks(monkeypatch, db):
+def _merge_users_tasks(monkeypatch):
     """Fixture to patch the "merge_users" background task.
 
     Simulates the result the actual task would produce. The function to launch the task
@@ -200,7 +201,7 @@ def _purge_record_task(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _merge_chunks_task(monkeypatch, db):
+def _merge_chunks_task(monkeypatch):
     """Fixture to patch the "merge_chunks" background task.
 
     Simulates the result the actual task would produce. The function to launch the task

@@ -15,6 +15,7 @@ from uuid import uuid4
 
 import pytest
 
+from kadi.ext.db import db
 from kadi.lib.notifications.core import create_notification_data
 from kadi.lib.notifications.core import dismiss_notification
 from kadi.lib.notifications.models import Notification
@@ -38,7 +39,7 @@ def test_create_notification_data(name, title, body, dummy_user):
     assert create_notification_data(notification) == (title, body)
 
 
-def test_dismiss_notification(db, dummy_user):
+def test_dismiss_notification(dummy_user):
     """Test if dismissing notifications works correctly."""
     task = Task.create(creator=dummy_user, name="test", state=TaskState.PENDING)
     db.session.commit()

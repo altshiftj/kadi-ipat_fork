@@ -30,7 +30,7 @@ def test_is_favorite(dummy_record, dummy_user):
     assert dummy_record.is_favorite(user=dummy_user)
 
 
-def test_toggle_favorite(db, dummy_record, dummy_user):
+def test_toggle_favorite(dummy_record, dummy_user):
     """Test if favorites are toggled correctly."""
     object_name = "record"
 
@@ -43,7 +43,7 @@ def test_toggle_favorite(db, dummy_record, dummy_user):
     assert not dummy_user.favorites.all()
 
 
-def test_delete_favorites(db, dummy_record, new_user):
+def test_delete_favorites(dummy_record, new_user):
     """Test if favorites are deleted correctly."""
     object_name = "record"
 

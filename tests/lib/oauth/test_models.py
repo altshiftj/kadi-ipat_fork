@@ -16,6 +16,7 @@ from datetime import timedelta
 import pytest
 
 import kadi.lib.constants as const
+from kadi.ext.db import db
 from kadi.lib.oauth.models import OAuth2ClientToken
 from kadi.lib.oauth.models import OAuth2ServerAuthCode
 from kadi.lib.oauth.models import OAuth2ServerClient
@@ -101,7 +102,7 @@ def test_oauth2_server_token_create(include_prefix, new_oauth2_server_token):
     )
 
 
-def test_oauth2_server_auth_code_is_expired(db, dummy_oauth2_server_client, dummy_user):
+def test_oauth2_server_auth_code_is_expired(dummy_oauth2_server_client, dummy_user):
     """Test if the expiration date of OAuth2 authorization codes works correctly."""
     oauth2_server_auth_code = OAuth2ServerAuthCode.create(
         user=dummy_user,

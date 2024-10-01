@@ -14,6 +14,7 @@
 import pytest
 
 import kadi.lib.constants as const
+from kadi.ext.db import db
 from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.core import apply_role_rule
 from kadi.lib.permissions.core import create_role_rule
@@ -258,7 +259,7 @@ def test_create_role_rule(dummy_record):
     assert dummy_record.last_modified != prev_timestamp
 
 
-def test_remove_role_rule(db, dummy_record):
+def test_remove_role_rule(dummy_record):
     """Test if role rules are removed correctly."""
     role_rule = create_role_rule("record", dummy_record.id, "member", "test", {})
     db.session.commit()

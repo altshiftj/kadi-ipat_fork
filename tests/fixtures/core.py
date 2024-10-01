@@ -24,7 +24,7 @@ from flask_migrate import upgrade
 
 import kadi.lib.constants as const
 from kadi.app import create_app
-from kadi.ext.db import db as database
+from kadi.ext.db import db
 from kadi.ext.elasticsearch import Elasticsearch
 from kadi.lib.permissions.utils import initialize_system_roles
 from kadi.lib.utils import suppress_stderr
@@ -188,27 +188,44 @@ def _db(_app):
             upgrade(directory=migrations_path, revision="head")
 
         initialize_system_roles()
-        database.session.commit()
+        db.session.commit()
 
-    yield database
+    yield db
 
     with _app.app_context():
-        # Close the session explicitly, otherwise the database can hang.
-        database.session.close()
+        # Close the session/connection explicitly, otherwise the database may hang.
+        db.session.close()
 
         with suppress_stderr():
             downgrade(directory=migrations_path, revision="base")
 
 
 @pytest.fixture(autouse=True)
-def db(_db, monkeypatch):
-    """Fixture to create and initialize a temporary database.
+def _db_session(_db):
+    # Make sure that all changes are automatically rolled back after each test, see also
+    # https://github.com/pallets-eco/flask-sqlalchemy/issues/1171
+    engine_cleanup = []
 
-    All changes will be rolled back after each test.
-    """
-    monkeypatch.setattr(_db.session, "commit", _db.session.flush)
+    for key, engine in _db.engines.items():
+        connection = engine.connect()
+        transaction = connection.begin()
+        # Make the URL retrievable via the connection as well.
+        connection.url = engine.url
 
-    return _db
+        _db.engines[key] = connection
+
+        engine_cleanup.append((key, engine, connection, transaction))
+
+    yield
+
+    for key, engine, connection, transaction in engine_cleanup:
+        # Silence potential warnings about the transaction already being deassociated
+        # from the connection.
+        if transaction.is_active:
+            transaction.rollback()
+
+        connection.close()
+        _db.engines[key] = engine
 
 
 @pytest.fixture(autouse=True)

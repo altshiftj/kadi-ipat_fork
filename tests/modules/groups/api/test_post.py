@@ -29,12 +29,12 @@ def test_new_group(api_client, dummy_personal_token):
     assert Group.query.filter_by(identifier="test").one()
 
 
-def test_add_group_member(api_client, db, dummy_group, dummy_personal_token, new_user):
+def test_add_group_member(api_client, dummy_group, dummy_personal_token, new_user):
     """Test the "api.add_group_member" endpoint."""
     client = api_client(dummy_personal_token)
     endpoint = url_for("api.add_group_member", id=dummy_group.id)
 
-    check_api_post_subject_resource_role(db, client, endpoint, new_user(), dummy_group)
+    check_api_post_subject_resource_role(client, endpoint, new_user(), dummy_group)
 
 
 def test_restore_group(api_client, dummy_group, dummy_personal_token, dummy_user):

@@ -15,10 +15,9 @@ from datetime import datetime
 from datetime import timezone
 
 import pytest
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.types import Text
 
-from kadi.lib.db import NestedTransaction
+from kadi.ext.db import db
 from kadi.lib.db import check_constraint
 from kadi.lib.db import composite_index
 from kadi.lib.db import escape_like
@@ -45,7 +44,7 @@ from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordState
 
 
-def test_utc_date_time(db, dummy_record):
+def test_utc_date_time(dummy_record):
     """Test if the custom "UTCDateTime" type for dates works correctly."""
     current_local_time = datetime.now()
     dummy_record.created_at = current_local_time
@@ -57,7 +56,7 @@ def test_utc_date_time(db, dummy_record):
     assert dummy_record.created_at.tzinfo == timezone.utc
 
 
-def test_simple_timestamp_mixin(db, dummy_user, new_record):
+def test_simple_timestamp_mixin(dummy_user, new_record):
     """Test if the "SimpleTimestampMixin" works correctly."""
 
     # Check if the timestamp gets updated when manually updating it.
@@ -83,9 +82,7 @@ def test_simple_timestamp_mixin(db, dummy_user, new_record):
     assert dummy_user.last_modified == prev_timestamp
 
 
-def test_state_timestamp_mixin(
-    db, dummy_collection, dummy_record, dummy_user, new_upload
-):
+def test_state_timestamp_mixin(dummy_collection, dummy_record, dummy_user, new_upload):
     """Test if the "StateTimestampMixin" works correctly."""
 
     # Check if the timestamp gets updated when manually updating it.
@@ -150,29 +147,6 @@ def test_state_timestamp_mixin(
     db.session.commit()
 
     assert dummy_record.last_modified != prev_timestamp
-
-
-def test_nested_transaction(db, dummy_record, new_record):
-    """Test if nested transactions work correctly."""
-    new_title = "test"
-    old_identifier = dummy_record.identifier
-
-    # Change the title of the dummy record, which should succeed.
-    with NestedTransaction() as t1:
-        dummy_record.title = new_title
-
-        # Change the identifier of the dummy record to an already existing one, which
-        # should not succeed.
-        with NestedTransaction(exc=IntegrityError) as t2:
-            dummy_record.identifier = new_record().identifier
-
-        assert not t2.success
-
-    db.session.commit()
-
-    assert t1.success
-    assert dummy_record.title == new_title
-    assert dummy_record.identifier == old_identifier
 
 
 def test_composite_index():

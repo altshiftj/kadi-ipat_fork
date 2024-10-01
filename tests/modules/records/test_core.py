@@ -83,7 +83,6 @@ def test_restore_record(dummy_record, dummy_user):
 
 
 def test_purge_record(
-    db,
     dummy_collection,
     dummy_file,
     dummy_record,

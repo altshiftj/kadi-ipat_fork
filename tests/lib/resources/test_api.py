@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from kadi.ext.db import db
 from kadi.lib.permissions.core import add_role as add_role_core
 from kadi.lib.permissions.models import Role
 from kadi.lib.resources.api import add_link
@@ -111,7 +112,7 @@ def test_remove_role(dummy_record, dummy_user, new_user):
     assert not user.roles.filter(Role.object == object_name).all()
 
 
-def test_change_role(db, dummy_record, dummy_user, new_user):
+def test_change_role(dummy_record, dummy_user, new_user):
     """Test if changing roles via the API works correctly."""
     user = new_user()
     object_name = "record"

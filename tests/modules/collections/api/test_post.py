@@ -57,26 +57,24 @@ def test_add_child_collection(
 
 
 def test_add_collection_user_role(
-    api_client, db, dummy_collection, dummy_personal_token, new_user
+    api_client, dummy_collection, dummy_personal_token, new_user
 ):
     """Test the "api.add_collection_user_role" endpoint."""
     client = api_client(dummy_personal_token)
     endpoint = url_for("api.add_collection_user_role", id=dummy_collection.id)
 
-    check_api_post_subject_resource_role(
-        db, client, endpoint, new_user(), dummy_collection
-    )
+    check_api_post_subject_resource_role(client, endpoint, new_user(), dummy_collection)
 
 
 def test_add_collection_group_role(
-    api_client, db, dummy_collection, dummy_group, dummy_personal_token
+    api_client, dummy_collection, dummy_group, dummy_personal_token
 ):
     """Test the "api.add_collection_group_role" endpoint."""
     client = api_client(dummy_personal_token)
     endpoint = url_for("api.add_collection_group_role", id=dummy_collection.id)
 
     check_api_post_subject_resource_role(
-        db, client, endpoint, dummy_group, dummy_collection
+        client, endpoint, dummy_group, dummy_collection
     )
 
 

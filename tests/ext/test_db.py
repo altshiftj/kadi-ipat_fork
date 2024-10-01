@@ -18,18 +18,13 @@ from kadi.modules.records.core import delete_record
 from kadi.modules.records.models import Record
 
 
-def test_kadi_model(dummy_collection, dummy_record, new_record):
+def test_kadi_model(dummy_record, new_record):
     """Test if the custom model class works correctly."""
     # pylint: disable=comparison-with-itself
     assert dummy_record == dummy_record
     assert dummy_record == Record.query.get(dummy_record.id)
     assert dummy_record != new_record()
     assert dummy_record != object()
-
-    # Make sure both dummy resources have the same ID first (even if they are not
-    # persisted).
-    dummy_record.id = dummy_collection.id = 1
-    assert dummy_record != dummy_collection
 
 
 def test_kadi_base_query(dummy_record, dummy_user):

@@ -43,27 +43,23 @@ def test_new_template(template_type, template_data, api_client, dummy_personal_t
 
 
 def test_add_template_user_role(
-    api_client, db, dummy_personal_token, dummy_template, new_user
+    api_client, dummy_personal_token, dummy_template, new_user
 ):
     """Test the "api.add_template_user_role" endpoint."""
     client = api_client(dummy_personal_token)
     endpoint = url_for("api.add_template_user_role", id=dummy_template.id)
 
-    check_api_post_subject_resource_role(
-        db, client, endpoint, new_user(), dummy_template
-    )
+    check_api_post_subject_resource_role(client, endpoint, new_user(), dummy_template)
 
 
 def test_add_template_group_role(
-    api_client, db, dummy_personal_token, dummy_template, dummy_group
+    api_client, dummy_personal_token, dummy_template, dummy_group
 ):
     """Test the "api.add_template_group_role" endpoint."""
     client = api_client(dummy_personal_token)
     endpoint = url_for("api.add_template_group_role", id=dummy_template.id)
 
-    check_api_post_subject_resource_role(
-        db, client, endpoint, dummy_group, dummy_template
-    )
+    check_api_post_subject_resource_role(client, endpoint, dummy_group, dummy_template)
 
 
 def test_restore_template(api_client, dummy_personal_token, dummy_template, dummy_user):

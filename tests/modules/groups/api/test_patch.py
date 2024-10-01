@@ -36,7 +36,7 @@ def test_edit_group(api_client, dummy_group, dummy_personal_token):
 
 
 def test_change_group_member(
-    api_client, db, dummy_group, dummy_personal_token, dummy_user, new_user
+    api_client, dummy_group, dummy_personal_token, dummy_user, new_user
 ):
     """Test the "api.change_group_member" endpoint."""
     user = new_user()
@@ -49,7 +49,6 @@ def test_change_group_member(
     )
 
     check_api_patch_subject_resource_role(
-        db,
         client,
         endpoint,
         user,
