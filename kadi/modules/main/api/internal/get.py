@@ -122,7 +122,7 @@ def quick_search(qparams):
     for resource_type, resource_type_meta in const.RESOURCE_TYPES.items():
         model = get_class_by_name(resource_type_meta["model"])
 
-        if resource_id := qparams["id"] is not None:
+        if (resource_id := qparams["id"]) is not None:
             filter_expr = model.id == resource_id
         else:
             filter_expr = db.or_(

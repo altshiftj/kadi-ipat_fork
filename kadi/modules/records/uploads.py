@@ -103,7 +103,7 @@ def save_chunk_data(upload, stream, *, index, size, checksum=None):
         raise
 
     finally:
-        # Always update the upload's timestamp, since it is relevant it's expiration.
+        # Always update the upload's timestamp, since it is relevant for its expiration.
         upload.update_timestamp()
         db.session.commit()
 

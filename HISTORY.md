@@ -1,5 +1,12 @@
 # Release history
 
+## 1.1.0 (Unreleased)
+
+**Fixes**
+
+* Fixed the quick search not working anymore when retrieving resources via
+  their persistent ID.
+
 ## 1.0.0 (2024-09-24)
 
 This release marks the first official stable version of Kadi4Mat. Aside from
