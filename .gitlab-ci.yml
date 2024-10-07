@@ -1,10 +1,16 @@
+variables:
+  KADI_ENV: development
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+
 default:
   image: python:3.12-bookworm
   tags:
     - docker
-
-variables:
-  KADI_ENV: development
 
 .python:
   variables:
