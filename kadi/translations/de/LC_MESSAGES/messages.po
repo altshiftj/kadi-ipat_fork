@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-09-24 13:05+0200\n"
+"POT-Creation-Date: 2024-10-10 15:49+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -306,9 +306,6 @@ msgstr "Kind-Collections"
 msgid "Click here to reset it."
 msgstr "Klicken Sie hier um es zurückzusetzen."
 
-msgid "Click one of the buttons below to either connect your account directly to the service or to manage all of your connected services."
-msgstr "Klicken Sie auf eine der folgenden Schaltflächen, um Ihr Konto entweder direkt mit dem Dienst zu verbinden oder um alle Ihre verbundenen Dienste zu verwalten."
-
 msgid "Clicking on a file leads to a separate overview page of the corresponding file, which shows all additional file metadata. Furthermore, many file types include a built-in preview functionality. Here, it is also possible to edit a file's metadata or content, where editing the metadata also allows deleting the file. Some file types may offer direct editing of the actual file content, otherwise the regular upload functionality can be used."
 msgstr "Ein Klick auf eine Datei führt zu einer separaten Übersichtsseite der entsprechenden Datei, die alle zusätzlichen Metadaten der Datei anzeigt. Darüber hinaus verfügen viele Dateitypen über eine integrierte Vorschaufunktion. Hier ist es auch möglich, die Metadaten oder den Inhalt einer Datei zu bearbeiten, wobei die Bearbeitung der Metadaten auch das Löschen der Datei ermöglicht. Bei einigen Dateitypen ist eine direkte Bearbeitung des eigentlichen Dateiinhalts möglich, ansonsten kann die reguläre Upload-Funktionalität verwendet werden."
 
@@ -368,6 +365,9 @@ msgstr "Verbunden"
 
 msgid "Connected services"
 msgstr "Verbundene Dienste"
+
+msgid "Connecting your account to this external Kadi4Mat instance makes it possible to use it in federated search of different resources."
+msgstr "Die Verbindung Ihres Kontos mit dieser externen Kadi4Mat-Instanz ermöglicht deren Nutzung in der föderierten Suche nach verschiedenen Ressourcen."
 
 #, python-format
 msgid ""
@@ -695,6 +695,9 @@ msgstr "Papierkorb leeren"
 msgid "Enforce legal notices"
 msgstr "Rechtliche Hinweise durchsetzen"
 
+msgid "Enter MIME types"
+msgstr "MIME-Types eingeben"
+
 msgid "Enter a new password"
 msgstr "Geben Sie ein neues Passwort ein"
 
@@ -706,6 +709,12 @@ msgstr "Record-Typ eingeben oder suchen"
 
 msgid "Enter or search for tags"
 msgstr "Tags eingeben oder suchen"
+
+msgid "Enter tags"
+msgstr "Tags eingeben"
+
+msgid "Enter types"
+msgstr "Typen eingeben"
 
 msgid "Error authenticating user."
 msgstr "Fehler beim Authentifizieren des Benutzers."
@@ -1111,9 +1120,6 @@ msgstr "Zugriffsrechte dieses Records verwalten."
 
 msgid "Manage permissions of this template."
 msgstr "Zugriffsrechte dieses Templates verwalten."
-
-msgid "Manage services"
-msgstr "Dienste verwalten"
 
 msgid "Manage tokens"
 msgstr "Tokens verwalten"
@@ -1966,9 +1972,6 @@ msgstr "Auf dieser Seite werden alle zugreifbaren Ressourcen angezeigt, die ein 
 
 msgid "This provider requires a service that is not yet connected to your account."
 msgstr "Dieser Provider erfordert einen Dienst, der noch nicht mit Ihrem Konto verbunden ist."
-
-msgid "This publication provider requires a service that is not yet connected to your account."
-msgstr "Dieser Publikations-Provider benötigt einen Dienst, der noch nicht mit Ihrem Konto verbunden ist."
 
 #, python-format
 msgid "This record template will be applied automatically when selecting %(em_open)sDefault template%(em_close)s when linking new records to this collection via %(em_open)sLink record%(em_close)s."

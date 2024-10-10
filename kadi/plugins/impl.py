@@ -18,8 +18,11 @@
 
 from flask import current_app
 from flask import render_template
+from flask_babel import gettext as _
 
 from kadi.lib.api.blueprint import bp as api_bp
+from kadi.lib.federation import get_federated_instances
+from kadi.lib.oauth.utils import get_refresh_token_handler
 from kadi.lib.storage.local import LocalStorage
 from kadi.modules.accounts.blueprint import bp as accounts_bp
 from kadi.modules.collections.blueprint import bp as collections_bp
@@ -86,6 +89,22 @@ def kadi_get_custom_mimetype(file, base_mimetype):
     return None
 
 
+@hookimpl
+def kadi_get_oauth2_providers():
+    description = _(
+        "Connecting your account to this external Kadi4Mat instance makes it possible"
+        " to use it in federated search of different resources."
+    )
+    providers = []
+
+    for instance in get_federated_instances():
+        providers.append(
+            {"description": description, "website": instance["url"], **instance}
+        )
+
+    return providers
+
+
 @hookimpl(tryfirst=True)
 def kadi_get_preview_data(file):
     return get_builtin_preview_data(file)
@@ -104,3 +123,25 @@ def kadi_get_storage_providers():
         return None
 
     return LocalStorage(storage_path)
+
+
+@hookimpl
+def kadi_register_oauth2_providers(registry):
+    for instance in get_federated_instances(include_credentials=True):
+        client_id = instance["client_id"]
+        client_secret = instance["client_secret"]
+        base_url = instance["url"]
+
+        registry.register(
+            name=instance["name"],
+            client_id=client_id,
+            client_secret=client_secret,
+            access_token_url=f"{base_url}/oauth/token",
+            access_token_params={
+                "client_id": client_id,
+                "client_secret": client_secret,
+            },
+            authorize_url=f"{base_url}/oauth/authorize",
+            api_base_url=f"{base_url}/api/v1/",
+            compliance_fix=get_refresh_token_handler(client_id, client_secret),
+        )

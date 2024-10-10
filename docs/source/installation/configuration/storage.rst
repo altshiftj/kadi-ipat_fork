@@ -3,8 +3,8 @@
 Storage
 =======
 
-This section explains all configuration related to storage of record file and upload
-data.
+This section explains all configuration items related to storage of record file and
+upload data.
 
 .. confval:: STORAGE_PROVIDER
 

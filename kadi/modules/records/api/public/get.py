@@ -30,6 +30,7 @@ from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
+from kadi.lib.federation import federated_request
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
@@ -173,9 +174,27 @@ def _parse_extra_search_queries(extras_str):
     description="MIME types to filter the records with based on their files. All given"
     " MIME types are filtered using an *OR* operation.",
 )
+@qparam(
+    "instance",
+    description="The name of an external Kadi4Mat instance to search instead.",
+)
 @status(200, "Return a paginated array of records.")
+@status(
+    400,
+    "The specified external Kadi4Mat instance is invalid or has not yet been connected"
+    " to the current user's account.",
+)
+@status(502, "The request to the specified external Kadi4Mat instance failed.")
 def get_records(page, per_page, qparams):
     """Search and filter for records."""
+    if qparams["instance"]:
+        params = {"page": page, "per_page": per_page, **qparams}
+
+        for param in ["instance", "user", "collection"]:
+            params.pop(param, None)
+
+        return federated_request(qparams["instance"], "records", params=params)
+
     records, total_records = search_records(
         search_query=qparams["query"],
         page=page,

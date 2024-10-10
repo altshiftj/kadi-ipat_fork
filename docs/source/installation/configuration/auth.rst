@@ -3,7 +3,9 @@
 Authentication
 ==============
 
-This section explains all configuration related to user authentication.
+This section explains all configuration items related to user authentication. The
+central configuration is done via the :confval:`AUTH_PROVIDERS` configuration item, as
+explained below.
 
 .. confval:: AUTH_PROVIDERS
 
@@ -408,13 +410,11 @@ The following configuration options are supported by this provider:
         integration as well as the configuration values that need to be provided depend
         on the respective provider. The most important settings usually include:
 
-        * **Redirect URI:** Specifying a URI that a provider can redirect to after users
-          authenticate is a required part of the OIDC/OAuth2 flow. For |kadi|, this URI
-          needs to be of the form
-          ``https://<server_name>/oidc/authorize/<provider_name>``, where
-          ``<server_name>`` corresponds to the configured :confval:`SERVER_NAME` of
-          |kadi|, while the ``<provider_name>`` corresponds to the configured
-          :confval:`name` of the respective provider.
+        * **Redirect URI:** Must be in the form of
+          ``https://<server_name>/oidc/authorize/<name>``, where the ``<server_name>``
+          placeholder corresponds to the configured :confval:`SERVER_NAME` of |kadi|,
+          while the ``<name>`` placeholder corresponds to the unique :confval:`name` of
+          the respective provider.
         * **Client type:** Some providers distinguish between different types of
           clients, depending on whether they can keep a client secret safe. As this is
           the case for |kadi|, it should be added as a *confidential* application, if
@@ -432,7 +432,7 @@ The following configuration options are supported by this provider:
         :noindex:
 
         The OIDC client secret obtained from the provider. See the :confval:`client_id`
-        configuration option on information on how to obtain it.
+        configuration option on how to obtain it.
 
         Defaults to ``""``.
 
@@ -713,10 +713,10 @@ most important XML elements that require changes:
             <!-- Other tags. -->
         </ApplicationDefaults>
 
-    * **entityID**: The unique identifier of the SP, which should match the value
+    * **entityID:** The unique identifier of the SP, which should match the value
       configured via the :confval:`sp_entity_id` authentication provider setting in
       |kadi|.
-    * **metadataAttributePrefix**: If set to ``Meta-``, |kadi| can extract various
+    * **metadataAttributePrefix:** If set to ``Meta-``, |kadi| can extract various
       Shibboleth meta attributes without changing the default configuration of the
       authentication provider in |kadi|.
 

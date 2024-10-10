@@ -58,8 +58,8 @@ A minimal plugin configuration may look like the following:
 
     PLUGIN_CONFIG = {
         "zenodo": {
-            "client_id": "<zenodo_client_id>",
-            "client_secret": "<zenodo_client_secret>",
+            "client_id": "<client_id>",
+            "client_secret": "<client_secret>",
         }
     }
 
@@ -71,15 +71,14 @@ The following configuration values are supported by this plugin:
     The client ID required to perform the OAuth2 authorization flow with Zenodo. It can
     be obtained (together with the client secret) directly via Zenodo by navigating to
     *Applications > Developer applications* in the account settings page and creating a
-    new application. Besides setting some general application metadata that will be
-    displayed to users of the particular instance of |kadi|, the following settings are
-    necessary for the integration to work correctly:
+    new application. Besides specifying some general application metadata, the following
+    settings are necessary for the integration to work correctly:
 
-     * **Redirect URIs**: ``https://<server_name>/settings/services/authorize/zenodo``
-     * **Client type**: ``Confidential``
-
-    The ``<server_name>`` of the redirect URL corresponds to the configured
-    :confval:`SERVER_NAME` of |kadi|.
+     * **Redirect URIs:** Must be in the form of
+       ``https://<server_name>/settings/services/authorize/zenodo``, where the
+       ``<server_name>`` placeholder corresponds to the configured
+       :confval:`SERVER_NAME` of |kadi|.
+     * **Client type:** Should be set to ``Confidential``.
 
     Defaults to ``None``.
 
@@ -87,7 +86,7 @@ The following configuration values are supported by this plugin:
     :noindex:
 
     The client secret required to perform the OAuth2 authorization flow with Zenodo. See
-    the :confval:`client_id` configuration option on information on how to obtain it.
+    the :confval:`client_id` configuration option on how to obtain it.
 
     Defaults to ``None``.
 
@@ -242,8 +241,8 @@ A minimal plugin configuration may look like the following:
     }
 
 In contrast to other plugins, each InfluxDB instance has its own configuration and is
-itself specified via a unique :confval:`name`, mapping to the instance-specific
-configuration as dictionary.
+itself specified via a unique :confval:`name` as dictionary key, mapping to the
+instance-specific configuration.
 
 The following configuration values are supported by each instance:
 

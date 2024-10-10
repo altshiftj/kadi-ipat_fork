@@ -173,7 +173,7 @@ class Record(
     corresponding to an enhanced key/value-pair representing the metadatum. Each object
     contains some or all of the following properties:
 
-    * **type**: The type of the extra, which is always present and must be one of
+    * **type:** The type of the extra, which is always present and must be one of
       ``"str"``, ``"int"``, ``"float"``, ``"bool"``, ``"date"``, ``"dict"`` or
       ``"list"``. Dictionaries (``"dict"``) and lists (``"list"``) contain nested values
       of the same structure as the top level extra metadata values (i.e. an array of
@@ -188,30 +188,30 @@ class Record(
       * ``"bool"``: A (binary) boolean value, either ``true`` or ``false``.
       * ``"date"``: A date and time string value according to ISO 8601 format.
 
-    * **key**: The key of the extra as string, which needs to be unique within each
+    * **key:** The key of the extra as string, which needs to be unique within each
       array. Except for ``"list"`` values, it always needs to be present.
-    * **value**: The value of the extra depending on its type. Defaults to ``null`` for
+    * **value:** The value of the extra depending on its type. Defaults to ``null`` for
       literal values and an empty array for nested types.
-    * **unit**: A unit the value corresponds to as string. Only usable in combination
+    * **unit:** A unit the value corresponds to as string. Only usable in combination
       with the ``"int"`` or ``"float"`` type. Defaults to ``null``.
-    * **description**: An optional description of the extra as string.
-    * **term**: An optional IRI (Internationalized Resource Identifier) as string, which
+    * **description:** An optional description of the extra as string.
+    * **term:** An optional IRI (Internationalized Resource Identifier) as string, which
       can be used to specify an existing term that the extra should represent.
-    * **validation**: An optional object containing additional, also optional,
+    * **validation:** An optional object containing additional, also optional,
       validation instructions for the values of non-nested types. The following
       instructions are currently supported:
 
-      * **required**: A boolean value indicating whether the value of the extra should
+      * **required:** A boolean value indicating whether the value of the extra should
         be required, i.e. not ``null``.
-      * **options**: An array containing an enumeration of (distinct) possible values
+      * **options:** An array containing an enumeration of (distinct) possible values
         that the extra can have, which all need to match the type of the extra. Only
         usable in combination with the ``"str"``, ``"int"`` or ``"float"`` type.
-      * **range**: An object containing a maximum (``"max"``) and minimum (``"min"``)
+      * **range:** An object containing a maximum (``"max"``) and minimum (``"min"``)
         value to restrict the range of the value an extra can have. Each range value may
         also be ``null``, in which case the values are only limited in one direction.
         Note that the range is always inclusive. Only usable in combination with the
         ``"int"`` or ``"float"`` type.
-      * **iri**: A boolean value indicating whether the value of the extra represents an
+      * **iri:** A boolean value indicating whether the value of the extra represents an
         IRI. Only usable in combination with the ``"str"`` type.
     """
 

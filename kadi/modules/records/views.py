@@ -25,6 +25,7 @@ from kadi.ext.db import db
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.exceptions import KadiValidationError
+from kadi.lib.federation import get_federated_instances
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
@@ -106,7 +107,11 @@ def records(qparams):
     return render_template(
         "records/records.html",
         title=_("Records"),
-        js_context={"users": users, "collections": collections},
+        js_context={
+            "instances": get_federated_instances(user=current_user),
+            "users": users,
+            "collections": collections,
+        },
     )
 
 

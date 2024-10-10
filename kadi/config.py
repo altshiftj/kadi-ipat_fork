@@ -125,6 +125,8 @@ class BaseConfig:
 
     EXPERIMENTAL_FEATURES = False
 
+    FEDERATED_INSTANCES = {}
+
     # Path for fonts used outside the web browser context.
     FONTS_PATH = os.path.join("{root_path}", "assets", "fonts")
 
@@ -325,6 +327,14 @@ class TestingConfig(BaseConfig):
     ]
 
     EXPERIMENTAL_FEATURES = True
+
+    FEDERATED_INSTANCES = {
+        "test": {
+            "url": "https://example.com",
+            "client_id": "foo",
+            "client_secret": "bar",
+        }
+    }
 
     PLUGIN_CONFIG = {
         "influxdb": {

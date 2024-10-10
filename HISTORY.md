@@ -1,5 +1,12 @@
 # Release history
 
+## 1.1.0 (Unreleased)
+
+**Additions**
+
+* Added basic federated search functionality, allowing users to search external
+  Kadi4Mat instances via the GUI and API after connecting their accounts.
+
 ## 1.0.1 (2024-10-02)
 
 **Fixes**

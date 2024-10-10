@@ -13,6 +13,7 @@
 # limitations under the License.
 from time import time
 
+from authlib.common.urls import add_params_to_qs
 from flask import current_app
 from flask_login import current_user
 from markupsafe import Markup
@@ -95,7 +96,7 @@ def get_oauth2_client_token(name, user=None, refresh=False):
 
         return None
 
-    if refresh and oauth2_client_token is not None and oauth2_client_token.is_expired:
+    if oauth2_client_token is not None and oauth2_client_token.is_expired and refresh:
         if oauth2_client_token.refresh_token is None:
             oauth2_client_token_query.delete()
             db.session.commit()
@@ -160,8 +161,6 @@ def get_oauth2_providers(user=None):
 
     Uses the :func:`kadi.plugins.spec.kadi_get_oauth2_providers` plugin hook to collect
     potential OAuth2 providers.
-
-    Note that this function may issue one or more database commits.
 
     :param user: (optional) The user who should be checked for whether they are
         connected with an OAuth2 provider, in which case ``"is_connected"`` will be set
@@ -288,3 +287,30 @@ def clean_auth_codes(inside_task=False):
         db.session.delete(oauth2_auth_code)
 
     db.session.commit()
+
+
+def get_refresh_token_handler(client_id, client_secret):
+    """Get a handler function for using the OAuth2 refresh token grant via Authlib.
+
+    This handler is necessary since Authlib does not automatically include the client ID
+    and secret when requesting new access tokens via the refresh token grant, even
+    though this is usually required for clients that were issued a secret.
+
+    :param client_id: The OAuth2 client ID.
+    :param client_secret: The OAuth2 client secret.
+    :return: A handler function to be defined as a compliance fix hook when registering
+        new OAuth2 clients via Authlib.
+    """
+
+    def _compliance_fix(session):
+        def _refresh_token_request(url, headers, body):
+            body = add_params_to_qs(
+                body, {"client_id": client_id, "client_secret": client_secret}
+            )
+            return url, headers, body
+
+        session.register_compliance_hook(
+            "refresh_token_request", _refresh_token_request
+        )
+
+    return _compliance_fix

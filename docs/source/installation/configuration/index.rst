@@ -41,9 +41,9 @@ the values of two configuration items (as further explained in the configuration
 Sysadmins
 ---------
 
-Some configurations can also be adjusted via a graphical sysadmin interface, which also
-does not require a restart of the application. This interface can be found below the
-*Settings* menu item in the dropdown menu on the far right of the navigation bar in
+Some configuration items can also be adjusted via a graphical sysadmin interface, which
+also does not require a restart of the application. This interface can be found below
+the *Settings* menu item in the dropdown menu on the far right of the navigation bar in
 |kadi|, once a user is set as a sysadmin. To initially set a user as sysadmin, the Kadi
 CLI can be used after installing and configuring |kadi| successfully:
 
@@ -80,4 +80,5 @@ to the ones used for production environments.
 
     auth
     storage
+    federation
     settings

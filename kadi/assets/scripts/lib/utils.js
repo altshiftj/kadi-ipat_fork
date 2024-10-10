@@ -166,6 +166,11 @@ export default {
     return string.startsWith('"') && string.endsWith('"') && string.length >= 2;
   },
 
+  /** Normalize all and strip surrounding whitespaces in a string. */
+  normalize(string) {
+    return string.replace(/\s+/g, ' ').trim();
+  },
+
   /** Paginate an arrary given a page and the amount of items per page. */
   paginateArray(array, page, perPage) {
     const start = (page - 1) * perPage;

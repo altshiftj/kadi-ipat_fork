@@ -89,7 +89,7 @@ If port 5000 is already being used by another program running on a development m
 the Flask development server (usually started via the ``kadi run`` command) will refuse
 to start. There are two ways to fix this problem:
 
-* **Freeing up the port**: This requires first identifying the program that is currently
+* **Freeing up the port:** This requires first identifying the program that is currently
   occupying the port. The best way to do so depends on the operating system, e.g. on
   Unix, the ``ss -lptn`` command may be used. Once identified, the corresponding program
   should be closed to free up the port, if possible.
@@ -98,7 +98,7 @@ to start. There are two ways to fix this problem:
     On macOS, the Apple AirPlay service is listening on port 5000 by default, which can
     simply be deactivated if not required.
 
-* **Using another port**: If the solution above is not an option, it is also possible to
+* **Using another port:** If the solution above is not an option, it is also possible to
   bind the development server to another port, e.g. by running:
 
   .. code-block:: bash

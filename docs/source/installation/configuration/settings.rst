@@ -5,9 +5,9 @@
 Settings
 ========
 
-This section explains all configuration not related to authentication or storage. This
-includes the configuration of all dependencies that |kadi| relies on, as well as other
-system-relevant and miscellaneous configuration.
+This section explains all configuration items not already explained in separate
+sections. This includes the configuration of all dependencies that |kadi| relies on, as
+well as other system-relevant and miscellaneous configuration.
 
 System
 ------
@@ -72,10 +72,10 @@ System
 
 .. confval:: PROXY_FIX_HEADERS
 
-    This configuration option needs to be used if |kadi| runs behind one or more proxy
-    servers in order to ensure that e.g. IP addresses reported to the application cannot
-    be easily spoofed by users via HTTP headers. This is done by specifying a dictionary
-    in the following form:
+    This configuration item needs to be specified if |kadi| runs behind one or more
+    proxy servers in order to ensure that e.g. IP addresses reported to the application
+    cannot be easily spoofed by users via customized HTTP headers. This is done by
+    specifying a dictionary in the following form:
 
     .. code-block:: python3
 
@@ -143,7 +143,8 @@ Dependencies
     specifying one or more Elasticsearch nodes to connect to.
     :confval:`ELASTICSEARCH_CONFIG` can be used to further customize the connection
     parameters in form of a dictionary, whose contents will be passed to the client
-    instance of `elasticsearch-py <https://elasticsearch-py.readthedocs.io>`__.
+    instance of `elasticsearch-py <https://elasticsearch-py.readthedocs.io>`__ as
+    unpacked keyword arguments.
 
     In particular, these values will need to be changed when running Elasticsearch on a
     different machine/port and using SSL/TLS as well as some form of authentication,

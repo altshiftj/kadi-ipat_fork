@@ -20,6 +20,7 @@ from flask_login import login_required
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
+from kadi.lib.federation import get_federated_instances
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.views import update_roles
@@ -62,7 +63,12 @@ def templates(qparams):
         users = [(u.id, f"@{u.identity.username}") for u in users_query]
 
     return render_template(
-        "templates/templates.html", title=_("Templates"), js_context={"users": users}
+        "templates/templates.html",
+        title=_("Templates"),
+        js_context={
+            "instances": get_federated_instances(user=current_user),
+            "users": users,
+        },
     )
 
 

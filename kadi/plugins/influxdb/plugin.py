@@ -140,24 +140,10 @@ def influxdb_query(name, qparams):
             headers=headers,
             timeout=used_plugin_config.get("timeout", 10),
         )
-
-    except requests.ConnectionError:
-        return json_error_response(
-            502,
-            description=f"Failed to establish a connection to InfluxDB '{name}'.",
-        )
-
-    except requests.Timeout:
-        return json_error_response(
-            504,
-            description="Timeout while trying to establish a connection to InfluxDB"
-            f" '{name}'.",
-        )
-
     except Exception as e:
         current_app.logger.exception(e)
         return json_error_response(
-            500, description=f"Request to InfluxDB '{name}' failed."
+            502, description=f"Request to InfluxDB '{name}' failed."
         )
 
     # Return errors that are produced directly by the accessed InfluxDB instance as-is.

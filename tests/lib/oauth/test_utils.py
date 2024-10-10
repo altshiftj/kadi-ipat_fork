@@ -42,18 +42,13 @@ def test_has_oauth2_providers():
 def test_get_oauth2_providers(dummy_user):
     """Test if OAuth2 providers are retrieved correctly."""
     providers = get_oauth2_providers(user=dummy_user)
-
-    assert len(providers) == 1
-
-    provider = providers[0]
-
-    assert provider["name"] == "zenodo"
-    assert not provider["is_connected"]
+    # The federated instance and the Zenodo provider.
+    assert len(providers) == 2
 
 
 def test_get_oauth2_provider(dummy_user):
     """Test if a specific OAuth2 provider is retrieved correctly."""
-    provider_name = "zenodo"
+    provider_name = "test"
     provider = get_oauth2_provider(provider_name, user=dummy_user)
 
     assert provider

@@ -29,6 +29,7 @@ from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
+from kadi.lib.federation import federated_request
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import filter_qparam
@@ -105,9 +106,27 @@ from kadi.modules.records.schemas import RecordSchema
     parse=[lower, strip],
     description="The operator to filter the tags with. One of ``or`` or ``and``.",
 )
+@qparam(
+    "instance",
+    description="The name of an external Kadi4Mat instance to search instead.",
+)
 @status(200, "Return a paginated array of collections.")
+@status(
+    400,
+    "The specified external Kadi4Mat instance is invalid or has not yet been connected"
+    " to the current user's account.",
+)
+@status(502, "The request to the specified external Kadi4Mat instance failed.")
 def get_collections(page, per_page, qparams):
     """Search and filter for collections."""
+    if qparams["instance"]:
+        params = {"page": page, "per_page": per_page, **qparams}
+
+        for param in ["instance", "user"]:
+            params.pop(param, None)
+
+        return federated_request(qparams["instance"], "collections", params=params)
+
     collections, total_collections = search_collections(
         search_query=qparams["query"],
         page=page,

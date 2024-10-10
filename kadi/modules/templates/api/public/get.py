@@ -26,6 +26,7 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
+from kadi.lib.federation import federated_request
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import get_resource_group_roles
@@ -87,9 +88,27 @@ from kadi.modules.templates.utils import search_templates
     description="A type value to filter the templates with. One of ``record`` or"
     " ``extras``.",
 )
+@qparam(
+    "instance",
+    description="The name of an external Kadi4Mat instance to search instead.",
+)
 @status(200, "Return a paginated array of templates.")
+@status(
+    400,
+    "The specified external Kadi4Mat instance is invalid or has not yet been connected"
+    " to the current user's account.",
+)
+@status(502, "The request to the specified external Kadi4Mat instance failed.")
 def get_templates(page, per_page, qparams):
     """Search and filter for templates."""
+    if qparams["instance"]:
+        params = {"page": page, "per_page": per_page, **qparams}
+
+        for param in ["instance", "user"]:
+            params.pop(param, None)
+
+        return federated_request(qparams["instance"], "templates", params=params)
+
     templates, total_templates = search_templates(
         search_query=qparams["query"],
         page=page,

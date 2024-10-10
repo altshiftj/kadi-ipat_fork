@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-09-24 13:05+0200\n"
+"POT-Creation-Date: 2024-10-10 15:49+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -305,9 +305,6 @@ msgstr ""
 msgid "Click here to reset it."
 msgstr ""
 
-msgid "Click one of the buttons below to either connect your account directly to the service or to manage all of your connected services."
-msgstr ""
-
 msgid "Clicking on a file leads to a separate overview page of the corresponding file, which shows all additional file metadata. Furthermore, many file types include a built-in preview functionality. Here, it is also possible to edit a file's metadata or content, where editing the metadata also allows deleting the file. Some file types may offer direct editing of the actual file content, otherwise the regular upload functionality can be used."
 msgstr ""
 
@@ -366,6 +363,9 @@ msgid "Connected"
 msgstr ""
 
 msgid "Connected services"
+msgstr ""
+
+msgid "Connecting your account to this external Kadi4Mat instance makes it possible to use it in federated search of different resources."
 msgstr ""
 
 #, python-format
@@ -683,6 +683,9 @@ msgstr ""
 msgid "Enforce legal notices"
 msgstr ""
 
+msgid "Enter MIME types"
+msgstr ""
+
 msgid "Enter a new password"
 msgstr ""
 
@@ -693,6 +696,12 @@ msgid "Enter or search for a record type"
 msgstr ""
 
 msgid "Enter or search for tags"
+msgstr ""
+
+msgid "Enter tags"
+msgstr ""
+
+msgid "Enter types"
 msgstr ""
 
 msgid "Error authenticating user."
@@ -1098,9 +1107,6 @@ msgid "Manage permissions of this record."
 msgstr ""
 
 msgid "Manage permissions of this template."
-msgstr ""
-
-msgid "Manage services"
 msgstr ""
 
 msgid "Manage tokens"
@@ -1953,9 +1959,6 @@ msgid "This page shows all accessible resources that a specific user created. Wh
 msgstr ""
 
 msgid "This provider requires a service that is not yet connected to your account."
-msgstr ""
-
-msgid "This publication provider requires a service that is not yet connected to your account."
 msgstr ""
 
 #, python-format

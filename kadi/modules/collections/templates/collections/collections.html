@@ -30,6 +30,11 @@
                     create-endpoint="{{ url_for('api.new_saved_search') }}"
                     load-base-endpoint="{{ url_for('api.get_saved_search', id=0)[:-2] }}">
       </saved-search>
+      <search-instances class="mb-4"
+                        :instances="kadi.context.instances"
+                        @search="search"
+                        @instance="isExternal = $event">
+      </search-instances>
       <div class="mb-4">
         <collapse-item id="filter-toggle" class="btn btn-sm btn-block btn-light text-left px-4">
           {% trans %}Toggle filters{% endtrans %}
@@ -52,7 +57,8 @@
             </search-toggle>
           </div>
         </search-selection>
-        <search-filter class="mb-4"
+        <search-filter v-show="!isExternal"
+                       class="mb-4"
                        param="user"
                        endpoint="{{ url_for('api.select_users') }}"
                        title="{% trans %}Filter by creator{% endtrans %}"
@@ -62,9 +68,10 @@
         </search-filter>
         <search-filter class="mb-4"
                        param="tag"
-                       endpoint="{{ url_for('api.select_tags', type='collection') }}"
                        title="{% trans %}Filter by tag{% endtrans %}"
-                       placeholder="{% trans %}Select tags{% endtrans %}"
+                       :endpoint="isExternal ? null : '{{ url_for('api.select_tags', type='collection') }}'"
+                       :placeholder="isExternal ? '{% trans %}Enter tags{% endtrans %}'
+                                                : '{% trans %}Select tags{% endtrans %}'"
                        @search="search">
           <div class="card-footer py-2 px-3">
             <search-selection param="tag_operator"
@@ -78,7 +85,10 @@
       </div>
     </div>
     <div class="col-xl-8">
-      <search-results ref="search" endpoint="{{ url_for('api.get_collections') }}"></search-results>
+      <search-results ref="search"
+                      endpoint="{{ url_for('api.get_collections') }}"
+                      manage-services-endpoint="{{ url_for('settings.manage_services') }}">
+      </search-results>
     </div>
   </div>
 {% endblock %}
@@ -86,6 +96,11 @@
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
+      data() {
+        return {
+          isExternal: false,
+        };
+      },
       methods: {
         search() {
           this.$refs.search.search();

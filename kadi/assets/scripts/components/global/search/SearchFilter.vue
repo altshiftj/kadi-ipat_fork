@@ -34,12 +34,21 @@
           </span>
         </h5>
       </div>
-      <dynamic-selection container-classes="select2-single-sm"
+      <dynamic-selection v-if="endpoint"
+                         container-classes="select2-single-sm"
                          :endpoint="endpoint"
                          :placeholder="placeholder"
                          :reset-on-select="true"
                          @select="addItem">
       </dynamic-selection>
+      <div v-else class="input-group input-group-sm" @keydown.enter="enterItem">
+        <input v-model="input" class="form-control" :placeholder="placeholder">
+        <div class="input-group-append">
+          <button type="button" class="input-group-text btn btn-light" @click="enterItem">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </div>
     </div>
     <slot></slot>
   </div>
@@ -61,9 +70,15 @@
 export default {
   props: {
     param: String,
-    endpoint: String,
     title: String,
-    placeholder: String,
+    placeholder: {
+      type: String,
+      default: '',
+    },
+    endpoint: {
+      type: String,
+      default: null,
+    },
     initialValues: {
       type: Array,
       default: null,
@@ -71,11 +86,12 @@ export default {
   },
   data() {
     return {
+      input: '',
       items: [],
     };
   },
   mounted() {
-    // Always prefer the given initial values.
+    // Always prioritize the given initial values.
     if (this.initialValues !== null) {
       for (const value of this.initialValues) {
         this.addItem({id: value[0], text: value[1]}, false);
@@ -108,6 +124,15 @@ export default {
         const url = kadi.utils.setSearchParam(this.param, item.id, false);
         kadi.utils.replaceState(url);
         this.$emit('search');
+      }
+    },
+    enterItem() {
+      // We simply assume that normalization will lead to better matching with any dynamically loaded items.
+      const input = kadi.utils.normalize(this.input).toLowerCase();
+
+      if (input) {
+        this.addItem({id: input, text: input});
+        this.input = '';
       }
     },
     removeItem(item) {

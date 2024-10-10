@@ -36,7 +36,7 @@
               </button>
               <button type="button"
                       class="btn btn-light fixed-btn"
-                      :title="$t('Deselect search')"
+                      :title="$t('Reset search')"
                       :disabled="deleting"
                       @click="unselectSearch">
                 <i class="fa-solid fa-xmark"></i>

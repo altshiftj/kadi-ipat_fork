@@ -18,7 +18,6 @@
 
 import os
 
-from authlib.common.urls import add_params_to_qs
 from flask import Blueprint
 from flask import current_app
 from flask import render_template
@@ -28,6 +27,7 @@ from werkzeug.datastructures import MultiDict
 import kadi.lib.constants as const
 from kadi.lib.conversion import markdown_to_html
 from kadi.lib.licenses.core import get_builtin_licenses
+from kadi.lib.oauth.utils import get_refresh_token_handler
 from kadi.lib.plugins.core import get_plugin_config
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.web import url_for
@@ -65,23 +65,6 @@ def kadi_get_translations_paths():
     return os.path.join(os.path.dirname(__file__), "translations")
 
 
-def _compliance_fix(session):
-    def _refresh_token_request(url, headers, body):
-        # Zenodo requires sending the client ID and secret each time a token is
-        # requested, including the refresh token grant type.
-        plugin_config = get_plugin_config(PLUGIN_NAME)
-
-        client_id = plugin_config["client_id"]
-        client_secret = plugin_config["client_secret"]
-
-        body = add_params_to_qs(
-            body, {"client_id": client_id, "client_secret": client_secret}
-        )
-        return url, headers, body
-
-    session.register_compliance_hook("refresh_token_request", _refresh_token_request)
-
-
 @hookimpl
 def kadi_register_oauth2_providers(registry):
     plugin_config = get_plugin_config(PLUGIN_NAME)
@@ -102,7 +85,7 @@ def kadi_register_oauth2_providers(registry):
         authorize_url=f"{base_url}/oauth/authorize",
         api_base_url=f"{base_url}/api/",
         client_kwargs={"scope": "deposit:write"},
-        compliance_fix=_compliance_fix,
+        compliance_fix=get_refresh_token_handler(client_id, client_secret),
     )
 
 

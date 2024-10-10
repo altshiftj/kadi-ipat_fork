@@ -58,6 +58,11 @@ Favorites
 
 .. automodule:: kadi.lib.favorites.models
 
+Federation
+----------
+
+.. automodule:: kadi.lib.federation
+
 Format
 ------
 

@@ -13,22 +13,9 @@
  # limitations under the License. #}
 
 {% if not provider.is_connected %}
-  <p>
-    <i class="fa-solid fa-circle-info"></i>
-    {% trans %}
-      This publication provider requires a service that is not yet connected to your account.
-    {% endtrans %}
-    {% trans %}
-      Click one of the buttons below to either connect your account directly to the service or to manage all of your
-      connected services.
-    {% endtrans %}
-  </p>
-  <a href="{{ url_for('settings.oauth2_provider_login', provider=provider.name) }}" class="btn btn-sm btn-primary">
-    {% trans %}Connect service{% endtrans %}
-  </a>
-  <a href="{{ url_for('settings.manage_services') }}" class="btn btn-sm btn-light">
-    {% trans %}Manage services{% endtrans %}
-  </a>
+  <service-manager connect-endpoint="{{ url_for('settings.oauth2_provider_login', provider=provider.name) }}"
+                   manage-endpoint="{{ url_for('settings.manage_services') }}">
+  </service-manager>
 {% else %}
   <confirm-dialog ref="dialog"></confirm-dialog>
 
@@ -39,6 +26,7 @@
       <em>{% trans %}No description.{% endtrans %}</em>
     </div>
   {% endif %}
+
   <hr>
   <submission-form ref="publish">
     {{ render_csrf() }}

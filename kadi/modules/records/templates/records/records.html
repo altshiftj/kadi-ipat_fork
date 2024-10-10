@@ -31,6 +31,11 @@
                     create-endpoint="{{ url_for('api.new_saved_search') }}"
                     load-base-endpoint="{{ url_for('api.get_saved_search', id=0)[:-2] }}">
       </saved-search>
+      <search-instances class="mb-4"
+                        :instances="kadi.context.instances"
+                        @search="search"
+                        @instance="isExternal = $event">
+      </search-instances>
       <div class="mb-4">
         <collapse-item id="filter-toggle" class="btn btn-sm btn-block btn-light text-left px-4">
           {% trans %}Toggle filters{% endtrans %}
@@ -53,7 +58,8 @@
             </search-toggle>
           </div>
         </search-selection>
-        <search-filter class="mb-4"
+        <search-filter v-show="!isExternal"
+                       class="mb-4"
                        param="user"
                        endpoint="{{ url_for('api.select_users') }}"
                        title="{% trans %}Filter by creator{% endtrans %}"
@@ -61,7 +67,8 @@
                        :initial-values="kadi.context.users"
                        @search="search">
         </search-filter>
-        <search-filter class="mb-4"
+        <search-filter v-show="!isExternal"
+                       class="mb-4"
                        param="collection"
                        endpoint="{{ url_for('api.select_collections') }}"
                        title="{% trans %}Filter by collection{% endtrans %}"
@@ -78,16 +85,18 @@
         </search-filter>
         <search-filter class="mb-4"
                        param="type"
-                       endpoint="{{ url_for('api.select_record_types') }}"
                        title="{% trans %}Filter by type{% endtrans %}"
-                       placeholder="{% trans %}Select types{% endtrans %}"
+                       :endpoint="isExternal ? null : '{{ url_for('api.select_record_types') }}'"
+                       :placeholder="isExternal ? '{% trans %}Enter types{% endtrans %}'
+                                                : '{% trans %}Select types{% endtrans %}'"
                        @search="search">
         </search-filter>
         <search-filter class="mb-4"
                        param="tag"
-                       endpoint="{{ url_for('api.select_tags', type='record') }}"
                        title="{% trans %}Filter by tag{% endtrans %}"
-                       placeholder="{% trans %}Select tags{% endtrans %}"
+                       :endpoint="isExternal ? null : '{{ url_for('api.select_tags', type='record') }}'"
+                       :placeholder="isExternal ? '{% trans %}Enter tags{% endtrans %}'
+                                                : '{% trans %}Select tags{% endtrans %}'"
                        @search="search">
           <div class="card-footer py-2 px-3">
             <search-selection param="tag_operator"
@@ -100,15 +109,19 @@
         </search-filter>
         <search-filter class="mb-4"
                        param="mimetype"
-                       endpoint="{{ url_for('api.select_mimetypes') }}"
                        title="{% trans %}Filter by file MIME type{% endtrans %}"
-                       placeholder="{% trans %}Select MIME types{% endtrans %}"
+                       :endpoint="isExternal ? null : '{{ url_for('api.select_mimetypes') }}'"
+                       :placeholder="isExternal ? '{% trans %}Enter MIME types{% endtrans %}'
+                                                : '{% trans %}Select MIME types{% endtrans %}'"
                        @search="search">
         </search-filter>
       </div>
     </div>
     <div class="col-xl-8">
-      <search-results ref="search" endpoint="{{ url_for('api.get_records') }}"></search-results>
+      <search-results ref="search"
+                      endpoint="{{ url_for('api.get_records') }}"
+                      manage-services-endpoint="{{ url_for('settings.manage_services') }}">
+      </search-results>
     </div>
   </div>
 {% endblock %}
@@ -116,6 +129,11 @@
 {% block scripts %}
   <script nonce="{{ csp_nonce() }}">
     kadi.base.newVue({
+      data() {
+        return {
+          isExternal: false,
+        };
+      },
       mounted() {
         kadi.base.tour.initialize('basic', 'records');
       },

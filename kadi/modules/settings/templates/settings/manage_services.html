@@ -37,7 +37,7 @@
       </p>
       {% for provider in providers %}
         <div class="d-flex justify-content-between">
-          <span class="h5 font-weight-bold mr-2">{{ provider.title }}</span>
+          <span class="h5 font-weight-bold">{{ provider.title }}</span>
           {% if provider.is_connected %}
             <span>
               <span class="badge badge-primary font-weight-normal">
@@ -46,19 +46,14 @@
             </span>
           {% endif %}
         </div>
-        {% if provider.description %}
-          <div class="mt-2">{{ provider.description }}</div>
-        {% else %}
-          <div class="text-muted mt-2">
-            <em>{% trans %}No description.{% endtrans %}</em>
-          </div>
-        {% endif %}
-        <div class="d-flex justify-content-between mt-3">
-          {% if provider.website %}
-            <a href="{{ provider.website }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-light">
-              <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> {% trans %}Visit website{% endtrans %}
-            </a>
+        <p>
+          {% if provider.description %}
+            {{ provider.description }}
+          {% else %}
+            <em class="text-muted">{% trans %}No description.{% endtrans %}</em>
           {% endif %}
+        </p>
+        <div class="d-flex justify-content-between">
           {% if provider.is_connected %}
             <submission-form action="?disconnect={{ provider.name }}" @submit="disconnectService">
               {{ render_csrf() }}
@@ -68,6 +63,12 @@
             <a href="{{ url_for('settings.oauth2_provider_login', provider=provider.name) }}"
                class="btn btn-sm btn-primary">
               {% trans %}Connect service{% endtrans %}
+            </a>
+          {% endif %}
+
+          {% if provider.website %}
+            <a href="{{ provider.website }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-light">
+              <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> {% trans %}Visit website{% endtrans %}
             </a>
           {% endif %}
         </div>
