@@ -16,6 +16,8 @@ import {ClassicPreset} from 'rete';
 
 import {Input, Output, commonInputs, commonOutputs, sockets} from 'scripts/lib/workflows/core.js';
 
+const builtinInputKeys = Object.values(commonInputs).map((input) => input.key);
+
 export class BaseNode extends ClassicPreset.Node {
   static group = 'Ungrouped';
 
@@ -222,9 +224,12 @@ export class ToolNode extends BaseNode {
       this.addInput(commonInputs.dep.key, makeInput(commonInputs.dep, index++));
     }
 
-    for (; index < tool.params.length; index++) {
-      const input = inputFromParam(tool.params[index], index);
-      this.addInput(`param${index}`, input);
+    const numInputs = Object.keys(this.inputs).length;
+
+    for (const param of tool.params) {
+      const input = inputFromParam(param, index);
+      this.addInput(`param${index - numInputs}`, input);
+      index++;
     }
 
     if (isProgram) {
@@ -266,8 +271,8 @@ export class ToolNode extends BaseNode {
     };
 
     for (const port of data.model.tool.ports) {
-      // Ignore built-in inputs ports and output ports.
-      if (port.port_direction === 'out' || Object.keys(commonInputs).includes(port.type)) {
+      // Ignore built-in input and output ports.
+      if (port.port_direction === 'out' || builtinInputKeys.includes(port.type)) {
         continue;
       }
 

@@ -7,6 +7,11 @@
 * Added basic federated search functionality, allowing users to search external
   Kadi4Mat instances via the GUI and API after connecting their accounts.
 
+**Fixes**
+
+* Fixed user-provided tools missing their first input in the experimental
+  workflow editor.
+
 ## 1.0.1 (2024-10-02)
 
 **Fixes**
