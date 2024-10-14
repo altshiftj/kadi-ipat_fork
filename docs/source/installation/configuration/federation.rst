@@ -25,7 +25,7 @@ done via the :confval:`FEDERATED_INSTANCES` configuration item, as explained bel
                 "url": "https://kadi4mat.example.edu",
                 "client_id": "<client_id>",
                 "client_secret": "<client_secret>",
-            }
+            },
         }
 
     Each dictionary key specifies a unique :confval:`name` (here: ``example``) of the

@@ -15,10 +15,10 @@
 <template>
   <div>
     <div v-if="!nestedType" class="row align-items-center" :class="{'mb-2': showToolbar}">
-      <div class="col-sm-6 mb-2 mb-sm-0">
+      <div class="col-sm-4 mb-2 mb-sm-0">
         <slot></slot>
       </div>
-      <div v-if="showToolbar" class="col-sm-6 d-sm-flex justify-content-end">
+      <div v-if="showToolbar" class="col-sm-8 d-sm-flex justify-content-end">
         <div class="btn-group btn-group-sm">
           <button v-if="hasNestedType"
                   type="button"
@@ -82,7 +82,7 @@
                    target="_blank"
                    rel="noopener noreferrer"
                    :href="extra.value">
-                  <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>
+                  <i class="fa-solid fa-arrow-up-right-from-square fa-sm mr-1"></i>
                   <span>{{ extra.value }}</span>
                 </a>
                 <span v-else>{{ getExtraValue(extra) }}</span>
@@ -113,8 +113,8 @@
               <i v-if="extra.showDetails" class="fa-solid fa-angle-up"></i>
               <i v-else class="fa-solid fa-angle-down"></i>
               <span class="d-md-none">{{ $t('Toggle additional information') }}</span>
-              <br>
             </button>
+            <br v-if="extra.description || extra.term || extra.validation">
             <a v-if="editEndpoint"
                :title="$t('Edit extra')"
                :class="toggleClasses"

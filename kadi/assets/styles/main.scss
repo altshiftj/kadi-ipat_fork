@@ -160,8 +160,12 @@ pre {
   background-color: #f7f7f7;
   border: 1px solid #dfdfdf;
 
-  .breadcrumb-item::before {
+  .breadcrumb-item + .breadcrumb-item::before {
     font-weight: bold;
+
+    @include media-breakpoint-down(xs) {
+      content: ">";
+    }
   }
 }
 
@@ -253,6 +257,14 @@ pre {
 
 .font-index {
   font-size: 1.05rem;
+}
+
+.footer-item {
+  color: white;
+
+  &:hover {
+    color: $success;
+  }
 }
 
 .form-group.required .form-control-label::after {
@@ -399,6 +411,10 @@ pre {
   height: 30px;
   object-fit: contain;
   width: 30px;
+
+  &:hover {
+    border-color: $success;
+  }
 }
 
 .navbar-mt {

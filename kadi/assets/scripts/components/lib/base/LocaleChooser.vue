@@ -14,8 +14,8 @@
 
 <template>
   <div class="dropup float-lg-right">
-    <a class="text-white dropdown-toggle" href="#" data-toggle="dropdown">
-      <i class="fa-solid fa-globe"></i> {{ $t('Language') }}
+    <a class="footer-item" href="#" data-toggle="dropdown">
+      <i class="fa-solid fa-language fa-lg mr-1"></i> {{ $t('Language') }}
     </a>
     <div class="dropdown-menu dropdown-menu-right mb-3">
       <strong class="dropdown-header">{{ $t('Select a language') }}</strong>
@@ -32,6 +32,14 @@
     </div>
   </div>
 </template>
+
+<style scoped>
+.dropdown-menu {
+  @media (max-width: 992px) {
+    top: -40px !important;
+  }
+}
+</style>
 
 <script>
 import localeCookieMixin from 'scripts/components/mixins/locale-cookie-mixin';

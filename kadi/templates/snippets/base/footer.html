@@ -13,30 +13,30 @@
  # limitations under the License. #}
 
 <div class="container-fluid bg-primary py-2">
-  <a href="{{ url_for('main.index') }}" class="text-white mr-4">{% trans %}Home{% endtrans %}</a>
-  <a href="{{ url_for('main.about') }}" class="text-white mr-4">{% trans %}About{% endtrans %}</a>
-  <a href="{{ url_for('main.help') }}" class="text-white mr-4">{% trans %}Help{% endtrans %}</a>
+  <a href="{{ url_for('main.index') }}" class="footer-item mr-4">{% trans %}Home{% endtrans %}</a>
+  <a href="{{ url_for('main.about') }}" class="footer-item mr-4">{% trans %}About{% endtrans %}</a>
+  <a href="{{ url_for('main.help') }}" class="footer-item mr-4">{% trans %}Help{% endtrans %}</a>
 
   {% if get_sys_config(const.SYS_CONFIG_TERMS_OF_USE) %}
-    <a href="{{ url_for('main.terms_of_use') }}" class="text-white ws-nowrap mr-4">
+    <a href="{{ url_for('main.terms_of_use') }}" class="footer-item ws-nowrap mr-4">
       {% trans %}Terms of use{% endtrans %}
     </a>
   {% endif %}
 
   {% if get_sys_config(const.SYS_CONFIG_PRIVACY_POLICY) %}
-    <a href="{{ url_for('main.privacy_policy') }}" class="text-white ws-nowrap mr-4">
+    <a href="{{ url_for('main.privacy_policy') }}" class="footer-item ws-nowrap mr-4">
       {% trans %}Privacy policy{% endtrans %}
     </a>
   {% endif %}
 
   {% if get_sys_config(const.SYS_CONFIG_LEGAL_NOTICE) %}
-    <a href="{{ url_for('main.legal_notice') }}" class="text-white ws-nowrap mr-4">
+    <a href="{{ url_for('main.legal_notice') }}" class="footer-item ws-nowrap mr-4">
       {% trans %}Legal notice{% endtrans %}
     </a>
   {% endif %}
 
   {% for title, url in get_sys_config(const.SYS_CONFIG_NAV_FOOTER_ITEMS) %}
-    <a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="text-white ws-nowrap mr-4">{{ title }}</a>
+    <a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="footer-item ws-nowrap mr-4">{{ title }}</a>
   {% endfor %}
 
   {{ template_hook("kadi_get_nav_footer_items") }}
