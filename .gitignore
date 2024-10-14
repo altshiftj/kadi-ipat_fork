@@ -33,6 +33,5 @@ __pycache__/
 /docs/build/
 
 # Testing
-/.tox/
 .coverage
 .pytest_cache/

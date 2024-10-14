@@ -21,8 +21,8 @@ default:
     POSTGRES_HOST_AUTH_METHOD: trust
   before_script:
     - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" >> ${KADI_CONFIG_FILE}
-    - TOX_VERSION=$(grep -oP "tox==\K[^\"]*" pyproject.toml)
-    - pip install -U pip && pip install tox==${TOX_VERSION}
+    - pip install -U pip
+    - pip install .[dev]
 
 .node:
   before_script:
@@ -37,13 +37,13 @@ pre-commit:
   stage: pre
   extends: .python
   script:
-    - tox run -e pre-commit
+    - pre-commit run -a --show-diff-on-failure
 
 pylint:
   stage: pre
   extends: .python
   script:
-    - tox run -e pylint
+    - pylint kadi tests
 
 check-db:
   stage: pre
@@ -51,7 +51,8 @@ check-db:
   services:
     - postgres:15
   script:
-    - tox run -e check-db
+    - kadi db upgrade
+    - kadi migrations check
 
 npm-audit:
   stage: pre
@@ -67,7 +68,7 @@ test-py38:
   services:
     - postgres:15
   script:
-    - tox run -e py38
+    - pytest --cov=kadi
   coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-py39:
@@ -77,7 +78,7 @@ test-py39:
   services:
     - postgres:15
   script:
-    - tox run -e py39
+    - pytest --cov=kadi
   coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-py310:
@@ -87,7 +88,7 @@ test-py310:
   services:
     - postgres:15
   script:
-    - tox run -e py310
+    - pytest --cov=kadi
   coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-py311:
@@ -97,7 +98,7 @@ test-py311:
   services:
     - postgres:15
   script:
-    - tox run -e py311
+    - pytest --cov=kadi
   coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-py312:
@@ -106,14 +107,14 @@ test-py312:
   services:
     - postgres:15
   script:
-    - tox run -e py312
+    - pytest --cov=kadi
   coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-i18n:
   stage: test
   extends: .python
   script:
-    - tox run -e i18n
+    - kadi i18n compile
 
 test-assets:
   stage: test
@@ -126,7 +127,7 @@ test-docs:
   stage: test
   extends: .python
   script:
-    - tox run -e docs
+    - sphinx-build -W -b html -d docs/build/doctrees docs/source docs/build/html
 
 release-pypi:
   stage: deploy

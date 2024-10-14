@@ -107,7 +107,6 @@ dev = [
   # Version >=2024.2.24 requires Sphinx >=7.2.
   "Sphinx-Substitution-Extensions==2022.2.16",
   "sphinxcontrib-httpdomain==1.8.1",
-  "tox==4.21.2",
   "twine==5.1.1",
   # Version >=5 requires Python >=3.9.
   "watchdog==4.0.2",
