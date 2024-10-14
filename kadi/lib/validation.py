@@ -15,7 +15,6 @@ import re
 from functools import wraps
 from uuid import UUID
 
-import rfc3987
 from flask_babel import _
 
 from .exceptions import KadiValidationError
@@ -109,14 +108,18 @@ def validate_username(value):
         )
 
 
+# Disallow the same set of characters as in "rdflib".
+INVALID_IRI_CHARS = '<>" {}|\\^`'
+
+
 def validate_iri(value):
-    """Validate an IRI reference according to RFC3987.
+    """Validate an IRI reference.
+
+    Note that this function simply checks against a set of invalid characters.
 
     :param value: The IRI reference string.
     :raises KadiValidationError: If the validation fails.
     """
-
-    # IRI references are technically a bit more lax than actual (absolute) IRIs, but we
-    # mostly care about avoiding invalid characters.
-    if rfc3987.match(value, rule="IRI_reference") is None:
-        raise KadiValidationError(_("Not a valid IRI."))
+    for char in INVALID_IRI_CHARS:
+        if char in value:
+            raise KadiValidationError(_("Not a valid IRI."))
