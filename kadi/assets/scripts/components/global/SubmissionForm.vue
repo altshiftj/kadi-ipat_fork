@@ -79,8 +79,9 @@ export default {
       // Dispatch a native 'submitted' event from the window as well.
       window.dispatchEvent(new Event('submitted'));
     },
-    // Convenience function for submitting the form from outside.
+    // Convenience function for manually submitting the form from outside. Note that this will not trigger any events.
     submit() {
+      this.isSubmitted = true;
       // To avoid problems when the form also contains a field called 'submit'.
       HTMLFormElement.prototype.submit.call(this.$refs.form);
     },
