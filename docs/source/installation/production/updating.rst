@@ -102,6 +102,13 @@ perform them before starting all services again.
     simply going through all changes step-by-step, starting with the oldest version that
     is relevant.
 
+Version 1.1.0
+~~~~~~~~~~~~~
+
+* **Before the update:** Support for Python version **3.8** has been removed. For
+  existing installations that use this version, please see the instructions on how to
+  install and use a :ref:`different Python version <installation-production-python>`.
+
 Version 0.42.0
 ~~~~~~~~~~~~~~
 

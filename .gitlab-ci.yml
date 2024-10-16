@@ -8,7 +8,7 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == 'schedule'
 
 default:
-  image: python:3.12-bookworm
+  image: python:3.13-bookworm
   tags:
     - docker
 
@@ -61,16 +61,6 @@ npm-audit:
   script:
     - npm run audit
 
-test-py38:
-  stage: test
-  image: python:3.8-bookworm
-  extends: .python
-  services:
-    - postgres:15
-  script:
-    - pytest --cov=kadi
-  coverage: '/TOTAL.*\s+(\d+%)/'
-
 test-py39:
   stage: test
   image: python:3.9-bookworm
@@ -102,6 +92,16 @@ test-py311:
   coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-py312:
+  stage: test
+  image: python:3.12-bookworm
+  extends: .python
+  services:
+    - postgres:15
+  script:
+    - pytest --cov=kadi
+  coverage: '/TOTAL.*\s+(\d+%)/'
+
+test-py313:
   stage: test
   extends: .python
   services:

@@ -7,6 +7,11 @@
 * Added basic federated search functionality, allowing users to search external
   Kadi4Mat instances via the GUI and API after connecting their accounts.
 
+**Changes**
+
+* Dropped support for Python 3.8 and added support for Python 3.13. Please see
+  the relevant update notes in the documentation.
+
 **Fixes**
 
 * Fixed user-provided tools missing their first input in the experimental

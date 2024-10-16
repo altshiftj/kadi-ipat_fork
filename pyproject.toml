@@ -9,7 +9,7 @@ description = "A generic and open source virtual research environment"
 authors = [{name = "Karlsruhe Institute of Technology"}]
 readme = "README.md"
 license = {text = "Apache-2.0"}
-requires-python = ">=3.8,<3.13"
+requires-python = ">=3.9,<3.14"
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "License :: OSI Approved :: Apache Software License",
@@ -43,27 +43,24 @@ dependencies = [
   "Flask-WTF==1.2.1",
   "fonttools==4.54.1",
   "fpdf2==2.8.1",
-  # Version >=3.12 requires Python >=3.9.
-  "h5py==3.11.0",
+  "h5py==3.12.1",
   "itsdangerous==2.2.0",
   "Jinja2==3.1.4",
   "kombu==5.4.2",
   "ldap3==2.9.1",
   "limits==3.13.0",
   "markdown-it-py==3.0.0",
-  # Version >=3 requires Python >=3.9.
-  "MarkupSafe==2.1.5",
+  "MarkupSafe==3.0.1",
   "marshmallow==3.22.0",
   "mdit-py-plugins==0.4.2",
   "mdurl==0.1.2",
-  "Pillow==10.4.0",
+  "Pillow==11.0.0",
   "pluggy==1.5.0",
-  "psycopg2==2.9.9",
+  "psycopg2==2.9.10",
   "pyasn1==0.6.1",
   "PyJWT==2.9.0",
   "python-magic==0.4.27",
-  # Version >=8 requires Python >=3.9.
-  "qrcode==7.4.2",
+  "qrcode==8.0",
   "rdflib==7.0.0",
   "redis==5.1.1",
   "requests==2.32.3",
@@ -84,31 +81,28 @@ dependencies = [
 dev = [
   "aiosmtpd==1.4.6",
   "autoflake==2.3.1",
-  # Version >=24.10 requires Python >=3.9.
-  "black==24.8.0",
+  "black==24.10.0",
   "build==1.2.2.post1",
   "isort==5.13.2",
   "jsonschema==4.23.0",
   # Version >=4 requires Python >=3.10.
   "myst-parser==3.0.1",
-  # Version >=3.6 requires Python >=3.9.
-  "pre-commit==3.5.0",
-  # Version >=3.3 requires Python >=3.9.
-  "pylint==3.2.7",
+  "pre-commit==4.0.1",
+  "pylint==3.3.1",
   "pyproject-parser==0.11.1",
   "pytest==8.3.3",
   "pytest-cov==5.0.0",
   "python-dotenv==1.0.1",
   "rfc3339-validator==0.1.4",
-  # Version >=7.2 requires Python >=3.9.
-  "Sphinx==7.1.2",
+  # Version >=8 requires Python >=3.10.
+  "Sphinx==7.4.7",
   "sphinx_inline_tabs==2023.4.21",
   "sphinx-rtd-theme==3.0.1",
-  # Version >=2024.2.24 requires Sphinx >=7.2.
+  # Version >=2024.2.24 requires Python >=3.10.
   "Sphinx-Substitution-Extensions==2022.2.16",
   "sphinxcontrib-httpdomain==1.8.1",
   "twine==5.1.1",
-  # Version >=5 requires Python >=3.9.
+  # Version >=5 requires an update of Werkzeug.
   "watchdog==4.0.2",
 ]
 
@@ -206,6 +200,7 @@ disable = [
   "too-many-lines",
   "too-many-locals",
   "too-many-nested-blocks",
+  "too-many-positional-arguments",
   "too-many-public-methods",
   "too-many-return-statements",
   "too-many-statements",
