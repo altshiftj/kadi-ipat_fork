@@ -6,6 +6,8 @@
 
 * Added basic federated search functionality, allowing users to search external
   Kadi4Mat instances via the GUI and API after connecting their accounts.
+* Added description of extra metadata to the templates JSON-Schema export
+  using `description` keyword.
 
 **Changes**
 
