@@ -313,6 +313,9 @@ def _extras_to_json_schema(extras):
 
                     extras_schema[extra_key]["enum"] = options
 
+        if (extra_description := extra.get("description")) is not None:
+            extras_schema[extra_key]["description"] = extra_description
+
     return extras_schema
 
 
