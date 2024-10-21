@@ -43,14 +43,14 @@
         </div>
       </vue-draggable>
     </div>
-    <div class="form-row align-items-center">
+    <div class="form-row">
       <div class="col-md-3">
         <button v-if="editingMode || nestedType === 'list'"
                 type="button"
                 class="btn btn-sm btn-link text-primary p-0 mt-2"
                 tabindex="-1"
                 @click="addExtra(null, null, true)">
-          <i class="fa-solid fa-plus mr-1"></i> {{ $t('Add extra') }}
+          <i class="fa-solid fa-plus mr-1"></i> {{ $t('Add metadatum') }}
         </button>
       </div>
       <div class="col-md-9">

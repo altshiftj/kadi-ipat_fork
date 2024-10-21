@@ -116,11 +116,11 @@
             </button>
             <br v-if="extra.description || extra.term || extra.validation">
             <a v-if="editEndpoint"
-               :title="$t('Edit extra')"
+               :title="$t('Edit metadatum')"
                :class="toggleClasses"
                :href="getEditLink(extra, index)">
               <i class="fa-solid fa-pencil"></i>
-              <span class="d-md-none">{{ $t('Edit extra') }}</span>
+              <span class="d-md-none">{{ $t('Edit metadatum') }}</span>
             </a>
           </div>
         </div>

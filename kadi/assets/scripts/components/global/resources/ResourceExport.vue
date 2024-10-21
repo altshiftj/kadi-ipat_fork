@@ -48,7 +48,7 @@
       <resource-export-filter :resource-type="resourceType"
                               :export-type="exportType"
                               :extras="extras"
-                              :allow-extras-propagation="allowsExtrasPropagation"
+                              :allow-extras-propagation="allowExtrasPropagation"
                               @filter="filter = $event">
       </resource-export-filter>
     </div>
@@ -111,7 +111,7 @@ export default {
     hasTextPreview() {
       return ['json', 'json-schema', 'rdf', 'ro-crate', 'shacl'].includes(this.exportType);
     },
-    allowsExtrasPropagation() {
+    allowExtrasPropagation() {
       return ['json', 'ro-crate'].includes(this.exportType);
     },
   },

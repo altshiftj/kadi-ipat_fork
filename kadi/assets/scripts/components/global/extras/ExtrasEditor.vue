@@ -40,7 +40,7 @@
                   type="button"
                   class="btn btn-light"
                   tabindex="-1"
-                  :title="$t('Paste extras')"
+                  :title="$t('Paste metadata')"
                   :disabled="treeView"
                   @click="showPasteDialog">
             <i class="fa-solid fa-paste"></i>
@@ -110,7 +110,7 @@
     <input type="hidden" :name="name" :value="serializedExtras">
     <term-search v-if="termsEndpoint" ref="termSearch" :endpoint="termsEndpoint" @select-term="selectTerm">
     </term-search>
-    <modal-dialog ref="pasteDialog" :title="$t('Add extras as JSON')">
+    <modal-dialog ref="pasteDialog" :title="$t('Add metadata as JSON')">
       <template #body>
         <textarea v-model.trim="pastedExtras"
                   class="form-control form-control-sm paste-area-body"
@@ -129,7 +129,7 @@
       <template #footer>
         <div class="d-flex justify-content-between">
           <button type="button" class="btn btn-sm btn-primary" :disabled="!pastedExtras" @click="pasteExtras">
-            {{ $t('Add extras') }}
+            {{ $t('Add metadata') }}
           </button>
           <button type="button" class="btn btn-sm btn-light" :disabled="!pastedExtras" @click="formatExtras">
             {{ $t('Format JSON') }}

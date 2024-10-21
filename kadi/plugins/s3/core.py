@@ -74,8 +74,9 @@ class S3Storage(BaseStorage):
     def _fs(self):
         if self._cached_fs is None:
             # Needs to be instantiated lazily, as the storage provider itself is created
-            # during app initialization, which may be followed by forking, but the
-            # S3FileSystem class is not fork-safe.
+            # during app initialization, which may be followed by forking. However, the
+            # S3FileSystem class is not fork-safe due to creating an event loop in a
+            # separate thread during instantiation.
             self._cached_fs = S3FileSystem(
                 endpoint_url=self._endpoint_url,
                 key=self._access_key,

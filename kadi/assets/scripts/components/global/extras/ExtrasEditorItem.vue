@@ -188,14 +188,14 @@
           <button type="button"
                   class="btn btn-light"
                   tabindex="-1"
-                  :title="`${$t('Add extra')} (${$t('Ctrl')}+I)`"
+                  :title="`${$t('Add metadatum')} (${$t('Ctrl')}+I)`"
                   @click="$emit('add-extra')">
             <i class="fa-solid fa-plus"></i>
           </button>
           <button type="button"
                   class="btn btn-light"
                   tabindex="-1"
-                  :title="$t('Remove extra')"
+                  :title="$t('Remove metadatum')"
                   @click="$emit('remove-extra')">
             <i class="fa-solid fa-xmark"></i>
           </button>
@@ -203,11 +203,11 @@
                   type="button"
                   class="btn btn-light"
                   tabindex="-1"
-                  :title="$t('Duplicate extra')"
+                  :title="$t('Duplicate metadatum')"
                   @click="$emit('duplicate-extra')">
             <i class="fa-solid fa-copy"></i>
           </button>
-          <span class="btn btn-light disabled sort-handle" tabindex="-1" :title="$t('Move extra')">
+          <span class="btn btn-light disabled sort-handle" tabindex="-1" :title="$t('Move metadatum')">
             <i class="fa-solid fa-bars"></i>
           </span>
         </div>

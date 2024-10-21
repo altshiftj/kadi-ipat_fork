@@ -200,7 +200,8 @@ class ROCrate(ZipStream):
                 "@id": const.URL_INDEX,
                 "@type": "Organization",
                 "name": "Kadi4Mat",
-                "description": "An open source software for managing research data.",
+                "description": "A generic and open source virtual research"
+                " environment.",
                 "url": const.URL_INDEX,
             }
         )

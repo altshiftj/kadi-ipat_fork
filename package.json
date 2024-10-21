@@ -1,6 +1,6 @@
 {
   "name": "kadi",
-  "description": "A generic and open source virtual research environment",
+  "description": "A generic and open source virtual research environment.",
   "author": "Karlsruhe Institute of Technology",
   "private": true,
   "type": "module",
