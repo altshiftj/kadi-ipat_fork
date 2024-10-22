@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
 from flask import redirect
 from flask import render_template
 from flask import request
@@ -25,6 +26,7 @@ from kadi.lib.federation import get_federated_instances
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
+from kadi.lib.plugins.core import run_hook
 from kadi.lib.publication import get_publication_provider
 from kadi.lib.publication import get_publication_providers
 from kadi.lib.resources.tasks import start_publish_resource_task
@@ -237,30 +239,41 @@ def publish_collection(id, provider):
     if publication_provider is None:
         return html_error_response(404)
 
+    try:
+        form = run_hook(
+            "kadi_get_publication_form", provider=provider, resource=collection
+        )
+    except Exception as e:
+        current_app.logger.exception(e)
+        form = None
+
     if request.method == "POST":
         endpoint = url_for("collections.view_collection", id=collection.id)
 
         if not publication_provider["is_connected"]:
             return redirect(endpoint)
 
-        status, task = start_publish_resource_task(
-            provider, collection, dict(request.form)
-        )
-
-        if not status:
-            flash_info(_("A publishing task is already in progress."))
-        elif task is None:
-            flash_danger(_("Error starting publishing task."))
+        if form is not None and not form.validate():
+            flash_danger(_("Error publishing collection."))
         else:
-            flash_success(_("Publishing task started successfully."))
+            form_data = form.data if form is not None else None
+            status, task = start_publish_resource_task(provider, collection, form_data)
 
-        return redirect(endpoint)
+            if not status:
+                flash_info(_("A publishing task is already in progress."))
+            elif task is None:
+                flash_danger(_("Error starting publishing task."))
+            else:
+                flash_success(_("Publishing task started successfully."))
+
+            return redirect(endpoint)
 
     return render_template(
         "collections/publish_collection.html",
         title=publication_provider["title"],
         collection=collection,
         provider=publication_provider,
+        form=form,
     )
 
 

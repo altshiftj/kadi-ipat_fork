@@ -189,7 +189,7 @@ def kadi_get_oauth2_providers():
             "name": "my_plugin",
             "title": "My Provider",
             "website": "https://example.com",
-            "description": "The (HTML) description of the OAuth2 provider.",
+            "description": "The description of the OAuth2 provider.",
         }
 
     Needs to be used together with :func:`kadi_register_oauth2_providers`.
@@ -281,24 +281,44 @@ def kadi_get_preview_templates(file):
 
 @hookspec(firstresult=True)
 def kadi_get_publication_form(provider, resource):
+    """Hook for collecting a publication form of a specific provider.
+
+    Each plugin has to check the given provider and type of the given resource to decide
+    whether it should return a form or not, otherwise it has to return ``None``. The
+    returned form should be be an instance of a class derived from :class:`.BaseForm`.
+
+    After successful validation, the data obtained via the form will be passed into the
+    :func:`kadi_publish_resource` hook as ``form_data``, where it may be used to further
+    customize the publication process.
+
+    Needs to be used together with :func:`kadi_get_publication_form_template` and
+    :func:`kadi_publish_resource`. Note that the hook chain will stop after the first
+    returned result that is not ``None``.
+
+    :param provider: The unique name of the publication provider.
+    :param resource: The :class:`.Record` or :class:`.Collection` that will be
+        published.
+    """
+
+
+@hookspec(firstresult=True)
+def kadi_get_publication_form_template(provider, resource, form):
     """Hook for collecting a publication form template of a specific provider.
 
     Each plugin has to check the given provider and type of the given resource to decide
     whether it should return a form template or not, otherwise it has to return
     ``None``. The template should only contain the rendering of the form fields, since
     the surrounding form element, including the CSRF input field and the submit button,
-    are added automatically.
+    will be added automatically.
 
-    The request data obtained via the form will be passed into the
-    :func:`kadi_publish_resource` hook as ``form_data``, where it may be used to further
-    customize the publication process.
-
-    Needs to be used together with :func:`kadi_publish_resource`. Note that the hook
-    chain will stop after the first returned result that is not ``None``.
+    Needs to be used together with :func:`kadi_get_publication_form_template` and
+    :func:`kadi_publish_resource`. Note that the hook chain will stop after the first
+    returned result that is not ``None``.
 
     :param provider: The unique name of the publication provider.
     :param resource: The :class:`.Record` or :class:`.Collection` that will be
         published.
+    :param form: The form object as returned by :func:`kadi_get_publication_form`.
     """
 
 
@@ -536,7 +556,8 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
     :param provider: The unique name of the publication provider.
     :param resource: The :class:`.Record` or :class:`.Collection` to publish.
     :param form_data: Form data as dictionary to customize the publication process, see
-        :func:`kadi_get_publication_form`.
+        :func:`kadi_get_publication_form`. Note that the dictionary will be empty if a
+        plugin does not specify a custom form.
     :param user: The :class:`.User` who started the publication process.
     :param client: The OAuth2 client to use for authenticated requests together with the
         token.

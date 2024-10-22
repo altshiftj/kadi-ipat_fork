@@ -20,18 +20,25 @@
   <confirm-dialog ref="dialog"></confirm-dialog>
 
   {% if provider.description %}
-    <div class="mt-2">{{ provider.description }}</div>
+    {{ provider.description }}
   {% else %}
-    <div class="text-muted mt-2">
+    <div class="text-muted">
       <em>{% trans %}No description.{% endtrans %}</em>
     </div>
   {% endif %}
 
-  <hr>
+  {% if form %}
+    <hr>
+  {% endif %}
+
   <submission-form ref="publish">
     {{ render_csrf() }}
-    {{ template_hook("kadi_get_publication_form", provider=provider.name, resource=resource) }}
+
+    {% if form %}
+      {{ template_hook("kadi_get_publication_form_template", provider=provider.name, resource=resource, form=form) }}
+    {% endif %}
   </submission-form>
+  <hr>
   <button type="button" class="btn btn-sm btn-primary" @click="publishResource">
     {% trans %}Publish resource{% endtrans %}
   </button>

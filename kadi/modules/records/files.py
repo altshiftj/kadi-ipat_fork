@@ -24,7 +24,7 @@ from kadi.lib.db import update_object
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.plugins.core import run_hook
-from kadi.lib.plugins.utils import signal_resource_change
+from kadi.lib.resources.core import signal_resource_change
 from kadi.lib.revisions.core import create_revision as _create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.validation import validate_mimetype

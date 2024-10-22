@@ -18,6 +18,7 @@ from kadi.ext.db import db
 from kadi.lib.forms import BaseForm
 from kadi.lib.forms import JSONField
 from kadi.modules.records.export import RecordROCrate
+from kadi.modules.records.extras import ExtrasField
 
 
 class ExportFilterField(JSONField):
@@ -49,6 +50,8 @@ class ZenodoForm(BaseForm):
         csrf = False
 
     export_filter = ExportFilterField(_l("Customize export data"))
+
+    extras = ExtrasField(_l("Customize import metadata"))
 
 
 class UploadCanceledException(Exception):

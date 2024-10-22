@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import current_app
 from flask_login import current_user
 from sqlalchemy.exc import IntegrityError
 
@@ -21,10 +22,30 @@ from kadi.lib.favorites.core import delete_favorites
 from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.utils import delete_roles
 from kadi.lib.permissions.utils import initialize_roles
-from kadi.lib.plugins.utils import signal_resource_change
+from kadi.lib.plugins.core import run_hook
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.revisions.core import delete_revisions
 from kadi.lib.tags.models import TaggingMixin
+
+
+def signal_resource_change(revision):
+    """Convenience function to signal the creation or change of a resource.
+
+    Uses the :func:`kadi.plugins.spec.kadi_post_resource_change` plugin hook.
+
+    Note that this function may issue a database rollback.
+
+    :param revision: The revision that was created after a resource was created or
+        changed. May also be ``None``, in which case the plugin hook is skipped.
+    """
+    if revision is None:
+        return
+
+    try:
+        run_hook("kadi_post_resource_change", revision=revision)
+    except Exception as e:
+        current_app.logger.exception(e)
+        db.session.rollback()
 
 
 def create_resource(model, tags=None, creator=None, **kwargs):

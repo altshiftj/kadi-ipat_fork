@@ -22,19 +22,21 @@ from flask import Blueprint
 from flask import current_app
 from flask import render_template
 from flask_babel import gettext as _
-from werkzeug.datastructures import MultiDict
 
 import kadi.lib.constants as const
 from kadi.lib.conversion import markdown_to_html
-from kadi.lib.licenses.core import get_builtin_licenses
 from kadi.lib.oauth.utils import get_refresh_token_handler
 from kadi.lib.plugins.core import get_plugin_config
 from kadi.lib.resources.utils import get_linked_resources
+from kadi.lib.utils import utcnow
 from kadi.lib.web import url_for
+from kadi.modules.records.extras import extras_to_plain_json
 from kadi.modules.records.models import Record
 from kadi.plugins import hookimpl
 
+from . import DEFAULT_LICENSE
 from . import DEFAULT_URL
+from . import INVENIO_API_URL
 from . import PLUGIN_NAME
 from .utils import UploadCanceledException
 from .utils import UploadStream
@@ -96,11 +98,19 @@ def kadi_get_oauth2_providers():
     if not _validate_plugin_config(plugin_config):
         return None
 
+    description = _(
+        "Zenodo is a general-purpose open-access repository developed and operated by"
+        " CERN. It allows researchers to deposit and publish data sets, research"
+        " software, reports, and any other research related digital objects. Connecting"
+        " your account to Zenodo makes it possible to directly upload resources to"
+        " Zenodo."
+    )
+
     return {
         "name": PLUGIN_NAME,
         "title": "Zenodo",
         "website": plugin_config.get("base_url", DEFAULT_URL),
-        "description": render_template("zenodo/description_oauth.html"),
+        "description": description,
     }
 
 
@@ -124,6 +134,7 @@ def kadi_get_publication_providers(resource):
             "zenodo/description_publication.html",
             warning_msg=warning_msg,
             export_url=export_url,
+            invenio_url=INVENIO_API_URL,
         ),
     }
 
@@ -133,13 +144,20 @@ def kadi_get_publication_form(provider, resource):
     if provider != PLUGIN_NAME:
         return None
 
-    form = ZenodoForm()
+    return ZenodoForm()
+
+
+@hookimpl
+def kadi_get_publication_form_template(provider, resource, form):
+    if provider != PLUGIN_NAME:
+        return None
+
     return render_template("zenodo/publication_form.html", form=form, resource=resource)
 
 
-def _delete_deposit(deposit, client, token):
+def _delete_draft(draft_record, client, token):
     try:
-        client.delete(deposit["links"]["self"], token=token)
+        client.delete(f"records/{draft_record['id']}/draft", token=token)
     except:
         pass
 
@@ -149,7 +167,7 @@ def _make_error_template(message=None, response=None):
 
     if message is None:
         try:
-            # If the email address of the account is not confirmed yet, no deposits can
+            # If the email address of the account is not confirmed yet, no records can
             # be created. Unfortunately, Zenodo only returns an HTML response in this
             # case, so we try to catch that.
             if (
@@ -166,78 +184,140 @@ def _make_error_template(message=None, response=None):
     return render_template("zenodo/upload_error.html", message=message, status=status)
 
 
+def _extract_basic_metadata(resource, user):
+    creator_meta = {"type": "personal"}
+    name = user.displayname.rsplit(" ", 1)
+
+    if len(name) == 2:
+        creator_meta.update({"given_name": name[0], "family_name": name[1]})
+    else:
+        creator_meta["family_name"] = name[0]
+
+    if user.orcid:
+        creator_meta["identifiers"] = [{"scheme": "orcid", "identifier": user.orcid}]
+
+    license_meta = {"id": DEFAULT_LICENSE}
+
+    if isinstance(resource, Record) and resource.license:
+        # Zenodo uses lower case license IDs in its vocabulary.
+        license_meta["id"] = resource.license.name.lower()
+
+    return {
+        "resource_type": {"id": "dataset"},
+        "title": resource.title,
+        "publication_date": utcnow().strftime("%Y-%m-%d"),
+        "creators": [{"person_or_org": creator_meta}],
+        "description": markdown_to_html(resource.description),
+        "rights": [license_meta],
+        "subjects": [{"subject": tag.name} for tag in resource.tags.order_by("name")],
+        "publisher": "Zenodo",
+    }
+
+
 @hookimpl
 def kadi_publish_resource(provider, resource, form_data, user, client, token, task):
     if provider != PLUGIN_NAME:
         return None
 
-    json_data = {
-        "metadata": {
-            "upload_type": "dataset",
-            "title": resource.title,
-            "creators": [{"name": user.displayname}],
-            "description": markdown_to_html(resource.description),
-            "license": "CC-BY-4.0",
-            "keywords": [tag.name for tag in resource.tags.order_by("name")],
-        }
-    }
+    basic_metadata = _extract_basic_metadata(resource, user)
+    custom_metadata = extras_to_plain_json(form_data["extras"])
 
-    if user.orcid:
-        json_data["metadata"]["creators"][0]["orcid"] = user.orcid
-
-    if isinstance(resource, Record):
-        # If applicable, add the existing license of a record, as long as it is a
-        # built-in license, as these are the ones Zenodo also supports.
-        if resource.license:
-            builtin_licenses = get_builtin_licenses()
-
-            if resource.license.name in builtin_licenses:
-                json_data["metadata"]["license"] = resource.license.name
-
-    form = ZenodoForm(formdata=MultiDict(form_data))
-
-    if not form.validate():
-        return False, _("Invalid form data.")
-
-    deposit = None
+    draft_record = None
 
     try:
-        # Create a new deposit using the JSON metadata, which we can then use for
-        # uploading files.
-        response = client.post("deposit/depositions", token=token, json=json_data)
+        # Check if the extracted license is supported by Zenodo.
+        license_meta = basic_metadata["rights"][0]
+        response = client.get(
+            f"vocabularies/licenses/{license_meta['id']}", token=token
+        )
 
-        if not 200 <= response.status_code < 300:
+        if not response.ok:
+            license_meta["id"] = DEFAULT_LICENSE
+
+        basic_metadata |= custom_metadata.pop("metadata", {})
+        community = custom_metadata.pop("community", None)
+        metadata = {
+            "metadata": basic_metadata,
+            **custom_metadata,
+        }
+
+        # Create a new draft record using the InvenioRDM API.
+        response = client.post("records", token=token, json=metadata)
+
+        if not response.ok:
             return False, _make_error_template(response=response)
 
-        deposit = response.json()
-        bucket_url = deposit["links"]["bucket"]
+        draft_record = response.json()
+
+        # If applicable, create a review request for the given community. This requires
+        # retrieving the community ID first.
+        if community:
+            response = client.get(f"communities/{community}", token=token)
+
+            if response.ok:
+                response = client.put(
+                    f"records/{draft_record['id']}/draft/review",
+                    token=token,
+                    json={
+                        "receiver": {"community": response.json()["id"]},
+                        "type": "community-submission",
+                    },
+                )
+
+                if not response.ok:
+                    _delete_draft(draft_record, client, token)
+                    return False, _make_error_template(response=response)
 
         if isinstance(resource, Record):
             records = resource
         else:
-            records = get_linked_resources(Record, resource.records, user=user)
+            if form_data["export_filter"].get("records", False):
+                records = []
+            else:
+                records = get_linked_resources(Record, resource.records, user=user)
 
+        # Initialize a file upload within the draft record.
+        response = client.post(
+            draft_record["links"]["files"],
+            token=token,
+            json=[{"key": f"{resource.identifier}.zip"}],
+        )
+
+        if not response.ok:
+            _delete_draft(draft_record, client, token)
+            return False, _make_error_template(response=response)
+
+        # Upload the content of the file.
         stream = UploadStream(
-            records, resource.identifier, form.export_filter.data, user, task=task
+            records, resource.identifier, form_data["export_filter"], user, task=task
         )
         response = client.put(
-            f"{bucket_url}/{resource.identifier}.zip", token=token, data=stream
+            response.json()["entries"][0]["links"]["content"], token=token, data=stream
         )
 
-        if not 200 <= response.status_code < 300:
-            _delete_deposit(deposit, client, token)
+        if not response.ok:
+            _delete_draft(draft_record, client, token)
+            return False, _make_error_template(response=response)
+
+        # Complete the file upload.
+        response = client.post(
+            response.json()["links"]["commit"], token=token, data=stream
+        )
+
+        if not response.ok:
+            _delete_draft(draft_record, client, token)
             return False, _make_error_template(response=response)
 
     except UploadCanceledException:
-        _delete_deposit(deposit, client, token)
+        _delete_draft(draft_record, client, token)
         return False, _("Upload canceled.")
 
     except Exception as e:
-        if deposit is not None:
-            _delete_deposit(deposit, client, token)
+        if draft_record is not None:
+            _delete_draft(draft_record, client, token)
 
         return False, _make_error_template(message=repr(e))
 
     return True, render_template(
-        "zenodo/upload_success.html", deposit_url=deposit["links"]["html"]
+        "zenodo/upload_success.html", record_url=draft_record["links"]["self_html"]
     )

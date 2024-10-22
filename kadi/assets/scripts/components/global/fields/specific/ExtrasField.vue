@@ -21,7 +21,8 @@
                    :edit-extra-keys="editExtraKeys"
                    :template-endpoint="templateEndpoint"
                    :terms-endpoint="termsEndpoint"
-                   :editing-mode="editingMode_">
+                   :editing-mode="editingMode_"
+                   :is-collapsed="isCollapsed_">
     </extras-editor>
   </div>
 </template>
@@ -46,7 +47,7 @@ export default {
       type: Boolean,
       default: null,
     },
-    isTemplate: {
+    isCollapsed: {
       type: Boolean,
       default: false,
     },
@@ -54,27 +55,27 @@ export default {
   data() {
     return {
       editingMode_: false,
+      isCollapsed_: this.isCollapsed,
     };
   },
   created() {
     if (this.editingMode !== null) {
       this.editingMode_ = this.editingMode;
     } else {
-      if (this.isTemplate) {
-        // Always enable editing mode within templates.
-        this.editingMode_ = true;
+      // Otherwise, we decide based on the content of the formdata.
+      if (this.field.errors.length === 0) {
+        this.editingMode_ = this.field.data.length === 0;
       } else {
-        // Otherwise, we decide based on the content of the formdata.
-        if (this.field.errors.length === 0) {
-          this.editingMode_ = this.field.data.length === 0;
-        } else {
-          this.editingMode_ = this.enableEditingMode(this.field.data);
-        }
+        this.editingMode_ = this.editingModeEnabled(this.field.data);
       }
+    }
+
+    if (this.field.data.length > 0) {
+      this.isCollapsed_ = false;
     }
   },
   methods: {
-    enableEditingMode(extras) {
+    editingModeEnabled(extras) {
       for (const extra of extras) {
         for (const [key, value] of Object.entries(extra)) {
           // If there are any errors besides values and units, editing mode should have been active before.
@@ -84,7 +85,7 @@ export default {
         }
 
         if (kadi.utils.isNestedType(extra.type)) {
-          if (this.enableEditingMode(extra.value)) {
+          if (this.editingModeEnabled(extra.value)) {
             return true;
           }
         }

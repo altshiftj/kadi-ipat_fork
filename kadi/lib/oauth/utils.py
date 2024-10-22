@@ -16,7 +16,6 @@ from time import time
 from authlib.common.urls import add_params_to_qs
 from flask import current_app
 from flask_login import current_user
-from markupsafe import Markup
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
@@ -218,7 +217,7 @@ def get_oauth2_providers(user=None):
                 "name": provider_name,
                 "title": provider.get("title", provider_name),
                 "website": provider.get("website", ""),
-                "description": Markup(provider.get("description", "")),
+                "description": provider.get("description", ""),
                 "is_connected": oauth2_client_token is not None,
             }
         )

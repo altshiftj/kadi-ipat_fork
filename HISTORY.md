@@ -6,13 +6,21 @@
 
 * Added basic federated search functionality, allowing users to search external
   Kadi4Mat instances via the GUI and API after connecting their accounts.
-* Added description of extra metadata to the templates JSON-Schema export
-  using `description` keyword.
+* Added the description of extra metadata to the JSON Schema export of
+  templates using the `description` property.
+* Added the ability to specify custom import metadata when publishing resources
+  via Zenodo.
 
 **Changes**
 
 * Dropped support for Python 3.8 and added support for Python 3.13. Please see
   the relevant update notes in the documentation.
+* Split the `kadi_get_publication_form` plugin hook into two hooks for greater
+  flexibility. The `kadi_get_publication_form` hook should now only return a
+  form object, which will be used for validation of custom publication metadata
+  before the publication process starts. The template for rendering this form
+  has to be specified using the new plugin hook
+  `kadi_get_publication_form_template` instead.
 
 **Fixes**
 

@@ -15,10 +15,15 @@
 <template>
   <div ref="editor" tabindex="-1">
     <div class="form-row align-items-center">
-      <div class="col-md-3 mb-2 mb-md-0">
-        <collapse-item :id="id" class="text-default">{{ label }}</collapse-item>
+      <div class="col-md-3 mb-2" :class="{'mb-md-0': isCollapsed_}">
+        <collapse-item :id="id"
+                       class="text-default"
+                       :is-collapsed="isCollapsed_"
+                       @collapse="isCollapsed_ = $event">
+          {{ label }}
+        </collapse-item>
       </div>
-      <div class="col-md-9 d-md-flex justify-content-end">
+      <div v-if="!isCollapsed_" class="col-md-9 d-md-flex justify-content-end">
         <div class="btn-group btn-group-sm mr-1 mr-md-2">
           <button type="button"
                   class="btn btn-light"
@@ -197,6 +202,10 @@ export default {
       type: Boolean,
       default: true,
     },
+    isCollapsed: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -207,6 +216,7 @@ export default {
       pastedExtrasError: '',
       treeView: false,
       editingMode_: this.editingMode,
+      isCollapsed_: this.isCollapsed,
     };
   },
   computed: {

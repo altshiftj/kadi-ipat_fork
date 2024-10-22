@@ -27,7 +27,11 @@
 
   <div class="card">
     <div class="card-body">
-      {% snippet "snippets/resources/publish.html", provider=provider, resource=record, render_csrf=render_csrf %}
+      {% snippet "snippets/resources/publish.html",
+                 provider=provider,
+                 resource=record,
+                 form=form,
+                 render_csrf=render_csrf %}
     </div>
   </div>
 {% endblock %}

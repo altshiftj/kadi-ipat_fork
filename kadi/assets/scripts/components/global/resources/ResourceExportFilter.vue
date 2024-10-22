@@ -69,7 +69,10 @@
         </div>
         <div class="card bg-light">
           <div class="card-body">
-            <extras-selector :extras="extras" @select="filter.extras = $event"></extras-selector>
+            <extras-selector :extras="extras"
+                             :initial-selection="initialFilter.extras || {}"
+                             @select="filter.extras = $event">
+            </extras-selector>
           </div>
         </div>
       </div>
@@ -91,6 +94,10 @@ export default {
     exportType: {
       type: String,
       default: null,
+    },
+    initialFilter: {
+      type: Object,
+      default: () => ({}),
     },
     extras: {
       type: Array,
@@ -155,15 +162,37 @@ export default {
     },
   },
   mounted() {
+    if ('user' in this.initialFilter) {
+      this.filter.user = this.initialFilter.user;
+    }
+
+    this.filter.records = Boolean(this.initialFilter.records);
+
+    if (this.initialFilter.links === true) {
+      this.filter.links = 'both';
+    } else {
+      this.filter.links = this.initialFilter.links || this.filter.links;
+    }
+
+    this.filter.extrasFormat = this.initialFilter.format || this.filter.extrasFormat;
+    this.filter.propagate = Boolean(this.initialFilter.propagate_extras);
+
+    if (this.initialFilter.export_data) {
+      for (const exportType of Object.keys(this.filter.crateExportData)) {
+        this.filter.crateExportData[exportType] = this.initialFilter.export_data.includes(exportType);
+      }
+    }
+
     this.updateFilter();
   },
   methods: {
     updateFilter() {
       const filter = {};
 
-      if (this.filter.user !== false) {
-        filter.user = this.filter.user;
-      }
+      // Always include this flag explicitely, so we can rely on it when populating the initial filter, independent of
+      // the default user value.
+      filter.user = this.filter.user;
+
       if (this.filter.records !== false) {
         filter.records = this.filter.records;
       }

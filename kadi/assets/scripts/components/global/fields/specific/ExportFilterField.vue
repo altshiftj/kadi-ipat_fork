@@ -14,9 +14,17 @@
 
 <template>
   <div class="form-group">
-    <label class="form-control-label">{{ field.label }}</label>
-    <resource-export-filter :resource-type="resourceType"
+    <collapse-item :id="field.id"
+                   class="text-default d-inline-block"
+                   :is-collapsed="isCollapsed"
+                   :class="{'mb-2': !isCollapsed}"
+                   @collapse="isCollapsed = $event">
+      {{ field.label }}
+    </collapse-item>
+    <resource-export-filter :id="field.id"
+                            :resource-type="resourceType"
                             :export-type="exportType"
+                            :initial-filter="field.data"
                             :extras="extras"
                             :allow-extras-propagation="allowExtrasPropagation"
                             :default-user-filter="defaultUserFilter"
@@ -52,7 +60,13 @@ export default {
   data() {
     return {
       filter: {},
+      isCollapsed: true,
     };
+  },
+  mounted() {
+    if (Object.keys(this.field.data).length > 0) {
+      this.isCollapsed = false;
+    }
   },
 };
 </script>

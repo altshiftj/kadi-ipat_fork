@@ -15,30 +15,9 @@ from flask import current_app
 from flask import json
 
 import kadi.lib.constants as const
-from kadi.ext.db import db
 from kadi.lib.utils import flatten_list
 
 from .core import run_hook
-
-
-def signal_resource_change(revision):
-    """Convenience function to signal the creation or change of a resource.
-
-    Uses the :func:`kadi.plugins.spec.kadi_post_resource_change` plugin hook.
-
-    Note that this function may issue a database rollback.
-
-    :param revision: The revision that was created after a resource was created or
-        changed. May also be ``None``, in which case the plugin hook is skipped.
-    """
-    if revision is None:
-        return
-
-    try:
-        run_hook("kadi_post_resource_change", revision=revision)
-    except Exception as e:
-        current_app.logger.exception(e)
-        db.session.rollback()
 
 
 def get_plugin_scripts():

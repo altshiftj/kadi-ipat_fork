@@ -13,13 +13,17 @@
    - limitations under the License. -->
 
 <template>
-  <extras-selector-items ref="items" :extras="extras_"></extras-selector-items>
+  <extras-selector-items ref="items" :extras="extras_" :initial-selection="initialSelection"></extras-selector-items>
 </template>
 
 <script>
 export default {
   props: {
     extras: Array,
+    initialSelection: {
+      type: Object,
+      default: () => ({}),
+    },
   },
   data() {
     return {
@@ -44,6 +48,7 @@ export default {
 
         this.$set(extra, 'checked', false);
         this.$set(extra, 'disabled', false);
+        this.$set(extra, 'collapsed', true);
 
         if (kadi.utils.isNestedType(extra.type)) {
           this.initializeExtras(extra.value);

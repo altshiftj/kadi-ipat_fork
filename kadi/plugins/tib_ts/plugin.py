@@ -66,7 +66,7 @@ def kadi_get_terms(query, page, per_page):
     }
     response = requests.get(endpoint, params=params, timeout=10)
 
-    if 200 <= response.status_code < 300:
+    if response.ok:
         data = response.json()["response"]
         items = []
 

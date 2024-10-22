@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-10-10 15:49+0200\n"
+"POT-Creation-Date: 2024-10-22 12:29+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -772,6 +772,12 @@ msgstr "Fehler beim Importieren der Datei."
 
 msgid "Error merging users."
 msgstr "Fehler beim Zusammenführen der Benutzer."
+
+msgid "Error publishing collection."
+msgstr "Fehler beim Publizieren der Collection."
+
+msgid "Error publishing record."
+msgstr "Fehler beim Publizieren des Records."
 
 msgid "Error registering application."
 msgstr "Fehler beim Registrieren der Applikation."

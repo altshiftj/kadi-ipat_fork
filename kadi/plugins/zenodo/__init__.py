@@ -15,4 +15,8 @@
 
 PLUGIN_NAME = "zenodo"
 
+DEFAULT_LICENSE = "cc-by-4.0"
+
 DEFAULT_URL = "https://zenodo.org"
+
+INVENIO_API_URL = "https://inveniordm.docs.cern.ch/reference/rest_api_drafts_records"

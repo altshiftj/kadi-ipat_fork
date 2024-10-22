@@ -19,7 +19,7 @@ import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import acquire_lock
 from kadi.lib.db import update_object
-from kadi.lib.plugins.utils import signal_resource_change
+from kadi.lib.resources.core import signal_resource_change
 from kadi.lib.revisions.core import create_revision
 from kadi.lib.security import hash_value
 

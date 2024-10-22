@@ -23,13 +23,13 @@
                    class="form-check-input"
                    :checked="extra.checked"
                    :disabled="extra.disabled"
-                   @click="checkExtra(extra, $event.target.checked)">
+                   @click="checkExtras(extra, $event.target.checked)">
             <label v-if="!kadi.utils.isNestedType(extra.type)"
                    class="form-check-label key"
                    :for="`checkbox-${extra.id}`">
               {{ extra.key || `(${index + 1})` }}
             </label>
-            <collapse-item v-else :id="extra.id" show-icon-class="" hide-icon-class="" :is-collapsed="true">
+            <collapse-item v-else :id="extra.id" show-icon-class="" hide-icon-class="" :is-collapsed="extra.collapsed">
               <strong class="key" :class="{'text-muted': extra.disabled}">{{ extra.key || `(${index + 1})` }}</strong>
             </collapse-item>
           </div>
@@ -59,21 +59,42 @@
 export default {
   props: {
     extras: Array,
+    initialSelection: {
+      type: Object,
+      default: () => ({}),
+    },
+  },
+  mounted() {
+    this.initializeSelection(this.extras, this.initialSelection);
   },
   methods: {
-    checkExtra(extra, checked, disabled = false) {
-      const extras = kadi.utils.asArray(extra);
+    initializeSelection(extras, selection) {
+      for (let i = 0; i < extras.length; i++) {
+        const extra = extras[i];
+        const key = extra.key || i;
 
-      extras.forEach((extra) => {
+        if (key in selection) {
+          extra.collapsed = false;
+
+          if (Object.keys(selection[key]).length > 0) {
+            this.initializeSelection(extra.value, selection[key]);
+          } else {
+            this.checkExtras(extra, true);
+          }
+        }
+      }
+    },
+    checkExtras(extras, checked, disabled = false) {
+      for (const extra of kadi.utils.asArray(extras)) {
         extra.checked = checked;
 
         if (disabled) {
           extra.disabled = extra.checked;
         }
         if (kadi.utils.isNestedType(extra.type)) {
-          this.checkExtra(extra.value, checked, true);
+          this.checkExtras(extra.value, checked, true);
         }
-      });
+      }
     },
   },
 };
