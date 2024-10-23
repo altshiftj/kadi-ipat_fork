@@ -218,6 +218,7 @@ IMPORT_MAX_SIZE = 10 * ONE_MB
 
 # All currently available import types.
 IMPORT_TYPE_JSON = "json"
+IMPORT_TYPE_JSON_SCHEMA = "json-schema"
 
 
 # Maximum time in seconds after which inactive files are cleaned up.

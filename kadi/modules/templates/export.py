@@ -39,11 +39,11 @@ from .schemas import TemplateSchema
 
 
 JSON_SCHEMA_TYPE_MAPPING = {
-    "str": {"type": ["string", "null"], "minLength": 1},
-    "int": {"type": ["integer", "null"]},
-    "float": {"type": ["number", "null"]},
-    "bool": {"type": ["boolean", "null"]},
-    "date": {"type": ["string", "null"], "format": "date-time"},
+    "str": {"type": "string", "minLength": 1},
+    "int": {"type": "integer"},
+    "float": {"type": "number"},
+    "bool": {"type": "boolean"},
+    "date": {"type": "string", "format": "date-time"},
 }
 
 XSD_TYPE_MAPPING = {
@@ -249,18 +249,21 @@ def get_json_data(template, export_filter, user):
 
 def _extras_to_json_schema(extras):
     extras_schema = {}
+    required_list = []
 
     for index, extra in enumerate(extras):
         extra_key = extra.get("key", str(index))
 
         if is_nested_type(extra["type"]):
-            result = _extras_to_json_schema(extra["value"])
+            result, required = _extras_to_json_schema(extra["value"])
 
             if extra["type"] == "dict":
                 extras_schema[extra_key] = {
                     "type": "object",
                     "properties": result,
                 }
+                if required:
+                    extras_schema[extra_key]["required"] = required
             else:
                 # We handle the list as a tuple, so we can support different schemas for
                 # all entries that are present.
@@ -277,10 +280,7 @@ def _extras_to_json_schema(extras):
             # We simply add the unit as a custom property in the JSON schema for now to
             # keep the validation of the actual values consistent across types.
             if "unit" in extra:
-                extras_schema[extra_key]["unit"] = {
-                    "type": ["string", "null"],
-                    "minLength": 1,
-                }
+                extras_schema[extra_key]["unit"] = {"type": "string", "minLength": 1}
                 if extra["unit"]:
                     extras_schema[extra_key]["unit"]["default"] = extra["unit"]
 
@@ -289,9 +289,7 @@ def _extras_to_json_schema(extras):
                 required = validation.get("required", False)
 
                 if required:
-                    # Remove the "null" type to implicitely make the value required.
-                    type_list = extras_schema[extra_key]["type"]
-                    extras_schema[extra_key]["type"] = type_list[0]
+                    required_list.append(extra_key)
 
                 if "range" in validation:
                     value_range = validation["range"]
@@ -305,18 +303,12 @@ def _extras_to_json_schema(extras):
                 if "options" in validation:
                     # Make sure we work on a copy of the options list.
                     options = list(validation["options"])
-
-                    # To still allow for "null" values, the enum needs to include "null"
-                    # as well.
-                    if not required:
-                        options.append(None)
-
                     extras_schema[extra_key]["enum"] = options
 
         if (extra_description := extra.get("description")) is not None:
             extras_schema[extra_key]["description"] = extra_description
 
-    return extras_schema
+    return extras_schema, required_list
 
 
 def get_json_schema_data(template, export_filter, user):
@@ -339,7 +331,7 @@ def get_json_schema_data(template, export_filter, user):
         json_schema_data.update(
             {
                 "type": "object",
-                "properties": _extras_to_json_schema(extra_metadata),
+                "properties": _extras_to_json_schema(extra_metadata)[0],
             }
         )
 

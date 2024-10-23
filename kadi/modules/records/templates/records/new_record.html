@@ -24,7 +24,10 @@
     <div class="card-body py-2">
       <div class="row align-items-center">
         <div class="col-sm-6 mb-2 mb-sm-0">
-          <import-form :max-size="{{ const.IMPORT_MAX_SIZE }}">{{ render_csrf() }}</import-form>
+          <import-form resource-type = "record"
+                       :max-size="{{ const.IMPORT_MAX_SIZE }}">
+                       {{ render_csrf() }}
+          </import-form>
         </div>
         <div class="col-sm-6">
           <dynamic-selection container-classes="select2-single-sm"

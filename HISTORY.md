@@ -10,6 +10,8 @@
   templates using the `description` property.
 * Added the ability to specify custom import metadata when publishing resources
   via Zenodo.
+* Added functionality to import JSON Schema from a file when creating record
+  templates or extras templates via the GUI
 
 **Changes**
 
@@ -21,6 +23,8 @@
   before the publication process starts. The template for rendering this form
   has to be specified using the new plugin hook
   `kadi_get_publication_form_template` instead.
+* Extra metadata marked as required is now included in the JSON Schema export
+  of templates using the `required` property.
 
 **Fixes**
 
