@@ -57,16 +57,21 @@ def test_new_template_create(template_type, client, user_session):
 
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
-def test_new_template_import(template_type, client, user_session):
+@pytest.mark.parametrize(
+    "import_type, import_data",
+    [(const.IMPORT_TYPE_JSON, {}), (const.IMPORT_TYPE_JSON_SCHEMA, {})],
+)
+def test_new_template_import(
+    template_type, import_type, import_data, client, user_session
+):
     """Test the file import of the "templates.new_template" endpoint."""
     endpoint = url_for("templates.new_template", type=template_type)
-    import_data = {"identifier": "test"}
 
     with user_session():
         response = client.post(
             endpoint,
             data={
-                "import_type": const.IMPORT_TYPE_JSON,
+                "import_type": import_type,
                 "import_data": (BytesIO(json.dumps(import_data).encode()), "file"),
             },
             content_type=const.MIMETYPE_FORMDATA,

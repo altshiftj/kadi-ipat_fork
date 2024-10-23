@@ -13,6 +13,7 @@
 # limitations under the License.
 from io import BytesIO
 
+import jsonref
 from flask import json
 
 import kadi.lib.constants as const
@@ -97,3 +98,27 @@ def test_parse_import_data_json(new_record, new_template):
     assert parse_import_data(data, const.IMPORT_TYPE_JSON, TemplateType.EXTRAS) == {
         "data": [DUMMY_EXTRA_NO_VALUE]
     }
+
+
+def test_parse_import_data_json_schema(new_record, new_template):
+    """Test if JSON-Schema import data is parsed correctly."""
+
+    import_data = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+            "test": {"type": ["string", "null"], "default": "test"},
+        },
+    }
+
+    data = BytesIO(jsonref.dumps(import_data).encode())
+
+    assert parse_import_data(
+        data, const.IMPORT_TYPE_JSON_SCHEMA, TemplateType.RECORD
+    ) == {"data": {**DEFAULT_RECORD_TEMPLATE_DATA, "extras": [DUMMY_EXTRA_VALUE]}}
+
+    data.seek(0)
+
+    assert parse_import_data(
+        data, const.IMPORT_TYPE_JSON_SCHEMA, TemplateType.EXTRAS
+    ) == {"data": [DUMMY_EXTRA_VALUE]}

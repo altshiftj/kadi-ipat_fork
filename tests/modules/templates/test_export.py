@@ -91,7 +91,7 @@ def test_get_export_data_json(template_type, dummy_user, new_template):
             },
             {"test": 1},
         ),
-        # Optional float value.
+        # Regular float value.
         (
             {
                 "type": "float",
@@ -99,7 +99,7 @@ def test_get_export_data_json(template_type, dummy_user, new_template):
                 "value": None,
                 "unit": "test",
             },
-            {"test": None},
+            {"test": 1.23},
         ),
         # Regular boolean value.
         (
@@ -119,13 +119,18 @@ def test_get_export_data_json(template_type, dummy_user, new_template):
             },
             {"test": "2020-01-01T12:34:56.789Z"},
         ),
-        # Nested dictionary value.
+        # Nested dictionary value with required validation.
         (
             {
                 "key": "test",
                 "type": "dict",
                 "value": [
-                    {"key": "test1", "type": "str", "value": None},
+                    {
+                        "key": "test1",
+                        "type": "str",
+                        "value": None,
+                        "validation": {"required": True},
+                    },
                     {"key": "test2", "type": "bool", "value": None},
                 ],
             },

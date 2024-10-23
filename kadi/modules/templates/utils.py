@@ -13,6 +13,7 @@
 # limitations under the License.
 from io import BytesIO
 
+import jsonref
 from flask import json
 from flask_login import current_user
 
@@ -85,6 +86,85 @@ def search_templates(
     )
 
 
+JSON_SCHEMA_TYPE_MAPPING = {"boolean": "bool", "integer": "int", "number": "float"}
+
+
+def _json_schema_to_extras(extras_schema, required_list=None):
+
+    extras_list = []
+    required_list = required_list if required_list is not None else []
+
+    if isinstance(extras_schema, dict):
+        properties = extras_schema.items()
+    else:
+        properties = enumerate(extras_schema)
+
+    for key, value in properties:
+        extra = {"key": key}
+
+        if (extras_description := value.get("description")) is not None:
+            extra["description"] = str(extras_description)
+
+        # We just use "string" as fallback type, as extras always need an explicit type.
+        value_type = value.get("type", "string")
+
+        if isinstance(value_type, list):
+            value_type = value_type[0]
+
+        if value_type in {"object", "array"}:
+            extra["type"] = "dict" if value_type == "object" else "list"
+
+            if value_type == "object":
+                required_list = value.get("required", [])
+                result = _json_schema_to_extras(value["properties"], required_list)
+            else:
+                items = value.get("items")
+
+                if items is not None:
+                    items = [items] if items else []
+                    result = _json_schema_to_extras(items)
+                else:
+                    result = _json_schema_to_extras(value.get("prefixItems", []))
+
+            extra["value"] = result
+
+        else:
+            if value_type == "string":
+                extra["type"] = "date" if value.get("format") == "date-time" else "str"
+            else:
+                extra["type"] = JSON_SCHEMA_TYPE_MAPPING.get(value_type, "str")
+
+            if (default := value.get("default")) is not None:
+                extra["value"] = default
+
+            validation = {}
+
+            if key in required_list:
+                validation["required"] = True
+
+            if (options := value.get("enum")) is not None:
+                validation["options"] = options
+
+            # This handling of the custom "unit" property only works for files exported
+            # via Kadi.
+            if (unit := value.get("unit")) is not None:
+                extra["unit"] = unit.get("default")
+
+            if extra["type"] in {"int", "float"}:
+                maximum = value.get("maximum")
+                minimum = value.get("minimum")
+
+                if maximum is not None or minimum is not None:
+                    validation["range"] = {"max": maximum, "min": minimum}
+
+            if validation:
+                extra["validation"] = validation
+
+        extras_list.append(extra)
+
+    return extras_list
+
+
 def parse_import_data(stream, import_type, template_type):
     """Parse imported template data of a given format.
 
@@ -134,6 +214,33 @@ def parse_import_data(stream, import_type, template_type):
 
             elif template_type != import_template_type:
                 return None
+
+            return import_data
+
+        except:
+            return None
+
+    if import_type == const.IMPORT_TYPE_JSON_SCHEMA:
+        import_data = BytesIO(stream.read(const.IMPORT_MAX_SIZE))
+
+        try:
+            import_data = jsonref.load(import_data)
+
+            if not isinstance(import_data, dict):
+                return None
+
+            extras_schema = import_data.get("properties", {})
+
+            extras = _json_schema_to_extras(extras_schema)
+
+            if template_type == TemplateType.RECORD:
+                import_data = {"data": {"extras": extras}}
+            elif template_type == TemplateType.EXTRAS:
+                import_data = {"data": extras}
+
+            import_data = TemplateImportSchema(
+                template_type=template_type, partial=True
+            ).load(import_data)
 
             return import_data
 
