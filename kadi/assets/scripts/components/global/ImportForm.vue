@@ -23,7 +23,9 @@
         <a v-if="resourceType === 'template'"
            class="dropdown-item"
            href="#"
-           @click="openInput('json-schema')">JSON Schema</a>
+           @click="openInput('json-schema')">
+          JSON Schema
+        </a>
       </div>
     </span>
     <popover-toggle toggle-class="btn btn-sm btn-light text-muted" :title="$t('Supported formats')">
@@ -46,7 +48,7 @@
           </div>
           <div class="col-9">
             <!-- eslint-disable-next-line @stylistic/js/max-len -->
-            {{ $t('Only the JSON-Schema draft 2020-12 is supported, but older schemas might still work.') }}
+            {{ $t('Note that only JSON Schema version 2020-12 is fully supported, but older schemas might still work.') }}
           </div>
         </div>
       </template>

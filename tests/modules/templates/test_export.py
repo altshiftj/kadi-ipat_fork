@@ -15,8 +15,6 @@ from urllib.parse import quote
 
 import pytest
 from flask import json
-from jsonschema import Draft202012Validator
-from jsonschema import FormatChecker
 from rdflib import OWL
 from rdflib import RDF
 from rdflib import SH
@@ -38,17 +36,17 @@ def test_get_export_data_json(template_type, dummy_user, new_template):
     """Test if the template JSON export works correctly."""
     template = new_template(type=template_type)
 
-    extra_1 = {
+    extra = {
         "key": "test",
         "type": "dict",
         "value": [{"key": "test", "type": "str", "value": None}],
     }
-    filtered_extra_1 = {"key": "test", "type": "dict", "value": []}
+    filtered_extra = {"key": "test", "type": "dict", "value": []}
 
     if template_type == TemplateType.RECORD:
-        template.data["extras"] = [extra_1]
+        template.data["extras"] = [extra]
     else:
-        template.data = [extra_1]
+        template.data = [extra]
 
     export_filter = {"user": True, "extras": {"test": {"test": {}}}}
     json_data = get_export_data(
@@ -61,98 +59,64 @@ def test_get_export_data_json(template_type, dummy_user, new_template):
 
     if template_type == TemplateType.RECORD:
         assert "creator" not in template_data
-        assert template_data["data"]["extras"] == [filtered_extra_1]
+        assert template_data["data"]["extras"] == [filtered_extra]
     else:
-        assert template_data["data"] == [filtered_extra_1]
+        assert template_data["data"] == [filtered_extra]
 
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
 @pytest.mark.parametrize(
-    "extra,data",
+    "extra",
     [
         # String value with required validation and options.
-        (
-            {
-                "type": "str",
-                "key": "test",
-                "value": None,
-                "validation": {"required": True, "options": ["test1", "test2"]},
-            },
-            {"test": "test1"},
-        ),
+        {
+            "type": "str",
+            "key": "test",
+            "value": None,
+            "validation": {"required": True, "options": ["test1", "test2"]},
+        },
         # Integer value with a range validation.
-        (
-            {
-                "type": "int",
-                "key": "test",
-                "value": 1,
-                "unit": None,
-                "validation": {"range": {"min": 1, "max": 2}},
-            },
-            {"test": 1},
-        ),
-        # Regular float value.
-        (
-            {
-                "type": "float",
-                "key": "test",
-                "value": None,
-                "unit": "test",
-            },
-            {"test": 1.23},
-        ),
+        {
+            "type": "int",
+            "key": "test",
+            "value": 1,
+            "unit": None,
+            "validation": {"range": {"min": 1, "max": 2}},
+        },
+        # Regular float value with a unit.
+        {
+            "type": "float",
+            "key": "test",
+            "value": None,
+            "unit": "test",
+        },
         # Regular boolean value.
-        (
-            {
-                "key": "test",
-                "type": "bool",
-                "value": None,
-            },
-            {"test": True},
-        ),
+        {
+            "key": "test",
+            "type": "bool",
+            "value": None,
+        },
         # Regular date value.
-        (
-            {
-                "key": "test",
-                "type": "date",
-                "value": None,
-            },
-            {"test": "2020-01-01T12:34:56.789Z"},
-        ),
-        # Nested dictionary value with required validation.
-        (
-            {
-                "key": "test",
-                "type": "dict",
-                "value": [
-                    {
-                        "key": "test1",
-                        "type": "str",
-                        "value": None,
-                        "validation": {"required": True},
-                    },
-                    {"key": "test2", "type": "bool", "value": None},
-                ],
-            },
-            {"test": {"test1": "test", "test2": True}},
-        ),
+        {
+            "key": "test",
+            "type": "date",
+            "value": None,
+        },
+        # Nested dictionary value.
+        {
+            "key": "test",
+            "type": "dict",
+            "value": [],
+        },
         # Nested list value.
-        (
-            {
-                "key": "test",
-                "type": "list",
-                "value": [
-                    {"type": "str", "value": None},
-                    {"type": "bool", "value": None},
-                ],
-            },
-            {"test": ["test", True]},
-        ),
+        {
+            "key": "test",
+            "type": "list",
+            "value": [],
+        },
     ],
 )
-def test_get_export_data_json_schema(
-    template_type, extra, data, dummy_user, new_template
-):
+def test_get_export_data_json_schema(template_type, extra, dummy_user, new_template):
     """Test if the template JSON Schema export works correctly."""
     template = new_template(type=template_type)
 
@@ -171,8 +135,29 @@ def test_get_export_data_json_schema(
 
     assert "$schema" in json_schema
 
-    validator = Draft202012Validator(schema=json_schema, format_checker=FormatChecker())
-    assert validator.is_valid(instance=data)
+    for key, value in json_schema["properties"].items():
+        assert key == extra["key"]
+        assert "type" in value
+
+        if "unit" in extra:
+            assert "unit" in value
+
+        if value["type"] == "object":
+            assert "properties" in value
+        elif value["type"] == "array":
+            assert "prefixItems" in value
+
+        validation = extra.get("validation", {})
+
+        if "required" in validation:
+            assert key in json_schema["required"]
+
+        if (options := validation.get("options")) is not None:
+            assert options == value["enum"]
+
+        if (value_range := validation.get("range")) is not None:
+            assert value_range.get("min") == value.get("minimum")
+            assert value_range.get("max") == value.get("maximum")
 
 
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])

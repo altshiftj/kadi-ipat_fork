@@ -28,6 +28,14 @@ from .models import TemplateType
 from .schemas import TemplateImportSchema
 
 
+JSON_SCHEMA_TYPE_MAPPING = {
+    "string": "str",
+    "integer": "int",
+    "number": "float",
+    "boolean": "bool",
+}
+
+
 def search_templates(
     search_query=None,
     page=1,
@@ -86,20 +94,61 @@ def search_templates(
     )
 
 
-JSON_SCHEMA_TYPE_MAPPING = {"boolean": "bool", "integer": "int", "number": "float"}
+def _parse_json_data(import_data, template_type):
+    try:
+        import_data = json.load(import_data)
+
+        if not isinstance(import_data, dict):
+            return None
+
+        # Basic check if we are dealing with template or record data.
+        if "data" in import_data:
+            import_template_type = import_data.get("type")
+            import_data = TemplateImportSchema(
+                template_type=import_template_type, partial=True
+            ).load(import_data)
+        else:
+            import_template_type = TemplateType.RECORD
+            import_data = RecordImportSchema(partial=True).load(import_data)
+
+            # Remove the values of extras when dealing with record data.
+            if "extras" in import_data:
+                import_data["extras"] = remove_extra_values(import_data["extras"])
+
+            import_data = {"data": import_data}
+
+        # Allow using record data for extras templates and vice versa.
+        if (
+            template_type == TemplateType.RECORD
+            and import_template_type == TemplateType.EXTRAS
+        ):
+            import_data["data"] = {"extras": import_data.get("data", [])}
+
+        elif (
+            template_type == TemplateType.EXTRAS
+            and import_template_type == TemplateType.RECORD
+        ):
+            import_data["data"] = import_data.get("data", {}).get("extras", [])
+
+        elif template_type != import_template_type:
+            return None
+
+        return import_data
+    except:
+        return None
 
 
-def _json_schema_to_extras(extras_schema, required_list=None):
+def _json_schema_to_extras(properties, required_props=None):
+    required_props = required_props if required_props is not None else []
+    extras = []
 
-    extras_list = []
-    required_list = required_list if required_list is not None else []
-
-    if isinstance(extras_schema, dict):
-        properties = extras_schema.items()
+    if isinstance(properties, dict):
+        properties_iter = properties.items()
     else:
-        properties = enumerate(extras_schema)
+        properties_iter = enumerate(properties)
 
-    for key, value in properties:
+    for key, value in properties_iter:
+        # Keys within lists will simply be ignored by the extra schema.
         extra = {"key": key}
 
         if (extras_description := value.get("description")) is not None:
@@ -115,19 +164,16 @@ def _json_schema_to_extras(extras_schema, required_list=None):
             extra["type"] = "dict" if value_type == "object" else "list"
 
             if value_type == "object":
-                required_list = value.get("required", [])
-                result = _json_schema_to_extras(value["properties"], required_list)
+                result = _json_schema_to_extras(
+                    value.get("properties", {}), value.get("required", [])
+                )
             else:
-                items = value.get("items")
-
-                if items is not None:
-                    items = [items] if items else []
-                    result = _json_schema_to_extras(items)
+                if (items := value.get("items")) is not None:
+                    result = _json_schema_to_extras([items])
                 else:
                     result = _json_schema_to_extras(value.get("prefixItems", []))
 
             extra["value"] = result
-
         else:
             if value_type == "string":
                 extra["type"] = "date" if value.get("format") == "date-time" else "str"
@@ -139,7 +185,7 @@ def _json_schema_to_extras(extras_schema, required_list=None):
 
             validation = {}
 
-            if key in required_list:
+            if key in required_props:
                 validation["required"] = True
 
             if (options := value.get("enum")) is not None:
@@ -151,18 +197,38 @@ def _json_schema_to_extras(extras_schema, required_list=None):
                 extra["unit"] = unit.get("default")
 
             if extra["type"] in {"int", "float"}:
-                maximum = value.get("maximum")
-                minimum = value.get("minimum")
-
-                if maximum is not None or minimum is not None:
+                if (minimum := value.get("minimum")) is not None or (
+                    maximum := value.get("maximum")
+                ) is not None:
                     validation["range"] = {"max": maximum, "min": minimum}
 
             if validation:
                 extra["validation"] = validation
 
-        extras_list.append(extra)
+        extras.append(extra)
 
-    return extras_list
+    return extras
+
+
+def _parse_json_schema_data(import_data, template_type):
+    try:
+        import_data = jsonref.load(import_data)
+
+        if not isinstance(import_data, dict):
+            return None
+
+        extras = _json_schema_to_extras(import_data.get("properties", {}))
+
+        if template_type == TemplateType.RECORD:
+            import_data = {"data": {"extras": extras}}
+        elif template_type == TemplateType.EXTRAS:
+            import_data = {"data": extras}
+
+        return TemplateImportSchema(template_type=template_type, partial=True).load(
+            import_data
+        )
+    except:
+        return None
 
 
 def parse_import_data(stream, import_type, template_type):
@@ -172,79 +238,14 @@ def parse_import_data(stream, import_type, template_type):
     :param import_type: The import type, currently only ``"json"``.
     :param template_type: The expected template type corresponding to the import data.
     :return: The imported template data as a dictionary. Note that none of the template
-        attributes are guaranteed to be present.
+        properties are guaranteed to be present.
     """
+    import_data = BytesIO(stream.read(const.IMPORT_MAX_SIZE))
+
     if import_type == const.IMPORT_TYPE_JSON:
-        import_data = BytesIO(stream.read(const.IMPORT_MAX_SIZE))
-
-        try:
-            import_data = json.load(import_data)
-
-            if not isinstance(import_data, dict):
-                return None
-
-            # Basic check if we are dealing with template or record data.
-            if "data" in import_data:
-                import_template_type = import_data.get("type")
-                import_data = TemplateImportSchema(
-                    template_type=import_template_type, partial=True
-                ).load(import_data)
-            else:
-                import_template_type = TemplateType.RECORD
-                import_data = RecordImportSchema(partial=True).load(import_data)
-
-                # Remove the values of extras when dealing with record data.
-                if "extras" in import_data:
-                    import_data["extras"] = remove_extra_values(import_data["extras"])
-
-                import_data = {"data": import_data}
-
-            # Allow using record data for extras templates and vice versa.
-            if (
-                template_type == TemplateType.RECORD
-                and import_template_type == TemplateType.EXTRAS
-            ):
-                import_data["data"] = {"extras": import_data.get("data", [])}
-
-            elif (
-                template_type == TemplateType.EXTRAS
-                and import_template_type == TemplateType.RECORD
-            ):
-                import_data["data"] = import_data.get("data", {}).get("extras", [])
-
-            elif template_type != import_template_type:
-                return None
-
-            return import_data
-
-        except:
-            return None
+        return _parse_json_data(import_data, template_type)
 
     if import_type == const.IMPORT_TYPE_JSON_SCHEMA:
-        import_data = BytesIO(stream.read(const.IMPORT_MAX_SIZE))
-
-        try:
-            import_data = jsonref.load(import_data)
-
-            if not isinstance(import_data, dict):
-                return None
-
-            extras_schema = import_data.get("properties", {})
-
-            extras = _json_schema_to_extras(extras_schema)
-
-            if template_type == TemplateType.RECORD:
-                import_data = {"data": {"extras": extras}}
-            elif template_type == TemplateType.EXTRAS:
-                import_data = {"data": extras}
-
-            import_data = TemplateImportSchema(
-                template_type=template_type, partial=True
-            ).load(import_data)
-
-            return import_data
-
-        except:
-            return None
+        return _parse_json_schema_data(import_data, template_type)
 
     return None

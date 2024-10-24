@@ -10,8 +10,8 @@
   templates using the `description` property.
 * Added the ability to specify custom import metadata when publishing resources
   via Zenodo.
-* Added functionality to import JSON Schema from a file when creating record
-  templates or extras templates via the GUI
+* Added functionality to import JSON Schema data when creating new record or
+  extras templates via the GUI.
 
 **Changes**
 

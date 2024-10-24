@@ -452,38 +452,41 @@ def get_user_quota(user=None):
     return total_size
 
 
+def _parse_json_data(import_data):
+    try:
+        import_data = json.load(import_data)
+
+        if not isinstance(import_data, dict):
+            return None
+
+        # Basic check if we are dealing with template data.
+        if "data" in import_data:
+            template_type = import_data.get("type")
+
+            if template_type == TemplateType.RECORD:
+                import_data = import_data["data"]
+            elif template_type == TemplateType.EXTRAS:
+                import_data = {"extras": import_data["data"]}
+            else:
+                return None
+
+        return RecordImportSchema(partial=True).load(import_data)
+    except:
+        return None
+
+
 def parse_import_data(stream, import_type):
     """Parse imported record data of a given format.
 
     :param stream: The import data as a readable binary stream.
     :param import_type: The import type, currently only ``"json"``.
     :return: The imported record data as a dictionary. Note that none of the record
-        attributes are guaranteed to be present.
+        properties are guaranteed to be present.
     """
+    import_data = BytesIO(stream.read(const.IMPORT_MAX_SIZE))
+
     if import_type == const.IMPORT_TYPE_JSON:
-        import_data = BytesIO(stream.read(const.IMPORT_MAX_SIZE))
-
-        try:
-            import_data = json.load(import_data)
-
-            if not isinstance(import_data, dict):
-                return None
-
-            # Basic check if we are dealing with template data.
-            if "data" in import_data:
-                template_type = import_data.get("type")
-
-                if template_type == TemplateType.RECORD:
-                    import_data = import_data["data"]
-                elif template_type == TemplateType.EXTRAS:
-                    import_data = {"extras": import_data["data"]}
-                else:
-                    return None
-
-            return RecordImportSchema(partial=True).load(import_data)
-
-        except:
-            return None
+        return _parse_json_data(import_data)
 
     return None
 

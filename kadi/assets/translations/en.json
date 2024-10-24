@@ -272,6 +272,7 @@
   "Note that existing images can also be pasted into this editor using Ctrl+V.": "",
   "Note that it is also possible to import record metadata from a file or to select an existing template when creating a new record. Templates facilitate the creation of records and other resources via the web interface and can be created similarly to records.": "",
   "Note that keys inside of nested metadata entries are indexed in the form of \"key_1.key_2\". In case of list entries, keys are replaced by the corresponding index in the list instead, starting at 1.": "",
+  "Note that only JSON Schema version 2020-12 is fully supported, but older schemas might still work.": "",
   "Note that only the metadata format used by Kadi4Mat is currently supported.": "",
   "Note that text files are always handled using UTF-8 encoding.": "",
   "Note that these results are provided by an external terminology service.": "",

@@ -85,7 +85,6 @@ dev = [
   "black==24.10.0",
   "build==1.2.2.post1",
   "isort==5.13.2",
-  "jsonschema==4.23.0",
   # Version >=4 requires Python >=3.10.
   "myst-parser==3.0.1",
   "pre-commit==4.0.1",

@@ -38,20 +38,20 @@ from .models import TemplateType
 from .schemas import TemplateSchema
 
 
-JSON_SCHEMA_TYPE_MAPPING = {
-    "str": {"type": "string", "minLength": 1},
-    "int": {"type": "integer"},
-    "float": {"type": "number"},
-    "bool": {"type": "boolean"},
-    "date": {"type": "string", "format": "date-time"},
-}
-
 XSD_TYPE_MAPPING = {
     "str": XSD.string,
     "int": XSD.integer,
     "float": XSD.float,
     "bool": XSD.boolean,
     "date": XSD.dateTime,
+}
+
+JSON_SCHEMA_TYPE_MAPPING = {
+    "str": {"type": "string", "minLength": 1},
+    "int": {"type": "integer"},
+    "float": {"type": "number"},
+    "bool": {"type": "boolean"},
+    "date": {"type": "string", "format": "date-time"},
 }
 
 
@@ -249,19 +249,20 @@ def get_json_data(template, export_filter, user):
 
 def _extras_to_json_schema(extras):
     extras_schema = {}
-    required_list = []
+    required_props = []
 
     for index, extra in enumerate(extras):
         extra_key = extra.get("key", str(index))
 
         if is_nested_type(extra["type"]):
-            result, required = _extras_to_json_schema(extra["value"])
+            schema, required = _extras_to_json_schema(extra["value"])
 
             if extra["type"] == "dict":
                 extras_schema[extra_key] = {
                     "type": "object",
-                    "properties": result,
+                    "properties": schema,
                 }
+
                 if required:
                     extras_schema[extra_key]["required"] = required
             else:
@@ -269,7 +270,7 @@ def _extras_to_json_schema(extras):
                 # all entries that are present.
                 extras_schema[extra_key] = {
                     "type": "array",
-                    "prefixItems": list(result.values()),
+                    "prefixItems": list(schema.values()),
                 }
         else:
             extras_schema[extra_key] = deepcopy(JSON_SCHEMA_TYPE_MAPPING[extra["type"]])
@@ -281,6 +282,7 @@ def _extras_to_json_schema(extras):
             # keep the validation of the actual values consistent across types.
             if "unit" in extra:
                 extras_schema[extra_key]["unit"] = {"type": "string", "minLength": 1}
+
                 if extra["unit"]:
                     extras_schema[extra_key]["unit"]["default"] = extra["unit"]
 
@@ -289,7 +291,12 @@ def _extras_to_json_schema(extras):
                 required = validation.get("required", False)
 
                 if required:
-                    required_list.append(extra_key)
+                    required_props.append(extra_key)
+
+                if "options" in validation:
+                    # Make sure we work on a copy of the options list.
+                    options = list(validation["options"])
+                    extras_schema[extra_key]["enum"] = options
 
                 if "range" in validation:
                     value_range = validation["range"]
@@ -300,15 +307,10 @@ def _extras_to_json_schema(extras):
                     if (max_value := value_range["max"]) is not None:
                         extras_schema[extra_key]["maximum"] = max_value
 
-                if "options" in validation:
-                    # Make sure we work on a copy of the options list.
-                    options = list(validation["options"])
-                    extras_schema[extra_key]["enum"] = options
-
         if (extra_description := extra.get("description")) is not None:
             extras_schema[extra_key]["description"] = extra_description
 
-    return extras_schema, required_list
+    return extras_schema, required_props
 
 
 def get_json_schema_data(template, export_filter, user):
@@ -328,12 +330,11 @@ def get_json_schema_data(template, export_filter, user):
         extra_metadata = template_data["data"]
 
     if extra_metadata:
-        json_schema_data.update(
-            {
-                "type": "object",
-                "properties": _extras_to_json_schema(extra_metadata)[0],
-            }
-        )
+        schema, required = _extras_to_json_schema(extra_metadata)
+        json_schema_data.update({"type": "object", "properties": schema})
+
+        if required:
+            json_schema_data["required"] = required
 
     json_data = formatted_json(json_schema_data)
     return BytesIO(json_data.encode())

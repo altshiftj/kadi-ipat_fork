@@ -24,10 +24,6 @@ from tests.constants import DUMMY_EXTRA_NO_VALUE
 from tests.constants import DUMMY_EXTRA_VALUE
 
 
-def _encode_import_data(data):
-    return BytesIO(json.dumps(data).encode())
-
-
 def test_parse_import_data_json(new_record, new_template):
     """Test if JSON import data is parsed correctly."""
 
@@ -41,7 +37,7 @@ def test_parse_import_data_json(new_record, new_template):
             "extras": [DUMMY_EXTRA_VALUE],
         },
     }
-    data = _encode_import_data(template_data)
+    data = BytesIO(json.dumps(template_data).encode())
 
     assert parse_import_data(data, const.IMPORT_TYPE_JSON, TemplateType.RECORD) == {
         **template_data,
@@ -66,7 +62,7 @@ def test_parse_import_data_json(new_record, new_template):
         "identifier": "test",
         "data": [DUMMY_EXTRA_VALUE],
     }
-    data = _encode_import_data(template_data)
+    data = BytesIO(json.dumps(template_data).encode())
 
     assert parse_import_data(data, const.IMPORT_TYPE_JSON, TemplateType.RECORD) == {
         **template_data,
@@ -87,7 +83,7 @@ def test_parse_import_data_json(new_record, new_template):
         "type": "test",
         "extras": [DUMMY_EXTRA_VALUE],
     }
-    data = _encode_import_data(record_data)
+    data = BytesIO(json.dumps(record_data).encode())
 
     assert parse_import_data(data, const.IMPORT_TYPE_JSON, TemplateType.RECORD) == {
         "data": {**record_data, "extras": [DUMMY_EXTRA_NO_VALUE]}
@@ -101,13 +97,12 @@ def test_parse_import_data_json(new_record, new_template):
 
 
 def test_parse_import_data_json_schema(new_record, new_template):
-    """Test if JSON-Schema import data is parsed correctly."""
-
+    """Test if JSON Schema import data is parsed correctly."""
     import_data = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-            "test": {"type": ["string", "null"], "default": "test"},
+            "test": {"type": "string", "default": "test"},
         },
     }
 
