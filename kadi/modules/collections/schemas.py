@@ -92,6 +92,21 @@ class CollectionSchema(BaseResourceSchema):
         ):
             links["parent"] = url_for("api.get_collection", id=obj.parent_id)
 
+        # Only include the record template link if the template is readable by the
+        # current user.
+        if obj.record_template_id and (
+            not has_request_context()
+            or (
+                current_user.is_authenticated
+                and has_permission(
+                    current_user, "read", "template", obj.record_template_id
+                )
+            )
+        ):
+            links["record_template"] = url_for(
+                "api.get_template", id=obj.record_template_id
+            )
+
         return links
 
     def _generate_actions(self, obj):

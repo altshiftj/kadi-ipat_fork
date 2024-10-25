@@ -12,6 +12,8 @@
   via Zenodo.
 * Added functionality to import JSON Schema data when creating new record or
   extras templates via the GUI.
+* Added a link to a potentially configured default record template when
+  retrieving collections via the API as `_links.record_template`.
 
 **Changes**
 
