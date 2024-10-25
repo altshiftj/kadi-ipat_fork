@@ -27,7 +27,7 @@
       <div v-if="enableFilter" class="col-md-6 col-xl-4">
         <div class="input-group input-group-sm">
           <input :id="filterId" v-model.trim="filter" class="form-control" :placeholder="filterPlaceholder">
-          <clear-button :input-id="filterId" :input="filter" @clear-input="filter = ''"></clear-button>
+          <clear-button :input-id="filterId" :input="filter" @clear-input="resetFilter"></clear-button>
         </div>
       </div>
     </div>
@@ -98,6 +98,9 @@ export default {
     },
     resetPage() {
       this.$refs.pagination.updatePage(1, true);
+    },
+    resetFilter() {
+      this.filter = '';
     },
     async update() {
       this.loading = true;

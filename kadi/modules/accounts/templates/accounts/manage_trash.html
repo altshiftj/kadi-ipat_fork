@@ -32,14 +32,14 @@
                           :per-page="5"
                           :enable-filter="true">
         <template #default="props">
-          <div v-if="props.totalUnfiltered > 0" class="row">
+          <div class="row">
             <div class="col-md-6">
               <p>
                 <strong>{% trans %}Deleted resources{% endtrans %}</strong>
                 <span class="badge-total">{$ props.total $}</span>
               </p>
             </div>
-            <div class="col-md-6 mb-3 mb-md-0 d-md-flex justify-content-end">
+            <div v-if="props.totalUnfiltered > 0" class="col-md-6 mb-3 mb-md-0 d-md-flex justify-content-end">
               <div>
                 <button type="button" class="btn btn-sm btn-danger" @click="emptyTrash">
                   {% trans %}Empty trash{% endtrans %}
@@ -118,6 +118,7 @@
       methods: {
         async emptyTrash() {
           // Refresh the data once again in case additional resources were deleted since the last load.
+          this.$refs.pagination.resetFilter();
           await this.$refs.pagination.update();
 
           const msg = $t('Are you sure you want to permanently delete all resources in the trash?');
