@@ -183,6 +183,11 @@ def _json_schema_to_extras(properties, required_props=None):
             if (default := value.get("default")) is not None:
                 extra["value"] = default
 
+            # This handling of the custom "unit" property only works for files exported
+            # via Kadi.
+            if (unit := value.get("unit")) is not None:
+                extra["unit"] = unit.get("default")
+
             validation = {}
 
             if key in required_props:
@@ -191,16 +196,11 @@ def _json_schema_to_extras(properties, required_props=None):
             if (options := value.get("enum")) is not None:
                 validation["options"] = options
 
-            # This handling of the custom "unit" property only works for files exported
-            # via Kadi.
-            if (unit := value.get("unit")) is not None:
-                extra["unit"] = unit.get("default")
+            minimum = value.get("minimum")
+            maximum = value.get("maximum")
 
-            if extra["type"] in {"int", "float"}:
-                if (minimum := value.get("minimum")) is not None or (
-                    maximum := value.get("maximum")
-                ) is not None:
-                    validation["range"] = {"max": maximum, "min": minimum}
+            if minimum is not None or maximum is not None:
+                validation["range"] = {"min": minimum, "max": maximum}
 
             if validation:
                 extra["validation"] = validation
