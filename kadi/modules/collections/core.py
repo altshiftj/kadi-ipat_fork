@@ -39,7 +39,7 @@ def _get_record_template(template_id, user, collection=None):
         # If the given user does not have read permission for the template but a
         # collection to update is given, check if the current record template of the
         # collection matches this template. This is necessary to keep existing record
-        # templates intact, regardless of permissions, especially in cases where the ID
+        # templates intact regardless of permissions, especially in cases where the ID
         # of the existing record template is always supplied (e.g. in forms).
         if (
             template is not None

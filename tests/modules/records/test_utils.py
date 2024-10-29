@@ -64,16 +64,12 @@ def test_get_user_quota(dummy_user, new_file, new_upload):
     assert get_user_quota(dummy_user) == 25
 
 
-def _encode_import_data(data):
-    return BytesIO(json.dumps(data).encode())
-
-
-def test_parse_import_data_json(new_record, new_template):
+def test_parse_import_data_json():
     """Test if JSON import data is parsed correctly."""
 
     # Test parsing record data.
     record_data = {"identifier": "test"}
-    data = _encode_import_data(record_data)
+    data = BytesIO(json.dumps(record_data).encode())
 
     assert parse_import_data(data, const.IMPORT_TYPE_JSON) == record_data
 
@@ -83,7 +79,7 @@ def test_parse_import_data_json(new_record, new_template):
         "identifier": "test",
         "data": {"identifier": "test2"},
     }
-    data = _encode_import_data(template_data)
+    data = BytesIO(json.dumps(template_data).encode())
 
     assert parse_import_data(data, const.IMPORT_TYPE_JSON) == template_data["data"]
 
@@ -93,7 +89,7 @@ def test_parse_import_data_json(new_record, new_template):
         "identifier": "test",
         "data": [DUMMY_EXTRA_VALUE],
     }
-    data = _encode_import_data(template_data)
+    data = BytesIO(json.dumps(template_data).encode())
 
     assert parse_import_data(data, const.IMPORT_TYPE_JSON) == {
         "extras": template_data["data"]

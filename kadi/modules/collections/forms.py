@@ -11,10 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from functools import partial
+
 from flask_babel import lazy_gettext as _l
 from flask_login import current_user
 from wtforms.validators import DataRequired
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.forms import BaseForm
 from kadi.lib.forms import DynamicMultiSelectField
@@ -38,6 +41,8 @@ from .models import Collection
 class BaseCollectionForm(BaseResourceForm):
     """Base form class for use in creating or updating collections.
 
+    :param import_data: (optional) A dictionary containing data imported from a file
+        used for prefilling the form.
     :param collection: (optional) A collection used for prefilling the form.
     :param user: (optional) A user that will be used for checking various access
         permissions when prefilling the form. Defaults to the current user.
@@ -92,23 +97,34 @@ class BaseCollectionForm(BaseResourceForm):
         ):
             self.record_template.initial = (template.id, f"@{template.identifier}")
 
-    def __init__(self, *args, collection=None, user=None, **kwargs):
+    def __init__(self, *args, import_data=None, collection=None, user=None, **kwargs):
         self.user = user if user is not None else current_user
 
         # Prefill all simple fields directly.
-        if collection is not None:
+        accessor = None
+
+        if import_data is not None:
+            accessor = import_data.get
+        elif collection is not None:
+            accessor = partial(getattr, collection)
+
+        if accessor is not None:
             kwargs["data"] = {
-                "title": collection.title,
-                "identifier": collection.identifier,
-                "description": collection.description,
-                "visibility": collection.visibility,
+                "title": accessor("title", ""),
+                "identifier": accessor("identifier", ""),
+                "description": accessor("description", ""),
+                "visibility": accessor("visibility", const.RESOURCE_VISIBILITY_PRIVATE),
             }
 
         super().__init__(*args, **kwargs)
 
         # Prefill all other fields separately, also taking into account whether the form
-        # was submitted.
-        if self.is_submitted():
+        # was submitted. However, check for import data first, as the default form
+        # submission check only considers the current HTTP request method.
+        if import_data is not None:
+            self._prefill_tags(import_data.get("tags"))
+
+        elif self.is_submitted():
             self._prefill_tags(self.tags.data)
             self._prefill_record_template(self.record_template.data)
 

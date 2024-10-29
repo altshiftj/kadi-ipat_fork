@@ -14,6 +14,8 @@
   extras templates via the GUI.
 * Added a link to a potentially configured default record template when
   retrieving collections via the API as `_links.record_template`.
+* Added functionality to import basic JSON data when creating new collections
+  via the GUI.
 
 **Changes**
 

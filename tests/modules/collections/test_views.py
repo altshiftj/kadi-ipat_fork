@@ -11,7 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from io import BytesIO
+
 import pytest
+from flask import get_flashed_messages
 from flask import json
 
 import kadi.lib.constants as const
@@ -31,8 +34,8 @@ def test_collections(client, user_session):
         check_view_response(response)
 
 
-def test_new_collection(client, user_session):
-    """Test the "collections.new_collection" endpoint."""
+def test_new_collection_create(client, user_session):
+    """Test the regular "collections.new_collection" endpoint."""
     endpoint = url_for("collections.new_collection")
 
     with user_session():
@@ -50,6 +53,25 @@ def test_new_collection(client, user_session):
 
         check_view_response(response, status_code=302)
         assert Collection.query.filter_by(identifier="test").one()
+
+
+def test_new_collection_import(client, user_session):
+    """Test the file import of the "collections.new_collection" endpoint."""
+    endpoint = url_for("collections.new_collection")
+    import_data = {"identifier": "test"}
+
+    with user_session():
+        response = client.post(
+            endpoint,
+            data={
+                "import_type": const.IMPORT_TYPE_JSON,
+                "import_data": (BytesIO(json.dumps(import_data).encode()), "file"),
+            },
+            content_type=const.MIMETYPE_FORMDATA,
+        )
+
+        check_view_response(response)
+        assert "File imported successfully." in get_flashed_messages()
 
 
 def test_edit_collection(client, dummy_collection, user_session):

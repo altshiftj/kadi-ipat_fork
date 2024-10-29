@@ -144,3 +144,15 @@ class CollectionRevisionSchema(CollectionSchema):
     """
 
     record_template = fields.Nested(RecordSchema, only=["id"], dump_only=True)
+
+
+class CollectionImportSchema(CollectionSchema):
+    """Schema to represent imported collection data."""
+
+    @validates("id")
+    def _validate_id(self, value):
+        pass
+
+    @validates("identifier")
+    def _validate_identifier(self, value):
+        pass

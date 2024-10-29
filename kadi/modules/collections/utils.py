@@ -11,8 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from io import BytesIO
+
+from flask import json
 from flask_login import current_user
 
+import kadi.lib.constants as const
 from kadi.lib.conversion import truncate
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.resources.utils import get_filtered_resources
@@ -20,13 +24,14 @@ from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.resources.utils import search_resources
 from kadi.lib.tags.models import Tag
 from kadi.lib.web import url_for
-from kadi.modules.records.links import _calculate_link_meta
+from kadi.modules.records.links import _calculate_link_graph_meta
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import RecordLink
 from kadi.modules.records.models import RecordState
 
 from .models import Collection
 from .models import CollectionState
+from .schemas import CollectionImportSchema
 
 
 def search_collections(
@@ -212,7 +217,7 @@ def get_child_collection_records(collection, actions=None, user=None):
     )
 
 
-def _get_collection_data(collection):
+def _get_collection_graph_data(collection):
     endpoint = "api.get_collection_links_graph"
 
     return {
@@ -250,7 +255,7 @@ def get_collection_links_graph(collection, records=False, children=False, user=N
     """
     user = user if user is not None else current_user
 
-    data = _get_collection_data(collection)
+    data = _get_collection_graph_data(collection)
 
     if records:
         # Limit the records of the collection to a maximum of 1000.
@@ -312,7 +317,7 @@ def get_collection_links_graph(collection, records=False, children=False, user=N
             )
 
         # Add the link indices and lengths to the data.
-        _calculate_link_meta(data["record_links"])
+        _calculate_link_graph_meta(data["record_links"])
 
     if children:
         data["children"] = []
@@ -325,6 +330,34 @@ def get_collection_links_graph(collection, records=False, children=False, user=N
         )
 
         for child in child_collections_query:
-            data["children"].append(_get_collection_data(child))
+            data["children"].append(_get_collection_graph_data(child))
 
     return data
+
+
+def _parse_json_data(import_data):
+    try:
+        import_data = json.load(import_data)
+
+        if not isinstance(import_data, dict):
+            return None
+
+        return CollectionImportSchema(partial=True).load(import_data)
+    except:
+        return None
+
+
+def parse_import_data(stream, import_type):
+    """Parse imported collection data of a given format.
+
+    :param stream: The import data as a readable binary stream.
+    :param import_type: The import type, currently only ``"json"``.
+    :return: The imported collection data as a dictionary. Note that none of the
+        collection properties are guaranteed to be present.
+    """
+    import_data = BytesIO(stream.read(const.IMPORT_MAX_SIZE))
+
+    if import_type == const.IMPORT_TYPE_JSON:
+        return _parse_json_data(import_data)
+
+    return None

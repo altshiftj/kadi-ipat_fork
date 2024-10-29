@@ -11,6 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from io import BytesIO
+
+from flask import json
+
+import kadi.lib.constants as const
 from kadi.lib.permissions.core import add_role
 from kadi.lib.resources.utils import add_link
 from kadi.modules.collections.core import link_collections
@@ -18,6 +23,7 @@ from kadi.modules.collections.utils import get_child_collection_records
 from kadi.modules.collections.utils import get_child_collections
 from kadi.modules.collections.utils import get_collection_links_graph
 from kadi.modules.collections.utils import get_parent_collections
+from kadi.modules.collections.utils import parse_import_data
 from kadi.modules.records.links import create_record_link
 
 
@@ -133,3 +139,11 @@ def test_get_collection_links_graph(
 
     assert len(record_links) == 1
     assert record_links[0]["id"] == f"{dummy_collection.id}-{record_link.id}"
+
+
+def test_parse_import_data_json():
+    """Test if JSON import data is parsed correctly."""
+    collection_data = {"identifier": "test"}
+    data = BytesIO(json.dumps(collection_data).encode())
+
+    assert parse_import_data(data, const.IMPORT_TYPE_JSON) == collection_data

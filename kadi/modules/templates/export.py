@@ -158,8 +158,9 @@ class TemplateShaclGraph(RDFGraph):
                 self.add((extra_ref, SH.property, nested_shape))
             else:
                 datatype = XSD_TYPE_MAPPING[extra["type"]]
+                validation = extra.get("validation", {})
 
-                if extra.get("validation", {}).get("iri", False):
+                if validation.get("iri", False):
                     datatype = XSD.anyURI
 
                 self.add((extras_node, SH.datatype, datatype))
@@ -173,30 +174,27 @@ class TemplateShaclGraph(RDFGraph):
                         )
                     )
 
-                if "validation" in extra:
-                    validation = extra["validation"]
+                if validation.get("required", False):
+                    self.add((extras_node, SH.minCount, Literal(1)))
 
-                    if validation.get("required", False):
-                        self.add((extras_node, SH.minCount, Literal(1)))
+                if "options" in validation:
+                    options_node = BNode()
+                    option_values = [
+                        Literal(option, datatype=datatype)
+                        for option in validation["options"]
+                    ]
 
-                    if "options" in validation:
-                        options_node = BNode()
-                        option_values = [
-                            Literal(option, datatype=datatype)
-                            for option in validation["options"]
-                        ]
+                    RDFCollection(self, options_node, option_values)
+                    self.add((extras_node, SH["in"], options_node))
 
-                        RDFCollection(self, options_node, option_values)
-                        self.add((extras_node, SH["in"], options_node))
+                if "range" in validation:
+                    value_range = validation["range"]
 
-                    if "range" in validation:
-                        value_range = validation["range"]
+                    if (min_value := value_range["min"]) is not None:
+                        self.add((extras_node, SH.minInclusive, Literal(min_value)))
 
-                        if (min_value := value_range["min"]) is not None:
-                            self.add((extras_node, SH.minInclusive, Literal(min_value)))
-
-                        if (max_value := value_range["max"]) is not None:
-                            self.add((extras_node, SH.maxInclusive, Literal(max_value)))
+                    if (max_value := value_range["max"]) is not None:
+                        self.add((extras_node, SH.maxInclusive, Literal(max_value)))
 
         return extras_node
 

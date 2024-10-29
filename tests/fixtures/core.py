@@ -222,7 +222,7 @@ def _db_session(_db):
     yield
 
     for key, engine, connection, transaction in engine_cleanup:
-        # Silence potential warnings about the transaction already being deassociated
+        # To avoid potential warnings about the transaction already being deassociated
         # from the connection.
         if transaction.is_active:
             transaction.rollback()

@@ -406,24 +406,7 @@ def get_record_link_changes(record_link):
     return changes
 
 
-def _get_record_data(record, depth=1):
-    return {
-        "id": record.id,
-        "identifier": truncate(record.identifier, 25),
-        "identifier_full": record.identifier,
-        "type": truncate(record.type, 25),
-        "type_full": record.type,
-        "url": url_for(
-            "records.view_record",
-            id=record.id,
-            tab="links",
-            visualize="true",
-            depth=depth,
-        ),
-    }
-
-
-def _calculate_link_meta(data):
+def _calculate_link_graph_meta(data):
     link_indices = {}
     link_lengths = {}
 
@@ -466,7 +449,24 @@ def _calculate_link_meta(data):
             link_data["link_length"] = link_lengths[key]
 
 
-def _collect_link_data(
+def _get_record_graph_data(record, depth=1):
+    return {
+        "id": record.id,
+        "identifier": truncate(record.identifier, 25),
+        "identifier_full": record.identifier,
+        "type": truncate(record.type, 25),
+        "type_full": record.type,
+        "url": url_for(
+            "records.view_record",
+            id=record.id,
+            tab="links",
+            visualize="true",
+            depth=depth,
+        ),
+    }
+
+
+def _get_graph_data(
     record_id,
     link_direction,
     depth,
@@ -500,7 +500,7 @@ def _collect_link_data(
             new_record_ids.add(record.id)
 
             if record.id not in added_record_ids:
-                records.append(_get_record_data(record, depth))
+                records.append(_get_record_graph_data(record, depth))
                 added_record_ids.add(record.id)
 
         record_links.append(
@@ -520,7 +520,7 @@ def _collect_link_data(
         )
 
     # Add the link indices and lengths to the data.
-    _calculate_link_meta(record_links)
+    _calculate_link_graph_meta(record_links)
 
     processed_record_ids.add(record_id)
     return new_record_ids
@@ -554,7 +554,7 @@ def get_record_links_graph(record, depth=1, direction=None, user=None):
     added_record_ids = set()
 
     # Add the start record itself to the nodes.
-    records.append(_get_record_data(record, depth))
+    records.append(_get_record_graph_data(record, depth))
     added_record_ids.add(record.id)
 
     for _ in range(0, depth):
@@ -568,7 +568,7 @@ def get_record_links_graph(record, depth=1, direction=None, user=None):
             if record_id == record.id:
                 link_direction = direction
 
-            new_record_ids |= _collect_link_data(
+            new_record_ids |= _get_graph_data(
                 record_id,
                 link_direction,
                 depth,

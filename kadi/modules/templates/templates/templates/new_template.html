@@ -20,16 +20,16 @@
 {% endblock %}
 
 {% block content %}
+  <div class="card bg-light mb-4">
+    <div class="card-body py-2">
+      <import-form resource-type="template" :max-size="{{ const.IMPORT_MAX_SIZE }}">
+        {{ render_csrf() }}
+      </import-form>
+    </div>
+  </div>
+
   <submission-form>
     {{ render_csrf() }}
-
-    <div class="card bg-light mb-4">
-      <div class="card-body py-2">
-        <import-form resource-type="template" :max-size="{{ const.IMPORT_MAX_SIZE }}">
-          {{ render_csrf() }}
-        </import-form>
-      </div>
-    </div>
 
     {% include "templates/snippets/base_template_form.html" %}
 

@@ -101,7 +101,8 @@ def _parse_json_data(import_data, template_type):
         if not isinstance(import_data, dict):
             return None
 
-        # Basic check if we are dealing with template or record data.
+        # Basic check if we are dealing with template data. We assume record data
+        # otherwise.
         if "data" in import_data:
             import_template_type = import_data.get("type")
             import_data = TemplateImportSchema(
@@ -235,7 +236,7 @@ def parse_import_data(stream, import_type, template_type):
     """Parse imported template data of a given format.
 
     :param stream: The import data as a readable binary stream.
-    :param import_type: The import type, currently only ``"json"``.
+    :param import_type: The import type, one of ``"json"`` or ``"json-schema"``.
     :param template_type: The expected template type corresponding to the import data.
     :return: The imported template data as a dictionary. Note that none of the template
         properties are guaranteed to be present.

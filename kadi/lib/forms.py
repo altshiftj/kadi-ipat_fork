@@ -46,6 +46,11 @@ from .validation import validate_username as _validate_username
 from .validation import validator
 
 
+SCHEMA_FORM_ERRORS = {
+    "Field may not be null.": "This field is required.",
+}
+
+
 class CustomFieldMixin:
     """Mixin class for all custom fields and for wrapping existing fields.
 
@@ -430,11 +435,6 @@ def validate_iri(form, field):
         _validate_iri(field.data)
 
 
-SCHEMA_FORM_VALIDATIONS = {
-    "Field may not be null.": "This field is required.",
-}
-
-
 def convert_schema_validation_msg(msg, **interpolations):
     r"""Convert a schema validation message to a corresponding form field message.
 
@@ -462,5 +462,5 @@ def convert_schema_validation_msg(msg, **interpolations):
         )
         return msg % {"max": max_value}
 
-    msg = SCHEMA_FORM_VALIDATIONS.get(msg, msg)
+    msg = SCHEMA_FORM_ERRORS.get(msg, msg)
     return wtf_translations.gettext(msg)

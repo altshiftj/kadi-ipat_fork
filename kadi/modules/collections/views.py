@@ -59,6 +59,7 @@ from .models import Collection
 from .models import CollectionState
 from .schemas import CollectionSchema
 from .utils import get_parent_collections
+from .utils import parse_import_data
 
 
 @bp.get("")
@@ -104,10 +105,21 @@ def _get_copied_collection(collection_id):
 @qparam("collection", default=None, parse=int)
 def new_collection(qparams):
     """Page to create a new collection."""
-    copied_collection = _get_copied_collection(qparams["collection"])
-    form = NewCollectionForm(collection=copied_collection)
+    import_data = None
+    import_type = request.form.get("import_type")
 
-    if request.method == "POST":
+    if import_type and "import_data" in request.files:
+        import_data = parse_import_data(request.files["import_data"], import_type)
+
+        if import_data is not None:
+            flash_success(_("File imported successfully."))
+        else:
+            flash_danger(_("Error importing file."))
+
+    copied_collection = _get_copied_collection(qparams["collection"])
+    form = NewCollectionForm(import_data=import_data, collection=copied_collection)
+
+    if request.method == "POST" and import_type is None:
         if form.validate():
             collection = create_collection(
                 identifier=form.identifier.data,

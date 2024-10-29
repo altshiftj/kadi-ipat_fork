@@ -28,7 +28,7 @@
         </a>
       </div>
     </span>
-    <popover-toggle toggle-class="btn btn-sm btn-light text-muted" :title="$t('Supported formats')">
+    <popover-toggle toggle-class="btn btn-sm btn-light text-muted" :title="$t('Import formats')">
       <template #toggle>
         <i class="fa-regular fa-circle-question"></i> {{ $t('Help') }}
       </template>
@@ -39,7 +39,10 @@
           </div>
           <div class="col-9">
             <!-- eslint-disable-next-line @stylistic/js/max-len -->
-            {{ $t('Only the JSON format used by Kadi4Mat is currently supported. Valid contents include the exported data of records, record templates and extras templates, of which the basic and generic record metadata will be used.') }}
+            {{ $t('This import can be used to prefill basic and, if applicable, generic metadata. Note that only the JSON format used by Kadi4Mat is supported.') }}
+            <span v-if="['record', 'template'].includes(resourceType)">
+              {{ $t('Valid contents include the exported data of records, record templates and extras templates.') }}
+            </span>
           </div>
         </div>
         <div v-if="resourceType === 'template'" class="row">
@@ -48,7 +51,7 @@
           </div>
           <div class="col-9">
             <!-- eslint-disable-next-line @stylistic/js/max-len -->
-            {{ $t('Note that only JSON Schema version 2020-12 is fully supported, but older schemas might still work.') }}
+            {{ $t('This import can be used to prefill generic metadata. Note that only JSON Schema version 2020-12 is supported, but older schemas might still work.') }}
           </div>
         </div>
       </template>

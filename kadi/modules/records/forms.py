@@ -326,7 +326,6 @@ class BaseRecordForm(BaseResourceForm):
 class NewRecordForm(BaseRecordForm):
     """A form for use in creating new records.
 
-    :param import_data: (optional) See :class:`BaseRecordForm`.
     :param record: (optional) See :class:`BaseRecordForm`.
     :param template: (optional) See :class:`BaseRecordForm`.
     :param collection: (optional) A collection used for prefilling the linked
@@ -360,20 +359,11 @@ class NewRecordForm(BaseRecordForm):
         self.collections.initial = [(c.id, f"@{c.identifier}") for c in collections]
 
     def __init__(
-        self,
-        *args,
-        import_data=None,
-        record=None,
-        template=None,
-        collection=None,
-        user=None,
-        **kwargs,
+        self, *args, record=None, template=None, collection=None, user=None, **kwargs
     ):
         user = user if user is not None else current_user
 
-        super().__init__(
-            *args, import_data=import_data, record=record, template=template, **kwargs
-        )
+        super().__init__(*args, record=record, template=template, **kwargs)
 
         linkable_collections_ids = (
             get_permitted_objects(user, "link", "collection")

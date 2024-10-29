@@ -24,7 +24,7 @@ from tests.constants import DUMMY_EXTRA_NO_VALUE
 from tests.constants import DUMMY_EXTRA_VALUE
 
 
-def test_parse_import_data_json(new_record, new_template):
+def test_parse_import_data_json():
     """Test if JSON import data is parsed correctly."""
 
     # Test parsing record template data.
@@ -96,7 +96,7 @@ def test_parse_import_data_json(new_record, new_template):
     }
 
 
-def test_parse_import_data_json_schema(new_record, new_template):
+def test_parse_import_data_json_schema():
     """Test if JSON Schema import data is parsed correctly."""
     import_data = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",

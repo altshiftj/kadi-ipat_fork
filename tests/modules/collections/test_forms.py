@@ -15,7 +15,15 @@ from kadi.lib.resources.utils import add_link
 from kadi.modules.collections.forms import NewCollectionForm
 
 
-def test_new_collection_form(
+def test_new_collection_form_import_data(dummy_user):
+    """Test if prefilling a "NewCollectionForm" with import data works correctly."""
+    import_data = {"identifier": "test"}
+    form = NewCollectionForm(import_data=import_data, user=dummy_user)
+
+    assert form.identifier.data == import_data["identifier"]
+
+
+def test_new_collection_form_collection(
     dummy_record, dummy_template, dummy_user, new_collection, new_record, new_user
 ):
     """Test if prefilling a "NewCollectionForm" with a collection works correctly."""
