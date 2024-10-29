@@ -85,7 +85,8 @@ ACTIVE_UPLOADS_MAX_AGE = ONE_DAY
 # All API versions that are currently available.
 API_VERSIONS = ["v1"]
 
-# The default API version to use when no version is specified in a request.
+# The default API version to use when no version is specified in a request, which
+# corresponds to the latest stable version.
 API_VERSION_DEFAULT = "v1"
 
 

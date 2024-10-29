@@ -55,11 +55,13 @@ def is_internal_api_request():
     return is_api_request() and request.args.get("_internal") is not None
 
 
-def get_api_version():
-    """Get the API version from the current request path.
+def get_api_version(default=const.API_VERSION_DEFAULT):
+    """Get the API version from the current request.
 
-    :return: The current API version or ``None`` if the current request is not an API
-        request or no valid version is found.
+    :param default: (optional) The API version to return if the current request is an
+        API request but does not contain a valid version.
+    :return: The current API version or the given ``default`` value as fallback. If the
+        current request is not an API request at all, ``None`` will be returned.
     """
     if is_api_request():
         parts = request.path[1:].split("/")
@@ -69,6 +71,8 @@ def get_api_version():
 
             if api_version in const.API_VERSIONS:
                 return api_version
+
+        return default
 
     return None
 

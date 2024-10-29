@@ -49,11 +49,17 @@ def test_is_internal_api_request(endpoint, internal, result, client, user_sessio
 
 
 @pytest.mark.parametrize(
-    "endpoint,version",
-    [("api.index", None), ("main.index", None), ("api.index_v1", "v1")],
+    "endpoint,default,version",
+    [
+        ("main.index", None, None),
+        ("main.index", "v1", None),
+        ("api.index", None, None),
+        ("api.index", "v1", "v1"),
+        ("api.index_v1", None, "v1"),
+    ],
 )
-def test_get_api_version(endpoint, version, client, user_session):
+def test_get_api_version(endpoint, default, version, client, user_session):
     """Test if API versions are determined correctly."""
     with user_session():
         client.get(url_for(endpoint))
-        assert get_api_version() == version
+        assert get_api_version(default) == version

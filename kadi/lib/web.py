@@ -212,7 +212,7 @@ def url_for(endpoint, _ignore_version=False, **values):
     values["_external"] = True
 
     if not _ignore_version and is_api_request():
-        api_version = get_api_version()
+        api_version = get_api_version(default=None)
 
         if api_version is not None:
             _endpoint = f"{endpoint}_{api_version}"
