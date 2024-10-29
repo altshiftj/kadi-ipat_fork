@@ -252,8 +252,8 @@ class ExtraSchema(BaseSchema):
     Also does all necessary conversion and validation when deserializing. See also
     :attr:`.Record.extras`.
 
-    :param is_template: (optional) Flag indicating whether the schema is used within a
-        template, in which case slightly different validation rules apply.
+    :param is_template: (optional) Flag indicating whether the schema is used within the
+        context a template, in which case slightly different validation rules apply.
     """
 
     type = CustomString(required=True, filter=strip)

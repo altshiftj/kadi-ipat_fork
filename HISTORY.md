@@ -34,6 +34,8 @@
 
 * Fixed user-provided tools missing their first input in the experimental
   workflow editor.
+* Fixed an incorrect validation of extra metadata when importing template JSON
+  data while creating new records in some cases.
 
 ## 1.0.1 (2024-10-02)
 

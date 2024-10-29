@@ -470,7 +470,8 @@ def _parse_json_data(import_data):
             else:
                 return None
 
-        return RecordImportSchema(partial=True).load(import_data)
+        # Make sure to use template-based schema validation.
+        return RecordImportSchema(is_template=True, partial=True).load(import_data)
     except:
         return None
 

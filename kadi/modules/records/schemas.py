@@ -57,8 +57,9 @@ class RecordSchema(BaseResourceSchema):
         checking for duplicates while deserializing.
     :param linked_collection: (optional) A collection that is linked to each record that
         should be serialized. Will be used to build endpoints for corresponding actions.
-    :param is_template: (optional) Flag indicating whether the schema is used inside a
-        template. Currently, this is only relevant for the extra metadata.
+    :param is_template: (optional) Flag indicating whether the schema is used within the
+        context of a template. Currently, this is only relevant for the extra metadata,
+        see :class:`.ExtraSchema`.
     """
 
     type = CustomString(
