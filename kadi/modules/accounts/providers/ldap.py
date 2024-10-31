@@ -44,7 +44,7 @@ class LDAPProvider(BaseProvider):
             "active_directory": False,
             "host": "",
             "port": 389,
-            "encryption": None,
+            "encryption": "starttls",
             "validate_cert": True,
             "ciphers": None,
             "users_dn": "",
@@ -71,7 +71,7 @@ class LDAPProvider(BaseProvider):
         server = make_server(
             config["host"],
             port=config["port"],
-            use_ssl=encryption == "ldaps" if encryption is not None else False,
+            use_ssl=encryption == "ldaps",
             validate_cert="REQUIRED" if config["validate_cert"] else "NONE",
             ciphers=config["ciphers"],
         )
@@ -89,10 +89,8 @@ class LDAPProvider(BaseProvider):
             else:
                 user = f"{config['username_attr']}={username},{config['users_dn']}"
 
-        use_starttls = encryption == "starttls" if encryption is not None else False
-
         return make_connection(
-            server, user=user, password=password, use_starttls=use_starttls
+            server, user=user, password=password, use_starttls=encryption == "starttls"
         )
 
     @classmethod

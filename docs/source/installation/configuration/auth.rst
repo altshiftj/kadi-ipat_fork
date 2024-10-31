@@ -187,7 +187,7 @@ The following configuration options are supported by this provider:
     The encryption method to use. Can be set to ``"ldaps"`` to use SSL/TLS for the
     entire connection or ``"starttls"`` to use STARTTLS.
 
-    Defaults to ``None``.
+    Defaults to ``"starttls"``.
 
     .. note::
         If secure connections to the LDAP server fail, this may be a result of newer

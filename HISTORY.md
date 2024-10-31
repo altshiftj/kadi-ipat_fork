@@ -29,6 +29,8 @@
   `kadi_get_publication_form_template` instead.
 * Extra metadata marked as required is now included in the JSON Schema export
   of templates using the `required` property.
+* The encryption method used for LDAP authentication now defaults to STARTTLS
+  instead of no encryption.
 
 **Fixes**
 
