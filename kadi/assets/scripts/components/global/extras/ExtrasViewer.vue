@@ -69,7 +69,7 @@
             </collapse-item>
           </div>
           <!-- Value and unit. -->
-          <div class="col-md-5">
+          <div :class="[editEndpoint || hasValidation ? 'col-md-5' : 'col-md-6']">
             <div v-if="!kadi.utils.isNestedType(extra.type)">
               <span v-if="extra.value === null">
                 <em>null</em>
@@ -237,6 +237,7 @@ export default {
     return {
       extras_: this.extras,
       serializedExtras: '',
+      hasValidation: false,
       hasNullValues: false,
       hideNullValues_: this.hideNullValues,
       validationKeys: {
@@ -287,6 +288,9 @@ export default {
 
         if (extra.isNull && !this.hasNullValues) {
           this.hasNullValues = true;
+        }
+        if (extra.validation) {
+          this.hasValidation = true;
         }
 
         this.$set(extra, 'showDetails', false);
