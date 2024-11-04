@@ -52,7 +52,7 @@ dependencies = [
   "limits==3.13.0",
   "markdown-it-py==3.0.0",
   "MarkupSafe==3.0.2",
-  "marshmallow==3.23.0",
+  "marshmallow==3.23.1",
   "mdit-py-plugins==0.4.2",
   "mdurl==0.1.2",
   "Pillow==11.0.0",
@@ -73,7 +73,7 @@ dependencies = [
   # Version >=2 requires an update of s3fs' underlying libraries.
   "urllib3==1.26.20",
   "uWSGI==2.0.28",
-  "Werkzeug==3.0.6",
+  "Werkzeug==3.1.1",
   "WTForms==3.2.1",
   "zipstream-ng==1.8.0",
 ]
@@ -91,7 +91,7 @@ dev = [
   "pylint==3.3.1",
   "pyproject-parser==0.11.1",
   "pytest==8.3.3",
-  "pytest-cov==5.0.0",
+  "pytest-cov==6.0.0",
   "python-dotenv==1.0.1",
   "rfc3339-validator==0.1.4",
   # Version >=8 requires Python >=3.10.
@@ -102,7 +102,7 @@ dev = [
   "Sphinx-Substitution-Extensions==2022.2.16",
   "sphinxcontrib-httpdomain==1.8.1",
   "twine==5.1.1",
-  "watchdog==5.0.3",
+  "watchdog==6.0.0",
 ]
 
 [project.urls]
