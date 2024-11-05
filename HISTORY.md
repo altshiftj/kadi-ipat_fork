@@ -1,13 +1,19 @@
 # Release history
 
+## 1.2.0 (Unreleased)
+
+**Fixes**
+
+* Fixed an incorrect layout of the generic metadata viewer in some cases.
+
 ## 1.1.0 (2024-11-04)
 
 **Additions**
 
 * Added basic federated search functionality, allowing users to search external
   Kadi4Mat instances via the GUI and API after connecting their accounts.
-* Added the description of extra metadata to the JSON Schema export of
-  templates using the `description` property.
+* Added the descriptions of generic record metadata to the JSON Schema export
+  of templates using the `description` property.
 * Added the ability to specify custom import metadata when publishing resources
   via Zenodo.
 * Added functionality to import JSON Schema data when creating new record or
@@ -27,8 +33,8 @@
   before the publication process starts. The template for rendering this form
   has to be specified using the new plugin hook
   `kadi_get_publication_form_template` instead.
-* Extra metadata marked as required is now included in the JSON Schema export
-  of templates using the `required` property.
+* Generic record metadata marked as required is now included in the JSON Schema
+  export of templates using the `required` property.
 * The encryption method used for LDAP authentication now defaults to STARTTLS
   instead of no encryption.
 
@@ -36,8 +42,8 @@
 
 * Fixed user-provided tools missing their first input in the experimental
   workflow editor.
-* Fixed an incorrect validation of extra metadata when importing template JSON
-  data while creating new records in some cases.
+* Fixed an incorrect validation of generic metadata when importing template
+  JSON data while creating new records in some cases.
 
 ## 1.0.1 (2024-10-02)
 

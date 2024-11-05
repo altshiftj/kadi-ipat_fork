@@ -14,7 +14,7 @@
 
 <template>
   <div>
-    <div v-if="!nestedType" class="row align-items-center" :class="{'mb-2': showToolbar}">
+    <div v-if="!isNested" class="row align-items-center" :class="{'mb-2': showToolbar}">
       <div class="col-sm-4 mb-2 mb-sm-0">
         <slot></slot>
       </div>
@@ -38,12 +38,12 @@
           <button v-if="hasNullValues"
                   type="button"
                   class="btn btn-light"
-                  @click="hideNullValues_ = !hideNullValues_">
-            <span v-if="hideNullValues_">
-              <i class="fa-solid fa-eye"></i> {{ $t('Show null values') }}
+                  @click="showNullValues_ = !showNullValues_">
+            <span v-if="showNullValues_">
+              <i class="fa-solid fa-eye-slash"></i> {{ $t('Hide null values') }}
             </span>
             <span v-else>
-              <i class="fa-solid fa-eye-slash"></i> {{ $t('Hide null values') }}
+              <i class="fa-solid fa-eye"></i> {{ $t('Show null values') }}
             </span>
           </button>
         </div>
@@ -69,7 +69,7 @@
             </collapse-item>
           </div>
           <!-- Value and unit. -->
-          <div :class="[editEndpoint || hasValidation ? 'col-md-5' : 'col-md-6']">
+          <div :class="[editEndpoint || showInfoToggles_ ? 'col-md-5' : 'col-md-6']">
             <div v-if="!kadi.utils.isNestedType(extra.type)">
               <span v-if="extra.value === null">
                 <em>null</em>
@@ -171,9 +171,9 @@
           <div :id="extra.id">
             <extras-viewer :extras="extra.value"
                            :edit-endpoint="editEndpoint"
-                           :nested-type="extra.type"
+                           :show-info-toggles="showInfoToggles_"
+                           :show-null-values="showNullValues_"
                            :nested-keys="[...nestedKeys, extra.key || index]"
-                           :hide-null-values="hideNullValues_"
                            :depth="depth + 1">
             </extras-viewer>
           </div>
@@ -215,18 +215,17 @@ export default {
       type: Boolean,
       default: true,
     },
-    // Can also be used to detect whether we are in a nested context at all.
-    nestedType: {
-      type: String,
-      default: null,
+    showInfoToggles: {
+      type: Boolean,
+      default: false,
+    },
+    showNullValues: {
+      type: Boolean,
+      default: true,
     },
     nestedKeys: {
       type: Array,
       default: () => [],
-    },
-    hideNullValues: {
-      type: Boolean,
-      default: false,
     },
     depth: {
       type: Number,
@@ -237,9 +236,9 @@ export default {
     return {
       extras_: this.extras,
       serializedExtras: '',
-      hasValidation: false,
+      showInfoToggles_: this.showInfoToggles,
+      showNullValues_: this.showNullValues,
       hasNullValues: false,
-      hideNullValues_: this.hideNullValues,
       validationKeys: {
         required: $t('Required'),
         range: $t('Range'),
@@ -251,6 +250,9 @@ export default {
   computed: {
     toggleClasses() {
       return 'btn btn-sm text-primary py-0 px-0 px-md-2 mx-1';
+    },
+    isNested() {
+      return this.nestedKeys.length > 0;
     },
     hasNestedType() {
       for (const extra of this.extras_) {
@@ -264,7 +266,7 @@ export default {
       const extras = [];
 
       for (const extra of this.extras_) {
-        if (!extra.isNull || !this.hideNullValues_) {
+        if (!extra.isNull || this.showNullValues_) {
           extras.push(extra);
         }
       }
@@ -273,12 +275,12 @@ export default {
     },
   },
   watch: {
-    hideNullValues() {
-      this.hideNullValues_ = this.hideNullValues;
+    showNullValues() {
+      this.showNullValues_ = this.showNullValues;
     },
   },
   created() {
-    if (!this.nestedType) {
+    if (!this.isNested) {
       // Only perform a deep copy on the top component level.
       this.extras_ = kadi.utils.deepClone(this.extras);
 
@@ -286,11 +288,11 @@ export default {
         extra.id = kadi.utils.randomAlnum();
         extra.isNull = this.isNull(extra);
 
-        if (extra.isNull && !this.hasNullValues) {
+        if (extra.isNull) {
           this.hasNullValues = true;
         }
         if (extra.validation) {
-          this.hasValidation = true;
+          this.showInfoToggles_ = true;
         }
 
         this.$set(extra, 'showDetails', false);
