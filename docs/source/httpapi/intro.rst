@@ -110,7 +110,7 @@ The following endpoints can be used to perform the supported OAuth2 authorizatio
     ``code`` query parameter. Optionally, the query parameters will also include the
     ``state`` value.
 
-    **Query parameters**
+    **Query parameters:**
 
     * **response_type** - Must be set to ``code``.
     * **client_id** - The client ID that was generated when registering the application.
@@ -136,7 +136,7 @@ The following endpoints can be used to perform the supported OAuth2 authorizatio
     must be used for the next refresh request via the ``refresh_token`` grant type.
     Until performing such a request, refresh tokens currently won't expire.
 
-    **Request form data** (*Encoding:* ``application/x-www-form-urlencoded``)
+    **Request form data** (*Encoding:* ``application/x-www-form-urlencoded``):
 
     * **grant_type** - One of ``authorization_code`` or ``refresh_token``.
     * **client_id** - The client ID that was generated when registering the application.
@@ -158,7 +158,7 @@ endpoint:
 
     Revoke an existing access/refresh token pair.
 
-    **Request form data** (*Encoding:* ``application/x-www-form-urlencoded``)
+    **Request form data** (*Encoding:* ``application/x-www-form-urlencoded``):
 
     * **token** - The token that should be revoked. May either be an access token or
       refresh token. Note that the entire access/refresh token pair will be revoked,

@@ -69,11 +69,13 @@ instance:
        ``https://<server_name>/settings/services/authorize/<name>``, where the
        ``<server_name>`` placeholder corresponds to the configured
        :confval:`SERVER_NAME` of |kadi|, while the ``<name>`` placeholder corresponds to
-       the unique :confval:`name` of the respective external |kadi| instance.
-     * **Scopes:** The scopes required to perform searching of all supported resources
-       are ``collection.read``, ``record.read`` and ``template.read``. In addition, it
-       is recommended to specify the ``user.read`` scope in order to retrieve
-       information about the creators of resources.
+       the unique :confval:`name` of the respective and configured external |kadi|
+       instance.
+     * **Scopes:** It is recommended to limit the scopes to the ones necessary to
+       perform searching of all supported resources, which corresponds to
+       ``collection.read``, ``record.read`` and ``template.read``. In addition, the
+       ``user.read`` scope is required if information about the creators of resources
+       should be shown.
 
     Defaults to ``None``.
 

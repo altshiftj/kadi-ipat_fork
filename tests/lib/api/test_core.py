@@ -105,20 +105,11 @@ def test_check_access_token_scopes(new_personal_token):
     with current_app.test_request_context(headers={"Authorization": f"Bearer {token}"}):
         assert check_access_token_scopes("collection.read")
         assert check_access_token_scopes("record.read")
-        assert check_access_token_scopes(
-            "record.read", "collection.read", operator="and"
-        )
-        assert check_access_token_scopes(
-            "record.read", "collection.read", "group.read", operator="or"
-        )
-
+        assert check_access_token_scopes("record.read", "collection.read")
         assert not check_access_token_scopes("template.read")
         assert not check_access_token_scopes("test.test")
         assert not check_access_token_scopes(
-            "template.read", "group.read", operator="or"
-        )
-        assert not check_access_token_scopes(
-            "record.read", "collection.read", "template.read", operator="and"
+            "record.read", "collection.read", "template.read"
         )
 
 

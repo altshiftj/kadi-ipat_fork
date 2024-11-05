@@ -72,7 +72,7 @@ SCHEMA_TYPE_MAPPING = {
 SCHEMA_TYPE_FALLBACK = "Object"
 
 
-def _reqschema(fields, indent=4):
+def _reqschema(fields, indent=2):
     for name, meta in fields.items():
         line = f"{indent * ' '}* **{name}**"
 
@@ -152,7 +152,7 @@ def _get_reqschema_fields(schema, is_partial=False):
 
 def _reqheaders(headers):
     for name, meta in headers.items():
-        line = f"    * **{name}**"
+        line = f"  * **{name}**"
 
         if meta.get("required", False):
             line += " (*Required*)"
@@ -190,13 +190,12 @@ def http_directive(method, paths, docstring, apidoc_meta, version):
 
     # Required scopes.
     if const.APIDOC_SCOPES_KEY in apidoc_meta:
-        scopes = apidoc_meta[const.APIDOC_SCOPES_KEY]["scopes"]
-        operator = apidoc_meta[const.APIDOC_SCOPES_KEY]["operator"]
-
-        required_scopes = f"`` *{operator}* ``".join(scopes)
-
         yield ""
-        yield f"  **Required scopes:** ``{required_scopes}``"
+        yield f"  **Required scopes:**"
+        yield ""
+
+        for scope in apidoc_meta[const.APIDOC_SCOPES_KEY]:
+            yield f"  * ``{scope}``"
 
     # Query parameters.
     if (
@@ -204,14 +203,14 @@ def http_directive(method, paths, docstring, apidoc_meta, version):
         or const.APIDOC_PAGINATION_KEY in apidoc_meta
     ):
         yield ""
-        yield "  **Query parameters**"
+        yield "  **Query parameters:**"
         yield ""
 
         # Pagination.
         pagination_meta = apidoc_meta.get(const.APIDOC_PAGINATION_KEY)
 
         if pagination_meta:
-            page = "    * **page** - The current result page"
+            page = "  * **page** - The current result page"
 
             if pagination_meta["page_max"]:
                 page += f", limited to a maximum of ``{pagination_meta['page_max']}``."
@@ -221,7 +220,7 @@ def http_directive(method, paths, docstring, apidoc_meta, version):
             page += " (*Default:* ``1``)"
             yield page
 
-            per_page = "    * **per_page** - Number of results per page"
+            per_page = "  * **per_page** - Number of results per page"
 
             if pagination_meta["per_page_max"]:
                 per_page += (
@@ -235,7 +234,7 @@ def http_directive(method, paths, docstring, apidoc_meta, version):
 
         # Others.
         for name, qparam_meta in apidoc_meta.get(const.APIDOC_QPARAMS_KEY, {}).items():
-            qparam = f"    * **{name}** - {qparam_meta['description']}"
+            qparam = f"  * **{name}** - {qparam_meta['description']}"
 
             if qparam_meta["multiple"]:
                 qparam += " (*Can be specified more than once.*)"
@@ -253,11 +252,11 @@ def http_directive(method, paths, docstring, apidoc_meta, version):
         reqschema_meta = apidoc_meta[const.APIDOC_REQ_SCHEMA_KEY]
 
         yield ""
-        yield "  **Request JSON object**"
+        yield "  **Request JSON object:**"
         yield ""
 
         if reqschema_meta["description"]:
-            yield f"    {reqschema_meta['description']}"
+            yield f"  {reqschema_meta['description']}"
             yield ""
 
         fields = _get_reqschema_fields(reqschema_meta["schema"])
@@ -275,20 +274,20 @@ def http_directive(method, paths, docstring, apidoc_meta, version):
         )
 
         yield ""
-        yield "  **Custom request headers**"
+        yield "  **Custom request headers:**"
         yield ""
         yield from _reqheaders(dict(sorted_headers))
 
     # Status codes.
     if const.APIDOC_STATUS_CODES_KEY in apidoc_meta:
         yield ""
-        yield "  **Status codes**"
+        yield "  **Status codes:**"
         yield ""
 
         for status, description in apidoc_meta[const.APIDOC_STATUS_CODES_KEY].items():
             description = _replace_api_version(description, version)
             yield (
-                f"    * **{status}** (*{HTTP_STATUS_CODES.get(status, 'Unknown')}*)"
+                f"  * **{status}** (*{HTTP_STATUS_CODES.get(status, 'Unknown')}*)"
                 f" - {description}"
             )
 

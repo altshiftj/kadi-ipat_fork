@@ -116,22 +116,17 @@ def get_access_token():
     return None
 
 
-def check_access_token_scopes(*scopes, operator="and"):
+def check_access_token_scopes(*scopes):
     r"""Check if the current access token contains certain scope values.
 
     The current access token will be retrieved using :func:`.utils.get_access_token`.
 
     :param \*scopes: One or multiple scope values to check in the form of
         ``"<object>.<action>"``.
-    :param operator: (optional) The operator the given scope values should be combined
-        with. One of ``"and"`` or ``"or"``.
     :return: ``True`` if the access token either contains all given scope values, has
         full access or the current request contains no valid access token at all,
         ``False`` otherwise or if the given operator is invalid.
     """
-    if operator not in {"and", "or"}:
-        return False
-
     access_token = get_access_token()
 
     # Either no access token is supplied in the current request or it has full access
@@ -142,15 +137,10 @@ def check_access_token_scopes(*scopes, operator="and"):
     current_scopes = access_token.scope.split()
     valid_scopes = [scope in current_scopes for scope in scopes]
 
-    if (operator == "and" and all(valid_scopes)) or (
-        operator == "or" and any(valid_scopes)
-    ):
-        return True
-
-    return False
+    return all(valid_scopes)
 
 
-def scopes_required(*scopes, operator="and"):
+def scopes_required(*scopes):
     r"""Decorator to add required access token scope values to an API endpoint.
 
     Uses :func:`check_access_token_scopes`, so the scopes are only checked if the
@@ -172,16 +162,15 @@ def scopes_required(*scopes, operator="and"):
     documentation.
 
     :param \*scopes: See :func:`check_access_token_scopes`.
-    :param operator: (optional) See :func:`check_access_token_scopes`.
     """
 
     def decorator(func):
         apidoc_meta = get_apidoc_meta(func)
-        apidoc_meta[const.APIDOC_SCOPES_KEY] = {"scopes": scopes, "operator": operator}
+        apidoc_meta[const.APIDOC_SCOPES_KEY] = scopes
 
         @wraps(func)
         def wrapper(*args, **kwargs):
-            if not check_access_token_scopes(*scopes, operator=operator):
+            if not check_access_token_scopes(*scopes):
                 abort(
                     json_error_response(
                         401,
