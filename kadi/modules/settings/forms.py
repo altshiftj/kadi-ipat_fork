@@ -179,15 +179,8 @@ class RedirectURIsField(LFTextAreaField):
 
                 result = urlparse(uri)
 
-                if not result.scheme or not result.netloc:
+                if not result.scheme or not result.netloc or result.fragment:
                     raise ValueError(error_msg)
-
-                if result.scheme != "https":
-                    netloc = result.netloc.split(":", 1)[0]
-
-                    # Allow HTTP only in combination with localhost.
-                    if netloc != "localhost" or result.scheme != "http":
-                        raise ValueError(error_msg)
 
                 if uri not in uris:
                     uris.append(uri)
@@ -399,7 +392,7 @@ class BaseApplicationForm(BaseForm):
         validators=[DataRequired()],
         description=_l(
             "One or multiple redirect URIs (one per line) that can be used for the"
-            " authorization callback. All URIs must use HTTPS (except for localhost)."
+            " authorization callback. URIs must not contain fragments."
         ),
     )
 

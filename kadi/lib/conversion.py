@@ -54,9 +54,7 @@ def normalize_uri(value):
     """
     if isinstance(value, str):
         uri = urlparse(value)
-
-        if uri.scheme and uri.netloc:
-            return f"{uri.scheme.lower()}://{uri.netloc.lower()}{uri.path}"
+        return uri._replace(netloc=uri.netloc.lower()).geturl()
 
     return value
 

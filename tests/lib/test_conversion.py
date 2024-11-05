@@ -58,9 +58,12 @@ def test_normalize(value, result):
     "value,result",
     [
         (None, None),
+        ("TEST", "TEST"),
         ("Example.Com", "Example.Com"),
+        ("HTTP://", "http://"),
+        ("HTTP://127.0.0.1", "http://127.0.0.1"),
         ("HTTP://Example.Com", "http://example.com"),
-        ("HTTP://Example.Com/Path", "http://example.com/Path"),
+        ("HTTP://Example.Com/Path?Query#Frag", "http://example.com/Path?Query#Frag"),
     ],
 )
 def test_normalize_uri(value, result):

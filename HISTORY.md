@@ -1,5 +1,12 @@
 # Release history
 
+## 1.2.0 (Unreleased)
+
+**Changes**
+
+* Redirect URIs now allow arbitrary schemes when registering new OAuth2
+  applications.
+
 ## 1.1.1 (2024-11-05)
 
 **Fixes**
