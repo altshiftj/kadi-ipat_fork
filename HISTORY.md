@@ -1,6 +1,6 @@
 # Release history
 
-## 1.2.0 (Unreleased)
+## 1.1.2 (2024-11-07)
 
 **Changes**
 
