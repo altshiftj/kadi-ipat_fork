@@ -258,6 +258,12 @@ class EditProfileForm(BaseForm):
         super().__init__(*args, **kwargs)
 
         if not get_auth_provider(user.identity.type).allow_email_change():
+            validators = self.email.validators
+
+            for validator in validators:
+                if isinstance(validator, Email):
+                    validators.remove(validator)
+
             self.email.description = _(
                 "Automatically set based on your %(type)s account.",
                 type=user.identity.Meta.identity_type["name"],

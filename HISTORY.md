@@ -6,6 +6,8 @@
 
 * Redirect URIs now allow arbitrary schemes when registering new OAuth2
   applications.
+* Email addresses automatically set via an authentication provider will not be
+  validated anymore when editing user profile information.
 
 **Fixes**
 
