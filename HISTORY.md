@@ -7,6 +7,10 @@
 * Redirect URIs now allow arbitrary schemes when registering new OAuth2
   applications.
 
+**Fixes**
+
+* Fixed the Zenodo publication not working anymore for larger files.
+
 ## 1.1.1 (2024-11-05)
 
 **Fixes**

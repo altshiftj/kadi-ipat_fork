@@ -292,7 +292,13 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
             records, resource.identifier, form_data["export_filter"], user, task=task
         )
         response = client.put(
-            response.json()["entries"][0]["links"]["content"], token=token, data=stream
+            response.json()["entries"][0]["links"]["content"],
+            token=token,
+            data=stream,
+            headers={
+                "Content-Type": const.MIMETYPE_BINARY,
+                "Content-Length": str(len(stream)),
+            },
         )
 
         if not response.ok:
@@ -300,9 +306,7 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
             return False, _make_error_template(response=response)
 
         # Complete the file upload.
-        response = client.post(
-            response.json()["links"]["commit"], token=token, data=stream
-        )
+        response = client.post(response.json()["links"]["commit"], token=token)
 
         if not response.ok:
             _delete_draft(draft_record, client, token)
