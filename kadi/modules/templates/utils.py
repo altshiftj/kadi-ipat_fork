@@ -16,6 +16,12 @@ from io import BytesIO
 import jsonref
 from flask import json
 from flask_login import current_user
+from rdflib import DCTERMS
+from rdflib import RDF
+from rdflib import SH
+from rdflib import XSD
+from rdflib import Graph
+from rdflib.collection import Collection as RDFCollection
 
 import kadi.lib.constants as const
 from kadi.lib.resources.utils import get_filtered_resources
@@ -33,6 +39,16 @@ JSON_SCHEMA_TYPE_MAPPING = {
     "integer": "int",
     "number": "float",
     "boolean": "bool",
+}
+
+XSD_TYPE_MAPPING = {
+    XSD.integer: "int",
+    XSD.int: "int",
+    XSD.float: "float",
+    XSD.decimal: "float",
+    XSD.double: "float",
+    XSD.boolean: "bool",
+    XSD.dateTime: "date",
 }
 
 
@@ -232,6 +248,113 @@ def _parse_json_schema_data(import_data, template_type):
         return None
 
 
+def _shacl_to_extras(current_ref, graph, visited=None):
+    extras = []
+
+    if visited is None:
+        visited = set()
+
+    for node_shape in graph.objects(current_ref, SH.node):
+        node_extras = _shacl_to_extras(node_shape, graph)
+        extras.extend(node_extras)
+
+    for extras_shape in graph.objects(current_ref, SH.property):
+
+        if (extra_key := graph.value(extras_shape, SH.name)) is None:
+            continue
+
+        extra = {"key": extra_key, "type": "str", "value": None}
+
+        if (term_iri := graph.value(extras_shape, SH.path)) is not None:
+            extra["term"] = term_iri
+
+        if (
+            extras_description := graph.value(extras_shape, SH.description)
+        ) is not None:
+            extra["description"] = str(extras_description)
+
+        nested_shapes = list(
+            graph.objects(extras_shape, SH.qualifiedValueShape)
+        ) or list(graph.objects(extras_shape, SH.node))
+
+        for nested_shape in nested_shapes:
+            if nested_shape is not None and nested_shape not in visited:
+                visited.add(nested_shape)
+                # list type extra metadata also handled as dict
+                # since both list and dict types use the same SHACL property.
+                extra["type"] = "dict"
+                result = _shacl_to_extras(nested_shape, graph, visited)
+                extra["value"] = result
+
+        if (value_type := graph.value(extras_shape, SH.datatype)) is not None:
+            # We use "str" as fallback type, as extras always need an explicit type.
+            extra["type"] = XSD_TYPE_MAPPING.get(value_type, "str")
+
+            if (
+                default_value := graph.value(extras_shape, SH.defaultValue)
+            ) is not None:
+                extra["value"] = default_value.value
+
+            validation = {}
+
+            if value_type == XSD.anyURI:
+                validation["iri"] = True
+
+            if (
+                required := graph.value(extras_shape, SH.minCount)
+            ) is not None and required.value >= 1:
+                validation["required"] = True
+
+            if (options_node := graph.value(extras_shape, SH["in"])) is not None:
+                options_list = RDFCollection(graph, options_node)
+                validation["options"] = [option.value for option in options_list]
+
+            minimum = graph.value(extras_shape, SH.minInclusive)
+            maximum = graph.value(extras_shape, SH.maxInclusive)
+
+            if minimum is not None or maximum is not None:
+                validation["range"] = {"min": minimum, "max": maximum}
+
+            if validation:
+                extra["validation"] = validation
+
+        extras.append(extra)
+
+    return extras
+
+
+def _parse_shacl_data(import_data, template_type):
+    try:
+        graph = Graph()
+
+        graph.parse(import_data, format="turtle")
+
+        if (
+            current_ref := graph.value(predicate=RDF.type, object=SH.NodeShape)
+        ) is None:
+            return None
+
+        extras = _shacl_to_extras(current_ref, graph)
+
+        if template_type == TemplateType.RECORD:
+            import_data = {"data": {"extras": extras}}
+        elif template_type == TemplateType.EXTRAS:
+            import_data = {"data": extras}
+
+        if (title := graph.value(current_ref, DCTERMS.title)) is not None:
+            import_data["title"] = title
+
+        if (description := graph.value(current_ref, DCTERMS.description)) is not None:
+            import_data["description"] = description
+
+        return TemplateImportSchema(template_type=template_type, partial=True).load(
+            import_data
+        )
+
+    except:
+        return None
+
+
 def parse_import_data(stream, import_type, template_type):
     """Parse imported template data of a given format.
 
@@ -248,5 +371,8 @@ def parse_import_data(stream, import_type, template_type):
 
     if import_type == const.IMPORT_TYPE_JSON_SCHEMA:
         return _parse_json_schema_data(import_data, template_type)
+
+    if import_type == const.IMPORT_TYPE_SHACL:
+        return _parse_shacl_data(import_data, template_type)
 
     return None

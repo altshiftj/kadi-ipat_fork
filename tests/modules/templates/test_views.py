@@ -59,20 +59,28 @@ def test_new_template_create(template_type, client, user_session):
 @pytest.mark.parametrize("template_type", [TemplateType.RECORD, TemplateType.EXTRAS])
 @pytest.mark.parametrize(
     "import_type, import_data",
-    [(const.IMPORT_TYPE_JSON, {}), (const.IMPORT_TYPE_JSON_SCHEMA, {})],
+    [
+        (const.IMPORT_TYPE_JSON, b"{}"),
+        (const.IMPORT_TYPE_JSON_SCHEMA, b"{}"),
+        (
+            const.IMPORT_TYPE_SHACL,
+            b"""
+            @prefix sh: <http://www.w3.org/ns/shacl#> .
+            <https://example.com> a sh:NodeShape .
+            """,
+        ),
+    ],
 )
 def test_new_template_import(
     template_type, import_type, import_data, client, user_session
 ):
     """Test the file import of the "templates.new_template" endpoint."""
-    endpoint = url_for("templates.new_template", type=template_type)
-
     with user_session():
         response = client.post(
-            endpoint,
+            url_for("templates.new_template", type=template_type),
             data={
                 "import_type": import_type,
-                "import_data": (BytesIO(json.dumps(import_data).encode()), "file"),
+                "import_data": (BytesIO(import_data), "file"),
             },
             content_type=const.MIMETYPE_FORMDATA,
         )
