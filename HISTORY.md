@@ -1,5 +1,12 @@
 # Release history
 
+## 1.2.0 (Unreleased)
+
+**Additions**
+
+* Added functionality to import SHACL data when creating new record or extras
+  templates via the GUI.
+
 ## 1.1.2 (2024-11-07)
 
 **Changes**

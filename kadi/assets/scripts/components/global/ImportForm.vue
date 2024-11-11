@@ -20,12 +20,10 @@
       </button>
       <div class="dropdown-menu dropdown-menu-right">
         <a class="dropdown-item" href="#" @click="openInput('json')">JSON</a>
-        <a v-if="resourceType === 'template'"
-           class="dropdown-item"
-           href="#"
-           @click="openInput('json-schema')">
-          JSON Schema
-        </a>
+        <span v-if="resourceType === 'template'">
+          <a class="dropdown-item" href="#" @click="openInput('json-schema')">JSON Schema</a>
+          <a class="dropdown-item" href="#" @click="openInput('shacl')">SHACL (Turtle)</a>
+        </span>
       </div>
     </span>
     <popover-toggle toggle-class="btn btn-sm btn-light text-muted" :title="$t('Import formats')">
@@ -33,25 +31,25 @@
         <i class="fa-regular fa-circle-question"></i> {{ $t('Help') }}
       </template>
       <template #content>
-        <div class="row">
-          <div class="col-3">
-            <strong>JSON</strong>
-          </div>
-          <div class="col-9">
-            <!-- eslint-disable-next-line @stylistic/js/max-len -->
-            {{ $t('This import can be used to prefill basic and, if applicable, generic metadata. Note that only the JSON format used by Kadi4Mat is supported.') }}
-            <span v-if="['record', 'template'].includes(resourceType)">
-              {{ $t('Valid contents include the exported data of records, record templates and extras templates.') }}
-            </span>
-          </div>
-        </div>
-        <div v-if="resourceType === 'template'" class="row">
-          <div class="col-3">
+        <div>
+          <strong>JSON</strong>
+          <br>
+          <!-- eslint-disable-next-line @stylistic/js/max-len -->
+          {{ $t('This import can be used to prefill basic and, if applicable, generic metadata. Note that only the JSON format used by Kadi4Mat is supported.') }}
+          <span v-if="['record', 'template'].includes(resourceType)">
+            {{ $t('Valid contents include the exported data of records, record templates and extras templates.') }}
+          </span>
+          <div v-if="resourceType === 'template'">
+            <hr>
             <strong>JSON Schema</strong>
-          </div>
-          <div class="col-9">
+            <br>
             <!-- eslint-disable-next-line @stylistic/js/max-len -->
             {{ $t('This import can be used to prefill generic metadata. Note that only JSON Schema version 2020-12 is supported, but older schemas might still work.') }}
+            <hr>
+            <strong>SHACL (Turtle)</strong>
+            <br>
+            <!-- eslint-disable-next-line @stylistic/js/max-len -->
+            {{ $t('This import can be used to prefill generic metadata. Note that only the SHACL structure of AIMS application profile editor and Coscine Metadata profile generator are supported, but other structures might still work.') }}
           </div>
         </div>
       </template>
@@ -90,6 +88,7 @@ export default {
       importTypes: {
         json: ['application/json'],
         'json-schema': ['application/json'],
+        shacl: ['text/turtle', 'text/plain'],
       },
       importType: '',
       accept: '',
