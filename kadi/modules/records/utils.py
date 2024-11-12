@@ -481,8 +481,8 @@ def parse_import_data(stream, import_type):
 
     :param stream: The import data as a readable binary stream.
     :param import_type: The import type, currently only ``"json"``.
-    :return: The imported record data as a dictionary. Note that none of the record
-        properties are guaranteed to be present.
+    :return: The imported record data as a dictionary or ``None`` if the data could not
+        be parsed. Note that none of the record properties are guaranteed to be present.
     """
     import_data = BytesIO(stream.read(const.IMPORT_MAX_SIZE))
 

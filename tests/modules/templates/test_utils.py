@@ -121,7 +121,6 @@ def test_parse_import_data_json_schema():
 
 def test_parse_import_data_shacl():
     """Test if SHACL (Turtle) import data is parsed correctly."""
-
     import_data = b"""
     @prefix dcterms: <http://purl.org/dc/terms/> .
     @prefix ex: <http://example.com/#> .
@@ -129,8 +128,6 @@ def test_parse_import_data_shacl():
     @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
     <http://example.com/1> a sh:NodeShape ;
-        dcterms:created "2022-03-21"^^xsd:date ;
-        dcterms:creator <http://localhost:5000/users/34> ;
         dcterms:title "test"@en ;
         dcterms:description "test description"@en ;
         sh:property [ sh:datatype xsd:string ;
@@ -140,20 +137,20 @@ def test_parse_import_data_shacl():
                 sh:order 0 ;
                 sh:path ex:test ] .
     """
-    template_data = {"title": "test", "description": "test description"}
 
     data = BytesIO(import_data)
 
-    DUMMY_EXTRA_VALUE["term"] = "http://example.com/#test"
+    template_data = {"title": "test", "description": "test description"}
+    extra = {**DUMMY_EXTRA_VALUE, "term": "http://example.com/#test"}
 
     assert parse_import_data(data, const.IMPORT_TYPE_SHACL, TemplateType.RECORD) == {
         **template_data,
-        "data": {**DEFAULT_RECORD_TEMPLATE_DATA, "extras": [DUMMY_EXTRA_VALUE]},
+        "data": {**DEFAULT_RECORD_TEMPLATE_DATA, "extras": [extra]},
     }
 
     data.seek(0)
 
     assert parse_import_data(data, const.IMPORT_TYPE_SHACL, TemplateType.EXTRAS) == {
         **template_data,
-        "data": [DUMMY_EXTRA_VALUE],
+        "data": [extra],
     }

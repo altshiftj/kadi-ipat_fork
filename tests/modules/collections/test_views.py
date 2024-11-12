@@ -57,12 +57,11 @@ def test_new_collection_create(client, user_session):
 
 def test_new_collection_import(client, user_session):
     """Test the file import of the "collections.new_collection" endpoint."""
-    endpoint = url_for("collections.new_collection")
     import_data = {"identifier": "test"}
 
     with user_session():
         response = client.post(
-            endpoint,
+            url_for("collections.new_collection"),
             data={
                 "import_type": const.IMPORT_TYPE_JSON,
                 "import_data": (BytesIO(json.dumps(import_data).encode()), "file"),

@@ -401,6 +401,7 @@
   "This functionality requires a service that is not yet connected to your account.": "",
   "This import can be used to prefill basic and, if applicable, generic metadata. Note that only the JSON format used by Kadi4Mat is supported.": "",
   "This import can be used to prefill generic metadata. Note that only JSON Schema version 2020-12 is supported, but older schemas might still work.": "",
+  "This import can be used to prefill some basic and, if applicable, generic metadata. Note that the supported SHACL structure is based on the structure exported by Kadi4Mat.": "",
   "This interactive tour will introduce you to the most important features of Kadi4Mat. If you want to pause the tour, you can simply close it and continue it later on this page by clicking on {{-em_open}}Continue tour{{-em_close}}.": "",
   "This is the overview page of this record, divided into different sections. Each section can be accessed by clicking on the corrsponding tab at the top of the highlighted content. On the current section, an overview of the files of this record are shown. Note that each file has their own overview page as well.": "",
   "This is where you may add files to the newly created record. Besides uploading local files, some file types can also be created directly via the web interface by clicking on the different tabs at the top of the highlighted content.": "",

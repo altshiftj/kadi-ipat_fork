@@ -31,26 +31,24 @@
         <i class="fa-regular fa-circle-question"></i> {{ $t('Help') }}
       </template>
       <template #content>
-        <div>
-          <strong>JSON</strong>
+        <strong>JSON</strong>
+        <br>
+        <!-- eslint-disable-next-line @stylistic/js/max-len -->
+        {{ $t('This import can be used to prefill basic and, if applicable, generic metadata. Note that only the JSON format used by Kadi4Mat is supported.') }}
+        <span v-if="['record', 'template'].includes(resourceType)">
+          {{ $t('Valid contents include the exported data of records, record templates and extras templates.') }}
+        </span>
+        <div v-if="resourceType === 'template'">
+          <hr>
+          <strong>JSON Schema</strong>
           <br>
           <!-- eslint-disable-next-line @stylistic/js/max-len -->
-          {{ $t('This import can be used to prefill basic and, if applicable, generic metadata. Note that only the JSON format used by Kadi4Mat is supported.') }}
-          <span v-if="['record', 'template'].includes(resourceType)">
-            {{ $t('Valid contents include the exported data of records, record templates and extras templates.') }}
-          </span>
-          <div v-if="resourceType === 'template'">
-            <hr>
-            <strong>JSON Schema</strong>
-            <br>
-            <!-- eslint-disable-next-line @stylistic/js/max-len -->
-            {{ $t('This import can be used to prefill generic metadata. Note that only JSON Schema version 2020-12 is supported, but older schemas might still work.') }}
-            <hr>
-            <strong>SHACL (Turtle)</strong>
-            <br>
-            <!-- eslint-disable-next-line @stylistic/js/max-len -->
-            {{ $t('This import can be used to prefill generic metadata. Note that only the SHACL structure of AIMS application profile editor and Coscine Metadata profile generator are supported, but other structures might still work.') }}
-          </div>
+          {{ $t('This import can be used to prefill generic metadata. Note that only JSON Schema version 2020-12 is supported, but older schemas might still work.') }}
+          <hr>
+          <strong>SHACL (Turtle)</strong>
+          <br>
+          <!-- eslint-disable-next-line @stylistic/js/max-len -->
+          {{ $t('This import can be used to prefill some basic and, if applicable, generic metadata. Note that the supported SHACL structure is based on the structure exported by Kadi4Mat.') }}
         </div>
       </template>
     </popover-toggle>

@@ -38,20 +38,20 @@ from .models import TemplateType
 from .schemas import TemplateSchema
 
 
-XSD_TYPE_MAPPING = {
-    "str": XSD.string,
-    "int": XSD.integer,
-    "float": XSD.float,
-    "bool": XSD.boolean,
-    "date": XSD.dateTime,
-}
-
 JSON_SCHEMA_TYPE_MAPPING = {
     "str": {"type": "string", "minLength": 1},
     "int": {"type": "integer"},
     "float": {"type": "number"},
     "bool": {"type": "boolean"},
     "date": {"type": "string", "format": "date-time"},
+}
+
+XSD_TYPE_MAPPING = {
+    "str": XSD.string,
+    "int": XSD.integer,
+    "float": XSD.float,
+    "bool": XSD.boolean,
+    "date": XSD.dateTime,
 }
 
 
@@ -119,18 +119,19 @@ class TemplateShaclGraph(RDFGraph):
     def _add_extra_metadata(self, extras, current_ref, key_prefix=""):
         for index, extra in enumerate(extras):
             key = extra.get("key", str(index))
+            prefixed_key = f"{key_prefix}{key}"
 
             extras_node = BNode()
-            extra_ref = self.template_ns[quote(key, safe="")]
+            extra_ref = self.template_ns[quote(prefixed_key, safe="")]
 
             self.add((extras_node, SH.name, Literal(key, lang="en")))
             self.add((extras_node, SH.order, Literal(index)))
             self.add((extras_node, SH.maxCount, Literal(1)))
 
             if "term" in extra:
-                extra_ref = URIRef(extra["term"])
-
-            self.add((extras_node, SH.path, extra_ref))
+                self.add((extras_node, SH.path, URIRef(extra["term"])))
+            else:
+                self.add((extras_node, SH.path, extra_ref))
 
             if "description" in extra:
                 self.add(
@@ -144,9 +145,6 @@ class TemplateShaclGraph(RDFGraph):
             self.add((current_ref, SH.property, extras_node))
 
             if is_nested_type(extra["type"]):
-                prefixed_key = f"{key_prefix}{key}"
-                extra_ref = self.template_ns[quote(prefixed_key, safe="")]
-
                 self.add((current_ref, OWL.imports, extra_ref))
                 self.add((extras_node, SH.qualifiedValueShape, extra_ref))
                 self.add((extra_ref, RDF.type, SH.NodeShape))

@@ -60,12 +60,11 @@ def test_new_record_create(client, user_session):
 
 def test_new_record_import(client, user_session):
     """Test the file import of the "records.new_record" endpoint."""
-    endpoint = url_for("records.new_record")
     import_data = {"identifier": "test"}
 
     with user_session():
         response = client.post(
-            endpoint,
+            url_for("records.new_record"),
             data={
                 "import_type": const.IMPORT_TYPE_JSON,
                 "import_data": (BytesIO(json.dumps(import_data).encode()), "file"),

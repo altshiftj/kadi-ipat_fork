@@ -42,6 +42,7 @@ JSON_SCHEMA_TYPE_MAPPING = {
 }
 
 XSD_TYPE_MAPPING = {
+    XSD.string: "str",
     XSD.integer: "int",
     XSD.int: "int",
     XSD.float: "float",
@@ -168,8 +169,8 @@ def _json_schema_to_extras(properties, required_props=None):
         # Keys within lists will simply be ignored by the extra schema.
         extra = {"key": key}
 
-        if (extras_description := value.get("description")) is not None:
-            extra["description"] = str(extras_description)
+        if (extra_description := value.get("description")) is not None:
+            extra["description"] = str(extra_description)
 
         # We just use "string" as fallback type, as extras always need an explicit type.
         value_type = value.get("type", "string")
@@ -240,6 +241,8 @@ def _parse_json_schema_data(import_data, template_type):
             import_data = {"data": {"extras": extras}}
         elif template_type == TemplateType.EXTRAS:
             import_data = {"data": extras}
+        else:
+            return None
 
         return TemplateImportSchema(template_type=template_type, partial=True).load(
             import_data
@@ -248,50 +251,73 @@ def _parse_json_schema_data(import_data, template_type):
         return None
 
 
-def _shacl_to_extras(current_ref, graph, visited=None):
+def _ordered_objects(graph, subject, predicate):
+    def _order_func(obj):
+        order = graph.value(obj, SH.order)
+        return order.value if order is not None else 0
+
+    return sorted(graph.objects(subject, predicate), key=_order_func)
+
+
+def _shacl_to_extras(graph, current_subject, visited=None):
     extras = []
 
     if visited is None:
+        # Keep track of visited nodes to avoid potential loops, depending on the SHACL
+        # structure.
         visited = set()
 
-    for node_shape in graph.objects(current_ref, SH.node):
-        node_extras = _shacl_to_extras(node_shape, graph)
-        extras.extend(node_extras)
+    # Handle (nested) objects that are referenced via sh:node.
+    for node_objects in _ordered_objects(graph, current_subject, SH.node):
+        extras.extend(_shacl_to_extras(graph, node_objects))
 
-    for extras_shape in graph.objects(current_ref, SH.property):
-
-        if (extra_key := graph.value(extras_shape, SH.name)) is None:
+    # Handle objects that are referenced via sh:property.
+    for property_object in _ordered_objects(graph, current_subject, SH.property):
+        if (extra_key := graph.value(property_object, SH.name)) is None:
             continue
 
-        extra = {"key": extra_key, "type": "str", "value": None}
+        extra = {
+            # Keys within lists will simply be ignored by the extra schema.
+            "key": extra_key.value,
+            "type": "str",
+            "value": None,
+        }
 
-        if (term_iri := graph.value(extras_shape, SH.path)) is not None:
-            extra["term"] = term_iri
+        if (term_iri := graph.value(property_object, SH.path)) is not None:
+            extra["term"] = str(term_iri)
 
         if (
-            extras_description := graph.value(extras_shape, SH.description)
+            extra_description := graph.value(property_object, SH.description)
         ) is not None:
-            extra["description"] = str(extras_description)
+            extra["description"] = str(extra_description)
 
-        nested_shapes = list(
-            graph.objects(extras_shape, SH.qualifiedValueShape)
-        ) or list(graph.objects(extras_shape, SH.node))
+        # Handle nested objects that are referenced via sh:qualifiedValueShape or
+        # sh:node.
+        nested_objects = _ordered_objects(
+            graph, property_object, SH.qualifiedValueShape
+        ) or _ordered_objects(graph, property_object, SH.node)
 
-        for nested_shape in nested_shapes:
-            if nested_shape is not None and nested_shape not in visited:
-                visited.add(nested_shape)
-                # list type extra metadata also handled as dict
-                # since both list and dict types use the same SHACL property.
-                extra["type"] = "dict"
-                result = _shacl_to_extras(nested_shape, graph, visited)
-                extra["value"] = result
+        for nested_object in nested_objects:
+            if nested_object is not None and nested_object not in visited:
+                visited.add(nested_object)
+                nested_extras = _shacl_to_extras(graph, nested_object, visited)
 
-        if (value_type := graph.value(extras_shape, SH.datatype)) is not None:
+                # Use a list if the first key looks like an index, which is mostly
+                # relevant for SHACL data exported via Kadi.
+                if len(nested_extras) > 0 and nested_extras[0]["key"] == "0":
+                    extra["type"] = "list"
+                else:
+                    extra["type"] = "dict"
+
+                extra["value"] = nested_extras
+
+        # Handle the individual extra objects.
+        if (value_type := graph.value(property_object, SH.datatype)) is not None:
             # We use "str" as fallback type, as extras always need an explicit type.
             extra["type"] = XSD_TYPE_MAPPING.get(value_type, "str")
 
             if (
-                default_value := graph.value(extras_shape, SH.defaultValue)
+                default_value := graph.value(property_object, SH.defaultValue)
             ) is not None:
                 extra["value"] = default_value.value
 
@@ -301,19 +327,19 @@ def _shacl_to_extras(current_ref, graph, visited=None):
                 validation["iri"] = True
 
             if (
-                required := graph.value(extras_shape, SH.minCount)
-            ) is not None and required.value >= 1:
+                min_count := graph.value(property_object, SH.minCount)
+            ) is not None and min_count.value >= 1:
                 validation["required"] = True
 
-            if (options_node := graph.value(extras_shape, SH["in"])) is not None:
-                options_list = RDFCollection(graph, options_node)
+            if (options := graph.value(property_object, SH["in"])) is not None:
+                options_list = RDFCollection(graph, options)
                 validation["options"] = [option.value for option in options_list]
 
-            minimum = graph.value(extras_shape, SH.minInclusive)
-            maximum = graph.value(extras_shape, SH.maxInclusive)
+            minimum = graph.value(property_object, SH.minInclusive)
+            maximum = graph.value(property_object, SH.maxInclusive)
 
             if minimum is not None or maximum is not None:
-                validation["range"] = {"min": minimum, "max": maximum}
+                validation["range"] = {"min": minimum.value, "max": maximum.value}
 
             if validation:
                 extra["validation"] = validation
@@ -326,31 +352,34 @@ def _shacl_to_extras(current_ref, graph, visited=None):
 def _parse_shacl_data(import_data, template_type):
     try:
         graph = Graph()
-
         graph.parse(import_data, format="turtle")
 
         if (
-            current_ref := graph.value(predicate=RDF.type, object=SH.NodeShape)
+            # This assumes that the "root" subject is always listed first.
+            root_subject := graph.value(predicate=RDF.type, object=SH.NodeShape)
         ) is None:
             return None
 
-        extras = _shacl_to_extras(current_ref, graph)
+        import_data = {}
+
+        if (title := graph.value(root_subject, DCTERMS.title)) is not None:
+            import_data["title"] = str(title)
+
+        if (description := graph.value(root_subject, DCTERMS.description)) is not None:
+            import_data["description"] = str(description)
+
+        extras = _shacl_to_extras(graph, root_subject)
 
         if template_type == TemplateType.RECORD:
-            import_data = {"data": {"extras": extras}}
+            import_data["data"] = {"extras": extras}
         elif template_type == TemplateType.EXTRAS:
-            import_data = {"data": extras}
-
-        if (title := graph.value(current_ref, DCTERMS.title)) is not None:
-            import_data["title"] = title
-
-        if (description := graph.value(current_ref, DCTERMS.description)) is not None:
-            import_data["description"] = description
+            import_data["data"] = extras
+        else:
+            return None
 
         return TemplateImportSchema(template_type=template_type, partial=True).load(
             import_data
         )
-
     except:
         return None
 
@@ -359,10 +388,12 @@ def parse_import_data(stream, import_type, template_type):
     """Parse imported template data of a given format.
 
     :param stream: The import data as a readable binary stream.
-    :param import_type: The import type, one of ``"json"`` or ``"json-schema"``.
+    :param import_type: The import type, one of ``"json"``, ``"json-schema"`` or
+        ``"shacl"``.
     :param template_type: The expected template type corresponding to the import data.
-    :return: The imported template data as a dictionary. Note that none of the template
-        properties are guaranteed to be present.
+    :return: The imported template data as a dictionary or ``None`` if the data could
+        not be parsed. Note that none of the template properties are guaranteed to be
+        present.
     """
     import_data = BytesIO(stream.read(const.IMPORT_MAX_SIZE))
 
