@@ -17,8 +17,8 @@ import jsonref
 from flask import json
 
 import kadi.lib.constants as const
+from kadi.modules.templates.imports import parse_import_data
 from kadi.modules.templates.models import TemplateType
-from kadi.modules.templates.utils import parse_import_data
 from tests.constants import DEFAULT_RECORD_TEMPLATE_DATA
 from tests.constants import DUMMY_EXTRA_NO_VALUE
 from tests.constants import DUMMY_EXTRA_VALUE

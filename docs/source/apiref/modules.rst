@@ -39,6 +39,8 @@ Collections
 
 .. automodule:: kadi.modules.collections.forms
 
+.. automodule:: kadi.modules.collections.imports
+
 .. automodule:: kadi.modules.collections.mappings
 
 .. automodule:: kadi.modules.collections.models
@@ -88,6 +90,8 @@ Records
 
 .. automodule:: kadi.modules.records.forms
 
+.. automodule:: kadi.modules.records.imports
+
 .. automodule:: kadi.modules.records.links
 
 .. automodule:: kadi.modules.records.mappings
@@ -126,6 +130,8 @@ Templates
 .. automodule:: kadi.modules.templates.export
 
 .. automodule:: kadi.modules.templates.forms
+
+.. automodule:: kadi.modules.templates.imports
 
 .. automodule:: kadi.modules.templates.mappings
 

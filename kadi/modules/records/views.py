@@ -66,6 +66,7 @@ from .forms import EditRecordForm
 from .forms import EditRecordLinkForm
 from .forms import LinkCollectionsForm
 from .forms import NewRecordForm
+from .imports import parse_import_data
 from .links import create_record_links
 from .links import get_linked_record
 from .links import get_record_link_changes
@@ -76,7 +77,6 @@ from .models import Record
 from .models import RecordLink
 from .schemas import FileSchema
 from .schemas import RecordSchema
-from .utils import parse_import_data
 
 
 @bp.get("")

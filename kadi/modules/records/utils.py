@@ -12,11 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from datetime import timedelta
-from io import BytesIO
 
 from elasticsearch_dsl import Q as Query
 from flask import current_app
-from flask import json
 from flask_login import current_user
 
 import kadi.lib.constants as const
@@ -30,7 +28,6 @@ from kadi.lib.utils import utcnow
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.collections.utils import get_child_collections
-from kadi.modules.templates.models import TemplateType
 
 from .files import remove_file
 from .models import File
@@ -38,7 +35,6 @@ from .models import FileState
 from .models import Record
 from .models import Upload
 from .models import UploadState
-from .schemas import RecordImportSchema
 from .uploads import remove_upload
 
 
@@ -450,46 +446,6 @@ def get_user_quota(user=None):
         total_size += max(upload.total_size - file.size, 0)
 
     return total_size
-
-
-def _parse_json_data(import_data):
-    try:
-        import_data = json.load(import_data)
-
-        if not isinstance(import_data, dict):
-            return None
-
-        # Basic check if we are dealing with template data.
-        if "data" in import_data:
-            template_type = import_data.get("type")
-
-            if template_type == TemplateType.RECORD:
-                import_data = import_data["data"]
-            elif template_type == TemplateType.EXTRAS:
-                import_data = {"extras": import_data["data"]}
-            else:
-                return None
-
-        # Make sure to use template-based schema validation.
-        return RecordImportSchema(is_template=True, partial=True).load(import_data)
-    except:
-        return None
-
-
-def parse_import_data(stream, import_type):
-    """Parse imported record data of a given format.
-
-    :param stream: The import data as a readable binary stream.
-    :param import_type: The import type, currently only ``"json"``.
-    :return: The imported record data as a dictionary or ``None`` if the data could not
-        be parsed. Note that none of the record properties are guaranteed to be present.
-    """
-    import_data = BytesIO(stream.read(const.IMPORT_MAX_SIZE))
-
-    if import_type == const.IMPORT_TYPE_JSON:
-        return _parse_json_data(import_data)
-
-    return None
 
 
 def clean_files(inside_task=False):

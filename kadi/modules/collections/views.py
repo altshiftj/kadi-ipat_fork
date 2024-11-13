@@ -55,11 +55,11 @@ from .forms import LinkCollectionsForm
 from .forms import LinkRecordsForm
 from .forms import NewCollectionForm
 from .forms import UpdateRecordsRolesForm
+from .imports import parse_import_data
 from .models import Collection
 from .models import CollectionState
 from .schemas import CollectionSchema
 from .utils import get_parent_collections
-from .utils import parse_import_data
 
 
 @bp.get("")

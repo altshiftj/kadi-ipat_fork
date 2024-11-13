@@ -11,12 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from io import BytesIO
 
-from flask import json
 from flask_login import current_user
 
-import kadi.lib.constants as const
 from kadi.lib.conversion import truncate
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.resources.utils import get_filtered_resources
@@ -31,7 +28,6 @@ from kadi.modules.records.models import RecordState
 
 from .models import Collection
 from .models import CollectionState
-from .schemas import CollectionImportSchema
 
 
 def search_collections(
@@ -333,32 +329,3 @@ def get_collection_links_graph(collection, records=False, children=False, user=N
             data["children"].append(_get_collection_graph_data(child))
 
     return data
-
-
-def _parse_json_data(import_data):
-    try:
-        import_data = json.load(import_data)
-
-        if not isinstance(import_data, dict):
-            return None
-
-        return CollectionImportSchema(partial=True).load(import_data)
-    except:
-        return None
-
-
-def parse_import_data(stream, import_type):
-    """Parse imported collection data of a given format.
-
-    :param stream: The import data as a readable binary stream.
-    :param import_type: The import type, currently only ``"json"``.
-    :return: The imported collection data as a dictionary or ``None`` if the data could
-        not be parsed. Note that none of the collection properties are guaranteed to be
-        present.
-    """
-    import_data = BytesIO(stream.read(const.IMPORT_MAX_SIZE))
-
-    if import_type == const.IMPORT_TYPE_JSON:
-        return _parse_json_data(import_data)
-
-    return None

@@ -43,9 +43,9 @@ from .forms import EditExtrasTemplateForm
 from .forms import EditRecordTemplateForm
 from .forms import NewExtrasTemplateForm
 from .forms import NewRecordTemplateForm
+from .imports import parse_import_data
 from .models import Template
 from .schemas import TemplateSchema
-from .utils import parse_import_data
 
 
 @bp.get("")
