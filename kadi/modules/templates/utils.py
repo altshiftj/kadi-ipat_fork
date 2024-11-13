@@ -339,7 +339,10 @@ def _shacl_to_extras(graph, current_subject, visited=None):
             maximum = graph.value(property_object, SH.maxInclusive)
 
             if minimum is not None or maximum is not None:
-                validation["range"] = {"min": minimum.value, "max": maximum.value}
+                validation["range"] = {
+                    "min": minimum.value if minimum is not None else None,
+                    "max": maximum.value if maximum is not None else None,
+                }
 
             if validation:
                 extra["validation"] = validation
