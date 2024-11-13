@@ -257,6 +257,7 @@ def _extras_to_json_schema(extras):
                 extras_schema[extra_key] = {
                     "type": "object",
                     "properties": schema,
+                    "propertiesOrder": list(schema.keys()),
                 }
 
                 if required:
@@ -327,7 +328,13 @@ def get_json_schema_data(template, export_filter, user):
 
     if extra_metadata:
         schema, required = _extras_to_json_schema(extra_metadata)
-        json_schema_data.update({"type": "object", "properties": schema})
+        json_schema_data.update(
+            {
+                "type": "object",
+                "properties": schema,
+                "propertiesOrder": list(schema.keys()),
+            }
+        )
 
         if required:
             json_schema_data["required"] = required

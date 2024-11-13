@@ -156,12 +156,27 @@ def _parse_json_data(import_data, template_type):
         return None
 
 
-def _json_schema_to_extras(properties, required_props=None):
+def _ordered_properties(properties, properties_order):
+    if not properties_order:
+        return properties.items()
+
+    def _order_func(item):
+        try:
+            return properties_order.index(item[0])
+        except ValueError:
+            return 0
+
+    return sorted(properties.items(), key=_order_func)
+
+
+def _json_schema_to_extras(properties, properties_order=None, required_props=None):
     required_props = required_props if required_props is not None else []
+    properties_order = properties_order if properties_order is not None else []
+
     extras = []
 
     if isinstance(properties, dict):
-        properties_iter = properties.items()
+        properties_iter = _ordered_properties(properties, properties_order)
     else:
         properties_iter = enumerate(properties)
 
@@ -183,7 +198,9 @@ def _json_schema_to_extras(properties, required_props=None):
 
             if value_type == "object":
                 result = _json_schema_to_extras(
-                    value.get("properties", {}), value.get("required", [])
+                    value.get("properties", {}),
+                    value.get("propertiesOrder", []),
+                    value.get("required", []),
                 )
             else:
                 if (items := value.get("items")) is not None:
@@ -235,7 +252,11 @@ def _parse_json_schema_data(import_data, template_type):
         if not isinstance(import_data, dict):
             return None
 
-        extras = _json_schema_to_extras(import_data.get("properties", {}))
+        extras = _json_schema_to_extras(
+            import_data.get("properties", {}),
+            import_data.get("propertiesOrder", []),
+            import_data.get("required", []),
+        )
 
         if template_type == TemplateType.RECORD:
             import_data = {"data": {"extras": extras}}

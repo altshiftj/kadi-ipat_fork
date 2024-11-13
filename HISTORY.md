@@ -6,6 +6,9 @@
 
 * Added functionality to import SHACL data when creating new record or extras
   templates via the GUI.
+* Added a custom `propertiesOrder` keyword for object types in the JSON Schema
+  export to specify an optional ordering of properties, which is also taken
+  into account in the JSON Schema import.
 
 ## 1.1.2 (2024-11-07)
 
