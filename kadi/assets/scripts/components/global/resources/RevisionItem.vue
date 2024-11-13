@@ -86,12 +86,10 @@
               <strong>{{ revisionProp(prop) }}</strong>
             </div>
             <div class="col-md-9">
-              <clipboard-button v-if="!showDiff"
-                                class="btn-sm float-right py-0 m-1 ml-2"
-                                :content="revisionClipboardValue(value)">
+              <clipboard-button v-if="!showDiff" class="btn-sm clipboard-btn" :content="revisionClipboardValue(value)">
               </clipboard-button>
               <div class="bg-light rounded p-2">
-                <pre v-if="showDiff" class="mb-0 py-2"><!--
+                <pre v-if="showDiff" class="revision-content"><!--
                --><div v-for="(part, partIndex) in getDiff(prop)"
                        :key="partIndex"
                        :class="{'font-italic': part.value === null}"><!--
@@ -101,7 +99,9 @@
                --></div><!--
              --></pre>
                 <div v-else>
-                  <pre class="mb-0 py-2" :class="{'font-italic': value === null}">{{ revisionValue(value) }}</pre>
+                  <pre class="revision-content" :class="{'font-italic': value === null}"><!--
+                    -->{{ revisionValue(value) }}<!--
+               --></pre>
                 </div>
               </div>
             </div>
@@ -114,8 +114,10 @@
 </template>
 
 <style scoped>
-pre {
-  font-size: 90%;
+.clipboard-btn {
+  position: absolute;
+  right: 1.5rem;
+  top: 0.5rem;
 }
 
 .diff-add {
@@ -124,6 +126,13 @@ pre {
 
 .diff-delete {
   color: #ff0000;
+}
+
+.revision-content {
+  align-items: center;
+  display: flex;
+  margin-bottom: 0;
+  min-height: calc(15px + 1rem);
 }
 </style>
 

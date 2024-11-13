@@ -20,10 +20,6 @@
           <i class="fa-solid fa-download"></i>
           {{ $t('Download') }}
         </a>
-        <clipboard-button v-if="hasTextPreview" class="btn-sm" :content="serializedExportData" :show-tooltip="false">
-          <i class="fa-solid fa-copy"></i>
-          {{ $t('Copy preview') }}
-        </clipboard-button>
       </div>
       <div v-if="isCustomizable" class="col-md-6 d-md-flex justify-content-end">
         <div>
@@ -52,11 +48,15 @@
                               @filter="filter = $event">
       </resource-export-filter>
     </div>
-    <div v-if="!loading" ref="preview">
+    <div v-if="!loading" ref="previewContainer">
       <div v-if="hasTextPreview">
         <div class="card bg-light">
+          <clipboard-button class="btn-sm clipboard-btn"
+                            :content="serializedExportData"
+                            :style="clipboardBtnStyle">
+          </clipboard-button>
           <div class="my-1 ml-2 mr-0">
-            <pre class="max-vh-75 mb-0">{{ exportData }}</pre>
+            <pre ref="previewContent" class="max-vh-75 mb-0">{{ exportData }}</pre>
           </div>
         </div>
       </div>
@@ -73,6 +73,13 @@
     <i v-else class="fa-solid fa-circle-notch fa-spin"></i>
   </div>
 </template>
+
+<style scoped>
+.clipboard-btn {
+  position: absolute;
+  top: 0.5rem;
+}
+</style>
 
 <script>
 export default {
@@ -91,6 +98,7 @@ export default {
       exportData: null,
       loading: true,
       showUpdateButton: false,
+      clipboardBtnStyle: '',
       filter: {},
     };
   },
@@ -129,9 +137,16 @@ export default {
         this.exportData = response.data;
         this.loading = false;
 
+        await this.$nextTick();
+
+        if (this.$refs.previewContent.scrollHeight > this.$refs.previewContent.clientHeight) {
+          this.clipboardBtnStyle = 'right: 1.5rem;';
+        } else {
+          this.clipboardBtnStyle = 'right: 0.5rem;';
+        }
+
         if (scrollIntoView) {
-          await this.$nextTick();
-          kadi.utils.scrollIntoView(this.$refs.preview, 'top');
+          kadi.utils.scrollIntoView(this.$refs.previewContainer, 'top');
         }
       } catch (error) {
         kadi.base.flashDanger($t('Error loading export data.'), {request: error.request});

@@ -161,10 +161,13 @@ pre {
   border: 1px solid #dfdfdf;
 
   .breadcrumb-item + .breadcrumb-item::before {
+    color: $primary;
     font-weight: bold;
 
     @include media-breakpoint-down(xs) {
-      content: ">";
+      content: '\f105';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
     }
   }
 }
