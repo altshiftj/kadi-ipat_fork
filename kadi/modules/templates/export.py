@@ -118,10 +118,11 @@ class TemplateShaclGraph(RDFGraph):
 
     def _add_extra_metadata(self, extras, current_ref, key_prefix=""):
         for index, extra in enumerate(extras):
+            extras_node = BNode()
+            self.add((current_ref, SH.property, extras_node))
+
             key = extra.get("key", str(index))
             prefixed_key = f"{key_prefix}{key}"
-
-            extras_node = BNode()
             extra_ref = self.template_ns[quote(prefixed_key, safe="")]
 
             self.add((extras_node, SH.name, Literal(key, lang="en")))
@@ -142,18 +143,15 @@ class TemplateShaclGraph(RDFGraph):
                     )
                 )
 
-            self.add((current_ref, SH.property, extras_node))
-
             if is_nested_type(extra["type"]):
                 self.add((current_ref, OWL.imports, extra_ref))
                 self.add((extras_node, SH.qualifiedValueShape, extra_ref))
                 self.add((extra_ref, RDF.type, SH.NodeShape))
                 self.add((extra_ref, DCTERMS.title, Literal(key, lang="en")))
 
-                nested_shape = self._add_extra_metadata(
+                self._add_extra_metadata(
                     extra["value"], extra_ref, key_prefix=f"{prefixed_key}."
                 )
-                self.add((extra_ref, SH.property, nested_shape))
             else:
                 datatype = XSD_TYPE_MAPPING[extra["type"]]
                 validation = extra.get("validation", {})
@@ -193,8 +191,6 @@ class TemplateShaclGraph(RDFGraph):
 
                     if (max_value := value_range["max"]) is not None:
                         self.add((extras_node, SH.maxInclusive, Literal(max_value)))
-
-        return extras_node
 
 
 def get_dict_data(template, export_filter, user):

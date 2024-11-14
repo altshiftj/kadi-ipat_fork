@@ -10,6 +10,11 @@
   export to specify an optional ordering of properties, which is also taken
   into account in the JSON Schema import.
 
+**Fixes**
+
+* Fixed the template SHACL export not working when using empty nested generic
+  metadata values.
+
 ## 1.1.2 (2024-11-07)
 
 **Changes**

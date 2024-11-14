@@ -204,6 +204,12 @@ def test_get_export_data_json_schema(template_type, extra, dummy_user, new_templ
                 {"key": "test2", "type": "bool", "value": None},
             ],
         },
+        # Empty nested dictionary value.
+        {
+            "key": "test",
+            "type": "dict",
+            "value": [],
+        },
         # Nested list value.
         {
             "key": "test",
