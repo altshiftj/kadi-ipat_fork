@@ -14,6 +14,7 @@
 from io import BytesIO
 
 import qrcode
+from flask import current_app
 from flask_login import current_user
 from rdflib import RDF
 from rdflib import SDO
@@ -199,7 +200,8 @@ def get_rdf_data(collection, export_filter, user):
 
     try:
         rdf_data = rdf_graph.serialize(format="turtle")
-    except:
+    except Exception as e:
+        current_app.logger.debug(e, exc_info=True)
         rdf_data = ""
 
     return BytesIO(rdf_data.encode())

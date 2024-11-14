@@ -398,7 +398,9 @@ def _get_csv_preview(data, encoding):
 
             if len(rows) >= MAX_CSV_ROWS:
                 break
-    except:
+
+    except Exception as e:
+        current_app.logger.debug(e, exc_info=True)
         return None
 
     return {
@@ -466,7 +468,8 @@ def _get_hdf_preview(file):
             h5_file = h5py.File(f)
             hdf_data = _get_hdf_entries(h5_file)[0]
             return [hdf_data]
-        except:
+        except Exception as e:
+            current_app.logger.debug(e, exc_info=True)
             return None
 
 
@@ -487,7 +490,9 @@ def _get_image_preview(file):
                 image.save(image_data, format="PNG")
 
             image_data = b64encode(image_data.getvalue()).decode()
-        except:
+
+        except Exception as e:
+            current_app.logger.debug(e, exc_info=True)
             return None
 
     return f"data:image/png;base64,{image_data}"
@@ -508,7 +513,8 @@ def _get_json_preview(file):
                 "json": json.load(f),
                 "encoding": encoding,
             }
-    except:
+    except Exception as e:
+        current_app.logger.debug(e, exc_info=True)
         return None
 
 

@@ -17,6 +17,7 @@ from io import BytesIO
 from urllib.parse import quote
 
 import qrcode
+from flask import current_app
 from flask import json
 from flask_babel import gettext as _
 from flask_login import current_user
@@ -1136,7 +1137,8 @@ def get_record_rdf_data(record, export_filter, user):
 
     try:
         rdf_data = rdf_graph.serialize(format="turtle")
-    except:
+    except Exception as e:
+        current_app.logger.debug(e, exc_info=True)
         rdf_data = ""
 
     return BytesIO(rdf_data.encode())

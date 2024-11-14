@@ -14,6 +14,7 @@
 from datetime import timezone
 from urllib.parse import urlparse
 
+from flask import current_app
 from flask import json
 from markdown_it import MarkdownIt
 from markupsafe import Markup
@@ -154,8 +155,8 @@ def markdown_to_html(value):
 
         try:
             value = md.render(value)
-        except:
-            pass
+        except Exception as e:
+            current_app.logger.debug(e, exc_info=True)
 
     return value
 

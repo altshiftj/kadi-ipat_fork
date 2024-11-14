@@ -59,7 +59,8 @@ class ShibProvider(BaseProvider):
     def _get_current_env(cls):
         try:
             return request.environ
-        except:
+        except Exception as e:
+            current_app.logger.exception(e)
             return {}
 
     @classmethod

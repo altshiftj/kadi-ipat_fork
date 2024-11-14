@@ -14,6 +14,7 @@
 from io import BytesIO
 
 import jsonref
+from flask import current_app
 from flask import json
 from rdflib import DCTERMS
 from rdflib import RDF
@@ -90,7 +91,9 @@ def _parse_json_data(import_data, template_type):
             return None
 
         return import_data
-    except:
+
+    except Exception as e:
+        current_app.logger.debug(e, exc_info=True)
         return None
 
 
@@ -206,7 +209,9 @@ def _parse_json_schema_data(import_data, template_type):
         return TemplateImportSchema(template_type=template_type, partial=True).load(
             import_data
         )
-    except:
+
+    except Exception as e:
+        current_app.logger.debug(e, exc_info=True)
         return None
 
 
@@ -342,7 +347,9 @@ def _parse_shacl_data(import_data, template_type):
         return TemplateImportSchema(template_type=template_type, partial=True).load(
             import_data
         )
-    except:
+
+    except Exception as e:
+        current_app.logger.debug(e, exc_info=True)
         return None
 
 

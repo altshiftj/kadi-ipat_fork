@@ -16,6 +16,7 @@ from datetime import datetime
 from datetime import timezone
 from functools import partial
 
+from flask import current_app
 from flask import json
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as _l
@@ -513,7 +514,8 @@ class ExtrasField(JSONField):
             # Verify the basic structure of the raw data again.
             try:
                 extras = json.loads(self.raw_data[0])
-            except:
+            except Exception as e:
+                current_app.logger.debug(e, exc_info=True)
                 return []
 
             if not isinstance(extras, list):

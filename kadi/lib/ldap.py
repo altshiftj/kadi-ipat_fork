@@ -28,7 +28,8 @@ def make_upn(username, dn):
     """
     try:
         rdns = parse_dn(dn)
-    except:
+    except Exception as e:
+        current_app.logger.debug(e, exc_info=True)
         return None
 
     dcs = []
@@ -67,8 +68,8 @@ def unbind(connection):
     """
     try:
         connection.unbind()
-    except:
-        pass
+    except Exception as e:
+        current_app.logger.debug(e, exc_info=True)
 
 
 def make_server(host, port=389, use_ssl=False, validate_cert="REQUIRED", ciphers=None):

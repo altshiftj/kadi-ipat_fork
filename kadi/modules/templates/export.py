@@ -15,6 +15,7 @@ from copy import deepcopy
 from io import BytesIO
 from urllib.parse import quote
 
+from flask import current_app
 from flask_login import current_user
 from rdflib import DCTERMS
 from rdflib import OWL
@@ -348,7 +349,8 @@ def get_shacl_data(template, export_filter, user):
 
     try:
         shacl_data = shacl_graph.serialize(format="turtle")
-    except:
+    except Exception as e:
+        current_app.logger.debug(e, exc_info=True)
         shacl_data = ""
 
     return BytesIO(shacl_data.encode())

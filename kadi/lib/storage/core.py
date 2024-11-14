@@ -101,7 +101,8 @@ class BaseStorage:
         """
         try:
             mimetype = magic.from_buffer(file.read(const.ONE_MB), mime=True)
-        except:
+        except Exception as e:
+            current_app.logger.debug(e, exc_info=True)
             return const.MIMETYPE_BINARY
 
         # Check some common interchangeable MIME types and return the recommended one,

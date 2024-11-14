@@ -13,6 +13,7 @@
 # limitations under the License.
 from io import BytesIO
 
+from flask import current_app
 from flask import json
 
 import kadi.lib.constants as const
@@ -28,7 +29,9 @@ def _parse_json_data(import_data):
             return None
 
         return CollectionImportSchema(partial=True).load(import_data)
-    except:
+
+    except Exception as e:
+        current_app.logger.debug(e, exc_info=True)
         return None
 
 
