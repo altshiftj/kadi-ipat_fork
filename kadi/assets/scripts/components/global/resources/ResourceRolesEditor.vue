@@ -36,11 +36,11 @@
                 <small>@{{ subject.user.identity.username }}</small>
               </div>
               <div v-if="subject.group" class="col-md-7 mb-2 mb-md-0">
-                <a :is="subject.group._links ? 'a' : 'div'"
-                   :href="subject.group._links ? subject.group._links.view : ''"
-                   :class="{'text-muted': !subject.group._links}">
+                <component :is="subject.group._links ? 'a' : 'div'"
+                           :href="subject.group._links ? subject.group._links.view : ''"
+                           :class="{'text-muted': !subject.group._links}">
                   <basic-resource-info :resource="subject.group" :show-description="false"></basic-resource-info>
-                </a>
+                </component>
               </div>
               <div class="col-md-4 mb-2 mb-md-0">
                 <div class="input-group input-group-sm">

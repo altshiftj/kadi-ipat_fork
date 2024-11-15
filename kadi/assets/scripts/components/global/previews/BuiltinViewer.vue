@@ -21,9 +21,12 @@
     </div>
     <div v-else>
       <div v-if="previewType === 'image'" class="border bg-light text-center">
-        <a :is="isDataUrl ? 'span' : 'a'" target="_blank" rel="noopener noreferrer" :href="isDataUrl ? '' : url">
+        <component :is="isDataUrl ? 'span' : 'a'"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   :href="isDataUrl ? '' : url">
           <img class="img-fluid" :src="url">
-        </a>
+        </component>
       </div>
       <iframe v-if="previewType === 'pdf'"
               class="w-100 vh-75 border rounded"

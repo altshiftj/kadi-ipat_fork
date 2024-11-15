@@ -82,8 +82,8 @@ def search_records(
     :param mimetypes: (optional) A list of MIME types to filter the records with based
         on their files
     :param extras: (optional) A list of dictionaries to specifiy search queries within
-        the extra metadata of records. Each query can contain a link type, a key, a type
-        and one or multiple value restrictions depending on the type. See also
+        the extra metadata of records. Each query can contain a link operator, a key, a
+        type and one or multiple value restrictions depending on the type. See also
         :attr:`.Record.extras`.
 
         **Example:**
@@ -92,11 +92,14 @@ def search_records(
 
             [
                 {
-                    # The link type, one of "and" or "or". Note that the link type of
-                    # the first query can also be left out.
+                    # The link operator, one of "and" or "or". Note that the operator of
+                    # the first query can also be left out and that the "and" operator
+                    # has a higher precedence.
                     "link": "and",
                     # The key of the metadatum. Supports exact matches when surrounded
-                    # by double quotes.
+                    # by double quotes. Note that nested keys are indexed in the form of
+                    # "key_1.key_2". Within lists, keys are replaced by the
+                    # corresponding index in the list instead, starting at 1.
                     "key": "sample key",
                     # The type of the metadatum, one of "str", "numeric" (for integer
                     # and float values), "bool" or "date".
@@ -189,9 +192,9 @@ def search_records(
         or_relations = []
         and_relations = []
 
-        # Multiple queries with different link types are effectively combined as:
-        # (Q1 AND Q2) OR (Q3 AND Q4). Note that the first link type does not actually
-        # matter.
+        # Multiple queries with different link operators are effectively combined as:
+        # (Q1 AND Q2) OR (Q3 AND Q4). Note that the first link operator does not
+        # actually matter.
         for extra_query in extras:
             es_query = _extras_dict_to_query(extra_query)
 

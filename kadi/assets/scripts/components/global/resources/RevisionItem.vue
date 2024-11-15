@@ -100,7 +100,7 @@
              --></pre>
                 <div v-else>
                   <pre class="revision-content" :class="{'font-italic': value === null}"><!--
-                    -->{{ revisionValue(value) }}<!--
+                 -->{{ revisionValue(value) }}<!--
                --></pre>
                 </div>
               </div>
@@ -129,8 +129,9 @@
 }
 
 .revision-content {
-  align-items: center;
   display: flex;
+  flex-direction: column;
+  justify-content: center;
   margin-bottom: 0;
   min-height: calc(15px + 1rem);
 }

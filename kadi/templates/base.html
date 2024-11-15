@@ -51,13 +51,12 @@
           context: {{ (js_context or {}) | tojson }},
           {# Namespace for global variables. #}
           globals: {
-            can_create_records: {{ (can_create_records or False) | tojson }},
-            csrf_token: {{ csrf_token() | tojson }},
+            canCreateRecords: {{ (can_create_records or False) | tojson }},
+            csrfToken: {{ csrf_token() | tojson }},
             environment: {{ environment | tojson }},
-            experimental_features: {{ config["EXPERIMENTAL_FEATURES"] | tojson }},
             locale: {{ get_locale() | tojson }},
-            show_broadcast: {{ show_broadcast | tojson }},
-            user_active: {{ user_active | tojson }},
+            showBroadcast: {{ show_broadcast | tojson }},
+            userActive: {{ user_active | tojson }},
             version: {{ (version if user_active else None) | tojson }},
           },
         };

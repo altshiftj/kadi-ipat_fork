@@ -42,7 +42,7 @@ window.i18next = i18next;
 window.Vue = Vue;
 
 // Global axios settings.
-axios.defaults.headers.common['X-CSRF-TOKEN'] = kadi.globals.csrf_token;
+axios.defaults.headers.common['X-CSRF-TOKEN'] = kadi.globals.csrfToken;
 axios.defaults.params = {_internal: true};
 axios.defaults.paramsSerializer = {indexes: null};
 
@@ -66,7 +66,7 @@ i18next.init({
 
 // Global jQuery settings.
 $.ajaxSetup({
-  headers: {'X-CSRF-TOKEN': kadi.globals.csrf_token},
+  headers: {'X-CSRF-TOKEN': kadi.globals.csrfToken},
   traditional: true,
 });
 

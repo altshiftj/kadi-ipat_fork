@@ -47,8 +47,9 @@
       <div class="col-md-3">
         <button v-if="editingMode || nestedType === 'list'"
                 type="button"
-                class="btn btn-sm btn-link text-primary p-0 mt-2"
+                class="btn btn-sm btn-link text-primary p-0"
                 tabindex="-1"
+                :class="{'mt-2': extras.length > 0}"
                 @click="addExtra(null, null, true)">
           <i class="fa-solid fa-plus mr-1"></i> {{ $t('Add metadatum') }}
         </button>

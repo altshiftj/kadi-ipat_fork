@@ -366,7 +366,7 @@ export default {
       }
     },
     async removeRow(row) {
-      const input = await this.$refs.dialog.open(`${$t('Delete')}?`);
+      const input = await this.$refs.dialog.open($t('Are you sure you want to remove this row?'));
 
       if (input.status) {
         this.dashboard.layout.removeRow(row);
@@ -381,7 +381,7 @@ export default {
     },
     async removePanel(row, column) {
       const panel = this.dashboard.getPanelByColumnId(column.id);
-      const input = await this.$refs.dialog.open(`${$t('Delete')}?`);
+      const input = await this.$refs.dialog.open($t('Are you sure you want to remove this panel?'));
 
       if (input.status) {
         if (panel) {

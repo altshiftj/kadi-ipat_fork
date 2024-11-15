@@ -125,9 +125,9 @@ def upload_data(record_id, upload_id):
     *upload_id* of the record specified by the given *record_id*. Only uploads owned by
     the current user can be uploaded to.
 
-    The actual data has to be uploaded as a binary stream of a file's content, ideally
-    using the generic ``application/octet-stream`` content type. Which contents to
-    actually upload depends on the upload type (see also the following
+    The actual data has to be uploaded as a binary stream of a file's content using the
+    generic ``application/octet-stream`` content type. Which contents to actually upload
+    depends on the upload type (see also the following
     :http:post:`endpoint </api/records/(int:id)/uploads>`):
 
     * For **direct** uploads, the whole file content is uploaded. Once the data is

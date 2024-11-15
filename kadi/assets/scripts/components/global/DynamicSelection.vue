@@ -68,8 +68,13 @@ export default {
       default: false,
     },
   },
+  data() {
+    return {
+      select: null,
+    };
+  },
   mounted() {
-    const select = $(this.$el).select2({
+    this.select = $(this.$el).select2({
       containerCssClass: this.containerClasses,
       placeholder: this.placeholder,
       tags: this.tags,
@@ -116,33 +121,33 @@ export default {
     });
 
     this.initialValues.forEach((option) => {
-      select.append(new Option(option[1], option[0], true, true)).trigger('change');
+      this.select.append(new Option(option[1], option[0], true, true)).trigger('change');
     });
 
-    select.on('select2:select', (e) => {
+    this.select.on('select2:select', (e) => {
       this.$emit('select', e.params.data);
       if (this.resetOnSelect) {
-        select.val(null).trigger('change');
+        this.select.val(null).trigger('change');
       }
     });
 
-    select.on('select2:unselect', (e) => {
+    this.select.on('select2:unselect', (e) => {
       this.$emit('unselect', e.params.data);
-      this.$nextTick(() => $(this.$el).select2('close'));
+      this.$nextTick(() => this.select.select2('close'));
     });
 
     const preventChangeHandler = (e) => e.stopPropagation();
 
     // Workaround for the search input not receiving focus using newer jQuery versions and to prevent unnecessary change
     // events propagating to the outside.
-    select.on('select2:open', () => {
+    this.select.on('select2:open', () => {
       const searchInput = document.querySelector(`[aria-controls=select2-${this.id}-results]`);
       searchInput.focus();
       searchInput.addEventListener('change', preventChangeHandler);
     });
   },
   beforeDestroy() {
-    $(this.$el).select2('destroy');
+    this.select.select2('destroy');
   },
 };
 </script>

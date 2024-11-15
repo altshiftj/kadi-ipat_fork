@@ -82,7 +82,7 @@ class LocalStorage(BaseStorage):
         if filepath is None:
             raise ValueError(error_msg)
 
-        return os.path.join(self._root_directory, filepath)
+        return os.path.join(self.root_directory, filepath)
 
     def _remove_empty_parent_dirs(self, filepath):
         current_dir = os.path.dirname(filepath)
@@ -90,7 +90,7 @@ class LocalStorage(BaseStorage):
         while (
             os.path.isdir(current_dir)
             and not os.listdir(current_dir)
-            and not os.path.samefile(self._root_directory, current_dir)
+            and not os.path.samefile(self.root_directory, current_dir)
         ):
             try:
                 os.rmdir(current_dir)

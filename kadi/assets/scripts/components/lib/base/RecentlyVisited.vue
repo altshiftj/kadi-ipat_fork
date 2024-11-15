@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div v-show="items.length > 0" v-if="kadi.globals.user_active" class="card">
+  <div v-show="items.length > 0" v-if="kadi.globals.userActive" class="card">
     <div class="card-header py-1" :class="{'border-bottom-0': collapsed}">
       <collapse-item :id="id"
                      class="text-default stretched-link d-flex align-items-center"
@@ -106,7 +106,7 @@ export default {
     },
   },
   created() {
-    if (kadi.globals.user_active) {
+    if (kadi.globals.userActive) {
       if (window.localStorage.getItem(this.collapseStorageKey)) {
         this.collapsed = true;
       } else {
@@ -115,7 +115,7 @@ export default {
     }
   },
   mounted() {
-    if (!kadi.globals.user_active) {
+    if (!kadi.globals.userActive) {
       // Clear all items for non-active users.
       this.clearItems();
     } else {

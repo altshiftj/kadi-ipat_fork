@@ -107,7 +107,7 @@ export default {
   },
   beforeDestroy() {
     if (this.enableSearch) {
-      $(this.$refs.select).select2('destroy');
+      this.select.select2('destroy');
     }
   },
   methods: {

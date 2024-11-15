@@ -58,7 +58,7 @@
           template:
         {% endtrans %}
       </p>
-<textarea id="template" class="form-control" spellcheck="false" rows="8">{% trans notrimmed %}Dear administrator of the Identity Provider &quot;{{ idp_displayname }}&quot;,
+<textarea ref="template" class="form-control" spellcheck="false" rows="8">{% trans notrimmed %}Dear administrator of the Shibboleth Identity Provider &quot;{{ idp_displayname }}&quot;,
 
 I tried to log in to a service with the entityID &quot;{{ sp_entity_id }}&quot;. Unfortunately, the login failed because the Identity Provider &quot;{{ idp_displayname }}&quot; did not release the requested user attributes to this service. To be able to access this service, I kindly ask you to ensure that your Identity Provider releases my user attributes to &quot;{{ sp_entity_id }}&quot;.
 
@@ -71,7 +71,7 @@ The attributes that were not released to the service are:{% endtrans %}
 
 Kind regards{% endtrans %}</textarea>
       <br>
-      <a id="email" href="#" class="btn btn-primary">
+      <a class="btn btn-primary" :href="mailto">
         {% trans %}Report problem to your home organization's help desk{% endtrans %}
       </a>
       <hr>
@@ -83,11 +83,18 @@ Kind regards{% endtrans %}</textarea>
 {% endblock %}
 
 {% block scripts %}
-  {{ super() }}
   <script nonce="{{ csp_nonce() }}">
-    const mailto = 'mailto:{{ idp_support_contact }}'
-                 + `?subject=Attributes missing for "${window.encodeURIComponent('{{ sp_entity_id }}')}"`
-                 + `&body=${window.encodeURIComponent(document.getElementById('template').value)}`;
-    document.getElementById('email').setAttribute('href', mailto);
+    kadi.base.newVue({
+      data() {
+        return {
+          mailto: '',
+        };
+      },
+      mounted() {
+        const subject = $t('Missing attributes for Shibboleth authentication');
+        const body = window.encodeURIComponent(this.$refs.template.value);
+        this.mailto = `mailto:{{ idp_support_contact }}?subject=${subject}&body=${body}`;
+      },
+    });
   </script>
 {% endblock %}

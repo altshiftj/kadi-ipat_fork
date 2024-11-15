@@ -80,7 +80,7 @@ const tour = [
   },
 ];
 
-if (kadi.globals.can_create_records) {
+if (kadi.globals.canCreateRecords) {
   tour[1].steps.push({
     id: 'new-record',
     attach: true,

@@ -59,12 +59,12 @@ const rvComponent = recentlyVisited.$refs.component;
 kadi.base.visitItem = rvComponent.addItem;
 
 // Initialization that should only be performed when the global broadcast message is shown.
-if (kadi.globals.show_broadcast) {
+if (kadi.globals.showBroadcast) {
   new Vue({el: '#base-broadcast-message', components: {BroadcastMessage}});
 }
 
 // Initializations that should only be performed for active users.
-if (kadi.globals.user_active) {
+if (kadi.globals.userActive) {
   // Register global keyboard shortcuts.
   const keyMap = {
     'H': '',
