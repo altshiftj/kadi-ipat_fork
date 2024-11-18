@@ -520,9 +520,11 @@ def _before_request_handler():
 
 def _after_request_handler(response):
     # Customize the returned headers when a rate limit has been reached.
-    if limiter.current_limit:
+    current_limit = limiter.current_limit
+
+    if current_limit is not None and current_limit.breached:
         response.headers["Retry-After"] = math.ceil(
-            limiter.current_limit.reset_at - time.time()
+            current_limit.reset_at - time.time()
         )
 
     return response
