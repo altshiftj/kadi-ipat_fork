@@ -110,13 +110,11 @@
       </li>
 
       <li class="nav-item dropdown align-self-center">
-        <a data-toggle="dropdown" href="#" class="nav-link">
+        <a data-toggle="dropdown" href="#" class="navbar-profile">
           {% if current_user.image_name %}
-            <img class="navbar-image ml-1" src="{{ url_for('api.preview_user_image', id=current_user.id) }}">
+            <img class="navbar-image" src="{{ url_for('api.preview_user_image', id=current_user.id) }}">
           {% else %}
-            <span class="navbar-icon">
-              <i class="fa-solid fa-lg fa-user"></i>
-            </span>
+            <div class="navbar-initials">{{ current_user.initials }}</div>
           {% endif %}
         </a>
         <div class="dropdown-menu dropdown-menu-right navbar-mt">

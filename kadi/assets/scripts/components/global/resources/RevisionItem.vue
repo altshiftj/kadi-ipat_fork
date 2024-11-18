@@ -93,9 +93,9 @@
                --><div v-for="(part, partIndex) in getDiff(prop)"
                        :key="partIndex"
                        :class="{'font-italic': part.value === null}"><!--
-                 --><span v-if="part.added" class="mb-0 diff-add">{{ revisionValue(part.value) }}</span><!--
-                 --><span v-else-if="part.removed" class="mb-0 diff-delete">{{ revisionValue(part.value) }}</span><!--
-                 --><span v-else class="mb-0">{{ revisionValue(part.value) }}</span><!--
+                 --><div v-if="part.added" class="revision-diff add">{{ revisionValue(part.value) }}</div><!--
+                 --><div v-else-if="part.removed" class="revision-diff delete">{{ revisionValue(part.value) }}</div><!--
+                 --><div v-else>{{ revisionValue(part.value) }}</div><!--
                --></div><!--
              --></pre>
                 <div v-else>
@@ -120,20 +120,26 @@
   top: 0.5rem;
 }
 
-.diff-add {
-  color: #009933;
-}
-
-.diff-delete {
-  color: #ff0000;
-}
-
 .revision-content {
   display: flex;
   flex-direction: column;
   justify-content: center;
   margin-bottom: 0;
   min-height: calc(15px + 1rem);
+}
+
+.revision-diff {
+  border-radius: 0.25rem;
+
+  &.add {
+    background-color: #ecfdf0;
+    color: #009933;
+  }
+
+  &.delete {
+    background-color: #fbe9eb;
+    color: #d00928;
+  }
 }
 </style>
 

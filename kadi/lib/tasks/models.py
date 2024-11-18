@@ -107,7 +107,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
     @property
     def pretty_state(self):
-        """Return the state of a task in a human-readable and translated format."""
+        """Get the state of a task in a human-readable and translated format."""
         if self.state == TaskState.PENDING:
             return _("Pending")
         if self.state == TaskState.RUNNING:

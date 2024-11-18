@@ -263,6 +263,17 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     )
 
     @property
+    def initials(self):
+        """Get the initials of a user based on their display name."""
+        names = self.displayname.split(" ")
+        initials = names[0][0]
+
+        if len(names) > 1:
+            initials += names[-1][0]
+
+        return initials.upper()
+
+    @property
     def is_merged(self):
         """Check if a user was merged."""
         return self.new_user_id is not None

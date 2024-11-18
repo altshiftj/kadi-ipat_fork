@@ -9,6 +9,8 @@
 * Added a custom `propertiesOrder` keyword for object types in the JSON Schema
   export to specify an optional ordering of properties, which is also taken
   into account in the JSON Schema import.
+* Added a default profile icon in the navigation bar based on a user's display
+  name.
 
 **Fixes**
 
