@@ -15,6 +15,7 @@ import os
 from importlib import metadata
 
 import click
+from dotenv import load_dotenv
 from flask.cli import FlaskGroup
 from flask.cli import ScriptInfo
 from flask.cli import routes_command
@@ -39,13 +40,14 @@ class KadiGroup(FlaskGroup):
     custom Click group.
     """
 
-    def __init__(self, **kwargs):
+    def __init__(self, **extra):
         super().__init__(
             add_default_commands=False,
             add_version_option=False,
-            set_debug_flag=False,
             create_app=create_app,
-            **kwargs,
+            load_dotenv=False,
+            set_debug_flag=False,
+            **extra,
         )
 
         # Set a global flag that indicates that the app was created from the CLI.
@@ -58,7 +60,7 @@ class KadiGroup(FlaskGroup):
             echo(metadata.version("kadi"))
             ctx.exit()
 
-        # Also removes the global parameters added by Flask.
+        # This also removes the global parameters added by Flask.
         self.params = [
             click.Option(
                 ["--version"],
@@ -83,6 +85,12 @@ class KadiGroup(FlaskGroup):
             return None
 
         return command
+
+    def make_context(self, info_name, args, parent=None, **extra):
+        # We load the ".env" file manually, as this is otherwise tied to one of the
+        # default Flask parameters being present, which we remove.
+        load_dotenv()
+        return super().make_context(info_name, args, parent=parent, **extra)
 
 
 @click.group(cls=KadiGroup)
