@@ -289,7 +289,12 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
 
         # Upload the content of the file.
         stream = UploadStream(
-            records, resource.identifier, form_data["export_filter"], user, task=task
+            records,
+            resource.identifier,
+            resource.title,
+            form_data["export_filter"],
+            user,
+            task=task,
         )
         response = client.put(
             response.json()["entries"][0]["links"]["content"],
@@ -317,6 +322,8 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
         return False, _("Upload canceled.")
 
     except Exception as e:
+        current_app.logger.debug(e, exc_info=True)
+
         if draft_record is not None:
             _delete_draft(draft_record, client, token)
 
