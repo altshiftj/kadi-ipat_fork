@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import os
+from importlib import metadata
 
 from flask import current_app
 from flask_babel import format_datetime
@@ -165,7 +166,7 @@ class ROCrate(ZipStream):
     :param \**kwargs: Additional keyword arguments to pass to the ``ZipStream``.
     """
 
-    def __init__(self, *args, version=None, sized=True, **kwargs):
+    def __init__(self, *args, sized=True, name=None, **kwargs):
         super().__init__(*args, sized=sized, **kwargs)
 
         ro_crate_spec = "https://w3id.org/ro/crate/1.1"
@@ -186,11 +187,19 @@ class ROCrate(ZipStream):
                     "sdPublisher": {
                         "@id": const.URL_INDEX,
                     },
+                    "version": metadata.version("kadi"),
                 },
                 {
                     "@id": "./",
-                    "@type": ["Dataset"],
+                    "@type": "Dataset",
+                    "datePublished": utcnow().date().isoformat(),
+                    "description": "An ELN File format (.eln) exported from Kadi4Mat.",
+                    "license": (
+                        "Refer to the individual Dataset nodes for further details, "
+                        "if applicable."
+                    ),
                     "hasPart": [],
+                    "name": name,
                 },
             ],
         }
@@ -206,18 +215,10 @@ class ROCrate(ZipStream):
             }
         )
 
-        if version is not None:
-            self.root_graph[0]["version"] = version
-
     @property
     def root_graph(self):
         """Get the root graph of the RO-Crate metadata."""
         return self.metadata["@graph"]
-
-    @property
-    def root_dataset(self):
-        """Get the root dataset of the RO-Crate metadata."""
-        return self.root_graph[1]
 
     def get_entity(self, entity_id):
         """Get an entity of the root graph by its ID.

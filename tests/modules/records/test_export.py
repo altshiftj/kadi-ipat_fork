@@ -237,14 +237,15 @@ def test_get_record_export_data_ro_crate(
         metadata = json.loads(export_data.read().decode())
         graph = metadata["@graph"]
 
-        assert len(graph) == 9
+        assert len(graph) == 11
 
         assert graph[0]["@id"] == "ro-crate-metadata.json"
         assert graph[0]["@type"] == "CreativeWork"
 
         assert graph[1]["@id"] == "./"
-        assert graph[1]["@type"] == ["Dataset"]
+        assert graph[1]["@type"] == "Dataset"
         assert len(graph[1]["hasPart"]) == 1
+        assert graph[1]["name"] == "Dummy record"
 
         assert graph[2]["@id"] == const.URL_INDEX
         assert graph[2]["@type"] == "Organization"
@@ -255,25 +256,40 @@ def test_get_record_export_data_ro_crate(
         assert graph[4]["@id"] == dummy_record.license.url
         assert graph[4]["@type"] == "CreativeWork"
 
-        assert graph[5]["@id"] == f"./{dummy_record.identifier}/"
-        assert graph[5]["@type"] == "Dataset"
-        assert len(graph[5]["hasPart"]) == 3
-        assert len(graph[5]["variableMeasured"]) == 2
+        assert (
+            url_for("records.view_record", id=dummy_record.id, _anchor="extras")
+            in graph[5]["@id"]
+        )
+        extra_url = url_for(
+            "records.view_record", id=dummy_record.id, _anchor="extras-"
+        )
+        assert graph[5]["@id"] == f"{extra_url}list.0.float"
+        assert graph[5]["@type"] == "PropertyValue"
+
+        assert graph[6]["@id"] == f"{extra_url}list.0.date"
+        assert graph[6]["@type"] == "PropertyValue"
+
+        assert graph[7]["@id"] == f"./{dummy_record.identifier}/"
+        assert graph[7]["@type"] == "Dataset"
+        assert len(graph[7]["hasPart"]) == 3
+        assert len(graph[7]["variableMeasured"]) == 2
 
         assert (
-            graph[6]["@id"]
+            graph[8]["@id"]
             == f"./{dummy_record.identifier}/{dummy_record.identifier}.json"
         )
-        assert graph[6]["@type"] == "File"
+        assert graph[8]["@type"] == "File"
 
         assert (
-            graph[7]["@id"]
+            graph[9]["@id"]
             == f"./{dummy_record.identifier}/{dummy_record.identifier}.ttl"
         )
-        assert graph[7]["@type"] == "File"
+        assert graph[9]["@type"] == "File"
 
-        assert graph[8]["@id"] == f"./{dummy_record.identifier}/files/{dummy_file.name}"
-        assert graph[8]["@type"] == "File"
+        assert (
+            graph[10]["@id"] == f"./{dummy_record.identifier}/files/{dummy_file.name}"
+        )
+        assert graph[10]["@type"] == "File"
 
     else:
         data = functools.reduce(lambda acc, val: acc + val, export_data)
