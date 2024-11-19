@@ -182,7 +182,11 @@ def get_ro_crate_data(collection, export_filter, user):
         )
 
     ro_crate = RecordROCrate(
-        records, collection.identifier, export_filter=export_filter, user=user
+        records,
+        collection.identifier,
+        export_filter=export_filter,
+        user=user,
+        name=collection.title,
     )
 
     if export_filter.get("metadata_only", False):

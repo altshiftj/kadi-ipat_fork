@@ -731,8 +731,10 @@ class RecordROCrate(ROCrate):
     :param user: (optional) See :func:`get_record_export_data`.
     """
 
-    def __init__(self, record_or_records, root_dir, export_filter=None, user=None):
-        super().__init__(version="1.0")
+    def __init__(
+        self, record_or_records, root_dir, export_filter=None, user=None, name=None
+    ):
+        super().__init__(name=name)
 
         self.root_dir = root_dir
         self.export_filter = export_filter if export_filter is not None else {}
@@ -803,7 +805,7 @@ class RecordROCrate(ROCrate):
 
         return author_entity
 
-    def _get_property_values(self, extras, parent_key=""):
+    def _get_property_values(self, record, extras, parent_key=""):
         property_values = []
 
         for index, extra in enumerate(extras):
@@ -813,14 +815,22 @@ class RecordROCrate(ROCrate):
                 key = f"{parent_key}.{key}"
 
             if is_nested_type(extra["type"]):
-                property_values += self._get_property_values(extra["value"], key)
-            else:
+                property_values += self._get_property_values(
+                    record, extra["value"], key
+                )
+            elif extra["value"] is not None:
+                extra_id = url_for(
+                    "records.view_record", id=record.id, _anchor=f"extras-{key}"
+                )
+
+                property_values.append({"@id": extra_id})
                 property_value = {
+                    "@id": extra_id,
                     "@type": "PropertyValue",
                     "propertyID": key,
-                    "additionalType": extra["type"],
                     "value": extra["value"],
                 }
+                self.root_graph.append(property_value)
 
                 if term_iri := extra.get("term"):
                     property_value["identifier"] = term_iri
@@ -839,8 +849,6 @@ class RecordROCrate(ROCrate):
 
                     if (max_value := value_range["max"]) is not None:
                         property_value["maxValue"] = max_value
-
-                property_values.append(property_value)
 
         return property_values
 
@@ -866,11 +874,17 @@ class RecordROCrate(ROCrate):
         }
 
         if description := record_data["description"]:
-            record_entity["description"] = {
+            description_id = url_for(
+                "records.view_record", id=record.id, _anchor="description"
+            )
+            record_entity["description"] = {"@id": description_id}
+            description_entity = {
+                "@id": description_id,
                 "@type": "TextObject",
                 "encodingFormat": const.MIMETYPE_MD,
                 "text": description,
             }
+            self.root_graph.append(description_entity)
 
         if tags := record_data["tags"]:
             record_entity["keywords"] = ", ".join(tags)
@@ -888,7 +902,9 @@ class RecordROCrate(ROCrate):
             # current record.
             if license_id is None:
                 license_id = url_for(
-                    "records.view_record", id=record.id, _anchor=record.license.name
+                    "records.view_record",
+                    id=record.id,
+                    _anchor=f"license-{record.license.name}",
                 )
 
             record_entity["license"] = {"@id": license_id}
@@ -906,7 +922,7 @@ class RecordROCrate(ROCrate):
 
                 self.root_graph.append(license_entity)
 
-        property_values = self._get_property_values(record_data["extras"])
+        property_values = self._get_property_values(record, record_data["extras"])
 
         if property_values:
             record_entity["variableMeasured"] = property_values
@@ -923,11 +939,6 @@ class RecordROCrate(ROCrate):
                 "@type": "File",
                 "contentSize": str(record_export_data[export_type].getbuffer().nbytes),
                 "dateCreated": utcnow().isoformat(),
-                "description": {
-                    "@type": "TextObject",
-                    "encodingFormat": const.MIMETYPE_TEXT,
-                    "text": f"{export_meta['title']} export of {record_identifier}.",
-                },
                 "encodingFormat": mimetypes.guess_type(file_id)[0],
                 "name": f"{record_identifier}.{export_meta['ext']}",
             }
@@ -955,11 +966,20 @@ class RecordROCrate(ROCrate):
             }
 
             if description := file_data["description"]:
-                file_entity["description"] = {
+                description_id = url_for(
+                    "records.view_file",
+                    record_id=record.id,
+                    file_id=file_data["id"],
+                    _anchor="description",
+                )
+                file_entity["description"] = {"@id": description_id}
+                description_entity = {
+                    "@id": description_id,
                     "@type": "TextObject",
                     "encodingFormat": const.MIMETYPE_MD,
                     "text": description,
                 }
+                self.root_graph.append(description_entity)
 
             if "creator" in file_data:
                 author_entity = self._add_author_entity(file_data["creator"])
@@ -968,7 +988,7 @@ class RecordROCrate(ROCrate):
             self.root_graph.append(file_entity)
             record_file_references.append({"@id": file_id})
 
-        self.root_dataset["hasPart"].append({"@id": f"./{record_identifier}/"})
+        self.root_graph[1]["hasPart"].append({"@id": f"./{record_identifier}/"})
 
     def add_record_data(self, record, record_export_data):
         """Add the data of a record to the RO-Crate."""
@@ -1151,7 +1171,11 @@ def get_record_ro_crate_data(record, export_filter, user):
     value.
     """
     ro_crate = RecordROCrate(
-        record, record.identifier, export_filter=export_filter, user=user
+        record,
+        record.identifier,
+        export_filter=export_filter,
+        user=user,
+        name=record.title,
     )
 
     if export_filter.get("metadata_only", False):

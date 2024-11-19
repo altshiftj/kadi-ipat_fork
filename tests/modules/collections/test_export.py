@@ -149,7 +149,8 @@ def test_get_export_data_ro_crate(
         assert graph[0]["@type"] == "CreativeWork"
 
         assert graph[1]["@id"] == "./"
-        assert graph[1]["@type"] == ["Dataset"]
+        assert graph[1]["@type"] == "Dataset"
+        assert graph[1]["name"] == "Dummy collection"
 
         if exclude_records:
             assert len(graph[1]["hasPart"]) == 0
