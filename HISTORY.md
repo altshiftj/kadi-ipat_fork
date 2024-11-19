@@ -16,11 +16,8 @@
 
 * Fixed the template SHACL export not working when using empty nested generic
   metadata values.
-
-**Changes**
-
-* Flattened the structure of all nested entries in the metadata file of the
-  RO-Crate export, namely generic metadata, descriptions.
+* Fixed missing required and incorrect properties in the root data node and
+  some nodes not being flattened in the RO-Crate export.
 
 ## 1.1.2 (2024-11-07)
 

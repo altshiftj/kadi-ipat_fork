@@ -145,59 +145,86 @@ def test_get_export_data_ro_crate(
         else:
             assert len(graph) == 11
 
-        assert graph[0]["@id"] == "ro-crate-metadata.json"
-        assert graph[0]["@type"] == "CreativeWork"
+        index = 0
 
-        assert graph[1]["@id"] == "./"
-        assert graph[1]["@type"] == "Dataset"
-        assert graph[1]["name"] == "Dummy collection"
+        assert graph[index]["@id"] == "ro-crate-metadata.json"
+        assert graph[index]["@type"] == "CreativeWork"
+
+        index += 1
+
+        assert graph[index]["@id"] == "./"
+        assert graph[index]["@type"] == "Dataset"
+        assert graph[index]["name"] == dummy_collection.title
 
         if exclude_records:
-            assert len(graph[1]["hasPart"]) == 0
+            assert len(graph[index]["hasPart"]) == 0
         else:
-            assert len(graph[1]["hasPart"]) == 2
+            assert len(graph[index]["hasPart"]) == 2
+
+        index += 1
 
         if not exclude_records:
-            assert graph[2]["@id"] == const.URL_INDEX
-            assert graph[2]["@type"] == "Organization"
+            assert graph[index]["@id"] == const.URL_INDEX
+            assert graph[index]["@type"] == "Organization"
 
-            assert graph[3]["@id"] == url_for("accounts.view_user", id=dummy_user.id)
-            assert graph[3]["@type"] == "Person"
+            index += 1
+
+            assert graph[index]["@id"] == url_for(
+                "accounts.view_user", id=dummy_user.id
+            )
+            assert graph[index]["@type"] == "Person"
+
+            index += 1
 
             # The newly created record should be included first due to its timestamp.
-            assert graph[4]["@id"] == f"./{record.identifier}/"
-            assert graph[4]["@type"] == "Dataset"
-            assert len(graph[4]["hasPart"]) == 2
+            assert graph[index]["@id"] == f"./{record.identifier}/"
+            assert graph[index]["@type"] == "Dataset"
+            assert len(graph[index]["hasPart"]) == 2
 
-            assert graph[5]["@id"] == f"./{record.identifier}/{record.identifier}.json"
-            assert graph[5]["@type"] == "File"
+            index += 1
 
-            assert graph[6]["@id"] == f"./{record.identifier}/{record.identifier}.ttl"
-            assert graph[6]["@type"] == "File"
+            assert (
+                graph[index]["@id"] == f"./{record.identifier}/{record.identifier}.json"
+            )
+            assert graph[index]["@type"] == "File"
+
+            index += 1
+
+            assert (
+                graph[index]["@id"] == f"./{record.identifier}/{record.identifier}.ttl"
+            )
+            assert graph[index]["@type"] == "File"
+
+            index += 1
 
             # And the dummy record with it's file afterwards.
-            assert graph[7]["@id"] == f"./{dummy_record.identifier}/"
-            assert graph[7]["@type"] == "Dataset"
-            assert len(graph[7]["hasPart"]) == 3
+            assert graph[index]["@id"] == f"./{dummy_record.identifier}/"
+            assert graph[index]["@type"] == "Dataset"
+            assert len(graph[index]["hasPart"]) == 3
+
+            index += 1
 
             assert (
-                graph[8]["@id"]
+                graph[index]["@id"]
                 == f"./{dummy_record.identifier}/{dummy_record.identifier}.json"
             )
-            assert graph[8]["@type"] == "File"
+            assert graph[index]["@type"] == "File"
+
+            index += 1
 
             assert (
-                graph[9]["@id"]
+                graph[index]["@id"]
                 == f"./{dummy_record.identifier}/{dummy_record.identifier}.ttl"
             )
-            assert graph[9]["@type"] == "File"
+            assert graph[index]["@type"] == "File"
+
+            index += 1
 
             assert (
-                graph[10]["@id"]
+                graph[index]["@id"]
                 == f"./{dummy_record.identifier}/files/{dummy_file.name}"
             )
-            assert graph[10]["@type"] == "File"
-
+            assert graph[index]["@type"] == "File"
     else:
         data = functools.reduce(lambda acc, val: acc + val, export_data)
 

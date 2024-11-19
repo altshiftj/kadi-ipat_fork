@@ -155,35 +155,33 @@ class ROCrate(ZipStream):
     r"""Base RO-Crate export class.
 
     This class behaves like a ``ZipStream``, which can be used to attach file paths and
-    streams. Note that the files and the content of the metadata are currently not
-    synchronized automatically.
+    data streams. Note that the file and metadata contents are not synchronized
+    automatically.
 
+    :param name: The name of the root dataset.
     :param \*args: Additional arguments to pass to the ``ZipStream``.
-    :param version: (optional) A version string that represents the current
-        specification that is used for the RO-Crate, which will be saved as "version" in
-        the metadata describing the main metadata file.
-    :param sized: (optional) Whether the crate should keep track of its size.
     :param \**kwargs: Additional keyword arguments to pass to the ``ZipStream``.
     """
 
-    def __init__(self, *args, sized=True, name=None, **kwargs):
-        super().__init__(*args, sized=sized, **kwargs)
+    def __init__(self, name, *args, **kwargs):
+        super().__init__(*args, sized=True, **kwargs)
 
         ro_crate_spec = "https://w3id.org/ro/crate/1.1"
+        current_time = utcnow()
 
         self.metadata = {
             "@context": f"{ro_crate_spec}/context",
             "@graph": [
                 {
-                    "@type": "CreativeWork",
                     "@id": "ro-crate-metadata.json",
+                    "@type": "CreativeWork",
                     "about": {
                         "@id": "./",
                     },
                     "conformsTo": {
                         "@id": ro_crate_spec,
                     },
-                    "dateCreated": utcnow().isoformat(),
+                    "dateCreated": current_time.isoformat(),
                     "sdPublisher": {
                         "@id": const.URL_INDEX,
                     },
@@ -192,33 +190,34 @@ class ROCrate(ZipStream):
                 {
                     "@id": "./",
                     "@type": "Dataset",
-                    "datePublished": utcnow().date().isoformat(),
-                    "description": "An ELN File format (.eln) exported from Kadi4Mat.",
-                    "license": (
-                        "Refer to the individual Dataset nodes for further details, "
-                        "if applicable."
-                    ),
+                    "datePublished": current_time.date().isoformat(),
+                    "description": "An RO-Crate exported from Kadi4Mat following the"
+                    " ELN file format specification.",
                     "hasPart": [],
+                    "license": "For license information, please refer to the individual"
+                    " dataset nodes, if applicable.",
                     "name": name,
+                },
+                {
+                    "@id": const.URL_INDEX,
+                    "@type": "Organization",
+                    "description": "A generic and open source virtual research"
+                    " environment.",
+                    "name": "Kadi4Mat",
+                    "url": const.URL_INDEX,
                 },
             ],
         }
-
-        self.root_graph.append(
-            {
-                "@id": const.URL_INDEX,
-                "@type": "Organization",
-                "name": "Kadi4Mat",
-                "description": "A generic and open source virtual research"
-                " environment.",
-                "url": const.URL_INDEX,
-            }
-        )
 
     @property
     def root_graph(self):
         """Get the root graph of the RO-Crate metadata."""
         return self.metadata["@graph"]
+
+    @property
+    def root_dataset(self):
+        """Get the root dataset of the RO-Crate metadata."""
+        return self.root_graph[1]
 
     def get_entity(self, entity_id):
         """Get an entity of the root graph by its ID.

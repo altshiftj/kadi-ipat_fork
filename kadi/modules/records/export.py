@@ -727,14 +727,15 @@ class RecordROCrate(ROCrate):
     :param record_or_records: A single record or iterable of records to include in the
         RO-Crate.
     :param root_dir: The name of the root directory of the RO-Crate.
+    :param name: See :class:`.ROCrate`.
     :param export_filter: (optional) See :func:`get_record_export_data`.
     :param user: (optional) See :func:`get_record_export_data`.
     """
 
     def __init__(
-        self, record_or_records, root_dir, export_filter=None, user=None, name=None
+        self, record_or_records, root_dir, name, export_filter=None, user=None
     ):
-        super().__init__(name=name)
+        super().__init__(name)
 
         self.root_dir = root_dir
         self.export_filter = export_filter if export_filter is not None else {}
@@ -764,6 +765,7 @@ class RecordROCrate(ROCrate):
                 if export_type in supported_export_types
             ]
 
+        # Add the metadata to the RO-Crate.
         for record in record_or_records:
             record_export_data[record.id] = {}
 
@@ -819,18 +821,16 @@ class RecordROCrate(ROCrate):
                     record, extra["value"], key
                 )
             elif extra["value"] is not None:
+                # This already ensures that the extra key will be URL encoded.
                 extra_id = url_for(
                     "records.view_record", id=record.id, _anchor=f"extras-{key}"
                 )
-
-                property_values.append({"@id": extra_id})
                 property_value = {
                     "@id": extra_id,
                     "@type": "PropertyValue",
                     "propertyID": key,
                     "value": extra["value"],
                 }
-                self.root_graph.append(property_value)
 
                 if term_iri := extra.get("term"):
                     property_value["identifier"] = term_iri
@@ -850,13 +850,16 @@ class RecordROCrate(ROCrate):
                     if (max_value := value_range["max"]) is not None:
                         property_value["maxValue"] = max_value
 
+                property_values.append({"@id": extra_id})
+                self.root_graph.append(property_value)
+
         return property_values
 
     def add_record_metadata(self, record, record_export_data):
         """Add the metadata of a record to the RO-Crate."""
 
         # To collect all file references of a record.
-        record_file_references = []
+        record_files = []
 
         # Get the serialized record metadata.
         record_data = get_record_dict_data(record, self.export_filter, self.user)
@@ -868,7 +871,7 @@ class RecordROCrate(ROCrate):
             "@type": "Dataset",
             "dateCreated": record_data["created_at"],
             "dateModified": record_data["last_modified"],
-            "hasPart": record_file_references,
+            "hasPart": record_files,
             "identifier": record_data["identifier"],
             "name": record_data["title"],
         }
@@ -877,7 +880,9 @@ class RecordROCrate(ROCrate):
             description_id = url_for(
                 "records.view_record", id=record.id, _anchor="description"
             )
-            record_entity["description"] = {"@id": description_id}
+            record_entity["description"] = {
+                "@id": description_id,
+            }
             description_entity = {
                 "@id": description_id,
                 "@type": "TextObject",
@@ -907,20 +912,20 @@ class RecordROCrate(ROCrate):
                     _anchor=f"license-{record.license.name}",
                 )
 
-            record_entity["license"] = {"@id": license_id}
+            record_entity["license"] = {
+                "@id": license_id,
+            }
+            license_entity = {
+                "@id": license_id,
+                "@type": "CreativeWork",
+                "identifier": record.license.name,
+                "name": record.license.title,
+            }
 
-            if self.get_entity(license_id) is None:
-                license_entity = {
-                    "@id": license_id,
-                    "@type": "CreativeWork",
-                    "identifier": record.license.name,
-                    "name": record.license.title,
-                }
+            if record.license.url:
+                license_entity["url"] = record.license.url
 
-                if record.license.url:
-                    license_entity["url"] = record.license.url
-
-                self.root_graph.append(license_entity)
+            self.root_graph.append(license_entity)
 
         property_values = self._get_property_values(record, record_data["extras"])
 
@@ -943,8 +948,8 @@ class RecordROCrate(ROCrate):
                 "name": f"{record_identifier}.{export_meta['ext']}",
             }
 
+            record_files.append({"@id": file_id})
             self.root_graph.append(export_entity)
-            record_file_references.append({"@id": file_id})
 
         # Collect the metadata of the record's files.
         for file_data in record_data["files"]:
@@ -972,7 +977,9 @@ class RecordROCrate(ROCrate):
                     file_id=file_data["id"],
                     _anchor="description",
                 )
-                file_entity["description"] = {"@id": description_id}
+                file_entity["description"] = {
+                    "@id": description_id,
+                }
                 description_entity = {
                     "@id": description_id,
                     "@type": "TextObject",
@@ -985,10 +992,10 @@ class RecordROCrate(ROCrate):
                 author_entity = self._add_author_entity(file_data["creator"])
                 file_entity["author"] = {"@id": author_entity["@id"]}
 
+            record_files.append({"@id": file_id})
             self.root_graph.append(file_entity)
-            record_file_references.append({"@id": file_id})
 
-        self.root_graph[1]["hasPart"].append({"@id": f"./{record_identifier}/"})
+        self.root_dataset["hasPart"].append({"@id": f"./{record_identifier}/"})
 
     def add_record_data(self, record, record_export_data):
         """Add the data of a record to the RO-Crate."""
@@ -1171,11 +1178,7 @@ def get_record_ro_crate_data(record, export_filter, user):
     value.
     """
     ro_crate = RecordROCrate(
-        record,
-        record.identifier,
-        export_filter=export_filter,
-        user=user,
-        name=record.title,
+        record, record.identifier, record.title, export_filter=export_filter, user=user
     )
 
     if export_filter.get("metadata_only", False):
