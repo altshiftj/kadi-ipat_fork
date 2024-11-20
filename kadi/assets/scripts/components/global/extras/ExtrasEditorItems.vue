@@ -49,7 +49,7 @@
                 type="button"
                 class="btn btn-sm btn-link text-primary p-0"
                 tabindex="-1"
-                :class="{'mt-2': extras.length > 0}"
+                :class="{'mt-2': extras.length > 0 && !kadi.utils.isNestedType(extras[extras.length - 1].type.value)}"
                 @click="addExtra(null, null, true)">
           <i class="fa-solid fa-plus mr-1"></i> {{ $t('Add metadatum') }}
         </button>
