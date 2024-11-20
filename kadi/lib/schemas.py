@@ -18,7 +18,6 @@ from marshmallow import EXCLUDE
 from marshmallow import Schema
 from marshmallow import ValidationError
 from marshmallow import fields
-from werkzeug.exceptions import BadRequest
 
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.utils import is_internal_api_request
@@ -73,8 +72,8 @@ class BaseSchema(Schema):
             # set, which makes handling JSON data more consistent with other content
             # types.
             data = data if data is not None else request.get_json(force=True)
-        except BadRequest as e:
-            abort(json_error_response(400, description=e.description))
+        except:
+            abort(json_error_response(400, description="Failed to decode JSON object."))
 
         try:
             data = self.load(data)
