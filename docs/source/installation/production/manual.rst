@@ -95,13 +95,13 @@ Kadi4Mat.**
 
 While most of the application configuration values have usable defaults configured, some
 values need to be specified explicitly when using a production environment. For this, a
-separate configuration file has to be created, for example:
+separate configuration file has to be created:
 
 .. code-block:: bash
 
     (kadi) mkdir ${HOME}/config
     (kadi) touch ${HOME}/config/kadi.py
-    (kadi) chmod 640 ${HOME}/config/kadi.py
+    (kadi) chmod 600 ${HOME}/config/kadi.py
 
 This configuration file is important for all services that need access to the
 application's configuration, but also for using the Kadi command line interface (CLI).
@@ -161,11 +161,12 @@ package. To generate a basic configuration for uWSGI, the Kadi CLI can be used:
     (kadi) kadi utils uwsgi --out ${HOME}/kadi-uwsgi.ini
 
 The generated configuration should be rechecked as further customization may be
-necessary. Once the configuration is suitable, it should be moved to a suitable place:
+necessary. Once the configuration is suitable, it should be moved to a proper location:
 
 .. code-block:: bash
 
     sudo mv /opt/kadi/kadi-uwsgi.ini /etc/
+    sudo chown root:root /etc/kadi-uwsgi.ini
 
 To set up uWSGI as a systemd service, a corresponding unit file needs to be created as
 well:
@@ -175,11 +176,13 @@ well:
     (kadi) kadi utils uwsgi-service --out ${HOME}/kadi-uwsgi.service
 
 Again, the generated configuration should be rechecked as further customization may be
-necessary. Once the configuration is suitable, it can be enabled like this:
+necessary. Once the configuration is suitable, it needs to be moved to the correct
+location:
 
 .. code-block:: bash
 
     sudo mv /opt/kadi/kadi-uwsgi.service /etc/systemd/system/
+    sudo chown root:root /etc/systemd/system/kadi-uwsgi.service
 
 To let systemd know about the new service and also configure it to start automatically
 when the system boots, the following commands can be used:
@@ -238,11 +241,13 @@ via :confval:`SERVER_NAME` in |kadi|):
     reachable externally on port 80, once the installation process is completed.
 
 The generated configuration should be rechecked as further customization may be
-necessary. Once the configuration is suitable, it can be enabled like this:
+necessary. Once the configuration is suitable, it needs to be moved to the correct
+location and enabled:
 
 .. code-block:: bash
 
     sudo mv /opt/kadi/kadi.conf /etc/apache2/sites-available/
+    sudo chown root:root /etc/apache2/sites-available/kadi.conf
     sudo a2dissite 000-default
     sudo a2ensite kadi
 
@@ -273,12 +278,16 @@ Celery Beat, used to execute periodic tasks, needs its own unit file as well:
     (kadi) kadi utils celerybeat --out ${HOME}/kadi-celerybeat.service
 
 The generated configurations should be rechecked as further customization may be
-necessary. Once both configurations are suitable, they can be enabled like this:
+necessary. Once the configurations are suitable, they need to be moved to the correct
+location:
 
 .. code-block:: bash
 
     sudo mv /opt/kadi/kadi-celery.service /etc/systemd/system/
+    sudo chown root:root /etc/systemd/system/kadi-celery.service
+
     sudo mv /opt/kadi/kadi-celerybeat.service /etc/systemd/system/
+    sudo chown root:root /etc/systemd/system/kadi-celerybeat.service
 
 To let systemd know about the new services and also configure them to start
 automatically when the system boots, the following commands can be used:

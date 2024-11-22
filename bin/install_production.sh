@@ -14,18 +14,13 @@ KADI_GROUP="www-data"
 KADI_HOME="/opt/kadi"
 KADI_CONFIG_FILE="${KADI_HOME}/config/kadi.py"
 
-STORAGE_PATH_DEFAULT="${KADI_HOME}/storage"
-MISC_UPLOADS_PATH_DEFAULT="${KADI_HOME}/uploads"
-
-UWSGI_CONFIG_FILE="/etc/kadi-uwsgi.ini"
-APACHE_CONFIG_FILE="/etc/apache2/sites-available/kadi.conf"
-
-CERT_FILE="/etc/ssl/certs/kadi.crt"
-KEY_FILE="/etc/ssl/private/kadi.key"
-
 DB_NAME="kadi"
 DB_USER="kadi"
 DB_PASSWORD="$(tr -dc '[:alnum:]' < /dev/urandom | head -c20)"
+
+APACHE_CONFIG_FILE="/etc/apache2/sites-available/kadi.conf"
+CERT_FILE="/etc/ssl/certs/kadi.crt"
+KEY_FILE="/etc/ssl/private/kadi.key"
 
 #############
 # Functions #
@@ -170,12 +165,16 @@ if [[ ! -f ${KADI_CONFIG_FILE} ]]; then
     read -p "Enter the name or IP of the host: " SERVER_NAME
   done
 
+  STORAGE_PATH_DEFAULT="${KADI_HOME}/storage"
+
   read -p "Enter the local path for storing file and upload data [${STORAGE_PATH_DEFAULT}]: " STORAGE_PATH
   [[ -z ${STORAGE_PATH} ]] && STORAGE_PATH=${STORAGE_PATH_DEFAULT}
 
   mkdir -p ${STORAGE_PATH}
   chown ${KADI_USER}:${KADI_GROUP} ${STORAGE_PATH}
   chmod 750 ${STORAGE_PATH}
+
+  MISC_UPLOADS_PATH_DEFAULT="${KADI_HOME}/uploads"
 
   read -p "Enter the local path for storing miscellaneous uploads (e.g. profile or group images) [${MISC_UPLOADS_PATH_DEFAULT}]: " MISC_UPLOADS_PATH
   [[ -z ${MISC_UPLOADS_PATH} ]] && MISC_UPLOADS_PATH=${MISC_UPLOADS_PATH_DEFAULT}
@@ -190,7 +189,7 @@ if [[ ! -f ${KADI_CONFIG_FILE} ]]; then
 
   kadi 'mkdir -p ${HOME}/config'
   kadi "touch ${KADI_CONFIG_FILE}"
-  kadi "chmod 640 ${KADI_CONFIG_FILE}"
+  kadi "chmod 600 ${KADI_CONFIG_FILE}"
 
   config "AUTH_PROVIDERS = [{\"type\": \"local\"}]"
   config "SERVER_NAME = \"${SERVER_NAME}\""
@@ -213,12 +212,16 @@ fi
 
 info "Configuring uWSGI..."
 
+UWSGI_CONFIG_FILE="/etc/kadi-uwsgi.ini"
+
 if [[ ! -f ${UWSGI_CONFIG_FILE} ]]; then
   kadi "kadi utils uwsgi --default --out ${KADI_HOME}/kadi-uwsgi.ini"
   mv ${KADI_HOME}/kadi-uwsgi.ini /etc/
+  chown root:root ${UWSGI_CONFIG_FILE}
 
   kadi "kadi utils uwsgi-service --default --out ${KADI_HOME}/kadi-uwsgi.service"
   mv ${KADI_HOME}/kadi-uwsgi.service /etc/systemd/system/
+  chown root:root /etc/systemd/system/kadi-uwsgi.service
 
   systemctl daemon-reload
   systemctl enable kadi-uwsgi
@@ -238,6 +241,7 @@ if [[ ! -f ${APACHE_CONFIG_FILE} ]]; then
 
   kadi "kadi utils apache --default --out ${KADI_HOME}/kadi.conf"
   mv ${KADI_HOME}/kadi.conf /etc/apache2/sites-available/
+  chown root:root ${APACHE_CONFIG_FILE}
 
   a2dissite 000-default
   a2ensite kadi
@@ -249,12 +253,16 @@ fi
 
 info "Configuring Celery and Celery Beat..."
 
-if [[ ! -f "/etc/systemd/system/kadi-celery.service" ]]; then
-  kadi "kadi utils celery --default --out ${KADI_HOME}/kadi-celery.service"
-  kadi "kadi utils celerybeat --default --out ${KADI_HOME}/kadi-celerybeat.service"
+CELERY_SERVICE_FILE="/etc/systemd/system/kadi-celery.service"
 
+if [[ ! -f ${CELERY_SERVICE_FILE} ]]; then
+  kadi "kadi utils celery --default --out ${KADI_HOME}/kadi-celery.service"
   mv ${KADI_HOME}/kadi-celery.service /etc/systemd/system/
+  chown root:root ${CELERY_SERVICE_FILE}
+
+  kadi "kadi utils celerybeat --default --out ${KADI_HOME}/kadi-celerybeat.service"
   mv ${KADI_HOME}/kadi-celerybeat.service /etc/systemd/system/
+  chown root:root /etc/systemd/system/kadi-celerybeat.service
 
   systemctl daemon-reload
   systemctl enable kadi-celery kadi-celerybeat
