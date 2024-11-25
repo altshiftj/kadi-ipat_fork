@@ -44,14 +44,14 @@ export default {
   },
   computed: {
     allScopes() {
-      return this.scopesList.join(', ');
+      return this.scopesList.join('\n');
     },
     firstShownScopes() {
       if (this.scopesList.length <= this.numScopesShown) {
         return this.allScopes;
       }
 
-      return this.scopesList.slice(0, this.numScopesShown).join(', ');
+      return this.scopesList.slice(0, this.numScopesShown).join('\n');
     },
     scopesHoverText() {
       if (this.scopesList.length <= this.numScopesShown) {

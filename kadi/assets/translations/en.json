@@ -1,6 +1,6 @@
 {
-  "...and {{count}} more": "",
-  "...and {{count}} more_plural": "",
+  "...and {{count}} more_one": "",
+  "...and {{count}} more_other": "",
   "A cleanup task is already in progress.": "",
   "A file with the name \"{{filename}}\" already exists in the current record. Do you want to replace it?": "",
   "AND": "",

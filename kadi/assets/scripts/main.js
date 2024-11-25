@@ -53,8 +53,6 @@ dayjs.extend(RelativeTime);
 
 // Global i18next settings.
 i18next.init({
-  // Until i18next-scanner supports the newer format.
-  compatibilityJSON: 'v3',
   fallbackLng: false,
   keySeparator: false,
   lng: kadi.globals.locale,

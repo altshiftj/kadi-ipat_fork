@@ -100,7 +100,7 @@ export default (env, argv) => {
           test: /fa-.*\.(ttf|woff2)$/,
           type: 'asset/resource',
           generator: {
-            filename: 'fonts/[name]-v6.6.0[ext]',
+            filename: 'fonts/[name]-v6.7.1[ext]',
           },
         },
         {
