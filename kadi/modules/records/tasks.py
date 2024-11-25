@@ -35,31 +35,33 @@ def _merge_chunks_task(self, upload_id, **kwargs):
     task = Task.query.get(self.request.id)
     upload = Upload.query.get(upload_id)
 
+    file = None
+    error_msg = "Error creating or updating file."
+
     # Check if the upload is still ready to be processed at this point.
     if upload is None or upload.state != UploadState.PROCESSING:
-        return None
-
-    file = None
-
-    try:
-        file = merge_chunk_data(upload)
-
-        if file is not None:
-            task.result = {"file": str(file.id)}
-        else:
-            task.state = TaskState.FAILURE
-            task.result = {"error": "Error creating or updating file."}
-
-    # Catches time limit exceeded exceptions as well.
-    except Exception as e:
-        db.session.rollback()
         task.state = TaskState.FAILURE
+        task.result = {"error": error_msg}
+    else:
+        try:
+            file = merge_chunk_data(upload)
 
-        if isinstance(e, KadiFilesizeMismatchError):
-            task.result = {"error": str(e)}
-        else:
-            current_app.logger.exception(e)
-            task.result = {"error": "Internal server error."}
+            if file is not None:
+                task.result = {"file": str(file.id)}
+            else:
+                task.state = TaskState.FAILURE
+                task.result = {"error": error_msg}
+
+        # Catches time limit exceeded exceptions as well.
+        except Exception as e:
+            db.session.rollback()
+            task.state = TaskState.FAILURE
+
+            if isinstance(e, KadiFilesizeMismatchError):
+                task.result = {"error": str(e)}
+            else:
+                current_app.logger.exception(e)
+                task.result = {"error": "Internal server error."}
 
     db.session.commit()
     return str(file.id) if file is not None else None

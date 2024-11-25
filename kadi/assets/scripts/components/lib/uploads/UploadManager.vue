@@ -164,8 +164,7 @@ export default {
   data() {
     return {
       uploads: [],
-      uploadQueue: [],
-      uploadProvider: null,
+      provider: null,
       resumedUpload: null,
       uploadTimeoutHandle: null,
       page: 1,
@@ -173,6 +172,9 @@ export default {
     };
   },
   computed: {
+    uploadInProgress() {
+      return this.uploads.some((upload) => upload.state === UploadState.UPLOADING);
+    },
     paginatedUploads() {
       return kadi.utils.paginateArray(this.uploads, this.page, this.perPage);
     },
@@ -183,13 +185,6 @@ export default {
     totalUploadSize() {
       // eslint-disable-next-line no-param-reassign
       return this.uploads.reduce((acc, upload) => acc += upload.size, 0);
-    },
-  },
-  watch: {
-    uploadQueue() {
-      // When adding multiple files simultaneously, wait until they have all been added to the queue before uploading.
-      window.clearTimeout(this.uploadTimeoutHandle);
-      this.uploadTimeoutHandle = window.setTimeout(() => this.uploadNextFile(), 100);
     },
   },
   async mounted() {
@@ -209,26 +204,24 @@ export default {
   },
   methods: {
     uploadsResumable() {
-      return this.uploads.slice().some((upload) => upload.isResumable(true));
+      return this.uploads.some((upload) => upload.isResumable(true));
     },
 
     uploadsPausable() {
-      return this.uploads.slice().some((upload) => upload.isPausable());
+      return this.uploads.some((upload) => upload.isPausable());
     },
 
     uploadsCancelable() {
-      return this.uploads.slice().some((upload) => upload.isCancelable());
-    },
-
-    unqueueUpload(upload) {
-      kadi.utils.removeFromArray(this.uploadQueue, upload);
+      return this.uploads.some((upload) => upload.isCancelable());
     },
 
     addFile(file) {
       const upload = new Upload(file.name, file.size, file);
-
-      this.uploadQueue.push(upload);
       this.uploads.push(upload);
+
+      // When adding multiple files simultaneously, wait until they have all been added to the list.
+      window.clearTimeout(this.uploadTimeoutHandle);
+      this.uploadTimeoutHandle = window.setTimeout(() => this.uploadNextFile(), 100);
     },
 
     resumeFileInputChange(e) {
@@ -240,7 +233,8 @@ export default {
       }
 
       this.resumedUpload.blob = file;
-      this.uploadQueue.push(this.resumedUpload);
+      this.provider.resume(this.resumedUpload);
+      this.uploadNextFile();
     },
 
     async onUploadReplace(upload) {
@@ -251,7 +245,7 @@ export default {
       const input = await this.$refs.dialog.open(msg, false, true);
 
       if (input.checkbox) {
-        for (const _upload of this.uploads.slice()) {
+        for (const _upload of this.uploads) {
           if (input.status) {
             _upload.forceReplace = true;
           } else {
@@ -268,17 +262,14 @@ export default {
     },
 
     async uploadNextFile() {
-      // Only one upload at a time is currently supported.
-      const uploadInProgress = this.uploads.slice().some((upload) => upload.state === UploadState.UPLOADING);
+      const upload = this.uploads.find((upload) => upload.state === UploadState.PENDING);
 
-      if (this.uploadQueue.length === 0 || uploadInProgress) {
+      if (this.uploadInProgress || !upload) {
         return;
       }
 
-      const upload = this.uploadQueue[0];
-
       await this.provider.upload(upload);
-      this.unqueueUpload(upload);
+      this.uploadNextFile();
     },
 
     async cancelUploads(upload = null) {
@@ -301,41 +292,40 @@ export default {
       for (const _upload of uploads) {
         if (await this.provider.cancel(_upload)) {
           kadi.utils.removeFromArray(this.uploads, _upload);
-          this.unqueueUpload(_upload);
         }
       }
+
+      this.uploadNextFile();
     },
 
     pauseUploads(upload = null) {
-      const uploads = upload ? [upload] : this.uploads.slice();
+      const uploads = upload ? [upload] : this.uploads;
 
       for (const _upload of uploads) {
-        if (this.provider.pause(_upload)) {
-          this.unqueueUpload(_upload);
-        }
+        this.provider.pause(_upload);
       }
+
+      this.uploadNextFile();
     },
 
     resumeUploads(upload = null) {
       if (upload) {
-        if (this.provider.resume(upload, true)) {
-          this.uploadQueue.push(upload);
-        } else {
+        if (!this.provider.resume(upload)) {
           // The upload is not directly resumable.
           this.resumedUpload = upload;
           this.$refs.resumeFileInput.click();
         }
       } else {
-        for (const _upload of this.uploads.slice()) {
-          if (this.provider.resume(_upload, true)) {
-            this.uploadQueue.push(_upload);
-          }
+        for (const _upload of this.uploads) {
+          this.provider.resume(_upload);
         }
       }
+
+      this.uploadNextFile();
     },
 
     beforeUnload(e) {
-      if (this.uploadQueue.length > 0) {
+      if (this.uploadInProgress) {
         e.preventDefault();
         return '';
       }

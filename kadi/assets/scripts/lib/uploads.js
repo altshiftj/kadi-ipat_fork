@@ -55,6 +55,10 @@ class Upload {
     this.viewFileEndpoint = null;
   }
 
+  get initialized() {
+    return Boolean(this.uploadType);
+  }
+
   get chunked() {
     return this.uploadType === 'chunked';
   }
@@ -172,8 +176,8 @@ class UploadProvider {
     return true;
   }
 
-  resume(upload, direct = true) {
-    if (!upload.isResumable(direct)) {
+  resume(upload) {
+    if (!upload.isResumable(true)) {
       return false;
     }
 
@@ -230,11 +234,12 @@ class UploadProvider {
       try {
         await axios.delete(upload.deleteUploadEndpoint);
       } catch (error) {
-        // If the upload could not be found anymore, it might have already been completed.
-        if (error.request.status !== 404) {
-          kadi.base.flashDanger($t('Error removing upload.'), {request: error.request});
+        // If the upload could not be found anymore, it might have already been deleted or completed.
+        if (error.request.status === 404) {
+          return true;
         }
 
+        kadi.base.flashDanger($t('Error deleting upload.'), {request: error.request});
         return false;
       }
     }
@@ -244,7 +249,7 @@ class UploadProvider {
 
   async _initiateUpload(upload, replaceFileEndpoint = null) {
     // The upload has already been initiated.
-    if (upload.uploadType) {
+    if (upload.initialized) {
       return true;
     }
 
@@ -434,12 +439,26 @@ class UploadProvider {
             return false;
           }
 
+          const errorMsg = $t('Error uploading chunk.');
+
+          // Don't retry if the upload does not exist anymore.
+          if (error.request.status === 404) {
+            kadi.base.flashDanger(errorMsg, {request: error.request});
+            upload.state = UploadState.CANCELED;
+
+            if (this.errorCallback) {
+              this.errorCallback(upload);
+            }
+
+            return false;
+          }
+
           if (timeout < 60_000) {
             timeout += 5_000;
           }
 
-          const errorMsg = $t('Error uploading chunk. Retrying in {{timeout}} seconds.', {timeout: timeout / 1_000});
-          kadi.base.flashWarning(`${errorMsg}`, {timeout});
+          const retryMsg = $t('Retrying in {{timeout}} seconds.', {timeout: timeout / 1_000});
+          kadi.base.flashWarning(`${errorMsg} ${retryMsg}`);
 
           // Make sure to reset the progress again.
           upload.updateChunkProgress();
