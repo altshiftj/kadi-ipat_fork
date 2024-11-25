@@ -116,7 +116,7 @@ export default {
       return;
     }
 
-    if (!WebGLUtil.isWebGLAvailable()) {
+    if (!WebGLUtil.isWebGL2Available()) {
       this.error = $t('WebGL not available.');
       return;
     }

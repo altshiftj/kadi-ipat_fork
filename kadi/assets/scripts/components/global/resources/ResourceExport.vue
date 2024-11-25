@@ -56,7 +56,7 @@
                             :style="clipboardBtnStyle">
           </clipboard-button>
           <div class="my-1 ml-2 mr-0">
-            <pre ref="previewContent" class="max-vh-75 mb-0">{{ exportData }}</pre>
+            <pre ref="textContent" class="max-vh-75 mb-0">{{ exportData }}</pre>
           </div>
         </div>
       </div>
@@ -139,10 +139,12 @@ export default {
 
         await this.$nextTick();
 
-        if (this.$refs.previewContent.scrollHeight > this.$refs.previewContent.clientHeight) {
-          this.clipboardBtnStyle = 'right: 1.5rem;';
-        } else {
-          this.clipboardBtnStyle = 'right: 0.5rem;';
+        if (this.hasTextPreview) {
+          if (this.$refs.textContent.scrollHeight > this.$refs.textContent.clientHeight) {
+            this.clipboardBtnStyle = 'right: 1.5rem;';
+          } else {
+            this.clipboardBtnStyle = 'right: 0.5rem;';
+          }
         }
 
         if (scrollIntoView) {
