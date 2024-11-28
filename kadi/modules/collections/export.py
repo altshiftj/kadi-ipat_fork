@@ -185,6 +185,7 @@ def get_ro_crate_data(collection, export_filter, user):
         records,
         collection.identifier,
         collection.title,
+        genre="collection",
         export_filter=export_filter,
         user=user,
     )

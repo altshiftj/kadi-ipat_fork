@@ -160,10 +160,11 @@ class ROCrate(ZipStream):
 
     :param name: The name of the root dataset.
     :param \*args: Additional arguments to pass to the ``ZipStream``.
+    :param genre: (optional) The genre of the root dataset.
     :param \**kwargs: Additional keyword arguments to pass to the ``ZipStream``.
     """
 
-    def __init__(self, name, *args, **kwargs):
+    def __init__(self, name, *args, genre=None, **kwargs):
         super().__init__(*args, sized=True, **kwargs)
 
         ro_crate_spec = "https://w3id.org/ro/crate/1.1"
@@ -193,7 +194,6 @@ class ROCrate(ZipStream):
                     "datePublished": current_time.date().isoformat(),
                     "description": "An RO-Crate exported from Kadi4Mat following the"
                     " ELN file format specification.",
-                    "hasPart": [],
                     "license": "For license information, please refer to the individual"
                     " dataset nodes, if applicable.",
                     "name": name,
@@ -208,6 +208,9 @@ class ROCrate(ZipStream):
                 },
             ],
         }
+
+        if genre:
+            self.metadata["@graph"][1]["genre"] = genre
 
     @property
     def root_graph(self):

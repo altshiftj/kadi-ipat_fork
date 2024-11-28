@@ -728,14 +728,21 @@ class RecordROCrate(ROCrate):
         RO-Crate.
     :param root_dir: The name of the root directory of the RO-Crate.
     :param name: See :class:`.ROCrate`.
+    :param genre (optional): See :class:`.ROCrate`.
     :param export_filter: (optional) See :func:`get_record_export_data`.
     :param user: (optional) See :func:`get_record_export_data`.
     """
 
     def __init__(
-        self, record_or_records, root_dir, name, export_filter=None, user=None
+        self,
+        record_or_records,
+        root_dir,
+        name,
+        genre=None,
+        export_filter=None,
+        user=None,
     ):
-        super().__init__(name)
+        super().__init__(name, genre=genre)
 
         self.root_dir = root_dir
         self.export_filter = export_filter if export_filter is not None else {}
@@ -871,7 +878,6 @@ class RecordROCrate(ROCrate):
             "@type": "Dataset",
             "dateCreated": record_data["created_at"],
             "dateModified": record_data["last_modified"],
-            "hasPart": record_files,
             "identifier": record_data["identifier"],
             "name": record_data["title"],
         }
@@ -994,6 +1000,12 @@ class RecordROCrate(ROCrate):
 
             record_files.append({"@id": file_id})
             self.root_graph.append(file_entity)
+
+        if record_files:
+            record_entity["hasPart"] = record_files
+
+        if "hasPart" not in self.root_dataset:
+            self.root_dataset["hasPart"] = []
 
         self.root_dataset["hasPart"].append({"@id": f"./{record_identifier}/"})
 
@@ -1178,7 +1190,12 @@ def get_record_ro_crate_data(record, export_filter, user):
     value.
     """
     ro_crate = RecordROCrate(
-        record, record.identifier, record.title, export_filter=export_filter, user=user
+        record,
+        record.identifier,
+        record.title,
+        genre="record",
+        export_filter=export_filter,
+        user=user,
     )
 
     if export_filter.get("metadata_only", False):

@@ -61,11 +61,14 @@ class UploadCanceledException(Exception):
 class UploadStream:
     """Helper class to handle uploading resource data as RO-Crate."""
 
-    def __init__(
-        self, record_or_records, root_dir, name, export_filter, user, task=None
-    ):
+    def __init__(self, record_or_records, resource, export_filter, user, task=None):
         self.ro_crate = RecordROCrate(
-            record_or_records, root_dir, name, export_filter=export_filter, user=user
+            record_or_records,
+            resource.identifier,
+            resource.title,
+            genre=resource.__tablename__,
+            export_filter=export_filter,
+            user=user,
         )
         self.task = task
 

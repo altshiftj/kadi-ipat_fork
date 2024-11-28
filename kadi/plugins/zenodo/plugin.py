@@ -269,12 +269,14 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
                     return False, _make_error_template(response=response)
 
         if isinstance(resource, Record):
-            records = resource
+            record_or_records = resource
         else:
             if form_data["export_filter"].get("records", False):
-                records = []
+                record_or_records = []
             else:
-                records = get_linked_resources(Record, resource.records, user=user)
+                record_or_records = get_linked_resources(
+                    Record, resource.records, user=user
+                )
 
         # Initialize a file upload within the draft record.
         response = client.post(
@@ -289,12 +291,7 @@ def kadi_publish_resource(provider, resource, form_data, user, client, token, ta
 
         # Upload the content of the file.
         stream = UploadStream(
-            records,
-            resource.identifier,
-            resource.title,
-            form_data["export_filter"],
-            user,
-            task=task,
+            record_or_records, resource, form_data["export_filter"], user, task=task
         )
         response = client.put(
             response.json()["entries"][0]["links"]["content"],

@@ -157,7 +157,7 @@ def test_get_export_data_ro_crate(
         assert graph[index]["name"] == dummy_collection.title
 
         if exclude_records:
-            assert len(graph[index]["hasPart"]) == 0
+            assert "hasPart" not in graph[index]
         else:
             assert len(graph[index]["hasPart"]) == 2
 
