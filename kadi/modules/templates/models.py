@@ -25,19 +25,31 @@ from kadi.modules.records.extras import ExtrasJSONB
 
 
 class TemplateVisibility(StringEnum):
-    """String enum containing all possible visibility values for templates."""
+    """String enum containing all possible visibility values for templates.
+
+    * ``PRIVATE``: For templates that are not readable without explicit permission.
+    * ``PUBLIC``: For templates that are readable by all authenticated users.
+    """
 
     __values__ = [const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC]
 
 
 class TemplateType(StringEnum):
-    """String enum containing all possible type values for templates."""
+    """String enum containing all possible type values for templates.
+
+    * ``RECORD``: For templates containing record metadata and additional settings.
+    * ``EXTRAS``: For templates containing only record extra metadata.
+    """
 
     __values__ = ["record", "extras"]
 
 
 class TemplateState(StringEnum):
-    """String enum containing all possible state values for templates."""
+    """String enum containing all possible state values for templates.
+
+    * ``ACTIVE``: For templates that are active.
+    * ``DELETED``: For templates that have been marked for deletion.
+    """
 
     __values__ = [const.MODEL_STATE_ACTIVE, const.MODEL_STATE_DELETED]
 
@@ -132,13 +144,13 @@ class Template(
     visibility = db.Column(db.Text, index=True, nullable=False)
     """The default visibility of the template.
 
-    One of ``"private"`` or ``"public"``.
+    See :class:`.TemplateVisibility`.
     """
 
     type = db.Column(db.Text, index=True, nullable=False)
     """The type of the template.
 
-    One of ``"record"`` or ``"extras"``.
+    See :class:`.TemplateType`.
     """
 
     data = db.Column(ExtrasJSONB, nullable=False)
@@ -146,7 +158,7 @@ class Template(
 
     The data is stored in JSON format. For each of the template types, it consists of:
 
-    * ``"record"``: An object containing all relevant record properties as keys with
+    * ``RECORD``: An object containing all relevant record properties as keys with
       corresponding values. See also :class:`.Record`. Furthermore, some additional
       settings can be specified:
 
@@ -163,14 +175,14 @@ class Template(
         (``"subject_type"``), one of ``"user"`` or ``"group"``, the ID of the subject
         (``"subject_id"``) and the corresponding role name (``"role"``).
 
-    * ``"extras"``: An array of objects containing the extra metadata of a record. See
+    * ``EXTRAS``: An array of objects containing the extra metadata of a record. See
       also :attr:`.Record.extras`.
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the template.
 
-    One of ``"active"`` or ``"deleted"``.
+    See :class:`.TemplateState`.
     """
 
     creator = db.relationship("User", back_populates="templates")

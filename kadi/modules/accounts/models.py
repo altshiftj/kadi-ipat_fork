@@ -35,7 +35,12 @@ from kadi.modules.sysadmin.utils import legals_acceptance_required
 
 
 class UserState(StringEnum):
-    """String enum containing all possible state values for users."""
+    """String enum containing all possible state values for users.
+
+    * ``ACTIVE``: For users that are active.
+    * ``INACTIVE``: For users that have been marked as (temporarily) inactive.
+    * ``DELETED``: For users that have been marked for deletion.
+    """
 
     __values__ = [const.MODEL_STATE_ACTIVE, "inactive", const.MODEL_STATE_DELETED]
 
@@ -147,7 +152,7 @@ class User(SimpleReprMixin, SimpleTimestampMixin, UserMixin, db.Model):
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the user.
 
-    One of ``"active"``, ``"inactive"`` or ``"deleted"``.
+    See :class:`.UserState`.
     """
 
     identity = db.relationship("Identity", foreign_keys="User.latest_identity_id")

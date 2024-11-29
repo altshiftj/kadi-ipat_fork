@@ -98,7 +98,10 @@ class Role(SimpleReprMixin, db.Model):
 
 
 class RoleRuleType(StringEnum):
-    """String enum containing all possible type values for role rules."""
+    """String enum containing all possible type values for role rules.
+
+    * ``USERNAME``: For rules depending on the username of different user identities.
+    """
 
     __values__ = ["username"]
 
@@ -129,7 +132,7 @@ class RoleRule(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     type = db.Column(db.Text, nullable=False)
     """The type of the role rule.
 
-    Currently only ``"username"``.
+    See :class:`.RoleRuleType`.
     """
 
     condition = db.Column(JSONB, nullable=False)
@@ -137,7 +140,7 @@ class RoleRule(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
     For each of the role rule types, the data consists of:
 
-    * ``"username"``: An object containing the type of a user's identity
+    * ``USERNAME``: An object containing the type of a user's identity
       (``"identity_type"``) and a pattern (``"pattern"``) to check the corresponding
       username with.
     """

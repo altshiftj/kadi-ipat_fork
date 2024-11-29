@@ -25,13 +25,21 @@ from kadi.lib.utils import StringEnum
 
 
 class GroupVisibility(StringEnum):
-    """String enum containing all possible visibility values for groups."""
+    """String enum containing all possible visibility values for groups.
+
+    * ``PRIVATE``: For groups that are not readable without explicit permission.
+    * ``PUBLIC``: For groups that are readable by all authenticated users.
+    """
 
     __values__ = [const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC]
 
 
 class GroupState(StringEnum):
-    """String enum containing all possible state values for groups."""
+    """String enum containing all possible state values for groups.
+
+    * ``ACTIVE``: For groups that are active.
+    * ``DELETED``: For groups that have been marked for deletion.
+    """
 
     __values__ = [const.MODEL_STATE_ACTIVE, const.MODEL_STATE_DELETED]
 
@@ -128,13 +136,13 @@ class Group(
     visibility = db.Column(db.Text, index=True, nullable=False)
     """The default visibility of the group.
 
-    One of ``"private"`` or ``"public"``.
+    See :class:`.GroupVisibility`.
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the group.
 
-    One of ``"active"`` or ``"deleted"``.
+    See :class:`.GroupState`.
     """
 
     creator = db.relationship("User", back_populates="groups")

@@ -19,7 +19,7 @@ from kadi.ext.db import db
 from kadi.lib.notifications.core import create_notification_data
 from kadi.lib.notifications.core import dismiss_notification
 from kadi.lib.notifications.models import Notification
-from kadi.lib.notifications.models import NotificationNames
+from kadi.lib.notifications.models import NotificationName
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
 
@@ -28,7 +28,7 @@ from kadi.lib.tasks.models import TaskState
     "name,title,body",
     [
         ("test", "test", "test"),
-        (NotificationNames.TASK_STATUS, "Task status", "Task no longer exists."),
+        (NotificationName.TASK_STATUS, "Task status", "Task no longer exists."),
     ],
 )
 def test_create_notification_data(name, title, body, dummy_user):
@@ -46,7 +46,7 @@ def test_dismiss_notification(dummy_user):
 
     notification = Notification.create(
         user=dummy_user,
-        name=NotificationNames.TASK_STATUS,
+        name=NotificationName.TASK_STATUS,
         data={"task_id": str(task.id)},
     )
     dismiss_notification(notification)

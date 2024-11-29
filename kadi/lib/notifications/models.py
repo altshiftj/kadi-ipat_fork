@@ -21,8 +21,11 @@ from kadi.lib.utils import StringEnum
 from kadi.lib.utils import utcnow
 
 
-class NotificationNames(StringEnum):
-    """String enum containing all possible name values for notifications."""
+class NotificationName(StringEnum):
+    """String enum containing all possible name values for notifications.
+
+    * ``TASK_STATUS``: For notifications about the progress of background tasks.
+    """
 
     __values__ = ["task_status"]
 
@@ -47,7 +50,10 @@ class Notification(SimpleReprMixin, db.Model):
     """The ID of the :class:`.User` the notification belongs to."""
 
     name = db.Column(db.Text, nullable=False)
-    """The name of the notification."""
+    """The name of the notification.
+
+    See :class:`.NotificationName`.
+    """
 
     data = db.Column(JSONB, nullable=True)
     """The optional data of the notification, depending on its type."""

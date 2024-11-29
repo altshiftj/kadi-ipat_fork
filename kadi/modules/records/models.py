@@ -40,13 +40,22 @@ from .extras import ExtrasJSONB
 
 
 class RecordVisibility(StringEnum):
-    """String enum containing all possible visibility values for records."""
+    """String enum containing all possible visibility values for records.
+
+    * ``PRIVATE``: For records that are not readable without explicit permission.
+    * ``PUBLIC``: For records that are readable by all authenticated users.
+    """
 
     __values__ = [const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC]
 
 
 class RecordState(StringEnum):
-    """String enum containing all possible state values for records."""
+    """String enum containing all possible state values for records.
+
+    * ``ACTIVE``: For records that are active.
+    * ``DELETED``: For records that have been marked for deletion.
+    * ``PURGED``: For records that are in the process of being deleted.
+    """
 
     __values__ = [const.MODEL_STATE_ACTIVE, const.MODEL_STATE_DELETED, "purged"]
 
@@ -218,13 +227,13 @@ class Record(
     visibility = db.Column(db.Text, index=True, nullable=False)
     """The default visibility of the record.
 
-    One of ``"private"`` or ``"public"``.
+    See :class:`.RecordVisibility`.
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the record.
 
-    One of ``"active"``, ``"deleted"`` or ``"purged"``.
+    See :class:`.RecordState`.
     """
 
     creator = db.relationship("User", back_populates="records")
@@ -399,7 +408,13 @@ class RecordLink(SimpleReprMixin, SimpleTimestampMixin, db.Model):
 
 
 class FileState(StringEnum):
-    """String enum containing all possible state values for files."""
+    """String enum containing all possible state values for files.
+
+    * ``ACTIVE``: For files that are active.
+    * ``INACTIVE``: For files that have been marked for deletion of their corresponding
+      data.
+    * ``DELETED``: For files that have no corresponding data anymore.
+    """
 
     __values__ = [const.MODEL_STATE_ACTIVE, "inactive", const.MODEL_STATE_DELETED]
 
@@ -505,7 +520,7 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the file.
 
-    One of ``"active"``, ``"inactive"`` or ``"deleted"``.
+    See :class:`.FileState`.
     """
 
     creator = db.relationship("User", back_populates="files")
@@ -588,15 +603,30 @@ class File(SimpleReprMixin, StateTimestampMixin, db.Model):
 
 
 class UploadType(StringEnum):
-    """String enum containing all currently used upload type values for uploads."""
+    """String enum containing all currently used upload type values for uploads.
+
+    * ``DIRECT``: For smaller uploads that require uploading all data at once after
+      initialization.
+    * ``CHUNKED``: For larger uploads that require uploading data in fixed chunks. Once
+      uploaded, the upload has to be finished explicitely, which will trigger a merge of
+      all data chunks.
+    """
 
     __values__ = ["direct", "chunked"]
 
 
 class UploadState(StringEnum):
-    """String enum containing all possible state values for uploads."""
+    """String enum containing all possible state values for uploads.
 
-    __values__ = [const.MODEL_STATE_ACTIVE, "inactive", "processing"]
+    * ``ACTIVE``: For uploads that have been initialized and are ready for uploading
+      data or data chunks.
+    * ``PROCESSING``: For direct uploads for which data is currently being uploaded or
+      chunked uploads which are in the process of being merged.
+    * ``INACTIVE``: For uploads that have been completed, either successfully or with an
+      error, and uploads that have been marked for deletion.
+    """
+
+    __values__ = [const.MODEL_STATE_ACTIVE, "processing", "inactive"]
 
 
 class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
@@ -696,13 +726,13 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
     upload_type = db.Column(db.Text, nullable=False)
     """The type of the upload.
 
-    One of ``"direct"`` or ``"chunked"``.
+    See :class:`.UploadType`.
     """
 
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the upload.
 
-    One of ``"active"``, ``"inactive"`` or ``"processing"``.
+    See :class:`.UploadState`.
     """
 
     creator = db.relationship("User", back_populates="uploads")
@@ -804,7 +834,11 @@ class Upload(SimpleReprMixin, StateTimestampMixin, db.Model):
 
 
 class ChunkState(StringEnum):
-    """String enum containing all possible state values for chunks."""
+    """String enum containing all possible state values for chunks.
+
+    * ``ACTIVE``: For chunks that are active and ready to be merged.
+    * ``INACTIVE``: For chunks that are inactive.
+    """
 
     __values__ = [const.MODEL_STATE_ACTIVE, "inactive"]
 
@@ -865,7 +899,7 @@ class Chunk(SimpleReprMixin, db.Model):
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the chunk.
 
-    One of ``"active"`` or ``"inactive"``.
+    See :class:`.ChunkState`.
     """
 
     upload = db.relationship("Upload", back_populates="chunks")
@@ -993,7 +1027,7 @@ class TemporaryFile(SimpleReprMixin, StateTimestampMixin, db.Model):
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the temporary file.
 
-    One of ``"active"`` or ``"inactive"``.
+    See :class:`.TemporaryFileState`.
     """
 
     creator = db.relationship("User", back_populates="temporary_files")

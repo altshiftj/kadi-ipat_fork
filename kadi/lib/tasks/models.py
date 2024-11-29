@@ -26,7 +26,14 @@ from kadi.lib.utils import StringEnum
 
 
 class TaskState(StringEnum):
-    """String enum containing all possible state values for tasks."""
+    """String enum containing all possible state values for tasks.
+
+    * ``PENDING``: For tasks that have been queued.
+    * ``RUNNING``: For tasks that are currently running.
+    * ``REVOKED``: For tasks that have been revoked.
+    * ``SUCCESS``: For tasks that finished successfuly.
+    * ``FAILURE``: For tasks that finished with an error.
+    """
 
     __values__ = ["pending", "running", "revoked", "success", "failure"]
 
@@ -89,7 +96,7 @@ class Task(SimpleReprMixin, SimpleTimestampMixin, db.Model):
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the task.
 
-    One of ``"pending"``, ``"running"``, ``"revoked"``, ``"success"`` or ``"failure"``.
+    See :class:`.TaskState`.
     """
 
     creator = db.relationship("User", back_populates="tasks")

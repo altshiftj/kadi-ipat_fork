@@ -19,7 +19,7 @@ from kadi.ext.db import db
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
 
-from .models import NotificationNames
+from .models import NotificationName
 
 
 def create_notification_data(notification):
@@ -32,7 +32,7 @@ def create_notification_data(notification):
     title = body = notification.name
 
     # Task status notifications.
-    if notification.name == NotificationNames.TASK_STATUS:
+    if notification.name == NotificationName.TASK_STATUS:
         task = Task.query.filter(Task.id == notification.data["task_id"]).first()
 
         # Default task status notifications.
@@ -87,7 +87,7 @@ def dismiss_notification(notification):
 
     :param notification: The :class:`.Notification` to dismiss.
     """
-    if notification.name == NotificationNames.TASK_STATUS:
+    if notification.name == NotificationName.TASK_STATUS:
         task = Task.query.filter(Task.id == notification.data["task_id"]).first()
 
         if task is not None:

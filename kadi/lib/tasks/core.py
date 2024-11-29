@@ -21,7 +21,7 @@ from flask import current_app
 from kadi.ext.celery import celery
 from kadi.ext.db import db
 from kadi.lib.notifications.models import Notification
-from kadi.lib.notifications.models import NotificationNames
+from kadi.lib.notifications.models import NotificationName
 
 from .models import Task
 from .models import TaskState
@@ -132,7 +132,7 @@ def launch_task(
         if notification_data:
             data["task_meta"] = notification_data
 
-        Notification.create(user=user, name=NotificationNames.TASK_STATUS, data=data)
+        Notification.create(user=user, name=NotificationName.TASK_STATUS, data=data)
         db.session.commit()
 
     return task if keep else True

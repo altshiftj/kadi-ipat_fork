@@ -25,13 +25,21 @@ from kadi.lib.utils import StringEnum
 
 
 class CollectionVisibility(StringEnum):
-    """String enum containing all possible visibility values for collections."""
+    """String enum containing all possible visibility values for collections.
+
+    * ``PRIVATE``: For collections that are not readable without explicit permission.
+    * ``PUBLIC``: For collections that are readable by all authenticated users.
+    """
 
     __values__ = [const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC]
 
 
 class CollectionState(StringEnum):
-    """String enum containing all possible state values for collections."""
+    """String enum containing all possible state values for collections.
+
+    * ``ACTIVE``: For collections that are active.
+    * ``DELETED``: For collections that have been marked for deletion.
+    """
 
     __values__ = [const.MODEL_STATE_ACTIVE, const.MODEL_STATE_DELETED]
 
@@ -147,7 +155,7 @@ class Collection(
     visibility = db.Column(db.Text, index=True, nullable=False)
     """The default visibility of the collection.
 
-    One of ``"private"`` or ``"public"``.
+    See :class:`.CollectionVisibility`.
     """
 
     record_template_id = db.Column(
@@ -162,7 +170,7 @@ class Collection(
     state = db.Column(db.Text, index=True, nullable=False)
     """The state of the collection.
 
-    One of ``"active"`` or ``"deleted"``.
+    See :class:`.CollectionState`.
     """
 
     creator = db.relationship("User", back_populates="collections")
