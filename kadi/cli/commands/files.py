@@ -35,6 +35,7 @@ from kadi.modules.records.models import File
 from kadi.modules.records.models import FileState
 from kadi.modules.records.models import Upload
 from kadi.modules.records.models import UploadState
+from kadi.modules.records.models import UploadType
 from kadi.modules.records.uploads import remove_upload
 
 
@@ -101,7 +102,7 @@ def check():
 
     # Check all uploads.
     uploads_query = Upload.query.with_entities(
-        Upload.id, Upload.storage_type, Upload.state
+        Upload.id, Upload.storage_type, Upload.upload_type, Upload.state
     )
     echo(f"Checking {uploads_query.count()} uploads...")
 
@@ -115,24 +116,34 @@ def check():
         elif upload.state == UploadState.INACTIVE:
             pass
 
-        # If a (chunked) upload is still processing, check if the corresponding task is
-        # still pending. If so, it will be up to the task to decide if the processing
-        # completes or not, otherwise the task may have been canceled forcefully.
         elif upload.state == UploadState.PROCESSING:
-            task = Task.query.filter(
-                Task.name == const.TASK_MERGE_CHUNKS,
-                Task.arguments["args"][0].astext == str(upload.id),
-            ).first()
-
-            if task is None or task.state != TaskState.PENDING:
+            # Direct processing uploads should have been handled after the upload was
+            # finished or got canceled.
+            if upload.upload_type == UploadType.DIRECT:
                 num_inconsistencies += 1
                 inconsistent_items.append(Upload.query.get(upload.id))
 
                 echo_danger(
-                    f"[{num_inconsistencies}] Found processing (chunked) upload with"
-                    f" storage type '{upload.storage_type}' and ID '{upload.id}' but"
-                    f" no pending upload processing task."
+                    f"[{num_inconsistencies}] Found processing direct upload with"
+                    f" storage type '{upload.storage_type}' and ID '{upload.id}'."
                 )
+            # For processing chunked uploads, check if the corresponding task is still
+            # pending. If no task exists, it may have been canceled forcefully.
+            else:
+                task = Task.query.filter(
+                    Task.name == const.TASK_MERGE_CHUNKS,
+                    Task.arguments["args"][0].astext == str(upload.id),
+                ).first()
+
+                if task is None or task.state != TaskState.PENDING:
+                    num_inconsistencies += 1
+                    inconsistent_items.append(Upload.query.get(upload.id))
+
+                    echo_danger(
+                        f"[{num_inconsistencies}] Found processing (chunked) upload"
+                        f" with storage type '{upload.storage_type}' and ID"
+                        f" '{upload.id}' but no pending upload processing task."
+                    )
 
     if num_inconsistencies == 0:
         echo_success("Files checked successfully.")

@@ -165,6 +165,9 @@ def upload_data(record_id, upload_id):
         return json_error_response(400, errors=form.errors)
 
     if upload.upload_type == UploadType.DIRECT:
+        upload.state = UploadState.PROCESSING
+        db.session.commit()
+
         try:
             file = save_upload_data(upload, request.stream, checksum=form.checksum.data)
         except KadiStorageError as e:

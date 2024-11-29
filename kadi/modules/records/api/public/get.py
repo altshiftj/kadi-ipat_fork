@@ -905,7 +905,8 @@ def get_uploads(id):
     """
     record = Record.query.get_active_or_404(id)
     uploads = record.uploads.filter(
-        Upload.user_id == current_user.id, Upload.state != UploadState.INACTIVE
+        Upload.user_id == current_user.id,
+        Upload.state.in_([UploadState.ACTIVE, UploadState.PROCESSING]),
     ).order_by(Upload.created_at)
 
     return json_response(200, {"items": UploadSchema(many=True).dump(uploads)})

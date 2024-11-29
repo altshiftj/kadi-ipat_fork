@@ -216,6 +216,11 @@ class UploadProvider {
         if (uploadData.state === 'active') {
           upload.state = UploadState.PAUSED;
         } else {
+          // Ignore direct processing uploads.
+          if (!upload.chunked) {
+            continue;
+          }
+
           upload.state = UploadState.PROCESSING;
           this._updateUploadStatus(upload);
         }
