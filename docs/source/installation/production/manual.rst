@@ -36,12 +36,19 @@ this, including all additionally required modules:
 Installing |kadi|
 -----------------
 
-Before installing the application, it is best to create a dedicated ``kadi`` user that
-the application and all required services will run under:
+Before installing the application, it is best to create a dedicated ``kadi`` user (and
+corresponding group) under which the application and all required services will run:
 
 .. code-block:: bash
 
-    sudo adduser kadi --system --home /opt/kadi --ingroup www-data --shell /bin/bash
+    sudo adduser kadi --system --group --home /opt/kadi --shell /bin/bash
+
+To ensure that Apache can access and deliver local files created by the ``kadi`` user
+(via X-Sendfile), the ``www-data`` user needs to be added to the ``kadi`` group:
+
+.. code-block:: bash
+
+    sudo usermod -a -G kadi www-data
 
 As some later steps require root privileges again, all commands that require the newly
 created user are prefixed with ``(kadi)``. Therefore it is best to switch to the new

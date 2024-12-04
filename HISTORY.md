@@ -12,6 +12,11 @@
 * Added a default profile icon in the navigation bar based on a user's display
   name.
 
+**Changes**
+
+* Changed the default (Linux) user/group permissions to be more restrictive in
+  the installation instructions and setup script.
+
 **Fixes**
 
 * Fixed the template SHACL export not working when using empty nested generic

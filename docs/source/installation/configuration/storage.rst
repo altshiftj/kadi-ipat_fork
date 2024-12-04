@@ -52,7 +52,7 @@ The following configuration values are supported by this provider:
 
     .. code-block:: bash
 
-        sudo chown kadi:www-data /opt/kadi/storage
+        sudo chown kadi:kadi /opt/kadi/storage
         sudo chmod 750 /opt/kadi/storage
 
     Defaults to ``None``.

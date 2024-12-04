@@ -27,7 +27,7 @@ from kadi.cli.utils import echo_success
 
 
 DEFAULT_USER = "kadi"
-DEFAULT_GROUP = "www-data"
+DEFAULT_GROUP = "kadi"
 DEFAULT_CONFIG_FILE = "/opt/kadi/config/kadi.py"
 DEFAULT_INI_FILE = "/etc/kadi-uwsgi.ini"
 DEFAULT_CERT_FILE = "/etc/ssl/certs/kadi.crt"

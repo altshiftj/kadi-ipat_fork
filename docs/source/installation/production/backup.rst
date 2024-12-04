@@ -98,15 +98,15 @@ miscellaneous uploads, such as profile or group images, the contents stored in t
 specified by the :confval:`STORAGE_PATH` and :confval:`MISC_UPLOADS_PATH` configuration
 values of |kadi| are relevant.
 
-After restoring from backup, to ensure that the application can handle the files
-correctly, the previous ownership and permissions of all files should be restored (if
-not already the case), depending on the user under which the application is running. For
-this, the following commands can be used, assuming the directory ``/opt/kadi/storage``
-is used as the configured :confval:`STORAGE_PATH`:
+After restoring from backup, to ensure that the application can handle the files stored
+in :confval:`STORAGE_PATH` correctly, the previous ownership and permissions of all
+files should be restored (if not already the case), depending on the user and group
+under which the application is running. For this, the following commands can be used,
+assuming the default user/group and storage directory are used:
 
 .. code-block:: bash
 
-    sudo chown -R kadi:www-data /opt/kadi/storage
+    sudo chown -R kadi:kadi /opt/kadi/storage
 
     sudo find /opt/kadi/storage -type d -exec chmod 750 {} \;
     sudo find /opt/kadi/storage -type f -exec chmod 640 {} \;

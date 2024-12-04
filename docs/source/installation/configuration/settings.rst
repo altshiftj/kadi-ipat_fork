@@ -58,7 +58,7 @@ System
 
     .. code-block:: bash
 
-        sudo chown kadi:www-data /opt/kadi/uploads
+        sudo chown kadi:kadi /opt/kadi/uploads
         sudo chmod 750 /opt/kadi/uploads
 
     Defaults to ``None``.

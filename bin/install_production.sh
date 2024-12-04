@@ -10,7 +10,7 @@ PYTHON_VERSION_LOWER="9"
 PYTHON_VERSION_UPPER="14"
 
 KADI_USER="kadi"
-KADI_GROUP="www-data"
+KADI_GROUP="kadi"
 KADI_HOME="/opt/kadi"
 KADI_CONFIG_FILE="${KADI_HOME}/config/kadi.py"
 
@@ -112,9 +112,11 @@ systemctl start elasticsearch.service
 info "Setting up '${KADI_USER}' user..."
 
 if ! id ${KADI_USER} &> /dev/null; then
-  adduser ${KADI_USER} --system --home ${KADI_HOME} --ingroup ${KADI_GROUP} --shell /bin/bash
-  sudo -Hu ${KADI_USER} bash -c 'echo "export KADI_CONFIG_FILE=\${HOME}/config/kadi.py" >> ~/.profile'
-  sudo -Hu ${KADI_USER} bash -c 'echo "test -z \"\${VIRTUAL_ENV}\" && source \${HOME}/venv/bin/activate" >> ~/.profile'
+  adduser ${KADI_USER} --system --group --home ${KADI_HOME} --shell /bin/bash
+  usermod -a -G ${KADI_GROUP} www-data
+
+  sudo -Hu ${KADI_USER} bash -c 'echo "export KADI_CONFIG_FILE=\${HOME}/config/kadi.py" >> ${HOME}/.profile'
+  sudo -Hu ${KADI_USER} bash -c 'echo "test -z \"\${VIRTUAL_ENV}\" && source \${HOME}/venv/bin/activate" >> ${HOME}/.profile'
 else
   echo "User already exists."
 fi
