@@ -60,6 +60,7 @@ dependencies = [
   "psycopg2==2.9.10",
   "pyasn1==0.6.1",
   "PyJWT==2.10.1",
+  "python-dotenv==1.0.1",
   "python-magic==0.4.27",
   "qrcode==8.0",
   "rdflib==7.1.1",
@@ -92,7 +93,6 @@ dev = [
   "pyproject-parser==0.11.1",
   "pytest==8.3.4",
   "pytest-cov==6.0.0",
-  "python-dotenv==1.0.1",
   "rfc3339-validator==0.1.4",
   # Version >=8 requires Python >=3.10.
   "Sphinx==7.4.7",
