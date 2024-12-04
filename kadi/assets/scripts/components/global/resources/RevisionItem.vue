@@ -131,9 +131,11 @@
 .revision-diff {
   border-radius: 0.25rem;
   margin-bottom: 0.1rem;
-  padding-bottom: 0.25rem;
   margin-top: 0.1rem;
+  min-width: 100%;
+  padding-bottom: 0.25rem;
   padding-top: 0.25rem;
+  width: fit-content;
 
   &.add {
     background-color: #ecfdf0;
