@@ -17,71 +17,70 @@
     <label class="form-control-label">{{ field.label }}</label>
     <div class="card">
       <div class="card-body p-2">
-        <vue-draggable handle=".sort-handle" :list="currentLayout" :force-fallback="true">
-          <div v-for="(resourceConfig, index) in currentLayout"
-               :key="resourceConfig.resource"
-               class="border rounded bg-light p-2"
-               :class="{'mb-2': index < currentLayout.length - 1}">
-            <div class="form-row">
-              <div class="col-sm-6 mb-2 mb-sm-0">
-                <button type="button" class="btn btn-sm btn-light disabled sort-handle">
-                  <i class="fa-solid fa-bars"></i>
-                </button>
-                <strong class="ml-1">{{ resourceTypes[resourceConfig.resource] }}</strong>
+        <vue-draggable item-key="resource" handle=".sort-handle" :list="currentLayout" :force-fallback="true">
+          <template #item="{element: resourceConfig, index}">
+            <div class="border rounded bg-light p-2" :class="{'mb-2': index < currentLayout.length - 1}">
+              <div class="form-row">
+                <div class="col-sm-6 mb-2 mb-sm-0">
+                  <button type="button" class="btn btn-sm btn-light disabled sort-handle">
+                    <i class="fa-solid fa-bars"></i>
+                  </button>
+                  <strong class="ml-1">{{ resourceTypes[resourceConfig.resource] }}</strong>
+                </div>
+                <div class="col-sm-6 d-sm-flex justify-content-end">
+                  <small>
+                    {{ $t('Maximum amount of resources') }}: {{ resourceConfig.max_items }}
+                    <range-slider :max="10"
+                                  :step="2"
+                                  :initial-value="resourceConfig.max_items"
+                                  @input="resourceConfig.max_items = $event">
+                    </range-slider>
+                  </small>
+                </div>
               </div>
-              <div class="col-sm-6 d-sm-flex justify-content-end">
-                <small>
-                  {{ $t('Maximum amount of resources') }}: {{ resourceConfig.max_items }}
-                  <range-slider :max="10"
-                                :step="2"
-                                :initial-value="resourceConfig.max_items"
-                                @input="resourceConfig.max_items = $event">
-                  </range-slider>
-                </small>
+              <hr class="mt-1 mb-2">
+              <div class="form-row">
+                <div class="col-md-4 mb-2 mb-md-0">
+                  <div class="input-group input-group-sm">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">{{ $t('Creator') }}</span>
+                    </div>
+                    <select v-model="resourceConfig.creator" class="custom-select">
+                      <option v-for="creator in creatorTypes" :key="creator.key" :value="creator.key">
+                        {{ creator.title }}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-4 mb-2 mb-md-0">
+                  <div class="input-group input-group-sm">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">{{ $t('Visibility') }}</span>
+                    </div>
+                    <select v-model="resourceConfig.visibility" class="custom-select">
+                      <option v-for="visibility in visibilityTypes" :key="visibility.key" :value="visibility.key">
+                        {{ visibility.title }}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-4 d-flex align-items-center">
+                  <div class="form-check">
+                    <input :id="`permissions-${index}-${suffix}`"
+                           v-model="resourceConfig.explicit_permissions"
+                           type="checkbox"
+                           class="form-check-input">
+                    <label class="form-check-label" :for="`permissions-${index}-${suffix}`">
+                      <span v-if="resourceConfig.resource === 'group'">
+                        {{ $t('Only consider groups with membership') }}
+                      </span>
+                      <span v-else>{{ $t('Only consider explicit permissions') }}</span>
+                    </label>
+                  </div>
+                </div>
               </div>
             </div>
-            <hr class="mt-1 mb-2">
-            <div class="form-row">
-              <div class="col-md-4 mb-2 mb-md-0">
-                <div class="input-group input-group-sm">
-                  <div class="input-group-prepend">
-                    <span class="input-group-text">{{ $t('Creator') }}</span>
-                  </div>
-                  <select v-model="resourceConfig.creator" class="custom-select">
-                    <option v-for="creator in creatorTypes" :key="creator.key" :value="creator.key">
-                      {{ creator.title }}
-                    </option>
-                  </select>
-                </div>
-              </div>
-              <div class="col-md-4 mb-2 mb-md-0">
-                <div class="input-group input-group-sm">
-                  <div class="input-group-prepend">
-                    <span class="input-group-text">{{ $t('Visibility') }}</span>
-                  </div>
-                  <select v-model="resourceConfig.visibility" class="custom-select">
-                    <option v-for="visibility in visibilityTypes" :key="visibility.key" :value="visibility.key">
-                      {{ visibility.title }}
-                    </option>
-                  </select>
-                </div>
-              </div>
-              <div class="col-md-4 d-flex align-items-center">
-                <div class="form-check">
-                  <input :id="`permissions-${index}-${suffix}`"
-                         v-model="resourceConfig.explicit_permissions"
-                         type="checkbox"
-                         class="form-check-input">
-                  <label class="form-check-label" :for="`permissions-${index}-${suffix}`">
-                    <span v-if="resourceConfig.resource === 'group'">
-                      {{ $t('Only consider groups with membership') }}
-                    </span>
-                    <span v-else>{{ $t('Only consider explicit permissions') }}</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-          </div>
+          </template>
         </vue-draggable>
       </div>
     </div>

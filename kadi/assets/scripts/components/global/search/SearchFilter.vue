@@ -84,6 +84,7 @@ export default {
       default: null,
     },
   },
+  emits: ['search'],
   data() {
     return {
       input: '',

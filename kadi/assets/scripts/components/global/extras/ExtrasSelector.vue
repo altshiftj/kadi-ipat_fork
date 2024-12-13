@@ -25,6 +25,7 @@ export default {
       default: () => ({}),
     },
   },
+  emits: ['select'],
   data() {
     return {
       extras_: this.extras,
@@ -45,10 +46,9 @@ export default {
     initializeExtras(extras) {
       extras.forEach((extra) => {
         extra.id = kadi.utils.randomAlnum();
-
-        this.$set(extra, 'checked', false);
-        this.$set(extra, 'disabled', false);
-        this.$set(extra, 'collapsed', true);
+        extra.checked = false;
+        extra.disabled = false;
+        extra.collapsed = true;
 
         if (kadi.utils.isNestedType(extra.type)) {
           this.initializeExtras(extra.value);

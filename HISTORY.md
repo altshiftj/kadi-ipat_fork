@@ -1,5 +1,12 @@
 # Release history
 
+## 1.3.0 (Unreleased)
+
+**Changes**
+
+* Migrated the frontend to Vue.js 3, which changes the way custom Vue.js
+  components are registered when using the `kadi_get_scripts` hook.
+
 ## 1.2.1 (2024-12-04)
 
 **Fixes**

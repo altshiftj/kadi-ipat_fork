@@ -46,7 +46,8 @@
 
     <main>
       <script nonce="{{ csp_nonce() }}">
-        const kadi = {
+        {# Namespace for global data. #}
+        window.kadi = {
           {# Namespace for contextual data that is passed directly from the backend via "js_context". #}
           context: {{ (js_context or {}) | tojson }},
           {# Namespace for global variables. #}
@@ -62,8 +63,9 @@
         };
       </script>
 
-      {{ render_js("main.js") }}
+      {{ render_js("vendor.js") }}
 
+      {# Plugin frontend translations. #}
       <script nonce="{{ csp_nonce() }}">
         {% for locale, bundle in get_plugin_frontend_translations().items() %}
           i18next.addResourceBundle({{ locale | tojson }}, 'translation', {{ bundle | tojson }}, true, false);
@@ -103,7 +105,7 @@
                 </div>
               {% endif %}
 
-              {# Only show the container for breadcrumbs if the respective block is actually used in a template. #}
+              {# Only show the breadcrumbs container if the respective block is actually used. #}
               {% if self.breadcrumbs() %}
                 <nav class="mb-4">
                   <ol class="breadcrumb d-block d-sm-flex">
@@ -112,7 +114,7 @@
                 </nav>
               {% endif %}
 
-              {# As most pages use Vue, the container below is inserted into every page. #}
+              {# Container for the main content. #}
               <div v-cloak id="base-content">
                 {% block content %}{% endblock %}
               </div>
@@ -133,17 +135,23 @@
       {% include "snippets/base/footer.html" %}
     </footer>
 
-    {{ render_js("app/base.js") }}
-
-    {% for script in get_plugin_scripts() %}
-      <script src="{{ script }}"></script>
-    {% endfor %}
+    {{ render_js("app/main.js") }}
 
     {% block scripts %}
-      {# As most pages use Vue, the script below is inserted into every page by default. #}
       <script nonce="{{ csp_nonce() }}">
         kadi.base.newVue();
       </script>
     {% endblock %}
+
+    {# Plugin scripts, loaded before the main app is mounted. #}
+    {% for script in get_plugin_scripts() %}
+      <script src="{{ script }}"></script>
+    {% endfor %}
+
+    <script nonce="{{ csp_nonce() }}">
+      if (kadi.app) {
+        kadi.app.mount('#base-content');
+      }
+    </script>
   </body>
 </html>

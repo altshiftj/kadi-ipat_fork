@@ -162,6 +162,7 @@ export default {
   props: {
     queryString: String,
   },
+  emits: ['change', 'search'],
   data() {
     return {
       queries: [],

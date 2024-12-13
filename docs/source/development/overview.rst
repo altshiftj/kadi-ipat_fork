@@ -12,16 +12,16 @@ This section is intended to give a brief overview about the general structure of
 assets
 ------
 
-This directory contains all kinds of assets used in the application. Most assets are
-used in the frontend, namely the JavaScript code, not including smaller scripts written
-directly in some of the HTML templates, stylesheets and frontend translations, found in
-the ``scripts``, ``styles`` and ``translations`` directories respectively.
+This directory contains different kinds of assets used in the application. Most assets
+are used in the frontend, namely the JavaScript code, not including smaller scripts
+written directly in some of the HTML templates, stylesheets and frontend translations,
+found in the ``scripts``, ``styles`` and ``translations`` directories respectively.
 
 Most code inside the ``scripts`` directory is written in plain JavaScript that is either
 used globally or only on certain pages. All files using the ``.vue`` file extension
-contain `Vue.js <https://vuejs.org>`__ components instead, which are used to encapsulate
-reusable frontend code. See also the section about :ref:`writing frontend code
-<development-coding-frontend-watcher>`. The ``styles`` directory contains all
+contain `Vue.js <https://vuejs.org>`__ single file components instead, which are used to
+encapsulate reusable frontend code. See also the section about :ref:`writing frontend
+code <development-coding-frontend-watcher>`. The ``styles`` directory contains all
 stylesheets used by the application, usually ``.scss`` files using the `Sass
 <https://sass-lang.com>`__ extension. For more details about the translations, see
 :ref:`Translations <development-translations-frontend>`.

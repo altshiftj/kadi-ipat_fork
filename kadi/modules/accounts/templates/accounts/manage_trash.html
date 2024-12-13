@@ -148,7 +148,7 @@
             return;
           }
 
-          this.$set(resource, 'disabled', true);
+          resource.disabled = true;
 
           try {
             await axios.post(resource._actions.restore);
@@ -167,7 +167,7 @@
             return;
           }
 
-          this.$set(resource, 'disabled', true);
+          resource.disabled = true;
 
           try {
             await axios.post(resource._actions.purge);

@@ -359,6 +359,14 @@ export default {
     nestedType: String,
     depth: Number,
   },
+  emits: [
+    'add-extra',
+    'remove-extra',
+    'duplicate-extra',
+    'show-term-search',
+    'save-checkpoint',
+    'init-nested-value',
+  ],
   data() {
     return {
       prevType: null,

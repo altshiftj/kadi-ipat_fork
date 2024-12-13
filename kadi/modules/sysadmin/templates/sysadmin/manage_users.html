@@ -62,7 +62,7 @@
       },
       methods: {
         async changeRole(user) {
-          this.$set(user, 'disabled', true);
+          user.disabled = true;
 
           try {
             await axios.patch(user._actions.change_role, {name: user.system_role});
@@ -73,14 +73,12 @@
             user.disabled = false;
           }
         },
-        async toggleUserProperty(user, sysadmin) {
-          this.$set(user, 'disabled', true);
+        async toggleUserProperty(user, property) {
+          const endpoint = property === 'state' ? user._actions.toggle_state : user._actions.toggle_sysadmin;
+          user.disabled = true;
 
           try {
-            const endpoint = sysadmin ? user._actions.toggle_sysadmin : user._actions.toggle_state;
             await axios.patch(endpoint);
-
-            this.$refs.pagination.update();
             kadi.base.flashSuccess($t('User updated successfully.'), {scrollTo: false});
           } catch (error) {
             kadi.base.flashDanger($t('Error updating user.'), {request: error.request});
@@ -103,7 +101,7 @@
             return;
           }
 
-          this.$set(user, 'disabled', true);
+          user.disabled = true;
 
           try {
             await axios.delete(user._actions.delete);

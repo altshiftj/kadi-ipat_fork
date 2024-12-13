@@ -61,6 +61,7 @@ export default {
   props: {
     extras: Array,
   },
+  emits: ['focus-extra'],
   methods: {
     focusExtra(extra, event = null) {
       // Do not focus the extra when clicking on the collapse toggle.

@@ -191,7 +191,7 @@ $opacity-hover: 0.8;
 </style>
 
 <script>
-import {Ref as NodeComponent} from 'rete-vue-plugin/vue2';
+import {Ref as NodeComponent} from 'rete-vue-plugin';
 import workflowNodeMixin from 'scripts/components/mixins/workflow-node-mixin';
 
 export default {

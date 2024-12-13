@@ -38,6 +38,7 @@ export default {
       default: true,
     },
   },
+  emits: ['search'],
   data() {
     return {
       value: null,

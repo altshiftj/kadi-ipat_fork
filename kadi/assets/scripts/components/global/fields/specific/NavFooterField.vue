@@ -15,8 +15,8 @@
 <template>
   <div class="form-group">
     <label class="form-control-label">{{ field.label }}</label>
-    <vue-draggable handle=".sort-handle" :list="items" :force-fallback="true">
-      <div v-for="(item, index) in items" :key="index">
+    <vue-draggable handle=".sort-handle" :item-key="(item) => items.indexOf(item)" :list="items" :force-fallback="true">
+      <template #item="{element: item, index}">
         <div class="form-row" :class="{'mb-3': index < items.length - 1}">
           <div class="col-md-5 mb-1 mb-md-0">
             <div class="input-group input-group-sm">
@@ -55,7 +55,7 @@
             </div>
           </div>
         </div>
-      </div>
+      </template>
     </vue-draggable>
     <small class="form-text text-muted">{{ field.description }}</small>
     <input type="hidden" :name="field.name" :value="serializedItems">

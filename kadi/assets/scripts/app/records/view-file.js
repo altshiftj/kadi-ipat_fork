@@ -12,12 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+import {newVue} from 'scripts/lib/core.js';
+
 import ExcelViewer from 'scripts/components/lib/previews/ExcelViewer.vue';
 import ModelViewer from 'scripts/components/lib/previews/ModelViewer.vue';
 import VtpViewer from 'scripts/components/lib/previews/VtpViewer.vue';
 import WorkflowEditor from 'scripts/components/lib/workflows/WorkflowEditor.vue';
 
-kadi.base.newVue({
+newVue({
   components: {
     ExcelViewer,
     ModelViewer,

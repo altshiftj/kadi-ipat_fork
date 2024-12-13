@@ -79,6 +79,7 @@ import {STLLoader} from 'three/examples/jsm/loaders/STLLoader.js';
 import {TrackballControls} from 'three/examples/jsm/controls/TrackballControls.js';
 import WebGLUtil from 'three/examples/jsm/capabilities/WebGL.js';
 import {XYZLoader} from 'three/examples/jsm/loaders/XYZLoader.js';
+import {markRaw} from 'vue';
 
 export default {
   props: {
@@ -125,7 +126,7 @@ export default {
       this.loadFile();
     }
   },
-  beforeDestroy() {
+  unmounted() {
     window.removeEventListener('resize', this.resizeView);
   },
   methods: {
@@ -172,7 +173,8 @@ export default {
       this.renderer.setPixelRatio(window.devicePixelRatio);
       this.$refs.renderContainer.appendChild(this.renderer.domElement);
 
-      this.scene = new THREE.Scene();
+      // Prevent Vue from making this object reactive, as Three.js uses similar mechanisms internally.
+      this.scene = markRaw(new THREE.Scene());
       this.scene.background = new THREE.Color(0xf7f7f7);
 
       this.camera = new THREE.PerspectiveCamera();

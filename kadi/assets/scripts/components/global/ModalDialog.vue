@@ -40,6 +40,7 @@ export default {
   },
   data() {
     return {
+      dialog: null,
       showFooter: false,
     };
   },
@@ -52,15 +53,15 @@ export default {
 
     this.showFooter = Boolean(this.$slots.footer);
   },
-  beforeDestroy() {
-    $(this.$refs.dialog).modal('dispose');
+  unmounted() {
+    this.dialog.modal('dispose');
   },
   methods: {
     open() {
-      $(this.$refs.dialog).modal();
+      this.dialog = $(this.$refs.dialog).modal();
     },
     hide() {
-      $(this.$refs.dialog).modal('hide');
+      this.dialog.modal('hide');
     },
   },
 };

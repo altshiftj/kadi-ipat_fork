@@ -15,7 +15,8 @@
 <template>
   <div>
     <div :class="{'mt-2': nestedType && extras.length > 0}">
-      <vue-draggable handle=".sort-handle"
+      <vue-draggable item-key="id"
+                     handle=".sort-handle"
                      scroll-sensitivity="100"
                      scroll-speed="15"
                      :list="extras"
@@ -24,7 +25,7 @@
                      :empty-insert-threshold="35"
                      @start="startDrag"
                      @end="endDrag">
-        <div v-for="(extra, index) in extras" :key="extra.id">
+        <template #item="{element: extra, index}">
           <extras-editor-item :extra="extra"
                               :index="index"
                               :template-endpoint="templateEndpoint"
@@ -40,7 +41,7 @@
                               @show-term-search="$emit('show-term-search', $event)"
                               @save-checkpoint="$emit('save-checkpoint')">
           </extras-editor-item>
-        </div>
+        </template>
       </vue-draggable>
     </div>
     <div class="form-row">
@@ -87,6 +88,7 @@ export default {
       default: 0,
     },
   },
+  emits: ['show-term-search', 'save-checkpoint'],
   data() {
     return {
       draggableGroup: kadi.utils.randomAlnum(),

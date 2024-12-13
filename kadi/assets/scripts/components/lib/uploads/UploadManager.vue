@@ -147,6 +147,7 @@
 
 <script>
 import {Upload, UploadProvider, UploadState} from 'scripts/lib/uploads.js';
+
 import UploadDropzone from 'scripts/components/lib/uploads/UploadDropzone.vue';
 
 export default {
@@ -199,7 +200,7 @@ export default {
 
     window.addEventListener('beforeunload', this.beforeUnload);
   },
-  beforeDestroy() {
+  unmounted() {
     window.removeEventListener('beforeunload', this.beforeUnload);
   },
   methods: {

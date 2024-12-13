@@ -19,9 +19,9 @@
         <div class="col-md-10">
           <div class="form-check">
             <input :id="`checkbox-${extra.id}`"
+                   v-model="extra.checked"
                    type="checkbox"
                    class="form-check-input"
-                   :checked="extra.checked"
                    :disabled="extra.disabled"
                    @click="checkExtras(extra, $event.target.checked)">
             <label v-if="!kadi.utils.isNestedType(extra.type)"

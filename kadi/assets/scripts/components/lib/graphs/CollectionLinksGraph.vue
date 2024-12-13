@@ -147,7 +147,7 @@ export default {
 
     window.addEventListener('resize', this.resizeCallback);
   },
-  beforeDestroy() {
+  unmounted() {
     window.removeEventListener('resize', this.resizeCallback);
   },
   methods: {

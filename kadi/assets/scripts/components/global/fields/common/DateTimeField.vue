@@ -35,6 +35,7 @@ export default {
       default: '',
     },
   },
+  emits: ['input'],
   data() {
     return {
       data: this.field.data,

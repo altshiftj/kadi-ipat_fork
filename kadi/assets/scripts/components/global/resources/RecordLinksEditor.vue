@@ -89,7 +89,7 @@ export default {
         return;
       }
 
-      this.$set(link, 'disabled', true);
+      link.disabled = true;
 
       try {
         await axios.delete(link._actions.remove);

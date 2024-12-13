@@ -163,7 +163,7 @@ export default {
       this.loadFile();
     }
   },
-  beforeDestroy() {
+  unmounted() {
     window.removeEventListener('resize', this.resizeView);
   },
   methods: {

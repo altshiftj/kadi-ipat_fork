@@ -272,6 +272,7 @@ export default {
       default: false,
     },
   },
+  emits: ['input'],
   data() {
     return {
       containerId: kadi.utils.randomAlnum(),

@@ -36,6 +36,7 @@ export default {
       default: 'fa-solid fa-angle-up',
     },
   },
+  emits: ['collapse'],
   data() {
     return {
       initialized: false,

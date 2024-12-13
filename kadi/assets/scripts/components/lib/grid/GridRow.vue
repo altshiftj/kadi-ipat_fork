@@ -18,14 +18,23 @@
       <span class="sort-handle btn btn-link text-primary px-1 py-0">
         <i class="fa-solid fa-bars"></i>
       </span>
-
       <button type="button" class="btn btn-link text-primary px-1 py-0" @click="$emit('remove-row')">
         <i class="fa-solid fa-xmark fa-lg"></i>
       </button>
     </div>
-
-    <vue-draggable class="row" handle=".sort-handle" :list="columns" :group="id" :disabled="disabled">
-      <slot></slot>
+    <vue-draggable item-key="id"
+                   handle=".sort-handle"
+                   :list="columns"
+                   :group="id"
+                   :disabled="disabled"
+                   :force-fallback="true"
+                   :component-data="{'class': 'row'}">
+      <template #item="{element: column, index}">
+        <div>
+          <!-- The container div is a necessary workaround as vuedraggable can't deal with the dynamic slot content. -->
+          <slot :column="column" :index="index"></slot>
+        </div>
+      </template>
     </vue-draggable>
   </div>
 </template>
@@ -48,5 +57,6 @@ export default {
       default: false,
     },
   },
+  emits: ['remove-row'],
 };
 </script>

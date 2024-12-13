@@ -35,10 +35,10 @@ $web-font-path: false;
 @include lato-include-font('normal');
 @include lato-include-font('bold');
 
-@import '~select2/dist/css/select2.css';
-@import '~@ttskch/select2-bootstrap4-theme/dist/select2-bootstrap4.css';
+@import '~select2/dist/css/select2.min.css';
+@import '~@ttskch/select2-bootstrap4-theme/dist/select2-bootstrap4.min.css';
 
-@import '~katex/dist/katex.css';
+@import '~katex/dist/katex.min.css';
 @import '~markdown-it-texmath/css/texmath.css';
 @import '~shepherd.js/dist/css/shepherd.css';
 

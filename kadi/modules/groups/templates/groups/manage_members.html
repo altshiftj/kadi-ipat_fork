@@ -55,7 +55,7 @@
             return;
           }
 
-          this.$set(rule, 'disabled', true);
+          rule.disabled = true;
 
           try {
             await axios.delete(rule._actions.remove);

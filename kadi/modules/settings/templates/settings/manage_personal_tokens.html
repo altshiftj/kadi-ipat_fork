@@ -52,7 +52,7 @@
             return;
           }
 
-          this.$set(token, 'disabled', true);
+          token.disabled = true;
 
           try {
             await axios.delete(token._actions.remove);

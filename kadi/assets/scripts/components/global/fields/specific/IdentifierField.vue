@@ -102,7 +102,7 @@ export default {
       this.checkIdentifier();
     }
   },
-  beforeDestroy() {
+  unmounted() {
     window.removeEventListener('submitted', this.onSubmitted);
   },
   methods: {

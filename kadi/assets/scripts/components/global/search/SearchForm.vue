@@ -71,6 +71,7 @@ export default {
       default: false,
     },
   },
+  emits: ['search'],
   data() {
     return {
       query: '',

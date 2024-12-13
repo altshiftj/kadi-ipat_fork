@@ -92,10 +92,10 @@ export default {
     objectScopesChecked(object) {
       for (const actionModel of Object.values(this.scopesModel[object])) {
         if (!actionModel.checked) {
-          return false;
+          return null;
         }
       }
-      return true;
+      return 'true';
     },
     checkObjectScopes(object, e) {
       for (const actionModel of Object.values(this.scopesModel[object])) {

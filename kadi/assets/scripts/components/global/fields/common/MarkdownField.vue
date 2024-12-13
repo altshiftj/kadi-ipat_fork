@@ -46,6 +46,7 @@ export default {
       default: 8,
     },
   },
+  emits: ['input'],
   data() {
     return {
       data: this.field.data,

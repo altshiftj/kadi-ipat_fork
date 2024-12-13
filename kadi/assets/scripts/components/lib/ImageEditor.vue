@@ -251,6 +251,7 @@ export default {
       default: true,
     },
   },
+  emits: ['unsaved-changes'],
   data() {
     return {
       canvas: null, // Visible canvas.
@@ -335,7 +336,7 @@ export default {
     window.addEventListener('paste', this.pasteImage);
     window.addEventListener('beforeunload', this.beforeUnload);
   },
-  beforeDestroy() {
+  unmounted() {
     window.removeEventListener('resize', this.resizeVisibleCanvas);
     window.removeEventListener('paste', this.pasteImage);
     window.removeEventListener('beforeunload', this.beforeUnload);

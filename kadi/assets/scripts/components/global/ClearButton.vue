@@ -43,6 +43,7 @@ export default {
       default: null,
     },
   },
+  emits: ['clear-input'],
   methods: {
     clearInput() {
       this.$emit('clear-input');

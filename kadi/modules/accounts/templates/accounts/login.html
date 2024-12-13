@@ -69,12 +69,18 @@
       data() {
         return {
           tabs: kadi.context.auth_providers,
+          loadedTabs: [],
           tabParam: 'tab',
           oidcProvider: '',
           shibStorageKey: 'shib_idp',
           shibSaveIdp: false,
           shibSelectedIdp: null,
         };
+      },
+      unmounted() {
+        for (const tab of this.loadedTabs) {
+          tab.tab('dispose');
+        }
       },
       mounted() {
         let currentTab = this.tabs[0];
@@ -86,7 +92,7 @@
           }
         }
 
-        $(this.$refs[`${currentTab}-trigger`]).tab('show');
+        this.showTab(currentTab);
 
         // Restore the saved IdP, if applicable.
         const idp = window.localStorage.getItem(this.shibStorageKey);
@@ -97,11 +103,14 @@
         }
       },
       methods: {
+        showTab(tab) {
+          this.loadedTabs.push($(this.$refs[`${tab}-trigger`]).tab('show'));
+        },
         changeTab(tab) {
           const url = kadi.utils.setSearchParam(this.tabParam, tab);
           kadi.utils.replaceState(url);
 
-          $(this.$refs[`${tab}-trigger`]).tab('show');
+          this.showTab(tab);
         },
         async submitOIDC(e) {
           this.oidcProvider = e.currentTarget.dataset.provider;

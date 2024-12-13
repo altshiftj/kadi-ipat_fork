@@ -58,7 +58,7 @@ export default {
     window.addEventListener('focus', this.onFocus);
     window.addEventListener('beforeunload', this.onBeforeUnload);
   },
-  beforeDestroy() {
+  unmounted() {
     window.removeEventListener('blur', this.onBlur);
     window.removeEventListener('focus', this.onFocus);
     window.removeEventListener('beforeunload', this.onBeforeUnload);

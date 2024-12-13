@@ -258,7 +258,7 @@ def kadi_get_preview_templates(file):
     """Hook for collecting templates for rendering preview data.
 
     Each template should consist of an HTML snippet containing all necessary markup to
-    render the preview data. As currently all previews are rendered using Vue.js 2
+    render the preview data. As currently all previews are rendered using Vue.js
     components, the easiest way to include a custom preview is by using such a
     component, which can automatically receive the preview data from the backend as
     shown in the following example:
@@ -268,11 +268,11 @@ def kadi_get_preview_templates(file):
         <!-- Check the preview type first before rendering the component. -->
         <div v-if="previewData.type === 'my_preview_type'">
             <!-- Pass the preview data from the backend into the component. -->
-            <my-previewer-component :data="previewData.data"></my-previewer-component>
+            <my-preview-component :data="previewData.data"></my-preview-component>
         </div>
 
     In order to actually register the custom component via JavaScript,
-    :func:`kadi_get_scripts` can to be used. Should also be used together with
+    :func:`kadi_get_scripts` can be used. Should also be used together with
     :func:`kadi_get_preview_data`.
 
     :param file: The :class:`.File` to get the preview of.
@@ -394,13 +394,14 @@ def kadi_get_scripts():
     ``endpoint`` attribute of ``flask.request``) or other requirements. In cases where
     no script should be inserted, the plugin has to return ``None``.
 
-    An example of using this hook could be the registration of a custom, global Vue.js 2
-    component, which can be used in combination with a template such as the one shown in
-    :func:`kadi_get_preview_templates`:
+    An example of using this hook could be the registration of a custom, global Vue.js 3
+    component (using the options API), which can be used in combination with a template
+    such as the one shown in :func:`kadi_get_preview_templates`:
 
     .. code-block:: js
 
-        Vue.component('my-previewer-component', {
+        // Register the component in the main app.
+        kadi.app.component('my-preview-component', {
             // The data to preview. Its type depends on how the preview data is returned
             // from the backend.
             props: {
@@ -483,7 +484,7 @@ def kadi_get_translations_bundles(locale):
         const translatedText = $t('My translated text');
 
     This can be combined with custom scripts registered via
-    :func:`kadi_get_scripts`, including the use in custom Vue.js 2 components.
+    :func:`kadi_get_scripts`, including the use within custom Vue.js components.
 
     Note that the texts to translate will themselves be used as a fallback if no
     corresponding translation can be found. Therefore, it is recommended to keep these

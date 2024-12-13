@@ -17,8 +17,8 @@
     <div class="dropzone"
          :class="{'dragging': isDragging}"
          @click="clickDropzone"
-         @dragover.stop.prevent="isDragging = true"
          @dragenter.stop.prevent="isDragging = true"
+         @dragover.stop.prevent="isDragging = true"
          @dragleave.stop.prevent="isDragging = false"
          @drop.stop.prevent="dropFiles">
       <div class="text-muted mx-3">{{ $t('Drop files here or click to upload.') }}</div>
@@ -53,6 +53,7 @@
 
 <script>
 export default {
+  emits: ['add-file'],
   data() {
     return {
       isDragging: false,

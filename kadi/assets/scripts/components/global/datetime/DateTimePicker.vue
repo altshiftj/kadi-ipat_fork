@@ -68,6 +68,7 @@ export default {
       default: '',
     },
   },
+  emits: ['input'],
   data() {
     return {
       altInput: '',
@@ -126,7 +127,7 @@ export default {
       this.initialValueSet = true;
     }
   },
-  beforeDestroy() {
+  unmounted() {
     this.picker.destroy();
   },
   methods: {

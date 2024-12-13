@@ -41,6 +41,7 @@
 
 <script>
 export default {
+  emits: ['filter'],
   data() {
     return {
       filter: '',

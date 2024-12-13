@@ -47,20 +47,6 @@
                   @click="toggleFullscreen">
             <i class="fa-solid fa-expand"></i>
           </button>
-          <button type="button"
-                  :class="toolbarBtnClasses"
-                  :title="`${$t('Undo')} (${$t('Ctrl')}+Z)`"
-                  :disabled="!initialized || !undoable"
-                  @click="undo">
-            <i class="fa-solid fa-rotate-left"></i>
-          </button>
-          <button type="button"
-                  :class="toolbarBtnClasses"
-                  :title="`${$t('Redo')} (${$t('Ctrl')}+Y)`"
-                  :disabled="!initialized || !redoable"
-                  @click="redo">
-            <i class="fa-solid fa-rotate-right"></i>
-          </button>
           <i v-if="!initialized" class="fa-solid fa-circle-notch fa-spin text-muted mx-3"></i>
         </div>
       </div>
@@ -107,20 +93,11 @@ import {
   keymap,
   lineNumbers,
 } from '@codemirror/view';
-import {
-  defaultKeymap,
-  history,
-  historyKeymap,
-  indentLess,
-  indentMore,
-  redo,
-  redoDepth,
-  undo,
-  undoDepth,
-} from '@codemirror/commands';
+import {defaultKeymap, history, historyKeymap, indentLess, indentMore} from '@codemirror/commands';
 import detectIndent from 'detect-indent';
 import {detectNewlineGraceful} from 'detect-newline';
 import {indentUnit} from '@codemirror/language';
+import {markRaw} from 'vue';
 
 export default {
   props: {
@@ -137,6 +114,7 @@ export default {
       default: true,
     },
   },
+  emits: ['unsaved-changes'],
   data() {
     return {
       editor: null,
@@ -152,12 +130,6 @@ export default {
   computed: {
     toolbarBtnClasses() {
       return 'btn btn-link text-primary my-1';
-    },
-    undoable() {
-      return undoDepth(this.editor.viewState.state) > 0;
-    },
-    redoable() {
-      return redoDepth(this.editor.viewState.state) > 0;
     },
   },
   watch: {
@@ -175,11 +147,13 @@ export default {
     },
   },
   async mounted() {
-    this.editor = new EditorView({
+    const editor = new EditorView({
       state: this.createEditorState(),
       parent: this.$refs.editor,
     });
 
+    // Prevent Vue from making this object reactive, as CodeMirror uses similar mechanisms internally.
+    this.editor = markRaw(editor);
     this.resizeView();
 
     if (this.textUrl) {
@@ -191,7 +165,7 @@ export default {
     window.addEventListener('resize', this.resizeView);
     window.addEventListener('beforeunload', this.beforeUnload);
   },
-  beforeDestroy() {
+  unmounted() {
     window.removeEventListener('resize', this.resizeView);
     window.removeEventListener('beforeunload', this.beforeUnload);
 
@@ -297,12 +271,6 @@ export default {
       this.editor.dispatch({
         effects: this.highlightWsCompartment.reconfigure(this.showWhitespace ? [highlightWhitespace()] : []),
       });
-    },
-    undo() {
-      undo(this.editor);
-    },
-    redo() {
-      redo(this.editor);
     },
     toggleFullscreen() {
       kadi.utils.toggleFullscreen(this.$refs.container);

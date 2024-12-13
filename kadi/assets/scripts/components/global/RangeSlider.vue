@@ -48,6 +48,7 @@ export default {
       default: 10,
     },
   },
+  emits: ['change', 'input'],
   data() {
     return {
       value: this.initialValue,

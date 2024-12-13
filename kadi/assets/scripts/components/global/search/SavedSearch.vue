@@ -162,7 +162,7 @@ export default {
       this.loadSearch(id, false);
     }
   },
-  beforeDestroy() {
+  unmounted() {
     window.removeEventListener('replacestate', this.onReplaceState);
   },
   methods: {

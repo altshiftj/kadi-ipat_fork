@@ -43,6 +43,7 @@ export default {
       default: true,
     },
   },
+  emits: ['submit'],
   data() {
     return {
       isSubmitted: false,
@@ -54,7 +55,7 @@ export default {
       window.addEventListener('beforeunload', this.beforeUnload);
     }
   },
-  beforeDestroy() {
+  unmounted() {
     if (this.checkDirty) {
       window.removeEventListener('beforeunload', this.beforeUnload);
     }

@@ -59,6 +59,7 @@ export default {
   props: {
     endpoint: String,
   },
+  emits: ['select-term'],
   data() {
     return {
       query: '',

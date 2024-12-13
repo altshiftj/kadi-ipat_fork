@@ -38,6 +38,7 @@ export default {
       default: 'form-check-input',
     },
   },
+  emits: ['change'],
   data() {
     return {
       data: this.field.data,

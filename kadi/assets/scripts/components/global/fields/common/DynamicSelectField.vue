@@ -67,6 +67,7 @@ export default {
       default: '',
     },
   },
+  emits: ['select', 'unselect'],
   data() {
     return {
       initialValues: null,

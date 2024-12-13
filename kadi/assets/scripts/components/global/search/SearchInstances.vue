@@ -29,6 +29,7 @@ export default {
   props: {
     instances: Array,
   },
+  emits: ['search', 'instance'],
   data() {
     return {
       value: '',

@@ -64,6 +64,7 @@ canvas {
 export default {
   data() {
     return {
+      dialog: null,
       gameActive: false,
       state: 'start',
       context: null,
@@ -106,14 +107,14 @@ export default {
 
     document.addEventListener('keydown', this.keydownHandler);
   },
-  beforeDestroy() {
-    $(this.$refs.dialog).modal('dispose');
+  unmounted() {
+    this.dialog.modal('dispose');
     document.removeEventListener('keydown', this.keydownHandler);
   },
   methods: {
     openGame() {
       this.gameActive = true;
-      $(this.$refs.dialog).modal({backdrop: 'static', keyboard: false});
+      this.dialog = $(this.$refs.dialog).modal({backdrop: 'static', keyboard: false});
     },
     startGame() {
       this.count = 0;

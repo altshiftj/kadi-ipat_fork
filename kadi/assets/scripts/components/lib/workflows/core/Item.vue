@@ -45,6 +45,7 @@ export default {
   props: {
     item: Object,
   },
+  emits: ['hide'],
   data() {
     return {
       visibleHandle: null,

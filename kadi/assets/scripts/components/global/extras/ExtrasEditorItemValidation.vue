@@ -53,34 +53,33 @@
           <small>{{ $t('Options') }}</small>
         </div>
         <div class="col-md-10">
-          <vue-draggable handle=".sort-handle" :list="options" :force-fallback="true" @end="endDrag">
-            <div v-for="(option, index) in options"
-                 :key="option.id"
-                 class="form-row"
-                 :class="{'mb-md-1 mb-3': index < options.length - 1}">
-              <div class="col-md-10 mb-1 mb-md-0">
-                <input class="form-control form-control-sm"
-                       :value="getOptionValue(option)"
-                       @change="changeOption(option, $event.target.value)">
-              </div>
-              <div class="col-md-2">
-                <div class="btn-group btn-group-sm w-100">
-                  <button type="button" class="btn btn-light" tabindex="-1" @click="addOption(null, index)">
-                    <i class="fa-solid fa-plus"></i>
-                  </button>
-                  <button v-if="options.length > 1"
-                          type="button"
-                          class="btn btn-light"
-                          tabindex="-1"
-                          @click="removeOption(index)">
-                    <i class="fa-solid fa-xmark"></i>
-                  </button>
-                  <span class="btn btn-light disabled sort-handle" tabindex="-1">
-                    <i class="fa-solid fa-bars"></i>
-                  </span>
+          <vue-draggable item-key="id" handle=".sort-handle" :list="options" :force-fallback="true" @end="endDrag">
+            <template #item="{element: option, index}">
+              <div class="form-row" :class="{'mb-md-1 mb-3': index < options.length - 1}">
+                <div class="col-md-10 mb-1 mb-md-0">
+                  <input class="form-control form-control-sm"
+                         :value="getOptionValue(option)"
+                         @change="changeOption(option, $event.target.value)">
+                </div>
+                <div class="col-md-2">
+                  <div class="btn-group btn-group-sm w-100">
+                    <button type="button" class="btn btn-light" tabindex="-1" @click="addOption(null, index)">
+                      <i class="fa-solid fa-plus"></i>
+                    </button>
+                    <button v-if="options.length > 1"
+                            type="button"
+                            class="btn btn-light"
+                            tabindex="-1"
+                            @click="removeOption(index)">
+                      <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <span class="btn btn-light disabled sort-handle" tabindex="-1">
+                      <i class="fa-solid fa-bars"></i>
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </template>
           </vue-draggable>
           <small class="form-text text-muted">{{ $t('Possible values of this metadatum.') }}</small>
         </div>
@@ -113,6 +112,7 @@ export default {
       default: () => ({}),
     },
   },
+  emits: ['validate'],
   data() {
     return {
       initialized: false,

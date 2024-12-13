@@ -13,8 +13,18 @@
    - limitations under the License. -->
 
 <template>
-  <vue-draggable :list="rows" :group="id" :disabled="disabled" handle=".sort-handle">
-    <slot></slot>
+  <vue-draggable item-key="id"
+                 handle=".sort-handle"
+                 :list="rows"
+                 :group="id"
+                 :disabled="disabled"
+                 :force-fallback="true">
+    <template #item="{element: row, index}">
+      <div>
+        <!-- The container div is a necessary workaround as vuedraggable can't deal with the dynamic slot content. -->
+        <slot :row="row" :index="index"></slot>
+      </div>
+    </template>
   </vue-draggable>
 </template>
 

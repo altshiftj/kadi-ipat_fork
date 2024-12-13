@@ -22,6 +22,7 @@
 
 <script>
 export default {
+  emits: ['search'],
   data() {
     return {
       value: null,

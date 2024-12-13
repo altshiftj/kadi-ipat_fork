@@ -63,6 +63,7 @@ export default {
   },
   data() {
     return {
+      dialog: null,
       suffix: kadi.utils.randomAlnum(),
       message: '',
       showPrompt: false,
@@ -71,8 +72,8 @@ export default {
       checkboxValue: false,
     };
   },
-  beforeDestroy() {
-    $(this.$refs.dialog).modal('dispose');
+  unmounted() {
+    this.dialog.modal('dispose');
   },
   methods: {
     handleEnter() {
@@ -120,7 +121,7 @@ export default {
         this.$refs.btnAccept.addEventListener('click', acceptHandler);
         this.$refs.btnCancel.addEventListener('click', cancelHandler);
 
-        $(this.$refs.dialog).modal({backdrop: 'static', keyboard: false});
+        this.dialog = $(this.$refs.dialog).modal({backdrop: 'static', keyboard: false});
       });
     },
   },

@@ -67,6 +67,7 @@ export default {
     panel: Object,
     availablePanels: Object,
   },
+  emits: ['open-settings', 'remove-panel'],
   data() {
     return {
     };

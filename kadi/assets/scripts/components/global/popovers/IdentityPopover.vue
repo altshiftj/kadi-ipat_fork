@@ -17,8 +17,8 @@
     <popover-toggle toggle-class="" placement="top" trigger="hover" :width="315">
       <template #toggle>
         <a :href="user._links.view"
-           :target="openInNewTab ? '_blank' : false"
-           :rel="openInNewTab ? 'noopener noreferrer' : false">
+           :target="openInNewTab ? '_blank' : null"
+           :rel="openInNewTab ? 'noopener noreferrer' : null">
           <slot :user="user">
             <strong>{{ kadi.utils.truncate(user.displayname, 50) }}</strong>
           </slot>

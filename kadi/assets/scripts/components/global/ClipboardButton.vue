@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <button ref="trigger" type="button" class="btn btn-light" :title="msg" @click="copy">
+  <button ref="tooltip" type="button" class="btn btn-light" :title="msg" @click="copy">
     <slot>
       <i class="fa-solid fa-copy"></i>
     </slot>
@@ -31,17 +31,18 @@ export default {
   },
   data() {
     return {
+      tooltip: null,
       msg: $t('Copy to clipboard'),
     };
   },
   mounted() {
     if (this.showTooltip) {
-      $(this.$refs.trigger).tooltip({title: this.msg});
+      this.tooltip = $(this.$refs.tooltip).tooltip({title: this.msg});
     }
   },
-  beforeDestroy() {
+  unmounted() {
     if (this.showTooltip) {
-      $(this.$refs.trigger).tooltip('dispose');
+      this.tooltip.tooltip('dispose');
     }
   },
   methods: {

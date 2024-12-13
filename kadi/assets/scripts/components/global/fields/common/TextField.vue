@@ -51,6 +51,7 @@ export default {
       default: 'form-control',
     },
   },
+  emits: ['input'],
   data() {
     return {
       data: this.field.data,

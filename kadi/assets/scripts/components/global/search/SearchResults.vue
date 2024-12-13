@@ -33,8 +33,8 @@
                class="list-group-item list-group-item-action text-body p-0">
             <a class="text-default"
                :href="resource._links.view"
-               :target="isExternal ? '_blank' : false"
-               :rel="isExternal ? 'noopener noreferrer' : false">
+               :target="isExternal ? '_blank' : null"
+               :rel="isExternal ? 'noopener noreferrer' : null">
               <div class="result">
                 <img v-if="resource._links.image"
                      class="img-max-100 img-thumbnail float-sm-left mr-sm-3 mb-2"
@@ -164,7 +164,7 @@ export default {
       return resource.extras && resource.extras.length > 0;
     },
     renderExtras(resource) {
-      this.$set(this.renderedExtras, resource.id, true);
+      this.renderedExtras[resource.id] = true;
     },
     updatePage(page) {
       const url = kadi.utils.setSearchParam(this.pageParam, page);

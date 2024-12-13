@@ -26,7 +26,7 @@
     <div class="card-body">
       <div class="tab-content">
         <div v-for="tab in tabs" :id="`${tab}-tab`" :key="tab" class="tab-pane">
-          <div v-if="loadedTabs.includes(tab)">
+          <div v-if="tab in loadedTabs">
             <slot :name="`${tab}-body`"></slot>
           </div>
         </div>
@@ -39,28 +39,18 @@
 export default {
   props: {
     tabs: Array,
-    preload: {
-      type: Array,
-      default: () => [],
-    },
     tabParam: {
       type: String,
       default: 'tab',
     },
   },
+  emits: ['change-tab'],
   data() {
     return {
-      loadedTabs: [],
+      loadedTabs: {},
     };
   },
   mounted() {
-    // Preloaded tabs should be rendered immediately, even if they are not shown yet.
-    for (const tab of this.preload) {
-      if (this.tabs.includes(tab)) {
-        this.loadedTabs.push(tab);
-      }
-    }
-
     let currentTab = this.tabs[0];
     const currentParam = kadi.utils.getSearchParam(this.tabParam);
 
@@ -69,20 +59,23 @@ export default {
         currentTab = tab;
       }
 
-      // Make sure the tab is actually shown before emitting the event.
+      // Wait until the tab is actually shown before emitting the event.
       $(this.$refs[`${tab}-trigger`]).on('shown.bs.tab', () => {
-        // Keep track of all tabs that were shown at least once.
-        if (!this.loadedTabs.includes(tab)) {
-          this.loadedTabs.push(tab);
-        }
-
         this.$emit('change-tab', tab);
       });
     }
 
-    $(this.$refs[`${currentTab}-trigger`]).tab('show');
+    this.showTab(currentTab);
+  },
+  unmounted() {
+    for (const tab of Object.values(this.loadedTabs)) {
+      tab.tab('dispose');
+    }
   },
   methods: {
+    showTab(tab) {
+      this.loadedTabs[tab] = $(this.$refs[`${tab}-trigger`]).tab('show');
+    },
     changeTab(tab) {
       if (!this.tabs.includes(tab)) {
         return;
@@ -91,7 +84,7 @@ export default {
       const url = kadi.utils.setSearchParam(this.tabParam, tab);
       kadi.utils.replaceState(url);
 
-      $(this.$refs[`${tab}-trigger`]).tab('show');
+      this.showTab(tab);
     },
   },
 };

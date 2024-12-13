@@ -75,8 +75,11 @@ export default {
     };
   },
   watch: {
-    rows() {
-      this.initRows();
+    rows: {
+      handler() {
+        this.initRows();
+      },
+      deep: 1,
     },
     filter() {
       this.updateDisplayedRows();

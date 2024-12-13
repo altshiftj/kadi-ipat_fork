@@ -24,6 +24,7 @@ export default {
       settings_: {},
     };
   },
+  emits: ['settings-updated'],
   watch: {
     id() {
       this.settings_ = kadi.utils.deepClone(this.settings);

@@ -287,6 +287,8 @@ export default {
       this.visitExtras(this.extras_, (extra) => {
         extra.id = kadi.utils.randomAlnum();
         extra.isNull = this.isNull(extra);
+        extra.showDetails = false;
+        extra.isCollapsed = false;
 
         if (extra.isNull) {
           this.hasNullValues = true;
@@ -294,9 +296,6 @@ export default {
         if (extra.validation) {
           this.showInfoToggles_ = true;
         }
-
-        this.$set(extra, 'showDetails', false);
-        this.$set(extra, 'isCollapsed', false);
       });
     }
 

@@ -110,18 +110,17 @@ Frontend development
 Writing frontend code
 ~~~~~~~~~~~~~~~~~~~~~
 
-To process and package all frontend assets, including Vue.js components, into individual
-JavaScript bundles runnable in a browser context, `webpack <https://webpack.js.org>`__
-is used. The main webpack configuration can be found in ``webpack.config.js``, while a
-few other relevant global settings can be found in ``kadi/assets/scripts/main.js``,
-which defines the main entry point for webpack. When writing frontend code, it is
-necessary to run the following in a separate terminal:
+To process and package all frontend assets, including Vue.js single file components,
+into individual JavaScript bundles runnable in a browser context, `webpack
+<https://webpack.js.org>`__ is used. The main webpack configuration can be found in
+``webpack.config.js``, which defines the input and output of the different bundles. When
+writing frontend code, it is necessary to run the following in a separate terminal:
 
 .. code-block:: bash
 
     kadi assets watch
 
-This way, changes to existing files will be detected and the resulting bundles in
+This way, changes to existing files will be detected and the resulting output in
 ``kadi/static/dist`` will be rebuilt automatically. When adding new files, the command
 might have to be restarted to pick them up, depending on which directory the files
 reside in. See also :ref:`assets <development-overview-assets>` and :ref:`static

@@ -13,10 +13,9 @@
    - limitations under the License. -->
 
 <template>
-  <div :class="[columnClass, columnOffsetClass, {'d-none': !size}]">
-    <div ref="column" class="column" :class="{'h-100': sameHeight}">
+  <div ref="column">
+    <div class="column" :class="{'h-100': sameHeight}">
       <slot></slot>
-
       <div v-if="canResize" class="resize-handle resize-handle-right" @mousedown="(e) => startResize(e, 'right')"></div>
       <div v-if="canResize" class="resize-handle resize-handle-left" @mousedown="(e) => startResize(e, 'left')"></div>
     </div>
@@ -75,6 +74,7 @@ export default {
       default: 12,
     },
   },
+  emits: ['grow', 'shrink'],
   data() {
     return {
       isResizing: false,
@@ -84,12 +84,6 @@ export default {
     };
   },
   computed: {
-    columnClass() {
-      return `col-lg-${this.size}`;
-    },
-    columnOffsetClass() {
-      return `offset-lg-${this.offset}`;
-    },
     isRightResize() {
       return this.isResizing && this.direction === 'right';
     },
@@ -97,10 +91,34 @@ export default {
       return this.isResizing && this.direction === 'left';
     },
   },
-  beforeDestroy() {
+  watch: {
+    size() {
+      this.applyLayout();
+    },
+    offset() {
+      this.applyLayout();
+    },
+  },
+  mounted() {
+    this.applyLayout();
+  },
+  unmounted() {
     this.stopResize();
   },
   methods: {
+    applyLayout() {
+      // We need to apply the layout on the parent element to ensure each column class is a direct child of each
+      // corresponding row class. This is due to the container div we need to use to make vuedraggable work.
+      const parent = this.$refs.column.parentElement;
+
+      if (parent.attributes['data-draggable']) {
+        if (!this.size) {
+          parent.className = 'd-none';
+        } else {
+          parent.className = `col-lg-${this.size} offset-lg-${this.offset}`;
+        }
+      }
+    },
     startResize(e, direction) {
       if (window.innerWidth < this.layoutBreakpoint) {
         return;

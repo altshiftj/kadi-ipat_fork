@@ -14,7 +14,7 @@
 
 import {AreaExtensions, AreaPlugin} from 'rete-area-plugin';
 import {ConnectionPlugin, Presets as ConnectionPresets} from 'rete-connection-plugin';
-import {Presets as RenderPresets, VuePlugin} from 'rete-vue-plugin/vue2';
+import {Presets as RenderPresets, VuePlugin} from 'rete-vue-plugin';
 import {ContextMenuPlugin} from 'rete-context-menu-plugin';
 
 import {BoolControl, FormatControl, PortControl} from 'scripts/lib/workflows/controls.js';

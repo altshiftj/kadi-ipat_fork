@@ -90,6 +90,7 @@ export default {
   props: {
     endpoint: String,
   },
+  emits: ['add-tool'],
   methods: {
     open() {
       this.$refs.dialog.open();

@@ -92,7 +92,7 @@ export default {
   },
   methods: {
     async changeRole(subject) {
-      this.$set(subject, 'disabled', true);
+      subject.disabled = true;
 
       try {
         await axios.patch(subject._actions.change, {name: subject.role.name});
@@ -111,7 +111,7 @@ export default {
         return;
       }
 
-      this.$set(subject, 'disabled', true);
+      subject.disabled = true;
 
       try {
         await axios.delete(subject._actions.remove);

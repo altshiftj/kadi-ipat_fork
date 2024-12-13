@@ -53,7 +53,7 @@
             return;
           }
 
-          this.$set(application, 'disabled', true);
+          application.disabled = true;
 
           try {
             await axios.delete(application._actions.remove);

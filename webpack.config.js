@@ -16,8 +16,9 @@ import path from 'path';
 import url from 'url';
 
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
-import VueLoaderPlugin from 'vue-loader/lib/plugin.js';
+import {VueLoaderPlugin} from 'vue-loader';
 import {globSync} from 'glob';
+import webpack from 'webpack';
 
 const cssLoader = {
   loader: 'css-loader',
@@ -27,11 +28,13 @@ const cssLoader = {
 };
 
 const currentDir = path.dirname(url.fileURLToPath(import.meta.url));
-const scriptsDir = 'kadi/assets/scripts/';
-const entryPoints = {main: `${scriptsDir}main.js`};
+const scriptsDir = 'kadi/assets/scripts';
+const entryPoints = {
+  vendor: `${scriptsDir}/vendor.js`,
+};
 
-globSync(`${scriptsDir}app/**/*.js`).forEach((fileName) => {
-  entryPoints[fileName.substring(scriptsDir.length, fileName.length - 3)] = fileName;
+globSync(`${scriptsDir}/app/**/*.js`).forEach((fileName) => {
+  entryPoints[fileName.substring(scriptsDir.length + 1, fileName.length - 3)] = fileName;
 });
 
 export default (env, argv) => {
@@ -69,11 +72,16 @@ export default (env, argv) => {
         {
           test: /\.vue$/,
           loader: 'vue-loader',
+          options: {
+            compilerOptions: {
+              whitespace: 'preserve',
+            },
+          },
         },
         {
           test: /\.css$/,
           use: [
-            'vue-style-loader',
+            'style-loader',
             cssLoader,
             'postcss-loader',
           ],
@@ -81,7 +89,7 @@ export default (env, argv) => {
         {
           test: /\.scss$/,
           use: [
-            'vue-style-loader',
+            'style-loader',
             cssLoader,
             'postcss-loader',
             'sass-loader',
@@ -124,13 +132,18 @@ export default (env, argv) => {
     },
     plugins: [
       new MiniCssExtractPlugin({
-        filename: '[name].css',
+        filename: 'styles/main.css',
       }),
       new VueLoaderPlugin(),
+      new webpack.DefinePlugin({
+        __VUE_OPTIONS_API__: true,
+        __VUE_PROD_DEVTOOLS__: false,
+        __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
+      }),
     ],
     resolve: {
       alias: {
-        vue: 'vue/dist/vue.esm.js',
+        vue: 'vue/dist/vue.esm-bundler.js',
       },
       modules: ['.', './node_modules'],
     },

@@ -71,7 +71,7 @@ export default {
       window.addEventListener('resize', this.adjustNumCards);
     }
   },
-  beforeDestroy() {
+  unmounted() {
     window.removeEventListener('resize', this.adjustNumCards);
   },
   methods: {

@@ -12,9 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+import {newVue} from 'scripts/lib/core.js';
+import {shallowRef} from 'vue';
+
 import RecordLinksGraph from 'scripts/components/lib/graphs/RecordLinksGraph.vue';
 
-kadi.base.newVue({
+newVue({
   components: {
     RecordLinksGraph,
   },
@@ -76,7 +79,7 @@ kadi.base.newVue({
 
     kadi.base.tour.initialize('basic', 'record');
   },
-  beforeDestroy() {
+  unmounted() {
     window.removeEventListener('tourprogress', this.onTourProgress);
   },
   methods: {
@@ -103,7 +106,8 @@ kadi.base.newVue({
         const mod = await import(
           /* webpackChunkName: "dashboard" */
           'scripts/components/lib/dashboards/DashboardViewer.vue');
-        this.dashboardComponent = mod.default;
+        // Prevent the component from being made deeply reactive for performance reasons.
+        this.dashboardComponent = shallowRef(mod.default);
       }
     },
     async deleteFile(file) {
@@ -113,7 +117,7 @@ kadi.base.newVue({
         return;
       }
 
-      this.$set(file, 'disabled', true);
+      file.disabled = true;
 
       try {
         await axios.delete(file._actions.delete);

@@ -112,6 +112,7 @@ export default {
       default: false,
     },
   },
+  emits: ['filter'],
   data() {
     return {
       suffix: kadi.utils.randomAlnum(),

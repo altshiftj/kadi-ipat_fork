@@ -57,6 +57,7 @@ export default {
       default: null,
     },
   },
+  emits: ['select'],
   data() {
     return {
       select: null,
@@ -105,7 +106,7 @@ export default {
 
     this.selectValue(this.field.data);
   },
-  beforeDestroy() {
+  unmounted() {
     if (this.enableSearch) {
       this.select.select2('destroy');
     }

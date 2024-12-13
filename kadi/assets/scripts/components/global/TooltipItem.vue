@@ -31,21 +31,26 @@ export default {
       default: 'top',
     },
   },
+  data() {
+    return {
+      tooltip: null,
+    };
+  },
   watch: {
     title() {
-      $(this.$refs.tooltip).attr('data-original-title', this.title).tooltip('update');
+      this.tooltip.attr('data-original-title', this.title).tooltip('update');
     },
   },
   mounted() {
-    $(this.$refs.tooltip).tooltip({
+    this.tooltip = $(this.$refs.tooltip).tooltip({
       boundary: 'window',
       container: this.container,
       placement: this.placement,
       title: this.title,
     });
   },
-  beforeDestroy() {
-    $(this.$refs.tooltip).tooltip('dispose');
+  unmounted() {
+    this.tooltip.tooltip('dispose');
   },
 };
 </script>

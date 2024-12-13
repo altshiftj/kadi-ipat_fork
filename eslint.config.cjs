@@ -20,7 +20,7 @@ const vue = require('eslint-plugin-vue');
 
 module.exports = [
   js.configs.recommended,
-  ...vue.configs['flat/vue2-recommended'],
+  ...vue.configs['flat/recommended'],
   {
     files: ['**/*.html'],
     plugins: {
@@ -45,7 +45,6 @@ module.exports = [
         axios: 'readonly',
         dayjs: 'readonly',
         i18next: 'readonly',
-        Vue: 'readonly',
       },
     },
   },

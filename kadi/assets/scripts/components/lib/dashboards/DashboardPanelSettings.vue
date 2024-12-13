@@ -68,6 +68,7 @@ export default {
     endpoints: Object,
     availablePanels: Object,
   },
+  emits: ['panel-updated'],
   data() {
     return {
       panel_: {},

@@ -12,7 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+import 'styles/main.scss';
+
 import {continueTour, hasProgress, initializeTour, startTour, tourActive} from 'scripts/lib/tour/core.js';
+import {newVue} from 'scripts/lib/core.js';
+import utils from 'scripts/lib/utils.js';
+
 import BroadcastMessage from 'scripts/components/lib/base/BroadcastMessage.vue';
 import FlashMessage from 'scripts/components/lib/base/FlashMessage.vue';
 import FlashMessages from 'scripts/components/lib/base/FlashMessages.vue';
@@ -22,45 +27,51 @@ import NotificationManager from 'scripts/components/lib/base/NotificationManager
 import QuickSearch from 'scripts/components/lib/base/QuickSearch.vue';
 import RecentlyVisited from 'scripts/components/lib/base/RecentlyVisited.vue';
 
-// Stop the logo animation once this script is loaded and the current animation iteration is finished.
-document.querySelectorAll('.kadi-logo').forEach((el) => {
-  el.addEventListener('animationiteration', () => el.style.animation = 'none');
-  el.addEventListener('webkitAnimationIteration', () => el.style.animation = 'none');
-});
+// Namespace for global utility functions.
+kadi.utils = utils;
+
+// Namespace for global base functionality and utility functions of base Vue apps.
+kadi.base = {
+  // For instantiating the base Vue app within inline scripts.
+  newVue,
+};
 
 // Scroll required inputs to a more sensible location, also taking different page layouts into account.
 document.addEventListener('invalid', (e) => kadi.utils.scrollIntoView(e.target), true);
 
-// Namespace for global base functionality and utility methods of base Vue components.
-kadi.base = {
-  newVue(options) {
-    return new Vue({el: '#base-content', ...options});
-  },
-};
+// Vue app for the locale chooser in the navigation footer.
+newVue(
+  {components: {LocaleChooser}},
+  false,
+).mount('#base-locale-chooser');
 
-// Vue instance for the locale chooser in the navigation footer.
-new Vue({el: '#base-locale-chooser', components: {LocaleChooser}});
-
-// Vue instance for handling flash messages.
-const flashMessages = new Vue({el: '#base-flash-messages', components: {FlashMessage, FlashMessages}});
-const fmComponent = flashMessages.$refs.component;
+// Vue app for handling flash messages.
+const flashMessages = newVue(
+  {components: {FlashMessages, FlashMessage}},
+  false,
+).mount('#base-flash-messages').$refs.component;
 
 Object.assign(kadi.base, {
-  flashDanger: fmComponent.flashDanger,
-  flashInfo: fmComponent.flashInfo,
-  flashSuccess: fmComponent.flashSuccess,
-  flashWarning: fmComponent.flashWarning,
+  flashDanger: flashMessages.flashDanger,
+  flashInfo: flashMessages.flashInfo,
+  flashSuccess: flashMessages.flashSuccess,
+  flashWarning: flashMessages.flashWarning,
 });
 
-// Vue instance for handling recently visited resources. Instantiated here so non-active users' items can be cleared.
-const recentlyVisited = new Vue({el: '#base-recently-visited', components: {RecentlyVisited}});
-const rvComponent = recentlyVisited.$refs.component;
+// Vue app for handling recently visited resources. Instantiated here so non-active users' items can be cleared.
+const recentlyVisited = newVue(
+  {components: {RecentlyVisited}},
+  false,
+).mount('#base-recently-visited').$refs.component;
 
-kadi.base.visitItem = rvComponent.addItem;
+kadi.base.visitItem = recentlyVisited.addItem;
 
-// Initialization that should only be performed when the global broadcast message is shown.
 if (kadi.globals.showBroadcast) {
-  new Vue({el: '#base-broadcast-message', components: {BroadcastMessage}});
+  // Vue app for the global broadcast message, if applicable.
+  newVue(
+    {components: {BroadcastMessage}},
+    false,
+  ).mount('#base-broadcast-message');
 }
 
 // Initializations that should only be performed for active users.
@@ -102,19 +113,34 @@ if (kadi.globals.userActive) {
     start: startTour,
   };
 
-  // Vue instance for the quick search in the navigation bar.
-  new Vue({el: '#base-quick-search', components: {QuickSearch}});
-  // Vue instance for the help item in the navigation bar.
-  new Vue({el: '#base-help-item', components: {HelpItem}});
+  // Vue app for the quick search in the navigation bar.
+  newVue(
+    {components: {QuickSearch}},
+    false,
+  ).mount('#base-quick-search');
 
-  // Vue instance for handling notifications.
-  const notificationManager = new Vue({el: '#base-notification-manager', components: {NotificationManager}});
-  const nmComponent = notificationManager.$refs.component;
+  // Vue app for the help item in the navigation bar.
+  newVue(
+    {components: {HelpItem}},
+    false,
+  ).mount('#base-help-item');
 
-  kadi.base.getNotifications = nmComponent.getNotifications;
+  // Vue app for handling notifications.
+  const notificationManager = newVue(
+    {components: {NotificationManager}},
+    false,
+  ).mount('#base-notification-manager').$refs.component;
+
+  kadi.base.getNotifications = notificationManager.getNotifications;
 }
 
 // Initializations that should only be performed in production environments.
 if (kadi.globals.environment === 'production') {
   console.info('If you found a bug, please report it at https://gitlab.com/iam-cms/kadi');
 }
+
+// Stop the logo animation once the current animation iteration is finished.
+document.querySelectorAll('.kadi-logo').forEach((el) => {
+  el.addEventListener('animationiteration', () => el.style.animation = 'none');
+  el.addEventListener('webkitAnimationIteration', () => el.style.animation = 'none');
+});

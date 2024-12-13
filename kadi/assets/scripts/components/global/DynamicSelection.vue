@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <select :id="id" :multiple="multiple" :disabled="disabled">
+  <select :id="id" ref="select" :multiple="multiple" :disabled="disabled">
     <!-- Including an empty option is required for single selections to behave properly. -->
     <option v-if="!multiple"></option>
   </select>
@@ -68,13 +68,14 @@ export default {
       default: false,
     },
   },
+  emits: ['select', 'unselect'],
   data() {
     return {
       select: null,
     };
   },
   mounted() {
-    this.select = $(this.$el).select2({
+    this.select = $(this.$refs.select).select2({
       containerCssClass: this.containerClasses,
       placeholder: this.placeholder,
       tags: this.tags,
@@ -126,6 +127,7 @@ export default {
 
     this.select.on('select2:select', (e) => {
       this.$emit('select', e.params.data);
+
       if (this.resetOnSelect) {
         this.select.val(null).trigger('change');
       }
@@ -136,17 +138,21 @@ export default {
       this.$nextTick(() => this.select.select2('close'));
     });
 
-    const preventChangeHandler = (e) => e.stopPropagation();
+    const searchInput = this.select.data('select2').$container.find('.select2-search__field')[0];
 
-    // Workaround for the search input not receiving focus using newer jQuery versions and to prevent unnecessary change
-    // events propagating to the outside.
-    this.select.on('select2:open', () => {
-      const searchInput = document.querySelector(`[aria-controls=select2-${this.id}-results]`);
-      searchInput.focus();
-      searchInput.addEventListener('change', preventChangeHandler);
-    });
+    if (searchInput) {
+      // Ensure the input is always initialized to a sensible default value.
+      searchInput.style.width = '100%';
+
+      // Workaround for the search input not receiving focus using newer jQuery versions and to prevent unnecessary
+      // change events propagating to the outside.
+      this.select.on('select2:open', () => {
+        searchInput.focus();
+        searchInput.addEventListener('change', (e) => e.stopPropagation());
+      });
+    }
   },
-  beforeDestroy() {
+  unmounted() {
     this.select.select2('destroy');
   },
 };

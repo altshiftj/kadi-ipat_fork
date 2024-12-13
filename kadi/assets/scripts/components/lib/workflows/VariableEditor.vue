@@ -57,6 +57,7 @@
 
 <script>
 export default {
+  emits: ['set-variables'],
   data() {
     return {
       variables: [],

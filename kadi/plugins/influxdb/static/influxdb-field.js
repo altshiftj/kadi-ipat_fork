@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-Vue.component('InfluxdbField', {
+kadi.app.component('InfluxdbField', {
   props: {
     field: Object,
     influxdbs: Object,

@@ -56,23 +56,28 @@ export default {
       default: 'body',
     },
   },
+  data() {
+    return {
+      toggle: null,
+    };
+  },
   mounted() {
-    const vm = this;
-
-    $(vm.$refs.toggle).popover({
-      container: vm.container,
-      placement: vm.placement,
-      trigger: vm.trigger,
+    this.toggle = $(this.$refs.toggle).popover({
+      container: this.container,
+      placement: this.placement,
+      trigger: this.trigger,
       html: true,
-      title: () => $(vm.$refs.popoverTitle).html(),
-      content: () => $(vm.$refs.popoverContent).html(),
-    }).on('inserted.bs.popover', function() {
-      const width = Math.min(window.innerWidth - 20, vm.width);
-      $($(this).data('bs.popover').getTipElement()).css('width', `${width}px`);
+      title: () => $(this.$refs.popoverTitle).html(),
+      content: () => $(this.$refs.popoverContent).html(),
+    });
+
+    this.toggle.on('inserted.bs.popover', () => {
+      const width = Math.min(window.innerWidth - 20, this.width);
+      $(this.toggle).data('bs.popover').getTipElement().style.width = `${width}px`;
     });
   },
-  beforeDestroy() {
-    $(this.$refs.toggle).popover('dispose');
+  unmounted() {
+    this.toggle.popover('dispose');
   },
 };
 </script>

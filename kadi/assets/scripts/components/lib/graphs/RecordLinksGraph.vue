@@ -137,6 +137,7 @@ export default {
       default: 1,
     },
   },
+  emits: ['update-depth'],
   data() {
     return {
       depth: null,
@@ -174,7 +175,7 @@ export default {
 
     window.addEventListener('resize', this.resizeCallback);
   },
-  beforeDestroy() {
+  unmounted() {
     window.removeEventListener('resize', this.resizeCallback);
   },
   methods: {

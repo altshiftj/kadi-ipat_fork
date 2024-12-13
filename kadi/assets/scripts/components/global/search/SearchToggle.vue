@@ -33,6 +33,7 @@ export default {
       default: true,
     },
   },
+  emits: ['search'],
   data() {
     return {
       id: kadi.utils.randomAlnum(),

@@ -64,6 +64,7 @@ export default {
       default: null,
     },
   },
+  emits: ['update-page'],
   data() {
     return {
       page: 1,

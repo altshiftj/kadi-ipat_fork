@@ -132,6 +132,7 @@ export default {
       default: true,
     },
   },
+  emits: ['unsaved-changes'],
   data() {
     return {
       editor: null,
@@ -267,7 +268,7 @@ export default {
     window.addEventListener('resize', this.resizeView);
     window.addEventListener('beforeunload', this.beforeUnload);
   },
-  beforeDestroy() {
+  unmounted() {
     window.removeEventListener('resize', this.resizeView);
     window.removeEventListener('beforeunload', this.beforeUnload);
 

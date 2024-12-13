@@ -77,52 +77,46 @@
 
     <hr v-if="dashboard && dashboard.layout.rows.length > 0">
 
-    <grid v-if="dashboard"
-          :id="dashboard.layout.id"
-          :rows="dashboard.layout.rows"
-          :disabled="!inEditMode">
+    <grid v-if="dashboard" :id="dashboard.layout.id" :rows="dashboard.layout.rows" :disabled="!inEditMode">
+      <template #default="{row, index: rowIndex}">
+        <grid-row :id="row.id"
+                  :columns="row.columns"
+                  :disabled="!inEditMode"
+                  :class="{'mb-4': rowIndex < dashboard.layout.rows.length - 1}"
+                  @remove-row="removeRow(row)">
 
-      <grid-row v-for="(row, index) in dashboard.layout.rows"
-                :id="row.id"
-                :key="row.id"
-                :columns="row.columns"
-                :disabled="!inEditMode"
-                :class="{'mb-4': index < dashboard.layout.rows.length - 1}"
-                @remove-row="removeRow(row)">
+          <template #default="{column, index: columnIndex}">
+            <grid-column :id="column.id"
+                         :size="inEditMode ? column.size : column.isPlaceholder ? 0 : column.size"
+                         :offset="inEditMode ? 0 : column.offset"
+                         :same-height="false"
+                         :can-resize="!column.isPlaceholder && inEditMode"
+                         :max-column-count="row.maxColumnCount"
+                         @grow="(dir) => row.growColumn(column, dir)"
+                         @shrink="(dir) => row.shrinkColumn(column, dir)">
 
-        <grid-column v-for="(column, columnIndex) in row.columns"
-                     :id="column.id"
-                     :key="column.id"
-                     :size="inEditMode ? column.size : column.isPlaceholder ? 0 : column.size"
-                     :offset="inEditMode ? 0 : column.offset"
-                     :same-height="false"
-                     :can-resize="!column.isPlaceholder && inEditMode"
-                     :max-column-count="row.maxColumnCount"
-                     @grow="(dir) => row.growColumn(column, dir)"
-                     @shrink="(dir) => row.shrinkColumn(column, dir)">
+              <dashboard-panel v-if="!column.isPlaceholder"
+                               class="column column-panel h-100"
+                               :endpoints="endpoints"
+                               :edit-mode="inEditMode"
+                               :available-panels="availablePanels"
+                               :panel="dashboard.getPanelByColumnId(column.id)"
+                               @remove-panel="() => removePanel(row, column)"
+                               @open-settings="() => openSettings(column)"/>
+              <div v-else>
+                <button v-if="inEditMode && row.canInsertColumnAt(columnIndex)"
+                        class="column w-100 h-100 bg-transparent d-flex justify-content-center align-items-center"
+                        :class="{'column-placeholder': inEditMode}"
+                        @click="() => addPanel(row.insertColumnAt(columnIndex))">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+                <div v-else class="column h-100" :class="{'column-placeholder': inEditMode}"></div>
+              </div>
+            </grid-column>
+          </template>
 
-          <dashboard-panel v-if="!column.isPlaceholder"
-                           class="column column-panel h-100"
-                           :endpoints="endpoints"
-                           :edit-mode="inEditMode"
-                           :available-panels="availablePanels"
-                           :panel="dashboard.getPanelByColumnId(column.id)"
-                           @remove-panel="() => removePanel(row, column)"
-                           @open-settings="() => openSettings(column)"/>
-
-          <div v-else>
-            <button v-if="inEditMode && row.canInsertColumnAt(columnIndex)"
-                    class="column w-100 h-100 bg-transparent d-flex justify-content-center align-items-center"
-                    :class="{'column-placeholder': inEditMode}"
-                    @click="() => addPanel(row.insertColumnAt(columnIndex))">
-              <i class="fa-solid fa-plus"></i>
-            </button>
-
-            <div v-else class="column h-100" :class="{'column-placeholder': inEditMode}"></div>
-          </div>
-
-        </grid-column>
-      </grid-row>
+        </grid-row>
+      </template>
     </grid>
   </div>
 </template>
@@ -182,6 +176,7 @@ export default {
       default: false,
     },
   },
+  emits: ['unsaved-changes'],
   data() {
     return {
       dashboard: null,
@@ -258,7 +253,7 @@ export default {
     this.initUploadProvider();
     window.addEventListener('beforeunload', this.beforeUnload);
   },
-  beforeDestroy() {
+  unmounted() {
     window.removeEventListener('beforeunload', this.beforeUnload);
   },
   methods: {
@@ -374,16 +369,18 @@ export default {
     },
     addPanel(column) {
       const panel = this.dashboard.createPanel(null);
-      this.$set(this.dashboard.panels, panel.id, panel);
-      this.$set(this.dashboard.layoutAssignments, column.id, panel.id);
+
+      this.dashboard.panels[panel.id] = panel;
+      this.dashboard.layoutAssignments[column.id] = panel.id;
 
       return panel;
     },
     async removePanel(row, column) {
-      const panel = this.dashboard.getPanelByColumnId(column.id);
       const input = await this.$refs.dialog.open($t('Are you sure you want to remove this panel?'));
 
       if (input.status) {
+        const panel = this.dashboard.getPanelByColumnId(column.id);
+
         if (panel) {
           this.dashboard.removePanel(panel, column.id);
         }

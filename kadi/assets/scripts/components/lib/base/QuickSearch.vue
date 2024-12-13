@@ -173,7 +173,7 @@ export default {
   mounted() {
     document.addEventListener('click', this.outsideClickHandler);
   },
-  beforeDestroy() {
+  unmounted() {
     document.removeEventListener('click', this.outsideClickHandler);
   },
   methods: {

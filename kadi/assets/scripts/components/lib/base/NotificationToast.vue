@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div ref="toast" class="toast mw-100" data-animation="false" data-autohide="false" data-delay="0">
+  <div v-if="active" ref="toast" class="toast mw-100" data-animation="false" data-autohide="false" data-delay="0">
     <div class="toast-header bg-primary">
       <span class="mr-auto">{{ title }}</span>
       <button type="button" class="close text-white ml-2" @click="dismiss">
@@ -49,19 +49,23 @@ export default {
     timestamp: String,
     dismissEndpoint: String,
   },
-  mounted() {
-    $(this.$refs.toast).toast('show');
+  data() {
+    return {
+      toast: null,
+      active: true,
+    };
   },
-  beforeDestroy() {
-    $(this.$refs.toast).toast('dispose');
+  mounted() {
+    this.toast = $(this.$refs.toast).toast('show');
+  },
+  unmounted() {
+    this.toast.toast('dispose');
   },
   methods: {
     async dismiss() {
       try {
         await axios.delete(this.dismissEndpoint);
-
-        $(this.$refs.toast).toast('dispose');
-        kadi.base.getNotifications();
+        this.active = false;
       } catch (error) {
         kadi.base.flashDanger($t('Error dismissing notification.'), {request: error.request});
       }

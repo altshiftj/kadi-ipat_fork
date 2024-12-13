@@ -13,12 +13,14 @@
  * limitations under the License. */
 
 import {Upload, UploadProvider} from 'scripts/lib/uploads.js';
+import {newVue} from 'scripts/lib/core.js';
+
 import ImageEditor from 'scripts/components/lib/ImageEditor.vue';
 import TextEditor from 'scripts/components/lib/TextEditor.vue';
 import UploadManager from 'scripts/components/lib/uploads/UploadManager.vue';
 import WorkflowEditor from 'scripts/components/lib/workflows/WorkflowEditor.vue';
 
-kadi.base.newVue({
+newVue({
   components: {
     ImageEditor,
     TextEditor,
