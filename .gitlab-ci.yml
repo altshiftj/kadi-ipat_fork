@@ -51,14 +51,14 @@ check-db:
   stage: pre
   extends: .python
   services:
-    - postgres:15
+    - postgres:17
   script:
     - kadi db upgrade
     - kadi migrations check
 
 npm-audit:
   stage: pre
-  image: node:20-bookworm
+  image: node:22-bookworm
   extends: .node
   script:
     - npm run audit
@@ -68,7 +68,7 @@ test-py39:
   image: python:3.9-bookworm
   extends: .python
   services:
-    - postgres:15
+    - postgres:17
   script:
     - pytest --cov=kadi
   coverage: '/TOTAL.*\s+(\d+%)/'
@@ -78,7 +78,7 @@ test-py310:
   image: python:3.10-bookworm
   extends: .python
   services:
-    - postgres:15
+    - postgres:17
   script:
     - pytest --cov=kadi
   coverage: '/TOTAL.*\s+(\d+%)/'
@@ -88,7 +88,7 @@ test-py311:
   image: python:3.11-bookworm
   extends: .python
   services:
-    - postgres:15
+    - postgres:17
   script:
     - pytest --cov=kadi
   coverage: '/TOTAL.*\s+(\d+%)/'
@@ -98,7 +98,7 @@ test-py312:
   image: python:3.12-bookworm
   extends: .python
   services:
-    - postgres:15
+    - postgres:17
   script:
     - pytest --cov=kadi
   coverage: '/TOTAL.*\s+(\d+%)/'
@@ -107,7 +107,7 @@ test-py313:
   stage: test
   extends: .python
   services:
-    - postgres:15
+    - postgres:17
   script:
     - pytest --cov=kadi
   coverage: '/TOTAL.*\s+(\d+%)/'
@@ -120,7 +120,7 @@ test-i18n:
 
 test-assets:
   stage: test
-  image: node:20-bookworm
+  image: node:22-bookworm
   extends: .node
   script:
     - npm run build
