@@ -122,7 +122,7 @@ export default (env, argv) => {
           test: /KaTeX_.*\.(ttf|woff2?)$/,
           type: 'asset/resource',
           generator: {
-            filename: 'fonts/[name]-v0.16.14[ext]',
+            filename: 'fonts/[name]-v0.16.15[ext]',
           },
         },
       ],
