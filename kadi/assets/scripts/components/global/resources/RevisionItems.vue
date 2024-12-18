@@ -119,7 +119,7 @@ export default {
       // In all other cases, the revision represents an update.
       return this.revisionType.updated;
     },
-    // Convenience function for forcing an update from outside.
+    // Convenience method for forcing an update from outside.
     update() {
       this.$refs.pagination.update();
     },

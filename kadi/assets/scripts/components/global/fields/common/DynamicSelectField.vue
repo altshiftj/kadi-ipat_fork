@@ -97,12 +97,12 @@ export default {
   methods: {
     selectItem(item) {
       this.$emit('select', item);
-      // Dispatch a native 'change' event from the element as well.
+      // Dispatch a regular 'change' event from the element as well.
       this.$el.dispatchEvent(new Event('change', {bubbles: true}));
     },
     unselectItem(item) {
       this.$emit('unselect', item);
-      // Dispatch a native 'change' event from the element as well.
+      // Dispatch a regular 'change' event from the element as well.
       this.$el.dispatchEvent(new Event('change', {bubbles: true}));
     },
   },

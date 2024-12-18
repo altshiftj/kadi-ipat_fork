@@ -44,9 +44,8 @@ function setProgress(groupID, tourID, stepID, persist = true) {
     window.localStorage.setItem(storageKey, JSON.stringify(progress));
   }
 
-  // Dispatch a native 'tourprogress' event from the window as well, which allows for various interactions based on the
-  // current tour progress.
-  window.dispatchEvent(new CustomEvent('tourprogress', {detail: progress}));
+  // Globally dispatch a custom event as well in order to react to the progress of a tour.
+  window.dispatchEvent(new CustomEvent('kadi-tour-progress', {detail: progress}));
 }
 
 function getProgress() {

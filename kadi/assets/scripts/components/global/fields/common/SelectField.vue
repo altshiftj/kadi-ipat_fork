@@ -70,7 +70,7 @@ export default {
       // Ignore the change event triggered by the initial value.
       if (this.initialValueSet) {
         this.$emit('select', this.input);
-        // Dispatch a native 'change' event from the element as well.
+        // Dispatch a regular 'change' event from the element as well.
         this.$el.dispatchEvent(new Event('change', {bubbles: true}));
       } else {
         this.initialValueSet = true;

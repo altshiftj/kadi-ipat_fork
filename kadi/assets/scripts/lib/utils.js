@@ -246,11 +246,11 @@ export default {
   /**
    * Replace the current URL while retaining the old navigation history.
    *
-   * Also dispatches a custom 'replacestate' event from the window.
+   * Also globally dispatches a custom 'kadi-replace-state' event in order to react to state changes.
    */
   replaceState(url) {
     window.history.replaceState(null, '', url);
-    window.dispatchEvent(new Event('replacestate'));
+    window.dispatchEvent(new Event('kadi-replace-state'));
   },
 
   /** Scroll an element into the view using a specific alignment relative to it. */

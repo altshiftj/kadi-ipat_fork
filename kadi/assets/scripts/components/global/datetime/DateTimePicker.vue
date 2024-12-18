@@ -78,7 +78,8 @@ export default {
   },
   mounted() {
     this.$el.addEventListener('change', (e) => {
-      if (!e._propagate) {
+      // Only let our own event through, which should be more reliable.
+      if (!e.detail || !e.detail.propagate) {
         e.stopPropagation();
       }
     });
@@ -106,12 +107,9 @@ export default {
         if (this.initialValueSet) {
           this.$emit('input', this.altInput);
 
-          // Dispatch a native 'change' event from the element as well.
-          const event = new Event('change', {bubbles: true});
-          // Only let our own event through.
-          event._propagate = true;
-
-          this.$el.dispatchEvent(event);
+          // Dispatch a regular 'change' event from the element as well, with additional metadata whether the event
+          // should be propagated.
+          this.$el.dispatchEvent(new CustomEvent('change', {bubbles: true, detail: {propagate: true}}));
         } else {
           this.initialValueSet = true;
         }

@@ -90,8 +90,7 @@ export default {
     },
   },
   mounted() {
-    // Listen to the custom event of the submission form component.
-    window.addEventListener('submitted', this.onSubmitted);
+    window.addEventListener('kadi-submit-form', this.onSubmitted);
 
     const hasIdentifier = this.identifier !== '';
 
@@ -103,7 +102,7 @@ export default {
     }
   },
   unmounted() {
-    window.removeEventListener('submitted', this.onSubmitted);
+    window.removeEventListener('kadi-submit-form', this.onSubmitted);
   },
   methods: {
     toggleEdit() {

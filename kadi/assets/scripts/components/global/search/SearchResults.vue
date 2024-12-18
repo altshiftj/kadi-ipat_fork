@@ -171,7 +171,6 @@ export default {
       kadi.utils.replaceState(url);
       this.search(false, true);
     },
-    // Can also be used to trigger a search from outside.
     search(removePageParam = true, scrollIntoView = false) {
       this.loading = true;
 

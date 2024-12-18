@@ -41,13 +41,13 @@
           </div>
           <div v-if="paginationProps.total > 0">
             <button class="btn btn-sm btn-light" :title="$t('Change layout')" @click="changeView">
-              <i v-if="listView" class="fa-solid fa-table"></i>
+              <i v-if="isListView" class="fa-solid fa-table"></i>
               <i v-else class="fa-solid fa-list-ul"></i>
             </button>
           </div>
         </div>
       </div>
-      <ul v-if="listView" class="list-group">
+      <ul v-if="isListView" class="list-group">
         <li v-for="item in paginationProps.items" :key="item.id" class="list-group-item list-group-item-action py-1">
           <a class="text-default stretched-link" :href="item._links.view">
             <div class="form-row align-items-center">
@@ -127,7 +127,7 @@ export default {
     return {
       id: kadi.utils.randomAlnum(),
       viewStorageKey: 'resource_view_list_layout',
-      listView: false,
+      isListView: false,
       sort: '-last_modified',
       sortOptions: [
         ['-last_modified', $t('Last modified (newest first)')],
@@ -143,24 +143,24 @@ export default {
   },
   mounted() {
     if (window.localStorage.getItem(this.viewStorageKey)) {
-      this.listView = true;
+      this.isListView = true;
     }
 
-    window.addEventListener('resourceviewlayout', (e) => {
+    window.addEventListener('kadi-resource-layout', (e) => {
       if (this.id !== e.detail.id) {
-        this.listView = e.detail.listView;
+        this.isListView = e.detail.isListView;
       }
     });
   },
   methods: {
     changeView() {
-      this.listView = !this.listView;
+      this.isListView = !this.isListView;
 
-      // Dispatch a native 'resourceviewlayout' event from the window as well in order to synchronize layout changes
-      // between multiple components.
-      window.dispatchEvent(new CustomEvent('resourceviewlayout', {detail: {id: this.id, listView: this.listView}}));
+      // Globally dispatch a custom event as well in order to synchronize layout changes between multiple components.
+      const event = new CustomEvent('kadi-resource-layout', {detail: {id: this.id, isListView: this.isListView}});
+      window.dispatchEvent(event);
 
-      if (this.listView) {
+      if (this.isListView) {
         window.localStorage.setItem(this.viewStorageKey, 'true');
       } else {
         window.localStorage.removeItem(this.viewStorageKey);

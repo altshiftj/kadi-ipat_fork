@@ -72,7 +72,7 @@ newVue({
     }
   },
   mounted() {
-    window.addEventListener('tourprogress', this.onTourProgress);
+    window.addEventListener('kadi-tour-progress', this.onTourProgress);
 
     const record = kadi.context.record;
     kadi.base.visitItem('record', record.title, record.identifier, `/records/${record.id}`);
@@ -80,7 +80,7 @@ newVue({
     kadi.base.tour.initialize('basic', 'record');
   },
   unmounted() {
-    window.removeEventListener('tourprogress', this.onTourProgress);
+    window.removeEventListener('kadi-tour-progress', this.onTourProgress);
   },
   methods: {
     async changeTab(tab) {

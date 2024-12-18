@@ -70,17 +70,17 @@ export default {
     },
     onChange() {
       this.unsavedChanges = true;
-      // Reset this flag in case the form submission was prevented from the outside.
+      // Reset this flag in case the form submission was prevented from somewhere.
       this.isSubmitted = false;
     },
     onSubmit(e) {
       this.isSubmitted = true;
       this.$emit('submit', e);
 
-      // Dispatch a native 'submitted' event from the window as well.
-      window.dispatchEvent(new Event('submitted'));
+      // Globally dispatch a custom event as well in order to react to form submissions.
+      window.dispatchEvent(new Event('kadi-submit-form'));
     },
-    // Convenience function for manually submitting the form from outside. Note that this will not trigger any events.
+    // Convenience method for manually submitting the form from outside. Note that this will not trigger any events.
     submit() {
       this.isSubmitted = true;
       // To avoid problems when the form also contains a field called 'submit'.

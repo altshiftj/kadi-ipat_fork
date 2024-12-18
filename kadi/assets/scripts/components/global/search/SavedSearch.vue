@@ -154,7 +154,7 @@ export default {
     },
   },
   mounted() {
-    window.addEventListener('replacestate', this.onReplaceState);
+    window.addEventListener('kadi-replace-state', this.onReplaceState);
 
     const id = kadi.utils.getSearchParam(this.savedSearchParam);
 
@@ -163,7 +163,7 @@ export default {
     }
   },
   unmounted() {
-    window.removeEventListener('replacestate', this.onReplaceState);
+    window.removeEventListener('kadi-replace-state', this.onReplaceState);
   },
   methods: {
     onReplaceState() {
