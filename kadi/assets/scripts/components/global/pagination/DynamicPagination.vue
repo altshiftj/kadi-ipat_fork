@@ -76,8 +76,10 @@ export default {
     endpoint() {
       this.resetPage();
     },
-    args() {
-      this.resetPage();
+    args(newValue, oldValue) {
+      if (!kadi.utils.objectsEqual(newValue, oldValue)) {
+        this.resetPage();
+      }
     },
     perPage() {
       this.resetPage();

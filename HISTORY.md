@@ -7,6 +7,11 @@
 * Migrated the frontend to Vue.js 3, which changes the way custom Vue.js
   components are registered when using the `kadi_get_scripts` hook.
 
+**Fixes**
+
+* Fixed unnecessary requests being triggered by some paginated overviews when
+  changing tabs, e.g. in the record file overview.
+
 ## 1.2.1 (2024-12-04)
 
 **Fixes**

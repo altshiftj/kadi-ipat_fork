@@ -43,6 +43,12 @@ export default {
     return Math.min(Math.max(value, min), max);
   },
 
+  /** Perform a shallow check if the contents of two objects are equal. */
+  objectsEqual(first, second) {
+    const stringify = (object) => JSON.stringify(Object.entries(object).sort());
+    return stringify(first) === stringify(second);
+  },
+
   /** Perform a deep copy of an object or array consisting of JSON (de)serializable values. */
   deepClone(value) {
     return JSON.parse(JSON.stringify(value));
