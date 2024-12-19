@@ -24,14 +24,14 @@ While absolute security can never be guaranteed, |kadi| itself already offers va
 features to aid with ensuring a secure environment, independent of installation or
 deployment method. These currently include:
 
-* Support of established authentication mechanisms such as LDAP, OpenID Connect and
-  Shibboleth.
+* Support of established authentication mechanisms, including OpenID Connect, Shibboleth
+  and LDAP.
 * Secure storage of passwords (scrypt) for local accounts.
 * Fine-grained access permissions on a per-resource basis.
 * Token-based API authorization using personal access tokens (PATs) or OAuth 2.0 via the
   Authorization Code Grant with support for PKCE.
 * Consistent and enforced use of HTTPS, including HTTP Strict Transport Security (HSTS).
-* Protection agains Cross-Site Request Forgery (CSRF).
+* Protection against Cross-Site Request Forgery (CSRF).
 * Limited and secure use of cookies, including signatures and session protection.
 * Rate limiting to prevent brute forcing of passwords and to aid against
   Denial-of-Service (DoS) attacks.
@@ -39,7 +39,7 @@ deployment method. These currently include:
   (e.g. when rendering Markdown) to prevent Cross-Site Scripting (XSS) and similar
   vulnerabilities.
 * Strict referrer policy to protect the privacy of users.
-* No use of externally loaded scripts or resources.
+* No use of externally loaded scripts or other resources.
 * Use of established and well-tested libraries for all critical functionality.
 * Extensive test suite for most of the backend functionality.
 * Continuous Integration (CI) infrastructure for automated testing and to ensure a
