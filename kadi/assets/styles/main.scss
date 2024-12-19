@@ -108,6 +108,10 @@ pre {
 }
 
 #base-quick-search-placeholder {
+  @extend .input-group;
+  @extend .input-group-sm;
+  @extend .mx-3;
+
   width: 225px;
 
   @media (min-width: 1200px) {
@@ -124,8 +128,9 @@ pre {
 
   span {
     background-color: #1a252f;
-    color: white;
-    width: 35px;
+    border: none;
+    color: #7b8a8b;
+    width: 28px;
   }
 }
 

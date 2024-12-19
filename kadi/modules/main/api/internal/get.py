@@ -109,29 +109,29 @@ def preview_index_image():
 @login_required
 @internal
 @qparam("query", parse=normalize)
-@qparam("id", default=None, parse=int)
 def quick_search(qparams):
-    """Search for different resources per query or persistent ID.
+    """Search for different resources with a simple search query.
 
     Currently only used as part of the base navigation header. Supports resources of
     type :class:`.Record`, :class:`.Collection`, :class:`.Template` and :class:`.Group`.
     """
     resource_queries = []
-    query = escape_like(qparams["query"])
 
     for resource_type, resource_type_meta in const.RESOURCE_TYPES.items():
         model = get_class_by_name(resource_type_meta["model"])
+        query = escape_like(qparams["query"])
 
-        if (resource_id := qparams["id"]) is not None:
-            filter_expr = model.id == resource_id
-        else:
-            filter_expr = db.or_(
-                model.title.ilike(f"%{query}%"), model.identifier.ilike(f"%{query}%")
-            )
+        filters = [
+            model.title.ilike(f"%{query}%"),
+            model.identifier.ilike(f"%{query}%"),
+        ]
+
+        if qparams["query"].isdigit():
+            filters.append(model.id == int(qparams["query"]))
 
         resources_query = (
             get_permitted_objects(current_user, "read", resource_type)
-            .filter(model.state == const.MODEL_STATE_ACTIVE, filter_expr)
+            .filter(model.state == const.MODEL_STATE_ACTIVE, db.or_(*filters))
             .with_entities(
                 model.id,
                 model.title,
@@ -140,7 +140,6 @@ def quick_search(qparams):
                 db.literal(resource_type).label("type"),
             )
         )
-
         resource_queries.append(resources_query)
 
     resources = (

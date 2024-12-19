@@ -13,18 +13,14 @@
    - limitations under the License. -->
 
 <template>
-  <div :id="`dropdown-${id}`" class="dropdown" :class="{'active': dropdownActive}">
-    <div class="input-group input-group-sm responsive-width p-2" @click="showDropdown">
+  <div :id="`dropdown-${id}`" class="dropdown mx-3" :class="{'active': dropdownActive}">
+    <div class="input-group input-group-sm responsive-width my-2" @click="showDropdown">
       <div class="input-group-prepend">
-        <button type="button" class="btn toggle-btn" :title="$t('Toggle search mode')" @click.stop="toggleSearchMode">
-          <i v-if="searchByQuery" class="fa-solid fa-magnifying-glass fa-sm"></i>
-          <i v-else class="fa-solid fa-hashtag fa-sm"></i>
-        </button>
+        <span class="input-group-text custom-input-prepend">
+          <i class="fa-solid fa-magnifying-glass fa-sm"></i>
+        </span>
       </div>
-      <input ref="input"
-             v-model.trim="input"
-             class="form-control custom-input"
-             :placeholder="searchByQuery ? $t('Quick search') : $t('Find persistent ID')">
+      <input ref="input" v-model.trim="input" class="form-control custom-input" :placeholder="$t('Quick search')">
       <div v-if="input" class="input-group-append">
         <button type="button"
                 class="btn btn-sm clear-btn"
@@ -89,6 +85,13 @@
   -webkit-appearance: none;
 }
 
+.custom-input-prepend {
+  background-color: #1a252f;
+  border: none;
+  color: #7b8a8b;
+  width: 28px;
+}
+
 .dropdown.active {
   .custom-input, .clear-btn {
     background-color: white !important;
@@ -128,21 +131,6 @@
     width: 350px;
   }
 }
-
-.toggle-btn {
-  background-color: #1a252f;
-  color: white;
-  transition: none;
-  width: 35px;
-
-  &:focus {
-    box-shadow: none;
-  }
-
-  &:hover {
-    color: #7b8a8b;
-  }
-}
 </style>
 
 <script>
@@ -155,7 +143,6 @@ export default {
       id: kadi.utils.randomAlnum(),
       input: '',
       items: [],
-      searchByQuery: true,
       dropdownActive: false,
       initialized: false,
       searchTimeoutHandle: null,
@@ -163,10 +150,6 @@ export default {
   },
   watch: {
     input() {
-      if (!this.searchByQuery) {
-        this.convertInput();
-      }
-
       this.search();
     },
   },
@@ -185,43 +168,24 @@ export default {
     showDropdown() {
       if (!this.dropdownActive) {
         this.dropdownActive = true;
+        this.$refs.input.focus();
 
         if (!this.initialized) {
           this.search();
         }
       }
     },
-    toggleSearchMode() {
-      this.searchByQuery = !this.searchByQuery;
-      this.dropdownActive = true;
-      this.$refs.input.focus();
-
-      if (!this.searchByQuery) {
-        this.convertInput();
-      }
-
-      this.search();
-    },
     clearInput() {
       this.input = '';
       this.dropdownActive = true;
       this.$refs.input.focus();
-    },
-    convertInput() {
-      let input = Number.parseInt(this.input, 10);
-
-      if (!input || input < 1) {
-        input = '';
-      }
-
-      this.input = input;
     },
     search() {
       window.clearTimeout(this.searchTimeoutHandle);
 
       const _search = async() => {
         try {
-          const params = {[this.searchByQuery ? 'query' : 'id']: this.input};
+          const params = {query: this.input};
           const response = await axios.get(this.endpoint, {params});
 
           this.items = response.data;

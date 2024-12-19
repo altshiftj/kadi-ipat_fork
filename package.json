@@ -9,7 +9,7 @@
     "build": "webpack build --mode production",
     "dev": "webpack build --mode development",
     "eslint": "eslint --fix --max-warnings=0",
-    "i18n": "i18next-scanner --config i18next-scanner.cjs",
+    "i18n": "NODE_OPTIONS=--no-deprecation i18next-scanner --config i18next-scanner.cjs",
     "watch": "webpack watch --mode development"
   },
   "postcss": {

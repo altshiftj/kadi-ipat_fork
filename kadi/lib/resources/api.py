@@ -228,7 +228,7 @@ def get_selected_resources(
         :class:`.Collection`, :class:`.Template` or :class:`.Group`.
     :param page: (optional) The current page.
     :param filter_term: (optional) A (case insensitive) term to filter the resources by
-        their title or identifier.
+        their title, identifier or ID, if the filter can be converted to a valid digit.
     :param exclude: (optional) A list of resource IDs to exclude in the results.
         Defaults to an empty list.
     :param actions: (optional) A list of further actions to check as part of the access
@@ -263,22 +263,27 @@ def get_selected_resources(
     object_name = model.__tablename__
     filter_term = escape_like(filter_term)
 
+    term_filters = [
+        model.title.ilike(f"%{filter_term}%"),
+        model.identifier.ilike(f"%{filter_term}%"),
+    ]
+
+    if filter_term.isdigit():
+        term_filters.append(model.id == int(filter_term))
+
     resources_query = get_permitted_objects(user, "read", object_name).filter(
         model.state == const.MODEL_STATE_ACTIVE,
         model.id.notin_(exclude),
-        db.or_(
-            model.title.ilike(f"%{filter_term}%"),
-            model.identifier.ilike(f"%{filter_term}%"),
-        ),
+        db.or_(*term_filters),
     )
+
+    if filters:
+        resources_query = resources_query.filter(*filters)
 
     for action in set(actions):
         resources_query = get_permitted_objects(user, action, object_name).intersect(
             resources_query
         )
-
-    if filters:
-        resources_query = resources_query.filter(*filters)
 
     paginated_resources = resources_query.order_by(model.title).paginate(
         page=page, per_page=10, error_out=False

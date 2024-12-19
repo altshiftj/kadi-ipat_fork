@@ -84,11 +84,11 @@
         </li>
       {% endif %}
 
-      <li id="base-quick-search" class="nav-item align-self-center d-flex d-md-none d-xl-flex mx-2">
+      <li id="base-quick-search" class="nav-item align-self-center d-flex d-md-none d-xl-flex">
         <quick-search v-cloak endpoint="{{ url_for('api.quick_search') }}"></quick-search>
-        <div id="base-quick-search-placeholder" data-placeholder class="input-group input-group-sm p-2">
+        <div id="base-quick-search-placeholder" data-placeholder>
           <div class="input-group-prepend">
-            <span class="btn">
+            <span class="input-group-text">
               <i class="fa-solid fa-magnifying-glass fa-sm"></i>
             </span>
           </div>

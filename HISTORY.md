@@ -2,15 +2,23 @@
 
 ## 1.3.0 (Unreleased)
 
+**Additions**
+
+* Resources can now also be searched by their persistent ID in all places where
+  resources can be selected dynamically if the search term is a valid digit.
+
 **Changes**
 
-* Migrated the frontend to Vue.js 3, which changes the way custom Vue.js
+* Migrated the frontend to Vue.js 3, which also changes the way custom Vue.js
   components are registered when using the `kadi_get_scripts` hook.
+* Removed the persistent ID search toggle of the quick search in favor of
+  always being able to search for persistent IDs if the search query is a valid
+  digit.
 
 **Fixes**
 
-* Fixed unnecessary requests being triggered by some paginated overviews when
-  changing tabs, e.g. in the record file overview.
+* Fixed unnecessary requests being triggered by some paginated overviews in
+  certain cases, e.g. in the record file overview.
 
 ## 1.2.1 (2024-12-04)
 
