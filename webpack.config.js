@@ -105,24 +105,10 @@ export default (env, argv) => {
           ],
         },
         {
-          test: /fa-.*\.(ttf|woff2)$/,
+          test: /.*\.(ttf|woff2?)$/,
           type: 'asset/resource',
           generator: {
-            filename: 'fonts/[name]-v6.7.2[ext]',
-          },
-        },
-        {
-          test: /lato-.*\.woff2?$/,
-          type: 'asset/resource',
-          generator: {
-            filename: 'fonts/[name]-v3.0.0[ext]',
-          },
-        },
-        {
-          test: /KaTeX_.*\.(ttf|woff2?)$/,
-          type: 'asset/resource',
-          generator: {
-            filename: 'fonts/[name]-v0.16.18[ext]',
+            filename: 'fonts/[name]-[contenthash][ext]',
           },
         },
       ],
