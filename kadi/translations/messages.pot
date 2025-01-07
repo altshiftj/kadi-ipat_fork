@@ -1,14 +1,14 @@
 # Translations template for PROJECT.
-# Copyright (C) 2024 ORGANIZATION
+# Copyright (C) 2025 ORGANIZATION
 # This file is distributed under the same license as the PROJECT project.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2024.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2025.
 #
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-11-15 11:20+0100\n"
+"POT-Creation-Date: 2025-01-07 11:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,9 +47,6 @@ msgstr ""
 msgid "A corresponding shortcut in the navigation footer will be created automatically."
 msgstr ""
 
-msgid "A date and time value which can be selected from a date picker."
-msgstr ""
-
 msgid "A file with that name already exists."
 msgstr ""
 
@@ -78,10 +75,14 @@ msgstr ""
 msgid "A single boolean value which can either be %(em_open)strue%(em_close)s or %(em_open)sfalse%(em_close)s."
 msgstr ""
 
-msgid "A single floating point value. Float values can optionally have a unit further describing them."
+msgid "A single date and time value."
 msgstr ""
 
-msgid "A single integer value. Integer values can optionally have a unit further describing them."
+msgid "A single floating point value using double-precision (64 Bit). Float values can optionally have a unit further describing them."
+msgstr ""
+
+#, python-format
+msgid "A single integer value. Limited to values between -(2%(sup_open)s53%(sup_close)s - 1) and (2%(sup_open)s53%(sup_close)s - 1). Integer values can optionally have a unit further describing them."
 msgstr ""
 
 msgid "A single text value."

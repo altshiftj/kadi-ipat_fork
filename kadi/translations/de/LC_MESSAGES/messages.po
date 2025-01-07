@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2024-11-15 11:20+0100\n"
+"POT-Creation-Date: 2025-01-07 11:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -48,9 +48,6 @@ msgstr "Eine Bestätigungs-E-Mail wurde gesendet."
 msgid "A corresponding shortcut in the navigation footer will be created automatically."
 msgstr "Eine entsprechende Verknüpfung wird automatisch in der Navigationsfußzeile erstellt."
 
-msgid "A date and time value which can be selected from a date picker."
-msgstr "Ein Datums- und Zeitwert, der über eine Datumsauswahl festgelegt werden kann."
-
 msgid "A file with that name already exists."
 msgstr "Eine Datei mit diesem Namen existiert bereits."
 
@@ -77,13 +74,17 @@ msgstr "Ein Record-Template, das als Standard verwendet wird, wenn neue Records 
 
 #, python-format
 msgid "A single boolean value which can either be %(em_open)strue%(em_close)s or %(em_open)sfalse%(em_close)s."
-msgstr "Ein einzelner boolescher Wert, der entweder %(em_open)swahr%(em_close)s oder %(em_open)sfalsch%(em_close)s sein kann."
+msgstr "Ein einzelner boolescher Wert, der entweder %(em_open)strue%(em_close)s oder %(em_open)sfalse%(em_close)s sein kann."
 
-msgid "A single floating point value. Float values can optionally have a unit further describing them."
-msgstr "Ein einzelner Fließkommawert. Float-Werte können optional mit einer Einheit versehen werden, die sie weiter beschreibt."
+msgid "A single date and time value."
+msgstr "Ein einzelner Datums- und Zeitwert."
 
-msgid "A single integer value. Integer values can optionally have a unit further describing them."
-msgstr "Ein einzelner ganzzahliger Wert. Integer-Werte können optional mit einer Einheit versehen werden, die sie weiter beschreibt."
+msgid "A single floating point value using double-precision (64 Bit). Float values can optionally have a unit further describing them."
+msgstr "Ein einzelner Fließkommawert mit doppelter Genauigkeit (64 Bit). Float-Werte können optional mit einer Einheit versehen werden, die sie weiter beschreibt."
+
+#, python-format
+msgid "A single integer value. Limited to values between -(2%(sup_open)s53%(sup_close)s - 1) and (2%(sup_open)s53%(sup_close)s - 1). Integer values can optionally have a unit further describing them."
+msgstr "Ein einzelner ganzzahliger Wert. Begrenzt auf Werte zwischen -(2%(sup_open)s53%(sup_close)s - 1) und (2%(sup_open)s53%(sup_close)s - 1). Integer-Werte können optional mit einer Einheit versehen werden, die sie weiter beschreibt."
 
 msgid "A single text value."
 msgstr "Ein einzelner Textwert."
