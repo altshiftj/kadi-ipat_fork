@@ -222,10 +222,6 @@ def _init_config(app, config):
         with open(manifest_path, encoding="utf-8") as f:
             app.config["MANIFEST_MAPPING"] = json.load(f)
 
-    # Specify the amount of "X-Forwarded-*" header values to trust.
-    if app.config["PROXY_FIX_HEADERS"]:
-        app.wsgi_app = ProxyFix(app.wsgi_app, **app.config["PROXY_FIX_HEADERS"])
-
     # Automatically enable all workflow features when experimental features are enabled.
     if app.config["EXPERIMENTAL_FEATURES"]:
         app.config["WORKFLOW_FEATURES"] = True
@@ -567,8 +563,14 @@ def _check_database(app):
 
 
 def _init_app(app):
+    # Set up a middleware to handle the amount of trusted "X-Forwarded-*" header values,
+    # if applicable.
+    if app.config["PROXY_FIX_HEADERS"]:
+        app.wsgi_app = ProxyFix(app.wsgi_app, **app.config["PROXY_FIX_HEADERS"])
+
     # Register a global error handler for all exceptions.
     app.register_error_handler(HTTPException, _error_handler)
+
     # Register global before and after request handlers.
     app.before_request(_before_request_handler)
     app.after_request(_after_request_handler)
@@ -576,7 +578,7 @@ def _init_app(app):
     # Register custom URL converters.
     app.url_map.converters["identifier"] = IdentifierConverter
 
-    # Perform all remaining initializations.
+    # Perform various initializations based on returned plugin results.
     with app.app_context():
         capabilities = flatten_list(run_hook("kadi_get_capabilities"))
         app.config["CAPABILITIES"] = set(capabilities)
@@ -588,6 +590,7 @@ def _init_app(app):
         for bp in flatten_list(run_hook("kadi_get_blueprints")):
             app.register_blueprint(bp)
 
+    # Perform all remaining initializations.
     setup_revisions()
     init_auth_providers(app)
 

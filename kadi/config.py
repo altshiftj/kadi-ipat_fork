@@ -119,7 +119,7 @@ class BaseConfig:
 
     BROADCAST_MESSAGE_PUBLIC = False
 
-    CAPABILITIES = []
+    CAPABILITIES = set()
 
     ENFORCE_LEGALS = False
 
