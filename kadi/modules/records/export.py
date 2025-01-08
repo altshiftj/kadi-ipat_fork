@@ -37,7 +37,6 @@ from kadi.lib.export import PDF
 from kadi.lib.export import RDFGraph
 from kadi.lib.export import ROCrate
 from kadi.lib.format import filesize
-from kadi.lib.format import pretty_type_name
 from kadi.lib.utils import formatted_json
 from kadi.lib.utils import is_iterable
 from kadi.lib.utils import utcnow
@@ -46,6 +45,7 @@ from kadi.lib.web import url_for
 from .extras import extras_to_plain_json
 from .extras import filter_extras
 from .extras import is_nested_type
+from .extras import pretty_type_name
 from .links import get_permitted_record_links
 from .models import File
 from .models import RecordLink
@@ -254,7 +254,7 @@ class RecordPDF(PDF):
         key_text = extra.get("key", f"({index + 1})")
         value_text = ""
         unit_text = ""
-        type_text = pretty_type_name(extra["type"])
+        type_text = pretty_type_name(extra["type"]).capitalize()
 
         if not is_nested_type(extra["type"]):
             key_width = column_width * 4

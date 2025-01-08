@@ -32,7 +32,6 @@ from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.conversion import strip
 from kadi.lib.exceptions import KadiValidationError
-from kadi.lib.format import pretty_type_name
 from kadi.lib.forms import JSONField
 from kadi.lib.schemas import BaseSchema
 from kadi.lib.schemas import CustomString
@@ -86,11 +85,17 @@ def _validate_extra_value(value, value_type):
     type_name = type(value).__name__
 
     if value_type == "int":
-        if (
-            type_name == value_type
-            and const.EXTRAS_MIN_INTEGER <= value <= const.EXTRAS_MAX_INTEGER
-        ):
-            return value
+        if type_name == value_type:
+            if const.EXTRAS_MIN_INTEGER <= value <= const.EXTRAS_MAX_INTEGER:
+                return value
+
+            raise KadiValidationError(
+                _(
+                    "Integer values must be between %(min)s and %(max)s.",
+                    min=const.EXTRAS_MIN_INTEGER,
+                    max=const.EXTRAS_MAX_INTEGER,
+                )
+            )
 
     elif value_type == "float":
         # Allow integer values as well.
@@ -550,6 +555,24 @@ def is_nested_type(value_type):
     :return: ``True`` if the given type is nested, ``False`` otherwise.
     """
     return value_type in {"dict", "list"}
+
+
+def pretty_type_name(value_type):
+    """Return a pretty type name based on the type of an extra metadata.
+
+    :param value_type: The type of the extra metadata entry.
+    :return: The pretty type name as string.
+    """
+    if value_type == "str":
+        return "string"
+    if value_type == "int":
+        return "integer"
+    if value_type == "bool":
+        return "boolean"
+    if value_type == "dict":
+        return "dictionary"
+
+    return value_type
 
 
 def filter_extras(extras, excluded_extras):

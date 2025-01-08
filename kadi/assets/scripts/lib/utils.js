@@ -184,7 +184,7 @@ export default {
     return array.slice(start, end);
   },
 
-  /** Return a pretty type name based on a Python-like type string. */
+  /** Return a pretty type name based on the type of an extra metadata. */
   prettyTypeName(type) {
     switch (type) {
       case 'str': return 'string';

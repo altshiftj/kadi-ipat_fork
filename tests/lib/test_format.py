@@ -17,9 +17,7 @@ import kadi.lib.constants as const
 from kadi.lib.conversion import parse_datetime_string
 from kadi.lib.format import duration
 from kadi.lib.format import filesize
-from kadi.lib.format import pretty_type_name
 from kadi.lib.format import timestamp
-from kadi.modules.records.models import Record
 
 
 @pytest.mark.parametrize(
@@ -71,17 +69,3 @@ def test_timestamp():
 
     assert timestamp(date_time=date_time) == "20200101123456"
     assert timestamp(date_time=date_time, include_micro=True) == "20200101123456789000"
-
-
-@pytest.mark.parametrize(
-    "value,result",
-    [
-        ("str", "String"),
-        (str, "String"),
-        ("record", "Record"),
-        (Record, "Record"),
-    ],
-)
-def test_pretty_type_name(value, result):
-    """Test if type names are prettified correctly."""
-    assert pretty_type_name(value) == result

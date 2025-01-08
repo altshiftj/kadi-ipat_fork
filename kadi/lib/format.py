@@ -110,27 +110,3 @@ def timestamp(date_time=None, include_micro=False):
         date_time = utcnow()
 
     return date_time.astimezone(timezone.utc).strftime(fmt)
-
-
-def pretty_type_name(cls_or_string):
-    """Return a pretty type name based on a class or a string.
-
-    :param cls_or_string: A class reference (e.g. ``str``) or a corresponding string
-        (e.g. ``"str"``).
-    :return: The pretty type name string.
-    """
-    type_name = cls_or_string
-
-    if not isinstance(type_name, str):
-        type_name = type_name.__name__
-
-    if type_name == "str":
-        return "String"
-    if type_name == "int":
-        return "Integer"
-    if type_name == "bool":
-        return "Boolean"
-    if type_name == "dict":
-        return "Dictionary"
-
-    return type_name.capitalize()
