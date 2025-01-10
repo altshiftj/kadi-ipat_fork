@@ -26,13 +26,11 @@ class S3Storage(BaseStorage):
     :param endpoint_url: The base URL of the object store.
     :param bucket_name: The name of a bucket the storage provider operates in.
     :param access_key: (optional) The access key used for authentication. If not
-        provided, the standard configuration locations of the `Boto3
-        <https://boto3.amazonaws.com/v1/documentation/api/latest/index.html>`__ client
-        library will be checked for this value instead.
+        provided, the standard configuration locations of the Boto3 client library will
+        be checked for this value instead.
     :param secret_key: (optional) The secret key used for authentication. If not
-        provided, the standard configuration locations of the `Boto3
-        <https://boto3.amazonaws.com/v1/documentation/api/latest/index.html>`__ client
-        library will be checked for this value instead.
+        provided, the standard configuration locations of the Boto3 client library will
+        be checked for this value instead.
     :param region_name: (optional) The region name to use when accessing the object
         store. Only relevant for certain object store implementations.
     :param signature_version: (optional) The signature version to use for signing

@@ -21,6 +21,7 @@ import os
 from flask import Blueprint
 from flask import current_app
 from flask import render_template
+from flask import request
 from flask_babel import gettext as _
 
 import kadi.lib.constants as const
@@ -36,7 +37,7 @@ from kadi.plugins import hookimpl
 
 from . import DEFAULT_LICENSE
 from . import DEFAULT_URL
-from . import INVENIO_API_URL
+from . import INVENIO_DOCS_URL
 from . import PLUGIN_NAME
 from .utils import UploadCanceledException
 from .utils import UploadStream
@@ -44,7 +45,13 @@ from .utils import ZenodoForm
 
 
 # Currently only used for the custom template folder.
-bp = Blueprint(PLUGIN_NAME, __name__, template_folder="templates")
+bp = Blueprint(
+    PLUGIN_NAME,
+    __name__,
+    url_prefix=f"/{PLUGIN_NAME}",
+    template_folder="templates",
+    static_folder="static",
+)
 
 
 def _validate_plugin_config(plugin_config):
@@ -60,6 +67,19 @@ def _validate_plugin_config(plugin_config):
 @hookimpl
 def kadi_get_blueprints():
     return bp
+
+
+@hookimpl
+def kadi_get_scripts():
+    endpoints = {
+        "records.publish_record",
+        "collections.publish_collection",
+    }
+
+    if request.endpoint not in endpoints or not request.path.endswith(PLUGIN_NAME):
+        return None
+
+    return url_for(f"{PLUGIN_NAME}.static", filename="export-filter-field.js")
 
 
 @hookimpl
@@ -134,7 +154,7 @@ def kadi_get_publication_providers(resource):
             "zenodo/description_publication.html",
             warning_msg=warning_msg,
             export_url=export_url,
-            invenio_url=INVENIO_API_URL,
+            invenio_url=INVENIO_DOCS_URL,
         ),
     }
 
@@ -144,7 +164,7 @@ def kadi_get_publication_form(provider, resource):
     if provider != PLUGIN_NAME:
         return None
 
-    return ZenodoForm()
+    return ZenodoForm(data={"export_filter": {"user": True}})
 
 
 @hookimpl

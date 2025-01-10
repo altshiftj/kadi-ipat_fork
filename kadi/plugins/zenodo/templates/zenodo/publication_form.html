@@ -15,7 +15,6 @@
 <export-filter-field resource-type="{{ resource.__tablename__ }}"
                      export-type="{{ const.EXPORT_TYPE_RO_CRATE }}"
                      :field="{{ form.export_filter }}"
-                     :default-user-filter="true"
                      {% if resource.extras %}:extras="{{ resource.extras | tojson_escaped }}"{% endif %}>
 </export-filter-field>
 <extras-field template-endpoint="{{ url_for('api.select_templates', type=['record', 'extras']) }}"

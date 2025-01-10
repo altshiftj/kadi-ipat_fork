@@ -75,8 +75,8 @@ class CustomFieldMixin:
             is_file = isinstance(value, FileStorage)
             is_file_field = isinstance(self, FileField)
 
-            # This is a workaround to handle corner cases where a file is expected but a
-            # string is supplied and vice versa.
+            # Workaround to handle corner cases where a file is expected but a string is
+            # supplied and vice versa.
             if is_file != is_file_field:
                 raise ValueError("Incorrect value format.")
 

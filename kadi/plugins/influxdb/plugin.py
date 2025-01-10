@@ -45,7 +45,7 @@ from .utils import InfluxDBConfigForm
 bp = Blueprint(
     PLUGIN_NAME,
     __name__,
-    url_prefix="/influxdb",
+    url_prefix=f"/{PLUGIN_NAME}",
     template_folder="templates",
     static_folder="static",
 )
@@ -170,7 +170,7 @@ def kadi_get_scripts():
     if request.endpoint != "settings.manage_preferences":
         return None
 
-    return url_for("influxdb.static", filename="influxdb-field.js")
+    return url_for(f"{PLUGIN_NAME}.static", filename="influxdb-field.js")
 
 
 @hookimpl

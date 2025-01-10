@@ -62,30 +62,31 @@ export default {
     if (this.editingMode !== null) {
       this.editingMode_ = this.editingMode;
     } else {
-      // Otherwise, we decide based on the content of the formdata.
+      // If no mode is specified, we decide based on the content of the formdata.
       if (this.field.errors.length === 0) {
         this.editingMode_ = this.field.data.length === 0;
       } else {
-        this.editingMode_ = this.editingModeEnabled(this.field.data);
+        // Editing mode should have been active before if there are any errors besides values and units.
+        this.editingMode_ = this.extrasInvalid(this.field.data, false);
       }
     }
 
-    if (this.field.data.length > 0) {
-      this.isCollapsed_ = false;
+    if (this.isCollapsed) {
+      // Do not collapse the field if there are any errors.
+      this.isCollapsed_ = !this.extrasInvalid(this.field.data);
     }
   },
   methods: {
-    editingModeEnabled(extras) {
+    extrasInvalid(extras, allProps = true) {
       for (const extra of extras) {
         for (const [key, value] of Object.entries(extra)) {
-          // If there are any errors besides values and units, editing mode should have been active before.
-          if (value.errors.length > 0 && !['value', 'unit'].includes(key)) {
+          if (value.errors.length > 0 && (allProps || !['value', 'unit'].includes(key))) {
             return true;
           }
         }
 
         if (kadi.utils.isNestedType(extra.type)) {
-          if (this.editingModeEnabled(extra.value)) {
+          if (this.extrasInvalid(extra.value)) {
             return true;
           }
         }

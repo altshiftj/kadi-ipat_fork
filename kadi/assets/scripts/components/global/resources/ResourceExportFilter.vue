@@ -107,17 +107,13 @@ export default {
       type: Boolean,
       default: true,
     },
-    defaultUserFilter: {
-      type: Boolean,
-      default: false,
-    },
   },
   emits: ['filter'],
   data() {
     return {
       suffix: kadi.utils.randomAlnum(),
       filter: {
-        user: this.defaultUserFilter,
+        user: false,
         records: false,
         links: '',
         extrasFormat: 'standard',
