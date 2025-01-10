@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2025-01-07 11:40+0100\n"
+"POT-Creation-Date: 2025-01-10 14:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -978,6 +978,10 @@ msgid "Institution"
 msgstr ""
 
 msgid "Instructions on how to reset your password will be sent to the email associated with this username."
+msgstr ""
+
+#, python-format
+msgid "Integer values must be between %(min)s and %(max)s."
 msgstr ""
 
 msgid "Invalid Identity Provider."

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2025-01-07 11:40+0100\n"
+"POT-Creation-Date: 2025-01-10 14:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -991,6 +991,10 @@ msgstr "Institution"
 
 msgid "Instructions on how to reset your password will be sent to the email associated with this username."
 msgstr "Anweisungen zum Zurücksetzen Ihres Passworts werden an die mit diesem Benutzernamen verknüpfte E-Mail gesendet."
+
+#, python-format
+msgid "Integer values must be between %(min)s and %(max)s."
+msgstr "Integer-Werte müssen zwischen %(min)s und %(max)s liegen."
 
 msgid "Invalid Identity Provider."
 msgstr "Ungültiger Identity Provider."
