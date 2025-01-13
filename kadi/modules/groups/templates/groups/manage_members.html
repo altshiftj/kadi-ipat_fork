@@ -61,9 +61,9 @@
             await axios.delete(rule._actions.remove);
 
             this.$refs.pagination.update();
-            kadi.base.flashSuccess($t('Rule removed successfully.'), {scrollTo: false});
+            kadi.base.flashSuccess($t('Rule removed successfully.'));
           } catch (error) {
-            kadi.base.flashDanger($t('Error removing rule.'), {request: error.request});
+            kadi.base.flashDanger($t('Error removing rule.'), error.request);
             rule.disabled = false;
           }
         },

@@ -219,7 +219,7 @@ export default {
         this.currentSearch = response.data;
         kadi.base.flashSuccess($t('Search saved successfully.'));
       } catch (error) {
-        kadi.base.flashDanger($t('Error saving search.'), {request: error.request});
+        kadi.base.flashDanger($t('Error saving search.'), error.request);
       } finally {
         this.finishSaving();
       }
@@ -244,7 +244,7 @@ export default {
         this.currentSearch = response.data;
         kadi.base.flashSuccess($t('Search updated successfully.'));
       } catch (error) {
-        kadi.base.flashDanger($t('Error updating search.'), {request: error.request});
+        kadi.base.flashDanger($t('Error updating search.'), error.request);
       } finally {
         this.finishEditing();
       }
@@ -265,7 +265,7 @@ export default {
         this.currentSearch = null;
         kadi.base.flashSuccess($t('Search deleted successfully.'));
       } catch (error) {
-        kadi.base.flashDanger($t('Error removing search.'), {request: error.request});
+        kadi.base.flashDanger($t('Error removing search.'), error.request);
       } finally {
         this.deleting = false;
       }
@@ -287,7 +287,7 @@ export default {
           }
         }
       } catch (error) {
-        kadi.base.flashDanger(errorMsg, {request: error.request});
+        kadi.base.flashDanger(errorMsg, error.request);
       }
     },
   },

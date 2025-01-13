@@ -59,9 +59,9 @@
             await axios.delete(application._actions.remove);
 
             this.$refs.pagination.update();
-            kadi.base.flashSuccess($t('Access revoked successfully.'), {scrollTo: false});
+            kadi.base.flashSuccess($t('Access revoked successfully.'));
           } catch (error) {
-            kadi.base.flashDanger($t('Error revoking access.'), {request: error.request});
+            kadi.base.flashDanger($t('Error revoking access.'), error.request);
             application.disabled = false;
           }
         },

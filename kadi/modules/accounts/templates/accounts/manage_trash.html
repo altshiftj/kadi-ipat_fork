@@ -137,7 +137,7 @@
             if (error.request.status === 429) {
               kadi.base.flashInfo($t('A cleanup task is already in progress.'));
             } else {
-              kadi.base.flashDanger($t('Error emptying trash.'), {request: error.request});
+              kadi.base.flashDanger($t('Error emptying trash.'), error.request);
             }
           }
         },
@@ -154,9 +154,9 @@
             await axios.post(resource._actions.restore);
 
             this.$refs.pagination.update();
-            kadi.base.flashSuccess($t('Resource restored successfully.'), {scrollTo: false});
+            kadi.base.flashSuccess($t('Resource restored successfully.'));
           } catch (error) {
-            kadi.base.flashDanger($t('Error restoring resource.'), {request: error.request});
+            kadi.base.flashDanger($t('Error restoring resource.'), error.request);
             resource.disabled = false;
           }
         },
@@ -173,9 +173,9 @@
             await axios.post(resource._actions.purge);
 
             this.$refs.pagination.update();
-            kadi.base.flashSuccess($t('Resource deleted successfully.'), {scrollTo: false});
+            kadi.base.flashSuccess($t('Resource deleted successfully.'));
           } catch (error) {
-            kadi.base.flashDanger($t('Error deleting resource.'), {request: error.request});
+            kadi.base.flashDanger($t('Error deleting resource.'), error.request);
             resource.disabled = false;
           }
         },

@@ -66,9 +66,9 @@
 
           try {
             await axios.patch(user._actions.change_role, {name: user.system_role});
-            kadi.base.flashSuccess($t('Role changed successfully.'), {scrollTo: false});
+            kadi.base.flashSuccess($t('Role changed successfully.'));
           } catch (error) {
-            kadi.base.flashDanger($t('Error changing role.'), {request: error.request});
+            kadi.base.flashDanger($t('Error changing role.'), error.request);
           } finally {
             user.disabled = false;
           }
@@ -79,9 +79,9 @@
 
           try {
             await axios.patch(endpoint);
-            kadi.base.flashSuccess($t('User updated successfully.'), {scrollTo: false});
+            kadi.base.flashSuccess($t('User updated successfully.'));
           } catch (error) {
-            kadi.base.flashDanger($t('Error updating user.'), {request: error.request});
+            kadi.base.flashDanger($t('Error updating user.'), error.request);
           } finally {
             user.disabled = false;
           }
@@ -107,9 +107,9 @@
             await axios.delete(user._actions.delete);
 
             this.$refs.pagination.update();
-            kadi.base.flashSuccess($t('User deleted successfully.'), {scrollTo: false});
+            kadi.base.flashSuccess($t('User deleted successfully.'));
           } catch (error) {
-            kadi.base.flashDanger($t('Error deleting user.'), {request: error.request});
+            kadi.base.flashDanger($t('Error deleting user.'), error.request);
             user.disabled = false;
           }
         },

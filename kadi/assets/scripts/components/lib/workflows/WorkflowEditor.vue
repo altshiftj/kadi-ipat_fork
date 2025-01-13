@@ -369,7 +369,7 @@ export default {
           this.resetView();
         }
       } catch (error) {
-        kadi.base.flashDanger('Error loading workflow.', {request: error.request});
+        kadi.base.flashDanger('Error loading workflow.', error.request);
       }
     },
     async addTool(tool) {

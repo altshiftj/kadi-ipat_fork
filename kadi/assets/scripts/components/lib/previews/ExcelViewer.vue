@@ -122,7 +122,7 @@ export default {
           kadi.base.flashDanger($t('Error parsing workbook.'));
         }
       } catch (error) {
-        kadi.base.flashDanger($t('Error loading workbook.'), {request: error.request});
+        kadi.base.flashDanger($t('Error loading workbook.'), error.request);
       } finally {
         this.loading = false;
       }

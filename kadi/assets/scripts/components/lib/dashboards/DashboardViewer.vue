@@ -324,7 +324,7 @@ export default {
           kadi.base.flashDanger(errorMsg);
         }
       } catch (error) {
-        kadi.base.flashDanger(errorMsg, {request: error.request});
+        kadi.base.flashDanger(errorMsg, error.request);
       }
     },
     async deleteDashboard() {
@@ -341,12 +341,12 @@ export default {
       try {
         await axios.delete(this.dashboardFile.deleteEndpoint);
 
-        kadi.base.flashSuccess($t('Dashboard deleted successfully.'), {scrollTo: false});
+        kadi.base.flashSuccess($t('Dashboard deleted successfully.'));
 
         this.resetDashboard();
         this.selectDashboard(null);
       } catch (error) {
-        kadi.base.flashDanger($t('Error deleting dashboard.'), {request: error.request});
+        kadi.base.flashDanger($t('Error deleting dashboard.'), error.request);
       }
     },
     selectDashboard(file) {
@@ -419,7 +419,7 @@ export default {
       this.unsavedChanges_ = false;
       this.leaveEditMode();
 
-      kadi.base.flashSuccess($t('Dashboard saved successfully.'), {scrollTo: false});
+      kadi.base.flashSuccess($t('Dashboard saved successfully.'));
     },
     beforeUnload(e) {
       if (this.unsavedChanges_) {

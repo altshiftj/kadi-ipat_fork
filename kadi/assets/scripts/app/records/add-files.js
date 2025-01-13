@@ -105,7 +105,7 @@ newVue({
       fileMeta.unsavedChanges = false;
       fileMeta.uploading = false;
 
-      kadi.base.flashSuccess($t('File uploaded successfully.'), {scrollTo: false});
+      kadi.base.flashSuccess($t('File uploaded successfully.'));
     },
     onUploadError(upload) {
       this.fileTypes[upload.origin].uploading = false;

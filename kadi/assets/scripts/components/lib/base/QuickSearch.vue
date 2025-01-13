@@ -191,7 +191,7 @@ export default {
           this.items = response.data;
           this.initialized = true;
         } catch (error) {
-          kadi.base.flashDanger($t('Error loading search results.'), {request: error.request});
+          kadi.base.flashDanger($t('Error loading search results.'), error.request);
         }
       };
 

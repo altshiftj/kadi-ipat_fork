@@ -42,7 +42,7 @@ newVue({
       if (error.request.status === 404) {
         this.initialized = true;
       } else {
-        kadi.base.flashDanger($t('Error loading file preview.'), {request: error.request});
+        kadi.base.flashDanger($t('Error loading file preview.'), error.request);
       }
     }
   },

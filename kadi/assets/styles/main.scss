@@ -95,6 +95,19 @@ pre {
   font-family: monospace, monospace;
 }
 
+#base-flash-messages {
+  margin: 0 1.5rem 0 1.5rem;
+  opacity: 0.9;
+  pointer-events: none;
+  position: fixed;
+  top: calc(0.75rem + 66px);
+  z-index: 1070;
+
+  @include media-breakpoint-down(sm) {
+    top: 0.75rem;
+  }
+}
+
 #base-navbar {
   z-index: 1060;
 

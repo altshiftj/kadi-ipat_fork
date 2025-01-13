@@ -151,7 +151,7 @@ export default {
           kadi.utils.scrollIntoView(this.$refs.previewContainer, 'top');
         }
       } catch (error) {
-        kadi.base.flashDanger($t('Error loading export data.'), {request: error.request});
+        kadi.base.flashDanger($t('Error loading export data.'), error.request);
       }
     },
     updatePreview() {

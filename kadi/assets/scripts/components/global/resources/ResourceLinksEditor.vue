@@ -79,9 +79,9 @@ export default {
         await axios.delete(resource._actions.remove_link);
 
         this.$refs.pagination.update();
-        kadi.base.flashSuccess($t('Link removed successfully.'), {scrollTo: false});
+        kadi.base.flashSuccess($t('Link removed successfully.'));
       } catch (error) {
-        kadi.base.flashDanger($t('Error removing link.'), {request: error.request});
+        kadi.base.flashDanger($t('Error removing link.'), error.request);
         resource.disabled = false;
       }
     },

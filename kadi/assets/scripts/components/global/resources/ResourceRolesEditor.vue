@@ -97,9 +97,9 @@ export default {
       try {
         await axios.patch(subject._actions.change, {name: subject.role.name});
 
-        kadi.base.flashSuccess($t('Role changed successfully.'), {scrollTo: false});
+        kadi.base.flashSuccess($t('Role changed successfully.'));
       } catch (error) {
-        kadi.base.flashDanger($t('Error changing role.'), {request: error.request});
+        kadi.base.flashDanger($t('Error changing role.'), error.request);
       } finally {
         subject.disabled = false;
       }
@@ -117,9 +117,9 @@ export default {
         await axios.delete(subject._actions.remove);
 
         this.$refs.pagination.update();
-        kadi.base.flashSuccess($t('Role removed successfully.'), {scrollTo: false});
+        kadi.base.flashSuccess($t('Role removed successfully.'));
       } catch (error) {
-        kadi.base.flashDanger($t('Error removing role.'), {request: error.request});
+        kadi.base.flashDanger($t('Error removing role.'), error.request);
         subject.disabled = false;
       }
     },

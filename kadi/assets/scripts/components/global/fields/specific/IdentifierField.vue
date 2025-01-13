@@ -151,7 +151,7 @@ export default {
           this.$refs.base.removeError(errorMsg);
         }
       } catch (error) {
-        kadi.base.flashDanger($t('Error checking identifier.'), {request: error.request});
+        kadi.base.flashDanger($t('Error checking identifier.'), error.request);
       }
     },
     onSubmitted() {

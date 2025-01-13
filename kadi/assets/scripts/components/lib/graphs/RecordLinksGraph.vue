@@ -232,7 +232,7 @@ export default {
 
         this.updateGraph();
       } catch (error) {
-        kadi.base.flashDanger($t('Error loading record links.'), {request: error.request});
+        kadi.base.flashDanger($t('Error loading record links.'), error.request);
       } finally {
         this.initialized = true;
         this.loading = false;

@@ -345,7 +345,7 @@ export default {
 
         this.updateGraph();
       } catch (error) {
-        kadi.base.flashDanger($t('Error loading collection links.'), {request: error.request});
+        kadi.base.flashDanger($t('Error loading collection links.'), error.request);
       } finally {
         this.initialized = true;
         this.loading = false;

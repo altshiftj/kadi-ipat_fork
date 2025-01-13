@@ -13,10 +13,8 @@
    - limitations under the License. -->
 
 <template>
-  <div v-if="active">
-    <div class="alert fade show" :class="`alert-${type}`">
-      <i v-if="icon" class="fa" :class="`fa-${icon}`"></i> {{ message }}
-    </div>
+  <div ref="alert" class="alert fade show" :class="`alert-${type}`">
+    <i v-if="icon" class="fa" :class="`fa-${icon}`"></i> {{ message }}
   </div>
 </template>
 
@@ -28,15 +26,10 @@ export default {
       type: String,
       default: 'info',
     },
-    timeout: {
-      type: Number,
-      default: 5_000,
-    },
   },
   data() {
     return {
       icon: null,
-      active: true,
     };
   },
   mounted() {
@@ -50,9 +43,8 @@ export default {
       this.icon = 'circle-check';
     }
 
-    if (this.timeout !== null) {
-      window.setTimeout(() => this.active = false, this.timeout);
-    }
+    const timeout = Math.min(Math.max(this.message.length * 75, 2500), 7000);
+    window.setTimeout(() => $(this.$refs.alert).alert('close'), timeout);
   },
 };
 </script>

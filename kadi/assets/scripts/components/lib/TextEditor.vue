@@ -294,7 +294,7 @@ export default {
         this.editor.setState(this.createEditorState(text));
         this.unsavedChanges_ = false;
       } catch (error) {
-        kadi.base.flashDanger($t('Error loading text file.'), {request: error.request});
+        kadi.base.flashDanger($t('Error loading text file.'), error.request);
       }
     },
     beforeUnload(e) {

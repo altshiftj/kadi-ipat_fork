@@ -247,7 +247,7 @@ export default {
           data = template.data;
         }
       } catch (error) {
-        kadi.base.flashDanger($t('Error loading template.'), {request: error.request});
+        kadi.base.flashDanger($t('Error loading template.'), error.request);
       }
 
       return data || [];

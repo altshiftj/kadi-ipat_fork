@@ -89,7 +89,7 @@ export default {
           viewEndpoint: data._links.view,
         };
       } catch (error) {
-        kadi.base.flashDanger($t('Error loading template.'), {request: error.request});
+        kadi.base.flashDanger($t('Error loading template.'), error.request);
       }
     },
     async loadSearch(id) {
@@ -105,7 +105,7 @@ export default {
           this.settings_.queryString = data.query_string;
         }
       } catch (error) {
-        kadi.base.flashDanger(errorMsg, {request: error.request});
+        kadi.base.flashDanger(errorMsg, error.request);
       }
     },
   },

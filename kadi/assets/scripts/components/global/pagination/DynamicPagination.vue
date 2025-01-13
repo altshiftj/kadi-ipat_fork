@@ -128,7 +128,7 @@ export default {
 
         this.initialized = true;
       } catch (error) {
-        kadi.base.flashDanger($t('Error loading data.'), {request: error.request, scrollTo: false});
+        kadi.base.flashDanger($t('Error loading data.'), error.request);
       } finally {
         this.loading = false;
       }

@@ -228,7 +228,7 @@ class UploadProvider {
         uploads.push(upload);
       }
     } catch (error) {
-      kadi.base.flashDanger($t('Error loading uploads.'), {request: error.request});
+      kadi.base.flashDanger($t('Error loading uploads.'), error.request);
     }
 
     return uploads;
@@ -244,7 +244,7 @@ class UploadProvider {
           return true;
         }
 
-        kadi.base.flashDanger($t('Error deleting upload.'), {request: error.request});
+        kadi.base.flashDanger($t('Error deleting upload.'), error.request);
         return false;
       }
     }
@@ -294,7 +294,7 @@ class UploadProvider {
       } else if (error.request.status === 413) {
         kadi.base.flashWarning(error.response.data.description);
       } else {
-        kadi.base.flashDanger($t('Error initiating upload.'), {request: error.request});
+        kadi.base.flashDanger($t('Error initiating upload.'), error.request);
       }
 
       upload.state = UploadState.CANCELED;
@@ -338,7 +338,7 @@ class UploadProvider {
         return;
       }
 
-      kadi.base.flashDanger($t('Error uploading file.'), {request: error.request});
+      kadi.base.flashDanger($t('Error uploading file.'), error.request);
       upload.state = UploadState.CANCELED;
 
       if (await this._deleteUpload(upload) && this.errorCallback) {
@@ -364,7 +364,7 @@ class UploadProvider {
         kadi.base.flashWarning(error.response.data.description);
         upload.state = UploadState.PAUSED;
       } else {
-        kadi.base.flashDanger($t('Error finishing upload.'), {request: error.request});
+        kadi.base.flashDanger($t('Error finishing upload.'), error.request);
         upload.state = UploadState.CANCELED;
 
         if (await this._deleteUpload(upload) && this.errorCallback) {
@@ -448,7 +448,7 @@ class UploadProvider {
 
           // Don't retry if the upload does not exist anymore.
           if (error.request.status === 404) {
-            kadi.base.flashDanger(errorMsg, {request: error.request});
+            kadi.base.flashDanger(errorMsg, error.request);
             upload.state = UploadState.CANCELED;
 
             if (this.errorCallback) {
@@ -511,7 +511,7 @@ class UploadProvider {
           window.setTimeout(_updateStatus, timeout);
         }
       } catch (error) {
-        kadi.base.flashDanger($t('Error updating upload status.'), {request: error.request});
+        kadi.base.flashDanger($t('Error updating upload status.'), error.request);
       }
     };
 

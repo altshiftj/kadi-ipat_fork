@@ -95,9 +95,9 @@ export default {
         await axios.delete(link._actions.remove);
 
         this.$refs.pagination.update();
-        kadi.base.flashSuccess($t('Record link removed successfully.'), {scrollTo: false});
+        kadi.base.flashSuccess($t('Record link removed successfully.'));
       } catch (error) {
-        kadi.base.flashDanger($t('Error removing record link.'), {request: error.request});
+        kadi.base.flashDanger($t('Error removing record link.'), error.request);
         link.disabled = false;
       }
     },

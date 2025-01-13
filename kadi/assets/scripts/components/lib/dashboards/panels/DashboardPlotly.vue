@@ -81,7 +81,7 @@ export default {
           config: this.searchForKey(fileContent, 'config'),
         };
       } catch (error) {
-        kadi.base.flashDanger($t('Error loading file.'), {request: error.request || null});
+        kadi.base.flashDanger($t('Error loading file.'), error.request || null);
       }
 
       return null;

@@ -15,8 +15,7 @@
 <template>
   <div>
     <div v-for="message in messages" :key="message.id">
-      <flash-message class="mb-4" :message="message.message" :type="message.type" :timeout="message.timeout">
-      </flash-message>
+      <flash-message :message="message.message" :type="message.type"></flash-message>
     </div>
   </div>
 </template>
@@ -34,46 +33,31 @@ export default {
     };
   },
   methods: {
-    addMessage(type, message, options) {
+    addMessage(type, message, request = null) {
       let _message = message;
-      const settings = {
-        request: null,
-        timeout: 5_000,
-        scrollTo: true,
-        ...options,
-      };
 
-      if (settings.request !== null) {
+      if (request !== null) {
         // Do nothing if the error originates from a canceled request.
-        if (settings.request.status === 0) {
+        if (request.status === 0) {
           return;
         }
 
-        _message = `${message} (${settings.request.status})`;
+        _message = `${message} (${request.status})`;
       }
 
-      this.messages.push({
-        id: kadi.utils.randomAlnum(),
-        message: _message,
-        type,
-        timeout: settings.timeout,
-      });
-
-      if (settings.scrollTo) {
-        kadi.utils.scrollIntoView(this.$el, 'bottom');
-      }
+      this.messages.push({id: kadi.utils.randomAlnum(), message: _message, type});
     },
-    flashDanger(message, options) {
-      this.addMessage('danger', message, options);
+    flashDanger(message, request = null) {
+      this.addMessage('danger', message, request);
     },
-    flashInfo(message, options) {
-      this.addMessage('info', message, options);
+    flashInfo(message, request = null) {
+      this.addMessage('info', message, request);
     },
-    flashSuccess(message, options) {
-      this.addMessage('success', message, options);
+    flashSuccess(message, request = null) {
+      this.addMessage('success', message, request);
     },
-    flashWarning(message, options) {
-      this.addMessage('warning', message, options);
+    flashWarning(message, request = null) {
+      this.addMessage('warning', message, request);
     },
   },
 };

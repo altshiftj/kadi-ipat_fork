@@ -210,7 +210,7 @@ export default {
           if (error.request.status === 400) {
             this.connectServiceEndpoint = error.response.data._links.connect;
           } else {
-            kadi.base.flashDanger($t('Error loading search results.'), {request: error.request, scrollTo: false});
+            kadi.base.flashDanger($t('Error loading search results.'), error.request);
           }
         } finally {
           this.initialized = true;

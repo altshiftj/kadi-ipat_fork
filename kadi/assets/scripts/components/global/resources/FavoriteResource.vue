@@ -48,7 +48,7 @@ export default {
         await axios.patch(this.favoriteEndpoint);
         this.isFavorite_ = !this.isFavorite_;
       } catch (error) {
-        kadi.base.flashDanger($t('Error favoriting resource.'), {request: error.request});
+        kadi.base.flashDanger($t('Error favoriting resource.'), error.request);
       } finally {
         this.disableFavorite = false;
       }

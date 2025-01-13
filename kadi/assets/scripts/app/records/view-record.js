@@ -129,9 +129,9 @@ newVue({
           this.$refs.fileRevisionsPagination.update();
         }
 
-        kadi.base.flashSuccess($t('File deleted successfully.'), {scrollTo: false});
+        kadi.base.flashSuccess($t('File deleted successfully.'));
       } catch (error) {
-        kadi.base.flashDanger($t('Error deleting file.'), {request: error.request});
+        kadi.base.flashDanger($t('Error deleting file.'), error.request);
         file.disabled = false;
       }
     },

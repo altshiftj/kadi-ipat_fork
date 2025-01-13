@@ -58,9 +58,9 @@
             await axios.delete(token._actions.remove);
 
             this.$refs.pagination.update();
-            kadi.base.flashSuccess($t('Token removed successfully.'), {scrollTo: false});
+            kadi.base.flashSuccess($t('Token removed successfully.'));
           } catch (error) {
-            kadi.base.flashDanger($t('Error removing token.'), {request: error.request});
+            kadi.base.flashDanger($t('Error removing token.'), error.request);
             token.disabled = false;
           }
         },

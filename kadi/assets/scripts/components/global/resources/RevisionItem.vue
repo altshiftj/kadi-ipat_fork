@@ -233,7 +233,7 @@ export default {
         this.revision = response.data;
         this.loading = false;
       } catch (error) {
-        kadi.base.flashDanger($t('Error loading revision.'), {request: error.request});
+        kadi.base.flashDanger($t('Error loading revision.'), error.request);
       }
     },
     toggleComparison() {
