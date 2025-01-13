@@ -1,6 +1,6 @@
 # Release history
 
-## 1.3.0 (Unreleased)
+## 1.3.0 (2025-01-13)
 
 **Additions**
 
