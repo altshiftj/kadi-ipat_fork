@@ -31,14 +31,15 @@ def kadi_get_blueprints():
     """Hook for collecting custom Flask blueprints.
 
     Each plugin can return a single blueprint or a list of blueprints, which will be
-    registered in the application. The definition of a custom blueprint may look like
-    the following:
+    registered in the application. Each blueprint needs to be an instance of a class
+    derived from :class:`.PluginBlueprint`, which works like a regular Flask blueprint.
+    The actual blueprint definition may look like the following:
 
     .. code-block:: python3
 
-        from flask import Blueprint
+        from kadi.lib.plugins.core import PluginBlueprint
 
-        bp = Blueprint(
+        bp = PluginBlueprint(
             "my_plugin",
             __name__,
             url_prefix="/my_plugin",

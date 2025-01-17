@@ -98,7 +98,7 @@ def preview_index_image():
         response = send_file(
             filepath, download_name=filename, mimetype=const.MIMETYPE_JPEG
         )
-        # There is no more direct way to disable X-Sendfile for this response.
+        # There is no easier way to disable "X-Sendfile" for this individual response.
         response.headers.pop("X-Sendfile", None)
         return response
 

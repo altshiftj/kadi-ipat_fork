@@ -11,11 +11,41 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from flask import Blueprint
 from flask import current_app
+from flask import request
 from flask_login import current_user
 from markupsafe import Markup
+from werkzeug.utils import send_from_directory
 
 from kadi.lib.forms import BaseConfigForm
+
+
+class PluginBlueprint(Blueprint):
+    """Custom Flask blueprint for use in plugins.
+
+    Ensures that static files are handled correctly by always disabling "X-Sendfile", as
+    using it would require further configuration outside of the scope of the plugin.
+    """
+
+    def send_static_file(self, filename):
+        if not self.has_static_folder:
+            raise RuntimeError("'static_folder' must be set to serve static_files.")
+
+        max_age = self.get_send_file_max_age(filename)
+
+        if max_age is None:
+            max_age = current_app.get_send_file_max_age
+
+        return send_from_directory(
+            self.static_folder,
+            filename,
+            max_age=max_age,
+            environ=request.environ,
+            use_x_sendfile=False,
+            response_class=current_app.response_class,
+            _root_path=current_app.root_path,
+        )
 
 
 class PluginConfigForm(BaseConfigForm):

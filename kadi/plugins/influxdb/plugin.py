@@ -17,7 +17,6 @@
 
 
 import requests
-from flask import Blueprint
 from flask import current_app
 from flask import render_template
 from flask import request
@@ -28,6 +27,7 @@ from kadi.lib.api.blueprint import bp as api_bp
 from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.config.core import get_user_config
+from kadi.lib.plugins.core import PluginBlueprint
 from kadi.lib.plugins.core import get_plugin_config
 from kadi.lib.utils import as_list
 from kadi.lib.web import qparam
@@ -42,7 +42,7 @@ from . import USER_CONFIG_INFLUXDBS
 from .utils import InfluxDBConfigForm
 
 
-bp = Blueprint(
+bp = PluginBlueprint(
     PLUGIN_NAME,
     __name__,
     url_prefix=f"/{PLUGIN_NAME}",

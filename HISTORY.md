@@ -1,5 +1,18 @@
 # Release history
 
+## 1.4.0 (Unreleased)
+
+**Changes**
+
+* Plugins that provide custom blueprints should now use the provided
+  `PluginBlueprint` class to ensure that custom static endpoints work
+  correctly.
+
+**Fixes**
+
+* Fixed custom static endpoints of first-party plugins not working in
+  production environments.
+
 ## 1.3.0 (2025-01-13)
 
 **Additions**

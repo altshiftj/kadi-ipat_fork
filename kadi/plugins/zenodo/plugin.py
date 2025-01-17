@@ -18,7 +18,6 @@
 
 import os
 
-from flask import Blueprint
 from flask import current_app
 from flask import render_template
 from flask import request
@@ -27,6 +26,7 @@ from flask_babel import gettext as _
 import kadi.lib.constants as const
 from kadi.lib.conversion import markdown_to_html
 from kadi.lib.oauth.utils import get_refresh_token_handler
+from kadi.lib.plugins.core import PluginBlueprint
 from kadi.lib.plugins.core import get_plugin_config
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.utils import utcnow
@@ -44,8 +44,7 @@ from .utils import UploadStream
 from .utils import ZenodoForm
 
 
-# Currently only used for the custom template folder.
-bp = Blueprint(
+bp = PluginBlueprint(
     PLUGIN_NAME,
     __name__,
     url_prefix=f"/{PLUGIN_NAME}",
