@@ -37,6 +37,8 @@ class PluginBlueprint(Blueprint):
         if max_age is None:
             max_age = current_app.get_send_file_max_age
 
+        # Use Werkzeug's "send_from_directory" function directly so we can disable
+        # "X-Sendfile" for this response.
         return send_from_directory(
             self.static_folder,
             filename,

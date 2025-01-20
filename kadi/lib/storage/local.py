@@ -160,6 +160,7 @@ class LocalStorage(BaseStorage):
             # responses via "X-Sendfile".
             conditional=current_app.environment != const.ENV_PRODUCTION,
         )
+        # Always return the "Accept-Ranges" header, even for regular requests.
         response.headers["Accept-Ranges"] = "bytes"
 
         return response

@@ -14,9 +14,10 @@
 import os
 
 from flask import current_app
-from flask import send_file
+from flask import request
 from flask_login import current_user
 from flask_login import login_required
+from werkzeug.utils import send_file
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
@@ -95,12 +96,17 @@ def preview_index_image():
     filepath = current_app.config[const.SYS_CONFIG_INDEX_IMAGE]
 
     if filepath is not None and os.path.isfile(filepath):
-        response = send_file(
-            filepath, download_name=filename, mimetype=const.MIMETYPE_JPEG
+        # Use Werkzeug's "send_file" function directly so we can disable "X-Sendfile"
+        # for this response.
+        return send_file(
+            filepath,
+            download_name=filename,
+            mimetype=const.MIMETYPE_JPEG,
+            environ=request.environ,
+            use_x_sendfile=False,
+            response_class=current_app.response_class,
+            _root_path=current_app.root_path,
         )
-        # There is no easier way to disable "X-Sendfile" for this individual response.
-        response.headers.pop("X-Sendfile", None)
-        return response
 
     return json_error_response(404)
 

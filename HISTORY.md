@@ -12,6 +12,8 @@
 
 * Fixed custom static endpoints of first-party plugins not working in
   production environments.
+* Fixed a configured index image not working in production environments when
+  specified via path in the configuration file.
 
 ## 1.3.0 (2025-01-13)
 
