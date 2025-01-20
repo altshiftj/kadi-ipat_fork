@@ -52,7 +52,7 @@
     "i18next-scanner": "^4.6.0",
     "jquery": "^3.7.1",
     "js-cookie": "^3.0.5",
-    "katex": "^0.16.20",
+    "katex": "^0.16.21",
     "lato-font": "^3.0.0",
     "markdown-it": "^14.1.0",
     "markdown-it-sub": "^2.0.0",
