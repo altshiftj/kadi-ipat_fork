@@ -1,7 +1,6 @@
 # Authors
 
-Currently maintained by **Nico Brandt**
-([nico.brandt@kit.edu](mailto:nico.brandt@kit.edu)).
+Currently maintained by the **Kadi4Mat Team**.
 
 List of contributions from the Kadi4Mat team and other contributors, ordered by
 date of first contribution:

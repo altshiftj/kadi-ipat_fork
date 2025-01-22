@@ -1,9 +1,8 @@
 # Security policy
 
-To report a possible security vulnerability, please prefer contacting one of
-the current
-[maintainers](https://gitlab.com/iam-cms/kadi/-/blob/master/AUTHORS.md)
-directly via email rather than creating an issue on GitLab.
+To report a potential security vulnerability, please prefer contacting one of
+the current maintainers directly, if possible, or send an email to
+[feedback-kadi4mat@lists.kit.edu](mailto:feedback-kadi4mat@lists.kit.edu).
 
 Once a confirmed security vulnerability is fixed, a new release will be issued
 as soon as possible. Note that security fixes will only be released for the
