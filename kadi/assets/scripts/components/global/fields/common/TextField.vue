@@ -23,7 +23,7 @@
                :required="field.validation.required"
                :disabled="disabled"
                :placeholder="placeholder"
-               :class="[{'has-error': props.hasError}, classes]">
+               :class="['form-control', {'has-error': props.hasError}]">
         <slot name="append"></slot>
       </div>
     </template>
@@ -45,10 +45,6 @@ export default {
     placeholder: {
       type: String,
       default: '',
-    },
-    classes: {
-      type: String,
-      default: 'form-control',
     },
   },
   emits: ['input'],

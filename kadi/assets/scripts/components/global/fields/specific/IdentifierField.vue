@@ -21,7 +21,7 @@
                v-model="identifier"
                :name="field.name"
                :required="field.validation.required"
-               :class="[{'has-error': props.hasError}, classes]"
+               :class="['form-control', 'form-control-sm', {'has-error': props.hasError}]"
                :readonly="!editIdentifier">
         <div v-if="input !== null" class="input-group-append">
           <button type="button"
@@ -44,10 +44,6 @@ export default {
     input: {
       type: String,
       default: null,
-    },
-    classes: {
-      type: String,
-      default: 'form-control form-control-sm',
     },
     checkIdentifierEndpoint: {
       type: String,

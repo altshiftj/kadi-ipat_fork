@@ -19,7 +19,7 @@
       <date-time-picker :id="field.id"
                         :required="field.validation.required"
                         :initial-value="field.data"
-                        :class="(props.hasError ? 'has-error ' : '') + classes"
+                        :class="{'has-error': props.hasError}"
                         @input="data = $event">
       </date-time-picker>
     </template>
@@ -30,10 +30,6 @@
 export default {
   props: {
     field: Object,
-    classes: {
-      type: String,
-      default: '',
-    },
   },
   emits: ['input'],
   data() {

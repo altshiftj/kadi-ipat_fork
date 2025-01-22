@@ -15,7 +15,12 @@
 <template>
   <div class="form-group">
     <div class="form-check">
-      <input :id="field.id" v-model="data" type="checkbox" :name="field.name" :disabled="disabled" :class="classes">
+      <input :id="field.id"
+             v-model="data"
+             type="checkbox"
+             class="form-check-input"
+             :name="field.name"
+             :disabled="disabled">
       <label class="form-check-label" :for="field.id">
         <slot>{{ field.label }}</slot>
       </label>
@@ -32,10 +37,6 @@ export default {
     disabled: {
       type: Boolean,
       default: false,
-    },
-    classes: {
-      type: String,
-      default: 'form-check-input',
     },
   },
   emits: ['change'],

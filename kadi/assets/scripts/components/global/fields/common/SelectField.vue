@@ -21,7 +21,7 @@
               :name="field.name"
               :required="field.validation.required"
               :disabled="disabled"
-              :class="[{'has-error': props.hasError}, enableSearch ? 'select2-hidden-accessible' : classes]">
+              :class="[enableSearch ? 'select2-hidden-accessible' : 'custom-select', {'has-error': props.hasError}]">
         <option v-for="choice in field.choices" :key="choice[0]" :value="choice[0]">{{ choice[1] }}</option>
       </select>
     </template>
@@ -35,10 +35,6 @@ export default {
     disabled: {
       type: Boolean,
       default: false,
-    },
-    classes: {
-      type: String,
-      default: 'custom-select',
     },
     enableSearch: {
       type: Boolean,

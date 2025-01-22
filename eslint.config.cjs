@@ -92,7 +92,6 @@ module.exports = [
       '@stylistic/js/key-spacing': 'error',
       '@stylistic/js/keyword-spacing': 'error',
       '@stylistic/js/linebreak-style': 'error',
-      '@stylistic/js/lines-between-class-members': 'error',
       '@stylistic/js/max-len': [
         'error',
         {

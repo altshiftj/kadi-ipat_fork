@@ -21,7 +21,7 @@
              :name="field.name"
              :required="field.validation.required"
              :disabled="disabled"
-             :class="[{'has-error': props.hasError}, classes]">
+             :class="['form-control', {'has-error': props.hasError}]">
       <slot></slot>
     </template>
   </base-field>
@@ -34,10 +34,6 @@ export default {
     disabled: {
       type: Boolean,
       default: false,
-    },
-    classes: {
-      type: String,
-      default: 'form-control',
     },
   },
   emits: ['input'],

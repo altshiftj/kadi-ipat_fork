@@ -22,37 +22,40 @@ const UploadState = {
 };
 
 class Upload {
+  skipReplace = false;
+  controller = null;
+  progress = 0;
+
+  // Only used once the upload has been initialized.
+  uploadType = null;
+  createdAt = null;
+  replacedFile = null;
+  getUploadEndpoint = null;
+  deleteUploadEndpoint = null;
+
+  // Only used once the upload has been completed.
+  viewFileEndpoint = null;
+
+  // Only used for direct uploads.
+  uploadDataEndpoint = null;
+
+  // Only used for chunked uploads.
+  chunks = [];
+  chunkCount = null;
+  chunkSize = null;
+  uploadChunkEndpoint = null;
+  finishUploadEndpoint = null;
+
   constructor(name, size, blob = null, forceReplace = false, origin = null) {
-    this.id = kadi.utils.randomAlnum();
-    this.state = UploadState.PENDING;
     this.name = name;
     this.size = size;
     this.blob = blob;
-    this.forceReplace = forceReplace; // To automatically force replacing an existing file.
-    this.skipReplace = false; // To automatically skip replacing an existing file.
-    this.origin = origin; // An identifier to distinguish where an upload originated from.
-    this.controller = null; // An abort controller to cancel ongoing requests.
+    this.forceReplace = forceReplace;
+    // An identifier to distinguish where an upload originated from.
+    this.origin = origin;
 
-    // All other properties need to be initialized via data from the backend.
-    this.uploadType = null;
-    this.createdAt = null;
-    this.replacedFile = null; // A reference to a file that is being replaced.
-    this.getUploadEndpoint = null;
-    this.deleteUploadEndpoint = null;
-    this.progress = 0;
-
-    // Only relevant for direct uploads.
-    this.uploadDataEndpoint = null;
-
-    // Only relevant for chunked uploads.
-    this.chunks = [];
-    this.chunkCount = null;
-    this.chunkSize = null;
-    this.uploadChunkEndpoint = null;
-    this.finishUploadEndpoint = null;
-
-    // Only relevant once the upload is completed.
-    this.viewFileEndpoint = null;
+    this.id = kadi.utils.randomAlnum();
+    this.state = UploadState.PENDING;
   }
 
   get initialized() {

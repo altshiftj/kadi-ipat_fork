@@ -23,7 +23,7 @@
                 :disabled="disabled"
                 :placeholder="placeholder"
                 :rows="rows"
-                :class="[{'has-error': props.hasError}, classes]">
+                :class="['form-control', {'has-error': props.hasError}]">
       </textarea>
     </template>
   </base-field>
@@ -44,10 +44,6 @@ export default {
     rows: {
       type: Number,
       default: 8,
-    },
-    classes: {
-      type: String,
-      default: 'form-control',
     },
   },
   emits: ['input'],

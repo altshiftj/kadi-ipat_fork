@@ -21,7 +21,7 @@
       <div v-for="index in numCards"
            :key="index"
            class="card card-action mb-0"
-           :class="index - 1 < itemGroup.items.length ? classes : 'border-0'">
+           :class="{'border-0': index > itemGroup.items.length}">
         <slot v-if="index - 1 < itemGroup.items.length" :item="itemGroup.items[index - 1]"></slot>
       </div>
     </div>
@@ -35,10 +35,6 @@ export default {
     maxCards: {
       type: Number,
       default: 3,
-    },
-    classes: {
-      type: String,
-      default: '',
     },
     isResponsive: {
       type: Boolean,
