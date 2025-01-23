@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2025-01-10 14:31+0100\n"
+"POT-Creation-Date: 2025-01-23 13:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -876,9 +876,6 @@ msgstr "Term finden"
 msgid "Forgot your password?"
 msgstr "Haben Sie Ihr Passwort vergessen?"
 
-msgid "Full access"
-msgstr "Vollzugriff"
-
 msgid "Generated at"
 msgstr "Generiert am"
 
@@ -1295,6 +1292,9 @@ msgstr "Keine Templates."
 msgid "No users."
 msgstr "Keine Benutzer."
 
+msgid "None"
+msgstr "Keine"
+
 #, python-format
 msgid "Not a valid %(type)s."
 msgstr "Kein gültiger Typ."
@@ -1662,11 +1662,11 @@ msgstr "Gespeicherte Suchen"
 msgid "Scopes"
 msgstr "Scopes"
 
-msgid "Scopes can restrict a token's access to specific resources or actions. If no scopes are selected, full access is granted to the token."
-msgstr "Scopes können den Zugriff eines Tokens auf bestimmte Ressourcen oder Aktionen beschränken. Wenn keine Scopes ausgewählt sind, wird dem Token der volle Zugriff gewährt."
+msgid "Scopes allow a token to access certain resources or actions. If no scopes are selected, only some basic API endpoints can be used."
+msgstr "Scopes ermöglichen es einem Token, auf bestimmte Ressourcen oder Aktionen zuzugreifen. Wenn keine Scopes ausgewählt sind, können nur einige grundlegende API-Endpunkte verwendet werden."
 
-msgid "Scopes can restrict an application's access to specific resources or actions. If no scopes are selected, full access is granted to the application."
-msgstr "Scopes können den Zugriff einer Applikation auf bestimmte Ressourcen oder Aktionen beschränken. Wenn keine Scopes ausgewählt sind, wird der Applikation der volle Zugriff gewährt."
+msgid "Scopes allow an application to access certain resources or actions. If no scopes are selected, only some basic API endpoints can be used."
+msgstr "Scopes ermöglichen einer Applikation den Zugriff auf bestimmte Ressourcen oder Aktionen. Wenn keine Scopes ausgewählt sind, können nur einige grundlegende API-Endpunkte verwendet werden."
 
 msgid "Search for a license"
 msgstr "Nach einer Lizenz suchen"

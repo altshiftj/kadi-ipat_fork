@@ -14,15 +14,17 @@
 
 <template>
   <div>
-    <em v-if="scope === null">{{ $t('Full access') }}</em>
-    <div v-else @pointerover="showAllScopes = true" @pointerleave="showAllScopes = false">
-      <div v-if="showAllScopes">
-        <pre class="ws-pre-wrap mb-0">{{ allScopes }}</pre>
-      </div>
-      <div v-else>
-        <pre class="ws-pre-wrap mb-0">{{ firstShownScopes }}</pre>
-        <em>{{ scopesHoverText }}</em>
-      </div>
+    <em v-if="scopes.length === 0">{{ $t('None') }}</em>
+    <div v-else>
+      <pre class="ws-pre-wrap mb-0">{{ truncatedScopes }}</pre>
+      <popover-toggle title="Scopes" toggle-class="" :width="200">
+        <template #toggle>
+          <strong>{{ scopesToggleText }}</strong>
+        </template>
+        <template #content>
+          <pre class="ws-pre-wrap mb-0">{{ allScopes }}</pre>
+        </template>
+      </popover-toggle>
     </div>
   </div>
 </template>
@@ -38,33 +40,32 @@ export default {
   },
   data() {
     return {
-      scopesList: [],
-      showAllScopes: false,
+      scopes: [],
     };
   },
   computed: {
     allScopes() {
-      return this.scopesList.join('\n');
+      return this.scopes.join('\n');
     },
-    firstShownScopes() {
-      if (this.scopesList.length <= this.numScopesShown) {
+    truncatedScopes() {
+      if (this.scopes.length <= this.numScopesShown) {
         return this.allScopes;
       }
 
-      return this.scopesList.slice(0, this.numScopesShown).join('\n');
+      return this.scopes.slice(0, this.numScopesShown).join('\n');
     },
-    scopesHoverText() {
-      if (this.scopesList.length <= this.numScopesShown) {
+    scopesToggleText() {
+      if (this.scopes.length <= this.numScopesShown) {
         return '';
       }
 
-      const numMoreScopes = this.scopesList.length - this.numScopesShown;
+      const numMoreScopes = this.scopes.length - this.numScopesShown;
       return $t('...and {{count}} more', {count: numMoreScopes});
     },
   },
   mounted() {
-    if (this.scope !== null) {
-      this.scopesList = this.scope.split(' ');
+    if (this.scope !== '') {
+      this.scopes = this.scope.split(' ');
     }
   },
 };

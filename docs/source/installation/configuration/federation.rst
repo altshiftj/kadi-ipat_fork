@@ -71,9 +71,8 @@ instance:
        :confval:`SERVER_NAME` of |kadi|, while the ``<name>`` placeholder corresponds to
        the unique :confval:`name` of the respective and configured external |kadi|
        instance.
-     * **Scopes:** It is recommended to limit the scopes to the ones necessary to
-       perform searching of all supported resources, which corresponds to
-       ``collection.read``, ``record.read`` and ``template.read``. In addition, the
+     * **Scopes:** The scopes required to search all supported resources are
+       ``record.read``, ``collection.read`` and ``template.read``. In addition, the
        ``user.read`` scope is required if information about the creators of resources
        should be shown.
 

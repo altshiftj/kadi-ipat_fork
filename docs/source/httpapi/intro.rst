@@ -64,11 +64,9 @@ Personal Access Tokens
 Personal access tokens (PATs) can directly be created via the web interface of |kadi| in
 the menu found in *Settings > Access tokens*. When creating the token, an expiration
 date can be set, which will prohibit the use of the token beyond the specified date. If
-no date is specified, the token will never expire. As another security measure, a token
-can be limited to one or multiple *scopes*. Scopes can restrict a token's access to
-specific resources or actions, i.e. some endpoints may not be usable at all or they may
-return limited information about a resource. If no scopes are selected, full access is
-granted to the token.
+no date is specified, the token will never expire. In addition, each token requires one
+or multiple scopes to allow access to certain resources or actions. If no scopes are
+selected, only some basic API endpoints can be used.
 
 .. note::
     It is generally recommended to limit the lifetime and scope of PATs as much as
@@ -80,10 +78,11 @@ OAuth2 Tokens
 
 OAuth2 tokens can be created by first registering an application capable of performing
 the OAuth2 authorization flow via the web interface of |kadi| in the menu found in
-*Settings > Applications*. When creating an application, one or more scopes can be
-selected. Similar to PATs, if no scopes are selected, full access will be granted to the
-access token. The selected scopes will be used automatically whenever requesting a new
-access token, i.e. scopes requested via the ``scope`` request parameter will be ignored.
+*Settings > Applications*. When creating an application, one or multiple scopes have to
+be selected to allow access to certain resources or actions. Similar to PATs, if no
+scopes are selected, only some basic API endpoints can be used. The selected scopes will
+be used automatically whenever requesting a new access token, i.e. scopes requested via
+the ``scope`` request parameter will be ignored.
 
 .. note::
     It is generally recommended to limit the scope of applications as much as possible

@@ -247,7 +247,7 @@ def http_directive(method, paths, docstring, apidoc_meta, version):
 
             yield qparam
 
-    # JSON request body via a marshmallow schema.
+    # JSON request body via marshmallow schema.
     if const.APIDOC_REQ_SCHEMA_KEY in apidoc_meta:
         reqschema_meta = apidoc_meta[const.APIDOC_REQ_SCHEMA_KEY]
 

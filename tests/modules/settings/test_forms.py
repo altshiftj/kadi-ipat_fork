@@ -86,8 +86,8 @@ def test_home_layout_field(data, is_valid, result):
 @pytest.mark.parametrize(
     "data,is_valid,result",
     [
-        (None, True, None),
-        ({"test": ""}, True, None),
+        (None, True, ""),
+        ({"test": ""}, True, ""),
         ({"test": "foo.bar"}, False, None),
         (
             {"test": " record.read collection.read record.read "},

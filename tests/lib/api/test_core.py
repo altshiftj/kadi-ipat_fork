@@ -93,18 +93,19 @@ def test_check_access_token_scopes(new_personal_token):
     # Test without a request context.
     assert check_access_token_scopes("test.test")
 
-    # Test an access token with full access.
-    token = new_personal_token()
+    # Test an access token with no scopes.
+    token = new_personal_token(scope="")
 
     with current_app.test_request_context(headers={"Authorization": f"Bearer {token}"}):
-        assert check_access_token_scopes("test.test")
+        assert not check_access_token_scopes("record.read")
+        assert not check_access_token_scopes("test.test")
 
-    # Test a scoped access token.
-    token = new_personal_token(scope="collection.read record.read")
+    # Test an access token with two valid scopes.
+    token = new_personal_token(scope="record.read collection.read")
 
     with current_app.test_request_context(headers={"Authorization": f"Bearer {token}"}):
-        assert check_access_token_scopes("collection.read")
         assert check_access_token_scopes("record.read")
+        assert check_access_token_scopes("collection.read")
         assert check_access_token_scopes("record.read", "collection.read")
         assert not check_access_token_scopes("template.read")
         assert not check_access_token_scopes("test.test")
@@ -124,13 +125,8 @@ def test_scopes_required(
         response = client.get(endpoint)
         check_api_response(response)
 
-    # Test an access token with full access.
-    token = new_personal_token()
-    response = api_client(token).get(endpoint)
-    check_api_response(response)
-
-    # Test a scoped access token without access.
-    token = new_personal_token(scope="collection.read")
+    # Test an access token with no scopes.
+    token = new_personal_token(scope="")
     response = api_client(token).get(endpoint)
     data = response.get_json()
 
@@ -138,7 +134,7 @@ def test_scopes_required(
     assert data["description"] == "Access token has insufficient scope."
     assert data["scopes"] == ["record.read"]
 
-    # Test a scoped access token with access.
+    # Test an access token with a valid scope.
     token = new_personal_token(scope="record.read")
     response = api_client(token).get(endpoint)
     check_api_response(response)

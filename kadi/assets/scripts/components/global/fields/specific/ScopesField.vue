@@ -14,21 +14,37 @@
 
 <template>
   <div class="form-group">
-    <label class="form-control-label">{{ field.label }}</label>
+    <div class="d-flex justify-content-between">
+      <label class="form-control-label">{{ field.label }}</label>
+      <div class="form-check">
+        <input :id="`scope-full-${id}`"
+               type="checkbox"
+               class="form-check-input"
+               :checked="scopesChecked()"
+               @click="checkScopes($event.target.checked)">
+        <label class="form-check-label" :for="`scope-full-${id}`">{{ $t('Full access') }}</label>
+      </div>
+    </div>
     <div class="card">
       <div class="card-body px-3 pt-3 pb-2">
         <div class="d-lg-flex justify-content-between">
           <div v-for="(actions, object, index) in scopes" :key="object" :class="{'mt-4 mt-lg-0': index > 0}">
-            <input :id="object"
-                   type="checkbox"
-                   :checked="objectScopesChecked(object)"
-                   @click="checkObjectScopes(object, $event)">
-            <label :for="object">
-              <strong>{{ kadi.utils.capitalize(object) }}</strong>
-            </label>
-            <div v-for="action in actions" :key="getScopeValue(object, action)">
-              <input :id="getScopeValue(object, action)" v-model="scopesModel[object][action].checked" type="checkbox">
-              <label :for="getScopeValue(object, action)">{{ action }}</label>
+            <div class="form-check mb-2">
+              <input :id="`scope-${object}-${id}`"
+                     type="checkbox"
+                     class="form-check-input"
+                     :checked="scopesChecked(object)"
+                     @click="checkScopes($event.target.checked, object)">
+              <label class="form-check-label" :for="`scope-${object}-${id}`">
+                <strong>{{ kadi.utils.capitalize(object) }}</strong>
+              </label>
+            </div>
+            <div v-for="action in actions" :key="getScopeValue(object, action)" class="form-check mb-1">
+              <input :id="`scope-${getScopeValue(object, action)}-${id}`"
+                     v-model="scopesModel[object][action].checked"
+                     type="checkbox"
+                     class="form-check-input">
+              <label class="form-check-label" :for="`scope-${getScopeValue(object, action)}-${id}`">{{ action }}</label>
             </div>
           </div>
         </div>
@@ -47,6 +63,7 @@ export default {
   },
   data() {
     return {
+      id: kadi.utils.randomAlnum(),
       scopesModel: null,
     };
   },
@@ -89,17 +106,35 @@ export default {
     getScopeValue(object, action) {
       return `${object}.${action}`;
     },
-    objectScopesChecked(object) {
-      for (const actionModel of Object.values(this.scopesModel[object])) {
+    getActionModels(object = null) {
+      const actionModels = [];
+
+      if (object === null) {
+        for (const objectModel of Object.values(this.scopesModel)) {
+          actionModels.push(...Object.values(objectModel));
+        }
+      } else {
+        actionModels.push(...Object.values(this.scopesModel[object]));
+      }
+
+      return actionModels;
+    },
+    scopesChecked(object = null) {
+      const actionModels = this.getActionModels(object);
+
+      for (const actionModel of actionModels) {
         if (!actionModel.checked) {
           return null;
         }
       }
+
       return 'true';
     },
-    checkObjectScopes(object, e) {
-      for (const actionModel of Object.values(this.scopesModel[object])) {
-        actionModel.checked = e.target.checked;
+    checkScopes(checked, object = null) {
+      const actionModels = this.getActionModels(object);
+
+      for (const actionModel of actionModels) {
+        actionModel.checked = checked;
       }
     },
   },

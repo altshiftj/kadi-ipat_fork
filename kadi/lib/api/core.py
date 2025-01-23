@@ -123,15 +123,12 @@ def check_access_token_scopes(*scopes):
 
     :param \*scopes: One or multiple scope values to check in the form of
         ``"<object>.<action>"``.
-    :return: ``True`` if the access token either contains all given scope values, has
-        full access or the current request contains no valid access token at all,
-        ``False`` otherwise or if the given operator is invalid.
+    :return: ``True`` if the access token either contains all given scope values or if
+        the current request contains no valid access token at all, ``False`` otherwise.
     """
     access_token = get_access_token()
 
-    # Either no access token is supplied in the current request or it has full access
-    # (i.e. no scope).
-    if access_token is None or access_token.scope is None:
+    if access_token is None:
         return True
 
     current_scopes = access_token.scope.split()

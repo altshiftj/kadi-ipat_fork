@@ -120,6 +120,10 @@ class HomeLayoutField(JSONField):
 class ScopesField(StringField):
     """Custom field to process and validate access token scopes."""
 
+    def __init__(self, *args, **kwargs):
+        kwargs["default"] = ""
+        super().__init__(*args, **kwargs)
+
     def process_formdata(self, valuelist):
         super().process_formdata(valuelist)
 
@@ -143,10 +147,7 @@ class ScopesField(StringField):
                 if scope not in scopes:
                     scopes.append(scope)
 
-            if scopes:
-                self.data = " ".join(sorted(scopes))
-            else:
-                self.data = None
+            self.data = " ".join(sorted(scopes))
 
 
 class RedirectURIsField(LFTextAreaField):
@@ -356,14 +357,14 @@ class NewPersonalTokenForm(BaseForm):
         _l("Expires at"),
         validators=[Optional()],
         description=_l("The default expiration date is %(num)d weeks.", num=4),
-        default=lambda: utcnow() + timedelta(days=28),
+        default=lambda: utcnow() + timedelta(weeks=4),
     )
 
     scope = ScopesField(
-        _l("Scopes"),
+        "Scopes",
         description=_l(
-            "Scopes can restrict a token's access to specific resources or actions. If"
-            " no scopes are selected, full access is granted to the token."
+            "Scopes allow a token to access certain resources or actions. If"
+            " no scopes are selected, only some basic API endpoints can be used."
         ),
     )
 
@@ -403,11 +404,10 @@ class BaseApplicationForm(BaseForm):
     )
 
     scope = ScopesField(
-        _l("Scopes"),
+        "Scopes",
         description=_l(
-            "Scopes can restrict an application's access to specific resources or"
-            " actions. If no scopes are selected, full access is granted to the"
-            " application."
+            "Scopes allow an application to access certain resources or actions. If"
+            " no scopes are selected, only some basic API endpoints can be used."
         ),
     )
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2025-01-10 14:31+0100\n"
+"POT-Creation-Date: 2025-01-23 13:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -864,9 +864,6 @@ msgstr ""
 msgid "Forgot your password?"
 msgstr ""
 
-msgid "Full access"
-msgstr ""
-
 msgid "Generated at"
 msgstr ""
 
@@ -1283,6 +1280,9 @@ msgstr ""
 msgid "No users."
 msgstr ""
 
+msgid "None"
+msgstr ""
+
 #, python-format
 msgid "Not a valid %(type)s."
 msgstr ""
@@ -1650,10 +1650,10 @@ msgstr ""
 msgid "Scopes"
 msgstr ""
 
-msgid "Scopes can restrict a token's access to specific resources or actions. If no scopes are selected, full access is granted to the token."
+msgid "Scopes allow a token to access certain resources or actions. If no scopes are selected, only some basic API endpoints can be used."
 msgstr ""
 
-msgid "Scopes can restrict an application's access to specific resources or actions. If no scopes are selected, full access is granted to the application."
+msgid "Scopes allow an application to access certain resources or actions. If no scopes are selected, only some basic API endpoints can be used."
 msgstr ""
 
 msgid "Search for a license"

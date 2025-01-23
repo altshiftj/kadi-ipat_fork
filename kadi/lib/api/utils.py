@@ -14,7 +14,6 @@
 import math
 import re
 from collections import OrderedDict
-from copy import deepcopy
 from functools import wraps
 
 from flask import has_request_context
@@ -83,9 +82,9 @@ def get_access_token_scopes():
     The available scopes are combined from all resource actions and all additional
     scopes defined in :const:`kadi.lib.constants.ACCESS_TOKEN_SCOPES`.
 
-    :return: A dictionary mapping a scope's object to a list of corresponding scopes.
+    :return: A dictionary mapping a scope's object to a list of corresponding actions.
     """
-    scopes = deepcopy(const.ACCESS_TOKEN_SCOPES)
+    scopes = {}
 
     for tablename in db.metadata.tables:
         model = get_class_by_tablename(tablename)
@@ -100,7 +99,15 @@ def get_access_token_scopes():
 
             scopes[tablename] = actions
 
-    return dict(sorted(scopes.items()))
+    order = {
+        name: i for i, name in enumerate(["record", "collection", "template", "group"])
+    }
+    scopes = (
+        dict(sorted(scopes.items(), key=lambda item: order.get(item[0], len(order))))
+        | const.ACCESS_TOKEN_SCOPES
+    )
+
+    return scopes
 
 
 def create_pagination_data(total, page, per_page, endpoint=None, **kwargs):

@@ -19,6 +19,7 @@ from PIL import Image
 import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.api.models import PersonalToken
+from kadi.lib.api.utils import get_access_token_scopes
 from kadi.lib.licenses.models import License
 from kadi.lib.oauth.models import OAuth2ServerClient
 from kadi.lib.oauth.models import OAuth2ServerToken
@@ -313,6 +314,15 @@ def dummy_template(dummy_user):
     )
 
 
+def _get_access_token_scopes():
+    scopes = []
+
+    for object_name, actions in get_access_token_scopes().items():
+        scopes += [f"{object_name}.{action}" for action in actions]
+
+    return " ".join(sorted(scopes))
+
+
 @pytest.fixture
 def new_personal_token(dummy_user):
     """Fixture to create a factory for creating new personal tokens.
@@ -321,12 +331,13 @@ def new_personal_token(dummy_user):
     returned.
     """
 
-    def _new_personal_token(user=None, name=None, token=None, **kwargs):
+    def _new_personal_token(user=None, name=None, scope=None, token=None, **kwargs):
         user = user if user is not None else dummy_user
         name = name if name is not None else "token"
+        scope = scope if scope is not None else _get_access_token_scopes()
         token = token if token is not None else PersonalToken.new_token()
 
-        PersonalToken.create(user=user, name=name, token=token, **kwargs)
+        PersonalToken.create(user=user, name=name, scope=scope, token=token, **kwargs)
         db.session.commit()
 
         return token
@@ -336,14 +347,15 @@ def new_personal_token(dummy_user):
 
 @pytest.fixture
 def dummy_personal_token(dummy_user):
-    """Fixture to create a dummy personal token.
+    """Fixture to create a dummy personal token with all available scopes.
 
     Note that instead of the personal token object, the actual token value will be
     returned.
     """
     token = PersonalToken.new_token()
+    scope = _get_access_token_scopes()
 
-    PersonalToken.create(user=dummy_user, name="dummy-token", token=token)
+    PersonalToken.create(user=dummy_user, name="dummy-token", scope=scope, token=token)
     db.session.commit()
 
     return token

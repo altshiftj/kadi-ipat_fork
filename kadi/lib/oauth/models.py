@@ -184,11 +184,6 @@ class OAuth2ServerClient(
         """Get the additional metadata of this client."""
         return self._client_metadata
 
-    @property
-    def scope(self):
-        """Get the scope of this client."""
-        return self.client_metadata.get("scope", None)
-
     @staticmethod
     def new_client_secret():
         """Create a new random client secret.
@@ -214,7 +209,7 @@ class OAuth2ServerClient(
         client_name,
         client_uri,
         redirect_uris,
-        scope=None,
+        scope="",
         client_secret=None,
     ):
         """Create a new OAuth2 client and add it to the database session.
@@ -278,7 +273,8 @@ class OAuth2ServerClient(
         for key, value in kwargs.items():
             if key not in self._client_metadata or self._client_metadata[key] != value:
                 self._client_metadata.update(kwargs)
-                # Alert SQLAlchemy of the change, as it won't be persisted otherwise.
+                # Let SQLAlchemy know about the change, as it won't be persisted
+                # otherwise.
                 flag_modified(self, "_client_metadata")
                 return
 
@@ -404,7 +400,7 @@ class OAuth2ServerToken(SimpleReprMixin, AccessTokenMixin, OAuth2TokenMixin, db.
         expires_in,
         access_token=None,
         refresh_token=None,
-        scope=None,
+        scope="",
     ):
         """Create a new OAuth2 server token and add it to the database session.
 
@@ -466,8 +462,11 @@ class OAuth2ServerAuthCode(SimpleReprMixin, OAuth2AuthorizationCodeMixin, db.Mod
     )
     """The client ID of the :class:`.OAuth2ServerClient` the auth. code belongs to."""
 
-    scope = db.Column(db.Text, nullable=True)
-    """The optional scope of the authorization code."""
+    scope = db.Column(db.Text, nullable=False, default="")
+    """The scope of the authorization code.
+
+    Represented as a single string defining a list of space-delimited scope values.
+    """
 
     user = db.relationship("User", back_populates="oauth2_server_auth_codes")
 
@@ -483,7 +482,7 @@ class OAuth2ServerAuthCode(SimpleReprMixin, OAuth2AuthorizationCodeMixin, db.Mod
         client,
         code,
         redirect_uri,
-        scope=None,
+        scope="",
         code_challenge=None,
         code_challenge_method=None,
     ):

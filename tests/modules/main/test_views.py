@@ -270,10 +270,10 @@ def test_oauth2_server_flow(
     assert new_oauth2_server_token != oauth2_server_token
     assert new_oauth2_server_token.scope == oauth2_server_client.scope
 
-    # Now we change the scope of the client and try requesting another token again using
-    # the new refresh token, which should fail and lead to the token being removed.
+    # Now we change the scope of the client and try requesting another token using the
+    # new refresh token, which should fail and lead to the token being removed.
     refresh_token = token_data["refresh_token"]
-    oauth2_server_client.update_client_metadata(scope=None)
+    oauth2_server_client.update_client_metadata(scope="")
 
     response = client.post(
         url_for("main.oauth2_server_token"),

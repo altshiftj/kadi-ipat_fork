@@ -26,8 +26,8 @@ from kadi.lib.utils import utcnow
 class AccessTokenMixin:
     """Mixin for SQLALchemy models representing access tokens."""
 
-    scope = db.Column(db.Text, nullable=True)
-    """The optional scope of the access token.
+    scope = db.Column(db.Text, nullable=False, default="")
+    """The scope of the access token.
 
     Represented as a single string defining a list of space-delimited scope values.
     """
@@ -143,7 +143,7 @@ class PersonalToken(SimpleReprMixin, AccessTokenMixin, db.Model):
         return cls.query.filter_by(token_hash=token_hash).first()
 
     @classmethod
-    def create(cls, *, user, name, scope=None, expires_at=None, token=None):
+    def create(cls, *, user, name, scope="", expires_at=None, token=None):
         """Create a new personal token and add it to the database session.
 
         :param user: The user the personal token should belong to.

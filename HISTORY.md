@@ -1,5 +1,16 @@
 # Release history
 
+## 1.4.0 (Unreleased)
+
+**Changes**
+
+* Changed the way scopes are handled for access tokens and OAuth2 applications.
+  Selecting no scopes does not automatically grant full access to the API
+  anymore. Instead, all relevant scopes have to be selected explicitely. Note
+  that existing access tokens and OAuth2 applications without scopes will
+  automatically receive all currently available scopes, i.e. they will continue
+  to work as-is.
+
 ## 1.3.1 (2025-01-20)
 
 **Changes**
