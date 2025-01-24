@@ -2,6 +2,12 @@
 
 ## 1.4.0 (Unreleased)
 
+**Additions**
+
+* Added two new plugin hooks `kadi_get_background_tasks` and
+  `kadi_get_background_task_schedules` to register background tasks and
+  schedules for periodic task execution.
+
 **Changes**
 
 * Changed the way scopes are handled for access tokens and OAuth2 applications.

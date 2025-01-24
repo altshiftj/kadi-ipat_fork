@@ -16,23 +16,33 @@
 # pylint: disable=missing-function-docstring
 
 
+from celery.schedules import crontab
 from flask import current_app
 from flask import render_template
 from flask_babel import gettext as _
 
+import kadi.lib.constants as const
 from kadi.lib.api.blueprint import bp as api_bp
 from kadi.lib.federation import get_federated_instances
+from kadi.lib.mails.tasks import _send_mail_task
 from kadi.lib.oauth.utils import get_refresh_token_handler
+from kadi.lib.permissions.tasks import _apply_role_rules_task
+from kadi.lib.resources.tasks import _publish_resource_task
+from kadi.lib.resources.tasks import _purge_resources_task
 from kadi.lib.storage.local import LocalStorage
 from kadi.modules.accounts.blueprint import bp as accounts_bp
+from kadi.modules.accounts.tasks import _merge_users_task
 from kadi.modules.collections.blueprint import bp as collections_bp
 from kadi.modules.groups.blueprint import bp as groups_bp
 from kadi.modules.main.blueprint import bp as main_bp
+from kadi.modules.main.tasks import _periodic_cleanup_task
 from kadi.modules.records.blueprint import bp as records_bp
 from kadi.modules.records.dashboards import (
     get_custom_mimetype as get_dashboard_mimetype,
 )
 from kadi.modules.records.previews import get_builtin_preview_data
+from kadi.modules.records.tasks import _merge_chunks_task
+from kadi.modules.records.tasks import _purge_record_task
 from kadi.modules.settings.blueprint import bp as settings_bp
 from kadi.modules.sysadmin.blueprint import bp as sysadmin_bp
 from kadi.modules.templates.blueprint import bp as templates_bp
@@ -123,6 +133,30 @@ def kadi_get_storage_providers():
         return None
 
     return LocalStorage(storage_path)
+
+
+@hookimpl
+def kadi_get_background_tasks():
+    return [
+        _apply_role_rules_task,
+        _merge_chunks_task,
+        _merge_users_task,
+        _periodic_cleanup_task,
+        _publish_resource_task,
+        _purge_record_task,
+        _purge_resources_task,
+        _send_mail_task,
+    ]
+
+
+@hookimpl
+def kadi_get_background_task_schedules():
+    return {
+        "periodic-cleanup": {
+            "task": const.TASK_PERIODIC_CLEANUP,
+            "schedule": crontab(minute="*/60"),
+        },
+    }
 
 
 @hookimpl

@@ -61,17 +61,13 @@ from kadi.lib.db import has_pending_revisions
 from kadi.lib.exceptions import KadiConfigurationError
 from kadi.lib.format import duration
 from kadi.lib.format import filesize
-from kadi.lib.mails.tasks import _send_mail_task
 from kadi.lib.oauth.utils import has_oauth2_providers
 from kadi.lib.permissions.core import has_permission
-from kadi.lib.permissions.tasks import _apply_role_rules_task
 from kadi.lib.permissions.utils import get_object_roles
 from kadi.lib.plugins.core import run_hook
 from kadi.lib.plugins.core import template_hook
 from kadi.lib.plugins.utils import get_plugin_frontend_translations
 from kadi.lib.plugins.utils import get_plugin_scripts
-from kadi.lib.resources.tasks import _publish_resource_task
-from kadi.lib.resources.tasks import _purge_resources_task
 from kadi.lib.revisions.core import setup_revisions
 from kadi.lib.search.models import SearchableMixin
 from kadi.lib.security import hash_value
@@ -90,12 +86,8 @@ from kadi.modules.accounts.models import UserState
 from kadi.modules.accounts.providers import LocalProvider
 from kadi.modules.accounts.providers.core import get_auth_provider
 from kadi.modules.accounts.providers.core import init_auth_providers
-from kadi.modules.accounts.tasks import _merge_users_task
 from kadi.modules.accounts.utils import json_user
 from kadi.modules.accounts.utils import logout_user
-from kadi.modules.main.tasks import _periodic_cleanup_task
-from kadi.modules.records.tasks import _merge_chunks_task
-from kadi.modules.records.tasks import _purge_record_task
 from kadi.modules.workflows.models import Workflow  # pylint: disable=unused-import
 from kadi.plugins import impl
 from kadi.plugins import spec
@@ -111,7 +103,7 @@ class KadiRequest(Request):
     ):
         # Increase the maximum size up to which the temporary file switches from an
         # in-memory buffer to an actual file. Note that this is only relevant for form
-        # data parsing.
+        # data.
         return SpooledTemporaryFile(max_size=self.max_content_length, mode="rb+")
 
 
@@ -164,6 +156,8 @@ def create_app(environment=None, config=None):
     _init_logging(app)
     _init_plugins(app)
     _init_extensions(app)
+    # Initialize Celery for use in both the application and the actual worker processes
+    # to start and execute tasks respectively.
     _init_celery(app)
     _init_app(app)
     _init_jinja(app)
@@ -203,28 +197,6 @@ def _init_config(app, config):
     for key, value in app.config.items():
         if isinstance(value, str):
             app.config[key] = value.format(**interpolations)
-
-    # Define a maximum content length based on various maximum sizes as well as some
-    # additional padding.
-    max_content_length = max(
-        const.UPLOAD_CHUNK_SIZE,
-        const.UPLOAD_CHUNKED_BOUNDARY,
-        const.IMAGE_MAX_SIZE,
-        const.IMPORT_MAX_SIZE,
-    )
-    app.config["MAX_CONTENT_LENGTH"] = max_content_length + const.ONE_MB
-
-    # Set up the manifest mapping, see also "kadi.cli.commands.assets".
-    app.config["MANIFEST_MAPPING"] = None
-    manifest_path = app.config["MANIFEST_PATH"]
-
-    if os.path.exists(manifest_path):
-        with open(manifest_path, encoding="utf-8") as f:
-            app.config["MANIFEST_MAPPING"] = json.load(f)
-
-    # Automatically enable all workflow features when experimental features are enabled.
-    if app.config["EXPERIMENTAL_FEATURES"]:
-        app.config["WORKFLOW_FEATURES"] = True
 
     # If not testing, verify that the most important config values that don't have
     # usable defaults and are not checked elsewhere already have at least been set.
@@ -374,10 +346,23 @@ def _init_extensions(app):
 
 
 def _init_celery(app):
-    # This function will initialize Celery for use in both the application and the
-    # actual worker processes to start and execute tasks respectively.
-
     config_prefix = "CELERY_"
+
+    with app.app_context():
+        # Retrieve and explicitely register all background tasks.
+        tasks = flatten_list(run_hook("kadi_get_background_tasks"))
+
+        for task in tasks:
+            celery.tasks.register(task)
+
+        # Retrieve and merge all background task schedules.
+        schedules = run_hook("kadi_get_background_task_schedules")
+        beat_schedule = {}
+
+        for schedule in schedules:
+            beat_schedule.update(**schedule)
+
+        app.config["CELERY_BEAT_SCHEDULE"] = beat_schedule
 
     for key, value in app.config.items():
         if key.startswith(config_prefix):
@@ -391,19 +376,6 @@ def _init_celery(app):
                 return self.run(*args, **kwargs)
 
     celery.Task = ContextTask
-
-    # Register all tasks.
-    for task in [
-        _apply_role_rules_task,
-        _merge_chunks_task,
-        _merge_users_task,
-        _periodic_cleanup_task,
-        _publish_resource_task,
-        _purge_record_task,
-        _purge_resources_task,
-        _send_mail_task,
-    ]:
-        celery.tasks.register(task)
 
 
 def _error_handler(e):
@@ -563,6 +535,27 @@ def _check_database(app):
 
 
 def _init_app(app):
+    # Define a maximum content length based on various maximum sizes as well as some
+    # additional padding.
+    max_content_length = max(
+        const.UPLOAD_CHUNK_SIZE,
+        const.UPLOAD_CHUNKED_BOUNDARY,
+        const.IMAGE_MAX_SIZE,
+        const.IMPORT_MAX_SIZE,
+    )
+    app.config["MAX_CONTENT_LENGTH"] = max_content_length + const.ONE_MB
+
+    # Set up the manifest mapping, see also "kadi.cli.commands.assets".
+    manifest_path = app.config["MANIFEST_PATH"]
+
+    if os.path.exists(manifest_path):
+        with open(manifest_path, encoding="utf-8") as f:
+            app.config["MANIFEST_MAPPING"] = json.load(f)
+
+    # Automatically enable all workflow features when experimental features are enabled.
+    if app.config["EXPERIMENTAL_FEATURES"]:
+        app.config["WORKFLOW_FEATURES"] = True
+
     # Set up a middleware to handle the amount of trusted "X-Forwarded-*" header values,
     # if applicable.
     if app.config["PROXY_FIX_HEADERS"]:

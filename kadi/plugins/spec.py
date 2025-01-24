@@ -431,6 +431,52 @@ def kadi_get_storage_providers():
     """
 
 
+@hookspec
+def kadi_get_background_tasks():
+    """Hook for collecting background tasks to be run via Celery.
+
+    Either a single or a list of multiple tasks can be returned by each plugin. Each
+    returned task must be a reference to a corresponding task function.
+
+    A definition of an example task function may look like the following:
+
+    .. code-block:: python3
+
+        from kadi.ext.celery import celery
+
+        @celery.task(name="my_plugin.my_task")
+        def _my_plugin_task(**kwargs):
+            pass
+
+    Registered tasks can be triggered by name using
+    :func:`kadi.lib.tasks.core.launch_task` or by implementing
+    :func:`kadi_get_background_task_schedules`.
+    """
+
+
+@hookspec
+def kadi_get_background_task_schedules():
+    """Hook for collecting background task schedules.
+
+    Schedules can be used to periodically run background tasks defined using
+    :func:`kadi_get_background_tasks`. The returned schedule must be a dictionary
+    according to the periodic task specification of `Celery
+    <https://docs.celeryq.dev/en/stable/userguide/periodic-tasks.html>`__.
+
+    A definition of an example schedule of a task with no arguments that should run
+    every 30 seconds may look like the following:
+
+    .. code-block:: python3
+
+        {
+            "my-plugin-task": {
+                "task": "my_plugin.my_periodic_task",
+                "schedule": 30,
+            },
+        }
+    """
+
+
 @hookspec(firstresult=True)
 def kadi_get_terms(query, page, per_page):
     """Hook for collecting term IRIs and related information from terminology services.

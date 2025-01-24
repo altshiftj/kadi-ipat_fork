@@ -230,13 +230,13 @@ def url_for(endpoint, _ignore_version=False, **values):
 def static_url(filename):
     """Generate a static URL for a given filename.
 
-    Will make use of the ``MANIFEST_MAPPING`` if it is defined in the application's
-    configuration and if an entry exists for the given filename.
+    Will make use of the ``MANIFEST_MAPPING`` defined in the application's configuration
+    if an entry exists for the given filename.
 
     :param filename: The name of the file to include in the URL.
     :return: The generated URL string.
     """
-    manifest_mapping = current_app.config["MANIFEST_MAPPING"] or {}
+    manifest_mapping = current_app.config["MANIFEST_MAPPING"]
     return url_for("static", filename=manifest_mapping.get(filename, filename))
 
 

@@ -77,9 +77,9 @@ def launch_task(
     :param kwargs: (optional) Keyword arguments to pass to the task as dictionary. All
         arguments need to be JSON serializable.
     :param user: (optional) The user who started the task.
-    :param keep: (optional) Flag indicating whether the task should be kept in the
-        database until its expiration date (via the periodic cleanup task). See also
-        :class:`.Task`.
+    :param keep: (optional) Flag indicating whether a reference to the task should be
+        kept in the database until its expiration date (via the periodic cleanup task).
+        See also :class:`.Task`.
     :param notify: (optional) Flag indicating whether the user who started the task
         should be notified about its status, in which case a new instance of
         :class:`.Notification` of type ``"task_status"`` will be created for that user.

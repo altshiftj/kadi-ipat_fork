@@ -14,8 +14,6 @@
 import os
 import socket
 
-from celery.schedules import crontab
-
 import kadi.lib.constants as const
 
 
@@ -38,13 +36,6 @@ class BaseConfig:
     # Celery #
     ##########
 
-    CELERY_BEAT_SCHEDULE = {
-        "periodic-cleanup": {
-            "task": const.TASK_PERIODIC_CLEANUP,
-            "schedule": crontab(minute="*/60"),
-        },
-    }
-
     # Will default to "True" in a future release.
     CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 
@@ -61,11 +52,11 @@ class BaseConfig:
     # Will default to "True" in a future release.
     CELERY_WORKER_CANCEL_LONG_RUNNING_TASKS_ON_CONNECTION_LOSS = True
 
-    CELERY_WORKER_REDIRECT_STDOUTS = False
-
-    # Use a maximum of 10 worker processes, as otherwise we might run into problems with
-    # too many database connections on systems with many cores.
+    # Use a maximum of 10 worker processes, also to limit the amount of database
+    # connections.
     CELERY_WORKER_CONCURRENCY = min(os.cpu_count() or 4, 10)
+
+    CELERY_WORKER_REDIRECT_STDOUTS = False
 
     #########
     # Flask #
@@ -143,6 +134,8 @@ class BaseConfig:
     MAIL_NO_REPLY = f"no-reply@{socket.getfqdn()}"
 
     MAIL_SUBJECT_HEADER = "Kadi4Mat"
+
+    MANIFEST_MAPPING = {}
 
     MANIFEST_PATH = os.path.join("{static_path}", "manifest.json")
 
