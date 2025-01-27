@@ -29,7 +29,7 @@ dependencies = [
   "cryptography==44.0.0",
   "defusedxml==0.7.1",
   "elastic-transport==8.17.0",
-  "elasticsearch==8.17.0",
+  "elasticsearch==8.17.1",
   "elasticsearch-dsl==8.17.1",
   "email-validator==2.1.1",
   "Flask==3.1.0",
@@ -41,7 +41,7 @@ dependencies = [
   "Flask-SQLAlchemy==3.0.5",
   "flask-talisman==1.1.0",
   "Flask-WTF==1.2.2",
-  "fonttools==4.55.3",
+  "fonttools==4.55.6",
   "fpdf2==2.8.2",
   "h5py==3.12.1",
   "itsdangerous==2.2.0",
@@ -52,7 +52,7 @@ dependencies = [
   "limits==4.0.1",
   "markdown-it-py==3.0.0",
   "MarkupSafe==3.0.2",
-  "marshmallow==3.25.1",
+  "marshmallow==3.26.0",
   "mdit-py-plugins==0.4.2",
   "mdurl==0.1.2",
   "Pillow==11.1.0",
@@ -101,7 +101,7 @@ dev = [
   # Version >=2024.2.24 requires Python >=3.10.
   "Sphinx-Substitution-Extensions==2022.2.16",
   "sphinxcontrib-httpdomain==1.8.1",
-  "twine==6.0.1",
+  "twine==6.1.0",
   "watchdog==6.0.0",
 ]
 
