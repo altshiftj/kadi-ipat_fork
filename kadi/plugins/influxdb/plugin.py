@@ -39,7 +39,7 @@ from kadi.plugins import hookimpl
 from . import DEFAULT_CONTENT_TYPE
 from . import PLUGIN_NAME
 from . import USER_CONFIG_INFLUXDBS
-from .utils import InfluxDBConfigForm
+from .core import InfluxDBConfigForm
 
 
 bp = PluginBlueprint(

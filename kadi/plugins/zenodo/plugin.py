@@ -39,9 +39,9 @@ from . import DEFAULT_LICENSE
 from . import DEFAULT_URL
 from . import INVENIO_DOCS_URL
 from . import PLUGIN_NAME
-from .utils import UploadCanceledException
-from .utils import UploadStream
-from .utils import ZenodoForm
+from .core import UploadCanceledException
+from .core import UploadStream
+from .core import ZenodoForm
 
 
 bp = PluginBlueprint(
