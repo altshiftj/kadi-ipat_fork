@@ -7,6 +7,8 @@
 * Added two new plugin hooks `kadi_get_background_tasks` and
   `kadi_get_background_task_schedules` to register background tasks and
   schedules for periodic task execution.
+* Added alerts in the generic metadata editor when entered values are changed
+  automatically, e.g. based on valid value ranges.
 
 **Changes**
 

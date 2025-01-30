@@ -215,10 +215,13 @@ export default {
 
       this.$emit('validate', validation);
     },
-    changeRange(prop, value, updateValidation = true) {
+    async changeRange(prop, value, updateValidation = true) {
       const prevValue = this.range[prop];
-      // See comment in 'changeOption'.
+      // Set the value to the given value as is first, as otherwise the view is not updated correctly if the converted
+      // value is the same as before.
       this.range[prop] = value;
+
+      await this.$nextTick();
 
       const newValue = this.convertValue(value);
       this.range[prop] = newValue;
@@ -249,14 +252,14 @@ export default {
         this.updateValidation();
       }
     },
-    changeOption(option, value, updateValidation = true) {
+    async changeOption(option, value, updateValidation = true) {
       const prevValue = option.value;
-      // Set the value to the given value as is first, as otherwise the view is not updated correctly if the converted
-      // value ('newValue') is the same as before.
+      // See comment in 'changeRange'.
       option.value = value;
 
-      let newValue = this.convertValue(value);
+      await this.$nextTick();
 
+      let newValue = this.convertValue(value);
       // Check if this option already exists and reset the new value if so.
       const index = this.options.findIndex((o) => o.value === newValue && o.id !== option.id);
 

@@ -17,7 +17,7 @@
   <div class="form-group" tabindex="-1">
     <div class="form-row mr-0" :class="{'drag': extra.isDragging}">
       <!-- Type selection. -->
-      <div class="custom-col-2 custom-mb" :class="{'custom-mr': nestedType}">
+      <div class="custom-col-4 custom-mb" :class="{'custom-mr': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend">
             <span class="input-group-text">{{ $t('Type') }}</span>
@@ -41,7 +41,7 @@
         </div>
       </div>
       <!-- Key input and additional settings toggle. -->
-      <div class="custom-col-4 custom-mb" :class="{'custom-mr': nestedType}">
+      <div class="custom-col-8 custom-mb" :class="{'custom-mr': nestedType}">
         <div class="input-group input-group-sm">
           <tooltip-item v-if="extra.description.value" class="input-group-prepend" :title="extra.description.value">
             <span class="input-group-text">
@@ -168,7 +168,7 @@
         </div>
       </div>
       <!-- Unit input for numeric values. -->
-      <div v-show="isNumericType" class="custom-col-2 custom-mb" :class="{'custom-mr': nestedType}">
+      <div v-show="isNumericType" class="custom-col-3 custom-mb" :class="{'custom-mr': nestedType}">
         <div class="input-group input-group-sm">
           <div class="input-group-prepend">
             <span class="input-group-text">{{ $t('Unit') }}</span>
@@ -183,7 +183,7 @@
         </div>
       </div>
       <!-- Buttons for adding, removing or duplicating extras and sort handle. -->
-      <div v-if="editingMode || isInList" class="custom-col-2" :class="{'custom-mr': nestedType}">
+      <div v-if="editingMode || isInList" class="custom-col-4" :class="{'custom-mr': nestedType}">
         <div class="btn-group btn-group-sm w-100">
           <button type="button"
                   class="btn btn-light"
@@ -292,14 +292,15 @@
   }
 }
 
-@each $col in (2, 4, 6) {
+// Custom grid columns with increased granularity and adjusted breakpoints.
+@for $col from 1 through 12 {
   .custom-col-#{$col} {
     position: relative;
     width: 100%;
 
     @include custom-breakpoint {
-      flex: 0 0 calc(100% / 12 * #{$col});
-      max-width: calc(100% / 12 * #{$col});
+      flex: 0 0 calc(100% / 24 * #{$col});
+      max-width: calc(100% / 24 * #{$col});
     }
   }
 }
@@ -428,10 +429,10 @@ export default {
       return '';
     },
     valueContainerClasses() {
-      let cols = this.isNumericType ? 2 : 4;
+      let cols = this.isNumericType ? 5 : 8;
 
       if (!this.editingMode && this.nestedType !== 'list') {
-        cols += 2;
+        cols += 4;
       }
 
       let classes = `custom-col-${cols}`;
@@ -488,9 +489,11 @@ export default {
       const range = this.extra.validation.value.range;
 
       if (range.min !== null && this.extra.value.value < range.min) {
+        kadi.base.flashInfo($t('Value has been changed to the minimum allowed value.'));
         return range.min;
       }
       if (range.max !== null && this.extra.value.value > range.max) {
+        kadi.base.flashInfo($t('Value has been changed to the maximum allowed value.'));
         return range.max;
       }
 
@@ -513,22 +516,26 @@ export default {
         if (newValue) {
           newValue = Number.parseFloat(newValue, 10);
 
-          if (this.extra.type.value === 'int') {
-            newValue = Math.trunc(newValue);
-          }
-
           if (window.isNaN(newValue)) {
             newValue = 0;
-          }
+          } else {
+            if (this.extra.type.value === 'int') {
+              newValue = Math.trunc(newValue);
 
-          if (this.extra.type.value === 'int') {
-            if (newValue > Number.MAX_SAFE_INTEGER) {
-              newValue = Number.MAX_SAFE_INTEGER;
-            } else if (newValue < -Number.MAX_SAFE_INTEGER) {
-              newValue = -Number.MAX_SAFE_INTEGER;
+              if (newValue > Number.MAX_SAFE_INTEGER) {
+                newValue = Number.MAX_SAFE_INTEGER;
+                kadi.base.flashInfo($t('Value has been changed to the maximum integer value.'));
+              } else if (newValue < -Number.MAX_SAFE_INTEGER) {
+                newValue = -Number.MAX_SAFE_INTEGER;
+                kadi.base.flashInfo($t('Value has been changed to the minimum integer value.'));
+              }
+            } else if (newValue === Infinity) {
+              newValue = Number.MAX_VALUE;
+              kadi.base.flashInfo($t('Value has been changed to the maximum float value.'));
+            } else if (newValue === -Infinity) {
+              newValue = Number.MIN_VALUE;
+              kadi.base.flashInfo($t('Value has been changed to the minimum float value.'));
             }
-          } else if (!window.isFinite(newValue)) {
-            newValue = Number.MAX_VALUE;
           }
 
           if (applyValidation) {
@@ -568,13 +575,16 @@ export default {
       // No need to create a checkpoint here, since changing a type also triggers the "validate" function, which will
       // create the checkpoint only after possible changes in the validation based on the type have occured as well.
     },
-    changeString(prop, value) {
+    async changeString(prop, value) {
       const oldValue = this.extra[prop].value;
       // Set the value to the given value as is first, as otherwise the view is not updated correctly if the converted
-      // value ('newValue') is the same as before.
+      // value is the same as before.
       this.extra[prop].value = value;
 
+      await this.$nextTick();
+
       let newValue = value.trim();
+
       if (newValue === '') {
         newValue = null;
       }
@@ -585,10 +595,12 @@ export default {
         this.$emit('save-checkpoint');
       }
     },
-    changeValue(value) {
+    async changeValue(value) {
       const oldValue = this.extra.value.value;
       // See comment in 'changeString'.
       this.extra.value.value = value;
+
+      await this.$nextTick();
 
       const newValue = this.convertValue(value, true);
       this.extra.value.value = newValue;
