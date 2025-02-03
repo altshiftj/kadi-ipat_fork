@@ -27,7 +27,7 @@ repos:
           - "html"
           - "jinja"
   - repo: https://github.com/pycqa/isort
-    rev: 5.13.2
+    rev: 6.0.0
     hooks:
       - id: isort
   - repo: https://github.com/PyCQA/autoflake
@@ -37,7 +37,7 @@ repos:
         args:
           - "-i"
   - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 24.10.0
+    rev: 25.1.0
     hooks:
       - id: black
   - repo: https://github.com/pre-commit/mirrors-eslint
@@ -53,7 +53,7 @@ repos:
           - "--max-warnings=0"
         additional_dependencies:
           - "@eslint/js@9.19.0"
-          - "@stylistic/eslint-plugin-js@3.0.0"
+          - "@stylistic/eslint-plugin-js@3.0.1"
           - eslint@9.19.0
           - eslint-plugin-html@8.1.2
           - eslint-plugin-vue@9.32.0
