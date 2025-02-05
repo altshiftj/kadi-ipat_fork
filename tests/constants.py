@@ -29,7 +29,14 @@ DEFAULT_RECORD_TEMPLATE_DATA = {
 
 
 # Dummy extra with a value.
-DUMMY_EXTRA_VALUE = {"type": "str", "key": "test", "value": "test"}
+DUMMY_EXTRA_VALUE = {
+    "type": "str",
+    "key": "test",
+    "value": "test",
+}
 
 # Dummy extra without a value.
-DUMMY_EXTRA_NO_VALUE = {**DUMMY_EXTRA_VALUE, "value": None}
+DUMMY_EXTRA_NO_VALUE = {
+    **DUMMY_EXTRA_VALUE,
+    "value": None,
+}

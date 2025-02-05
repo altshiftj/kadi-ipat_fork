@@ -62,7 +62,7 @@ def get_notifications():
 @qparam("query", parse=strip)
 def get_terms(page, per_page, qparams):
     """Search for term IRIs provided by a plugin."""
-    if not has_capabilities("term_search"):
+    if not has_capabilities(const.CAPABILITY_TERM_SEARCH):
         return json_error_response(404)
 
     total, items = get_plugin_terms(qparams["query"], page, per_page)

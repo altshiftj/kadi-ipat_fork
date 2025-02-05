@@ -137,6 +137,10 @@ AUTH_PROVIDER_TYPES = {
 }
 
 
+# Capability to define support for searching metadata terms in a terminology service.
+CAPABILITY_TERM_SEARCH = "term_search"
+
+
 # Maximum time in seconds after which deleted resources are cleaned up.
 DELETED_RESOURCES_MAX_AGE = ONE_WEEK
 

@@ -38,7 +38,7 @@
                       :tags="true">
 </dynamic-select-field>
 <extras-field template-endpoint="{{ url_for('api.select_templates', type=['record', 'extras']) }}"
-              {% if has_capabilities("term_search") %}
+              {% if has_capabilities(const.CAPABILITY_TERM_SEARCH) %}
                 terms-endpoint="{{ url_for('api.get_terms') }}"
               {% endif %}
               :field="{{ form.record_extras }}"
@@ -57,7 +57,7 @@
 </dynamic-select-field>
 <record-links-field records-endpoint="{{ url_for('api.select_records', action='link') }}"
                     names-endpoint="{{ url_for('api.select_link_names') }}"
-                    {% if has_capabilities("term_search") %}
+                    {% if has_capabilities(const.CAPABILITY_TERM_SEARCH) %}
                       terms-endpoint="{{ url_for('api.get_terms') }}"
                     {% endif %}
                     :field="{{ form.record_links }}">

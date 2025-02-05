@@ -17,7 +17,7 @@
 
   <record-links-field records-endpoint="{{ url_for('api.select_records', action='link', exclude=record.id) }}"
                       names-endpoint="{{ url_for('api.select_link_names') }}"
-                      {% if has_capabilities("term_search") %}
+                      {% if has_capabilities(const.CAPABILITY_TERM_SEARCH) %}
                         terms-endpoint="{{ url_for('api.get_terms') }}"
                       {% endif %}
                       current-record-identifier="{{ record.identifier }}"

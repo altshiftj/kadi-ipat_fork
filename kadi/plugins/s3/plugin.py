@@ -16,30 +16,19 @@
 # pylint: disable=missing-function-docstring
 
 
-from flask import current_app
-
 from kadi.lib.plugins.core import get_plugin_config
 from kadi.plugins import hookimpl
 
-from . import PLUGIN_NAME
+from .constants import PLUGIN_NAME
 from .core import S3Storage
-
-
-def _validate_plugin_config(plugin_config):
-    if not plugin_config.get("endpoint_url") or not plugin_config.get("bucket_name"):
-        current_app.logger.error(
-            f"Missing endpoint URL or bucket name in '{PLUGIN_NAME}' plugin."
-        )
-        return False
-
-    return True
+from .utils import validate_plugin_config
 
 
 @hookimpl
 def kadi_get_content_security_policies():
     plugin_config = get_plugin_config(PLUGIN_NAME)
 
-    if not _validate_plugin_config(plugin_config) or not plugin_config.get(
+    if not validate_plugin_config(plugin_config) or not plugin_config.get(
         "use_presigned_urls", True
     ):
         return None
@@ -57,7 +46,7 @@ def kadi_get_content_security_policies():
 def kadi_get_storage_providers():
     plugin_config = get_plugin_config(PLUGIN_NAME)
 
-    if not _validate_plugin_config(plugin_config):
+    if not validate_plugin_config(plugin_config):
         return None
 
     return S3Storage(
