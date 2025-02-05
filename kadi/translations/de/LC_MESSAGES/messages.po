@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2025-01-23 13:24+0100\n"
+"POT-Creation-Date: 2025-02-05 16:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.16.0\n"
+"Generated-By: Babel 2.17.0\n"
 
 #, python-format
 msgid "%(em_open)sExtras%(em_close)s templates are focused on the generic extra metadata of a record. These kind of templates can be selected and combined wherever such metadata can be specified, including when creating other templates."
@@ -602,6 +602,9 @@ msgstr "Einen Record direkt mit einer oder mehreren Collections verlinken."
 
 msgid "Directly link a record with one or more other records."
 msgstr "Einen Record direkt mit einem oder mehreren anderen Records verlinken."
+
+msgid "Directly link this collection with a parent collection."
+msgstr "Diese Collection direkt mit einer Eltern-Collection verlinken."
 
 msgid "Directly link this collection with one or more records."
 msgstr "Diese Collection direkt mit einem oder mehreren Records verlinken."
@@ -1411,6 +1414,9 @@ msgstr "Ausgehende Record-Links"
 
 msgid "Overview"
 msgstr "Übersicht"
+
+msgid "Parent collection"
+msgstr "Eltern-Collection"
 
 msgid "Parent collections"
 msgstr "Eltern-Collections"

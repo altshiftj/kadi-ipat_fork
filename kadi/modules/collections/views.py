@@ -86,6 +86,19 @@ def collections(qparams):
     )
 
 
+def _link_parent_collection(collection, collection_id):
+    if collection_id is None:
+        return
+
+    parent_collection = Collection.query.get_active(collection_id)
+
+    if parent_collection is not None:
+        try:
+            link_collections(parent_collection, collection)
+        except KadiPermissionError:
+            pass
+
+
 def _get_copied_collection(collection_id):
     if request.method != "GET" or collection_id is None:
         return None
@@ -133,6 +146,7 @@ def new_collection(qparams):
             if collection:
                 add_links(Record, collection.records, form.records.data)
                 update_roles(collection, form.roles.data)
+                _link_parent_collection(collection, form.parent_collection.data)
                 db.session.commit()
 
                 flash_success(_("Collection created successfully."))

@@ -8,7 +8,9 @@
   `kadi_get_background_task_schedules` to register background tasks and
   schedules for periodic task execution.
 * Added alerts in the generic metadata editor when entered values are changed
-  automatically, e.g. based on valid value ranges.
+  automatically, e.g. based on restricted value ranges.
+* Collections can now directly be added to a parent collection when creating
+  them via the GUI.
 
 **Changes**
 

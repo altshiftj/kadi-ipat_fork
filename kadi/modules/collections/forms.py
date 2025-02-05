@@ -146,6 +146,12 @@ class NewCollectionForm(BaseCollectionForm):
         description=_l("Directly link this collection with one or more records."),
     )
 
+    parent_collection = DynamicSelectField(
+        _l("Parent collection"),
+        coerce=int,
+        description=_l("Directly link this collection with a parent collection."),
+    )
+
     roles = RolesField(
         _l("Permissions"),
         roles=[(r, r.capitalize()) for r in Collection.Meta.permissions["roles"]],
@@ -156,6 +162,21 @@ class NewCollectionForm(BaseCollectionForm):
 
     def _prefill_records(self, records):
         self.records.initial = [(r.id, f"@{r.identifier}") for r in records]
+
+    def _prefill_parent_collection(self, collection, user):
+        if collection is None:
+            return
+
+        if not isinstance(collection, Collection):
+            collection = Collection.query.get_active(collection)
+
+        if collection is not None and has_permission(
+            user, "link", "collection", collection.id
+        ):
+            self.parent_collection.initial = (
+                collection.id,
+                f"@{collection.identifier}",
+            )
 
     def __init__(self, *args, collection=None, user=None, **kwargs):
         user = user if user is not None else current_user
@@ -178,12 +199,14 @@ class NewCollectionForm(BaseCollectionForm):
                 )
                 self._prefill_records(records)
 
+            self._prefill_parent_collection(self.parent_collection.data, user=user)
             self.roles.set_initial_data(user=user)
 
         elif collection is not None:
             records = collection.records.filter(Record.id.in_(linkable_record_ids))
             self._prefill_records(records)
 
+            self._prefill_parent_collection(collection.parent, user=user)
             self.roles.set_initial_data(resource=collection, user=user)
 
     def validate_identifier(self, field):
