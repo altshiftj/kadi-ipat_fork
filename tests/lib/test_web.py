@@ -96,26 +96,34 @@ def test_qparam():
     """Test if the "qparam" decorator works correctly."""
 
     # pylint: disable=no-value-for-parameter
-    @qparam("var_1", location="param_1", multiple=True, parse=int)
-    @qparam("param_2", multiple=True, default="ignored", parse=[float, int])
-    @qparam("param_3", parse=[lower, normalize])
-    @qparam("param_4", default=0, parse=[int, lower])
-    @qparam("param_5", default=None, parse=int)
-    @qparam("param_6", default=lambda: "test")
-    @qparam("param_7", multiple=True)
-    @qparam("param_8")
+    @qparam("param_1")
+    @qparam("param_2", type=const.QPARAM_TYPE_STR)
+    @qparam("param_3", type=const.QPARAM_TYPE_INT)
+    @qparam("param_4", type=const.QPARAM_TYPE_BOOL)
+    @qparam("param_5", multiple=True)
+    @qparam("param_6", multiple=True, default="ignored")
+    @qparam("param_7", multiple=True, parse=int)
+    @qparam("param_8", parse=[lower, normalize])
+    @qparam("param_9", default=lambda: "default")
     def _parametrized_func(qparams):
-        assert qparams["var_1"] == [1, 2]
-        assert qparams["param_2"] == []
-        assert qparams["param_3"] == "test"
-        assert qparams["param_4"] == 0
-        assert qparams["param_5"] is None
-        assert qparams["param_6"] == "test"
-        assert qparams["param_7"] == []
-        assert qparams["param_8"] == ""
+        assert qparams["param_1"] == "foo"
+        assert qparams["param_2"] == "bar"
+        assert qparams["param_3"] == 1
+        assert qparams["param_4"] is True
+        assert qparams["param_5"] == ["a", "b", "c"]
+        assert qparams["param_6"] == []
+        assert qparams["param_7"] == [1, 2]
+        assert qparams["param_8"] == "test"
+        assert qparams["param_9"] == "default"
 
     with current_app.test_request_context(
-        "?param_1=1&param_1=a&param_1=2&param_2=&param_3= TEST &param_4=a"
+        "?param_1=foo&param_1=bar"
+        "&param_2=bar"
+        "&param_3=1"
+        "&param_4=true"
+        "&param_5=a&param_5=b&param_5=c"
+        "&param_7=1&param_7=a&param_7=2"
+        "&param_8= Test "
     ):
         _parametrized_func()
 

@@ -50,7 +50,7 @@ from .schemas import TemplateSchema
 
 @bp.get("")
 @login_required
-@qparam("user", multiple=True, parse=int)
+@qparam("user", type=const.QPARAM_TYPE_INT, multiple=True)
 def templates(qparams):
     """Template overview page.
 
@@ -102,8 +102,8 @@ def _get_copied_record(record_id):
 
 @bp.route("/new/<type>", methods=["GET", "POST"])
 @permission_required("create", "template", None)
-@qparam("template", default=None, parse=int)
-@qparam("record", default=None, parse=int)
+@qparam("template", type=const.QPARAM_TYPE_INT, default=None)
+@qparam("record", type=const.QPARAM_TYPE_INT, default=None)
 def new_template(type, qparams):
     """Page to create a new template."""
     template_type = type

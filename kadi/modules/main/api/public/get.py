@@ -90,10 +90,10 @@ def get_resource_roles():
 )
 @qparam(
     "type",
-    default=None,
     parse=strip,
-    description="A resource type to limit the tags to. One of ``record`` or"
-    " ``collection``.",
+    default=None,
+    choice=["record", "collection"],
+    description="A resource type to limit the tags to.",
 )
 @status(200, "Return a paginated array of tags, sorted by name in ascending order.")
 def get_tags(page, per_page, qparams):

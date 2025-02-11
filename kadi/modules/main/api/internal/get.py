@@ -162,7 +162,7 @@ def quick_search(qparams):
 @login_required
 @internal
 @qparam("identifier")
-@qparam("exclude", default=None, parse=int)
+@qparam("exclude", type=const.QPARAM_TYPE_INT, default=None)
 def check_identifier(resource_type, qparams):
     """Check if an identifier of a specific resource type is valid."""
     if resource_type not in const.RESOURCE_TYPES:
@@ -186,7 +186,7 @@ def check_identifier(resource_type, qparams):
 @bp.get("/saved-searches/select")
 @login_required
 @internal
-@qparam("page", default=1, parse=int)
+@qparam("page", type=const.QPARAM_TYPE_INT, default=1)
 @qparam("term", parse=normalize)
 @qparam("object")
 def select_saved_searches(qparams):
@@ -219,7 +219,7 @@ def select_saved_searches(qparams):
 @bp.get("/tags/select")
 @login_required
 @internal
-@qparam("page", default=1, parse=int)
+@qparam("page", type=const.QPARAM_TYPE_INT, default=1)
 @qparam("term", parse=normalize)
 @qparam("type", default=None)
 def select_tags(qparams):
@@ -245,7 +245,7 @@ def select_tags(qparams):
 @bp.get("/licenses/select")
 @login_required
 @internal
-@qparam("page", default=1, parse=int)
+@qparam("page", type=const.QPARAM_TYPE_INT, default=1)
 @qparam("term", parse=strip)
 def select_licenses(qparams):
     """Search licenses in dynamic selections.

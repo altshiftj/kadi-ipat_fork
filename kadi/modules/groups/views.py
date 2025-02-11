@@ -17,6 +17,7 @@ from flask import request
 from flask_babel import gettext as _
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.permissions.tasks import start_apply_role_rules_task
 from kadi.lib.permissions.utils import create_username_role_rule
@@ -45,7 +46,7 @@ from .utils import save_group_image
 
 @bp.get("")
 @login_required
-@qparam("user", multiple=True, parse=int)
+@qparam("user", type=const.QPARAM_TYPE_INT, multiple=True)
 def groups(qparams):
     """Group overview page.
 

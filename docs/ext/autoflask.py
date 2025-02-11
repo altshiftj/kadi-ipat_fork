@@ -54,35 +54,32 @@ from sphinxcontrib.autohttp.common import import_object
 from sphinxcontrib.autohttp.flask import AutoflaskDirective
 from sphinxcontrib.autohttp.flask_base import AutoflaskBase as _AutoflaskBase
 from sphinxcontrib.autohttp.flask_base import get_routes
-from werkzeug.http import HTTP_STATUS_CODES
 
 import kadi.lib.constants as const
 from kadi.lib.schemas import CustomString
 
 
 SCHEMA_TYPE_MAPPING = {
-    CustomString: "String",
-    fields.String: "String",
-    fields.Integer: "Integer",
-    fields.Float: "Float",
-    fields.Boolean: "Boolean",
-    fields.DateTime: "Datetime",
+    CustomString: "string",
+    fields.String: "string",
+    fields.Integer: "integer",
+    fields.Boolean: "boolean",
 }
 
-SCHEMA_TYPE_FALLBACK = "Object"
+SCHEMA_TYPE_FALLBACK = "object"
 
 
 def _reqschema(fields, indent=2):
     for name, meta in fields.items():
         line = f"{indent * ' '}* **{name}**"
 
-        if meta.get("required", False):
-            line += " (*Required*)"
-
         if meta.get("many", False):
-            line += f" - Array [{meta['type']}]"
+            line += f": array[{meta['type']}]"
         else:
-            line += f" - {meta['type']}"
+            line += f": {meta['type']}"
+
+        if meta.get("required", False):
+            line += " (*required*)"
 
         yield line
 
@@ -152,10 +149,10 @@ def _get_reqschema_fields(schema, is_partial=False):
 
 def _reqheaders(headers):
     for name, meta in headers.items():
-        line = f"  * **{name}**"
+        line = f"  * **{name}**: {meta.get('type', 'string')}"
 
         if meta.get("required", False):
-            line += " (*Required*)"
+            line += " (*required*)"
 
         if "description" in meta:
             line += f" - {meta['description']}"
@@ -210,17 +207,17 @@ def http_directive(method, paths, docstring, apidoc_meta, version):
         pagination_meta = apidoc_meta.get(const.APIDOC_PAGINATION_KEY)
 
         if pagination_meta:
-            page = "  * **page** - The current result page"
+            page = "  * **page**: integer - The current result page"
 
             if pagination_meta["page_max"]:
                 page += f", limited to a maximum of ``{pagination_meta['page_max']}``."
             else:
                 page += "."
 
-            page += " (*Default:* ``1``)"
+            page += " (*default:* ``1``)"
             yield page
 
-            per_page = "  * **per_page** - Number of results per page"
+            per_page = "  * **per_page**: integer - Number of results per page"
 
             if pagination_meta["per_page_max"]:
                 per_page += (
@@ -229,12 +226,18 @@ def http_directive(method, paths, docstring, apidoc_meta, version):
             else:
                 page += "."
 
-            per_page += " (*Default:* ``10``)"
+            per_page += " (*default:* ``10``)"
             yield per_page
 
         # Others.
         for name, qparam_meta in apidoc_meta.get(const.APIDOC_QPARAMS_KEY, {}).items():
-            qparam = f"  * **{name}** - {qparam_meta['description']}"
+            qparam = (
+                f"  * **{name}**: {qparam_meta['type']} - {qparam_meta['description']}"
+            )
+
+            if qparam_meta["choice"]:
+                values = ", ".join(f"``{value}``" for value in qparam_meta["choice"])
+                qparam += f" One of: {values}."
 
             if qparam_meta["multiple"]:
                 qparam += " (*Can be specified more than once.*)"
@@ -243,7 +246,7 @@ def http_directive(method, paths, docstring, apidoc_meta, version):
 
                 # Ignore None values and empty strings.
                 if default is not None and default != "":
-                    qparam += f" (*Default:* ``{default}``)"
+                    qparam += f" (*default:* ``{default}``)"
 
             yield qparam
 
@@ -286,10 +289,7 @@ def http_directive(method, paths, docstring, apidoc_meta, version):
 
         for status, description in apidoc_meta[const.APIDOC_STATUS_CODES_KEY].items():
             description = _replace_api_version(description, version)
-            yield (
-                f"  * **{status}** (*{HTTP_STATUS_CODES.get(status, 'Unknown')}*)"
-                f" - {description}"
-            )
+            yield f"  * **{status}** - {description}"
 
     yield ""
 

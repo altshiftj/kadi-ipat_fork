@@ -288,6 +288,12 @@ PLUGIN_ENTRYPOINT = "kadi_plugins"
 PREVIEW_MAX_SIZE = 25 * ONE_MB
 
 
+# All currently available types for query parameters.
+QPARAM_TYPE_BOOL = "boolean"
+QPARAM_TYPE_INT = "integer"
+QPARAM_TYPE_STR = "string"
+
+
 # Maximum length of all resource descriptions.
 RESOURCE_DESCRIPTION_MAX_LEN = 50_000
 

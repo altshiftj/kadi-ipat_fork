@@ -26,7 +26,6 @@ from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
-from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
@@ -97,8 +96,8 @@ def _parse_extra_search_queries(extras_str):
 )
 @qparam(
     "extras",
-    default=lambda: [],
     parse=_parse_extra_search_queries,
+    default=lambda: [],
     description="An URL-encoded array of JSON objects to specify the search within the"
     " extra metadata of a record. See the ``extras`` parameter in"
     " :func:`kadi.modules.records.utils.search_records` for a more detailed description"
@@ -106,44 +105,53 @@ def _parse_extra_search_queries(extras_str):
 )
 @qparam(
     "sort",
-    default="_score",
     parse=strip,
-    description="The order of the search results. One of ``_score``, ``last_modified``,"
-    " ``-last_modified``, ``created_at``, ``-created_at``, ``title``, ``-title``,"
-    " ``identifier`` or ``-identifier``. Falls back to ``-last_modified`` if no search"
-    " query is given.",
+    default="_score",
+    choice=[
+        "_score",
+        "last_modified",
+        "-last_modified",
+        "created_at",
+        "-created_at",
+        "title",
+        "-title",
+        "identifier",
+        "-identifier",
+    ],
+    description="The order of the search results. Falls back to ``-last_modified`` if"
+    " no search query is given.",
 )
 @qparam(
     "visibility",
     parse=strip,
-    description="A visibility value to filter the records with. One of ``private`` or"
-    " ``public``.",
+    choice=[const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC],
+    description="A visibility value to filter the records with.",
 )
 @qparam(
     "explicit_permissions",
+    type=const.QPARAM_TYPE_BOOL,
     default=False,
-    parse=parse_boolean_string,
     description="Flag indicating whether only records with explicit access permissions"
     " should be included, independent of their visibility.",
 )
 @qparam(
     "user",
+    type=const.QPARAM_TYPE_INT,
     multiple=True,
-    parse=int,
     description="User IDs to filter the records with in relation to their creator."
     " All given users are filtered using an *OR* operation.",
 )
 @qparam(
     "collection",
+    type=const.QPARAM_TYPE_INT,
     multiple=True,
-    parse=int,
     description="Collection IDs the searched records need to belong to. All given"
     " collections are filtered using an *OR* operation.",
 )
 @qparam(
     "child_collections",
+    type=const.QPARAM_TYPE_BOOL,
     default=False,
-    parse=parse_boolean_string,
     description="Flag indicating whether the children of the filtered collections"
     " should be included.",
 )
@@ -163,9 +171,10 @@ def _parse_extra_search_queries(extras_str):
 )
 @qparam(
     "tag_operator",
-    default="or",
     parse=[lower, strip],
-    description="The operator to filter the tags with. One of ``or`` or ``and``.",
+    default="or",
+    choice=["or", "and"],
+    description="The operator to filter the tags with.",
 )
 @qparam(
     "mimetype",
@@ -258,8 +267,8 @@ def get_record_by_identifier(identifier):
 @paginated
 @qparam(
     "direction",
-    default="out",
     parse=strip,
+    default="out",
     description="The direction of the record links. ``out`` will return outgoing"
     " links from the current record, while ``in`` will return incoming links to the"
     " current record. Depending on direction, linked records will be included as"
@@ -275,8 +284,15 @@ def get_record_by_identifier(identifier):
     "sort",
     parse=strip,
     default="-last_modified",
-    description="The order of the returned record links. One of ``last_modified``,"
-    " ``-last_modified``, ``created_at``, ``-created_at``, ``name`` or ``-name``.",
+    choice=[
+        "last_modified",
+        "-last_modified",
+        "created_at",
+        "-created_at",
+        "name",
+        "-name",
+    ],
+    description="The order of the returned record links.",
 )
 @qparam(
     "action",
@@ -455,7 +471,12 @@ def get_record_collections(id, page, per_page, qparams):
     parse=strip,
     description="A query to filter the users by their username or display name.",
 )
-@qparam("exclude", multiple=True, parse=int, description="User IDs to exclude.")
+@qparam(
+    "exclude",
+    type=const.QPARAM_TYPE_INT,
+    multiple=True,
+    description="User IDs to exclude.",
+)
 @status(
     200,
     "Return a paginated array of user roles, sorted by role name and then by user ID in"
@@ -552,8 +573,8 @@ def get_record_revisions(id, page, per_page):
 @scopes_required("record.read")
 @qparam(
     "revision",
+    type=const.QPARAM_TYPE_INT,
     default=None,
-    parse=int,
     description="The ID of a revision to compare with instead of the previous one.",
 )
 @status(200, "Return the record revision.")
@@ -591,8 +612,8 @@ def get_record_revision(record_id, revision_id, qparams):
 @scopes_required("record.read")
 @qparam(
     "filter",
-    default=lambda: {},
     parse=parse_json_object,
+    default=lambda: {},
     description="An URL-encoded JSON object to specify various filters to adjust"
     " the returned export data. See the ``export_filter`` parameter in"
     " :func:`kadi.modules.records.export.get_record_export_data` for a more detailed"
@@ -640,8 +661,8 @@ def get_record_export(id, export_type, qparams):
 @scopes_required("record.read")
 @qparam(
     "filter",
-    default=lambda: {},
     parse=parse_json_object,
+    default=lambda: {},
     description="An URL-encoded JSON object to specify various filters to adjust"
     " the returned export data. See the ``export_filter`` parameter in"
     " :func:`kadi.modules.records.export.get_extras_export_data` for a more detailed"
@@ -676,9 +697,17 @@ def get_extras_export(id, export_type, qparams):
     "sort",
     parse=strip,
     default="-last_modified",
-    description="The order of the returned files. One of ``last_modified``,"
-    " ``-last_modified``, ``created_at``, ``-created_at``, ``name``, ``-name``,"
-    " ``size`` or ``-size``.",
+    choice=[
+        "last_modified",
+        "-last_modified",
+        "created_at",
+        "-created_at",
+        "name",
+        "-name",
+        "size",
+        "-size",
+    ],
+    description="The order of the returned files.",
 )
 @status(200, "Return a paginated array of files.")
 def get_files(id, page, per_page, qparams):
@@ -848,8 +877,8 @@ def get_file_revisions(id, page, per_page):
 @scopes_required("record.read")
 @qparam(
     "revision",
+    type=const.QPARAM_TYPE_INT,
     default=None,
-    parse=int,
     description="The ID of a revision to compare with instead of the previous one.",
 )
 @status(200, "Return the file revision.")

@@ -243,6 +243,7 @@ def reqheaders(headers):
 
             {
                 "<header>": {
+                    "type": "integer",
                     "required": True,
                     # Supports reST syntax.
                     "description": "",

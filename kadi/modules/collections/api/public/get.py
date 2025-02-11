@@ -25,7 +25,6 @@ from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
-from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
@@ -66,30 +65,39 @@ from kadi.modules.records.schemas import RecordSchema
 )
 @qparam(
     "sort",
-    default="_score",
     parse=strip,
-    description="The order of the search results. One of ``_score``, ``last_modified``,"
-    " ``-last_modified``, ``created_at``, ``-created_at``, ``title``, ``-title``,"
-    " ``identifier`` or ``-identifier``. Falls back to ``-last_modified`` if no search"
-    " query is given.",
+    default="_score",
+    choice=[
+        "_score",
+        "last_modified",
+        "-last_modified",
+        "created_at",
+        "-created_at",
+        "title",
+        "-title",
+        "identifier",
+        "-identifier",
+    ],
+    description="The order of the search results. Falls back to ``-last_modified`` if"
+    " no search query is given.",
 )
 @qparam(
     "visibility",
     parse=strip,
-    description="A visibility value to filter the collections with. One of ``private``"
-    " or ``public``.",
+    choice=[const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC],
+    description="A visibility value to filter the collections with.",
 )
 @qparam(
     "explicit_permissions",
+    type=const.QPARAM_TYPE_BOOL,
     default=False,
-    parse=parse_boolean_string,
     description="Flag indicating whether only collections with explicit access"
     " permissions should be included, independent of their visibility.",
 )
 @qparam(
     "user",
+    type=const.QPARAM_TYPE_INT,
     multiple=True,
-    parse=int,
     description="User IDs to filter the collections with in relation to their creator."
     " All given users are filtered using an *OR* operation.",
 )
@@ -102,9 +110,10 @@ from kadi.modules.records.schemas import RecordSchema
 )
 @qparam(
     "tag_operator",
-    default="or",
     parse=[lower, strip],
-    description="The operator to filter the tags with. One of ``or`` or ``and``.",
+    default="or",
+    choice=["or", "and"],
+    description="The operator to filter the tags with.",
 )
 @qparam(
     "instance",
@@ -189,8 +198,8 @@ def get_collection_by_identifier(identifier):
 )
 @qparam(
     "children",
+    type=const.QPARAM_TYPE_BOOL,
     default=False,
-    parse=parse_boolean_string,
     description="Flag indicating whether records of child collections should be"
     " included in the results.",
 )
@@ -288,7 +297,12 @@ def get_child_collections(id, page, per_page, qparams):
     parse=strip,
     description="A query to filter the users by their username or display name.",
 )
-@qparam("exclude", multiple=True, parse=int, description="User IDs to exclude.")
+@qparam(
+    "exclude",
+    type=const.QPARAM_TYPE_INT,
+    multiple=True,
+    description="User IDs to exclude.",
+)
 @status(
     200,
     "Return a paginated array of user roles, sorted by role name and then by user ID in"
@@ -385,8 +399,8 @@ def get_collection_revisions(id, page, per_page):
 @scopes_required("collection.read")
 @qparam(
     "revision",
+    type=const.QPARAM_TYPE_INT,
     default=None,
-    parse=int,
     description="The ID of a revision to compare with instead of the previous one.",
 )
 @status(200, "Return the revision.")
@@ -424,8 +438,8 @@ def get_collection_revision(collection_id, revision_id, qparams):
 @scopes_required("collection.read")
 @qparam(
     "filter",
-    default=lambda: {},
     parse=parse_json_object,
+    default=lambda: {},
     description="An URL-encoded JSON object to specify various filters to adjust"
     " the returned export data. See the ``export_filter`` parameter in"
     " :func:`kadi.modules.collections.export.get_export_data` for a more detailed"

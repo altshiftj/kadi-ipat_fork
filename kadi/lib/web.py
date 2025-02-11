@@ -34,6 +34,7 @@ from werkzeug.routing import BaseConverter
 
 import kadi.lib.constants as const
 from kadi.lib.cache import memoize_request
+from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.utils import as_list
 
 
@@ -321,10 +322,11 @@ def get_apidoc_meta(func):
 
 def qparam(
     name,
-    location=None,
+    type=const.QPARAM_TYPE_STR,
     multiple=False,
-    default="",
     parse=None,
+    default="",
+    choice=None,
     description="",
 ):
     """Decorator to parse a query parameter in a view function.
@@ -335,29 +337,37 @@ def qparam(
     argument ``qparams``. The dictionary maps each given parameter name to its
     respective value.
 
-    The information about the query parameter is also used when generating the API
+    Some information about the query parameter is also used when generating the API
     documentation.
 
     :param name: The name of both the query parameter and the dictionary key that is
         injected into the decorated function.
-    :param location: (optional) The name of the query parameter to use instead of
-        ``name``.
+    :param type: (optional) A string to define the type of the query parameter, which
+        also affects its parsing. One of ``string``, ``integer`` or ``boolean``.
     :param multiple: (optional) Flag indicating whether the query parameter can be
         specified multiple times and should be retrieved as list value.
-    :param default: (optional) The default value or a callable returning a default value
-        to use in case the query parameter is missing and ``multiple`` is ``False``,
-        otherwise the default value will always be an empty list.
     :param parse: (optional) A callable or list of callables to parse the parameter
         value if it is not missing. Each callable must take and return a single
         parameter value. If parsing fails with a ``ValueError``, the default value is
         taken instead if ``multiple`` is ``False``, otherwise each invalid value is
-        removed from the resulting list.
+        removed from the resulting list. Note that the given parsing functions take
+        precedence over the default parsing based on the given ``type``.
+    :param default: (optional) The default value or a callable returning a default value
+        to use in case the query parameter is missing and ``multiple`` is ``False``,
+        otherwise the default value will always be an empty list.
+    :param choice: (optional) A list of possible parameter values, which is only used
+        when generating the API documentation.
     :param description: (optional) A description of the query parameter, which is only
         used when generating the API documentation. Supports reST syntax.
     """
-    location = location if location is not None else name
     parse = parse if parse is not None else []
-    parse = as_list(parse)
+    choice = choice if choice is not None else []
+
+    if not parse:
+        if type == const.QPARAM_TYPE_INT:
+            parse.append(int)
+        elif type == const.QPARAM_TYPE_BOOL:
+            parse.append(parse_boolean_string)
 
     def decorator(func):
         # If a callable was provided, it needs to be evaluated each time.
@@ -367,12 +377,14 @@ def qparam(
         apidoc_meta = get_apidoc_meta(func)
 
         qparam_meta = apidoc_meta.get(const.APIDOC_QPARAMS_KEY, OrderedDict())
-        qparam_meta[location] = {
+        qparam_meta[name] = {
+            "type": type,
             "multiple": multiple,
             "default": _get_default_value(default),
+            "choice": choice,
             "description": description,
         }
-        qparam_meta.move_to_end(location, last=False)
+        qparam_meta.move_to_end(name, last=False)
 
         if const.APIDOC_QPARAMS_KEY not in apidoc_meta:
             apidoc_meta[const.APIDOC_QPARAMS_KEY] = qparam_meta
@@ -382,17 +394,17 @@ def qparam(
             parse_value = True
 
             if multiple:
-                value = request.args.getlist(location)
+                value = request.args.getlist(name)
             else:
-                if location in request.args:
-                    value = request.args.get(location)
+                if name in request.args:
+                    value = request.args.get(name)
                 else:
                     value = _get_default_value(default)
                     # Skip parsing in case we fall back to the default value.
                     parse_value = False
 
             if parse_value:
-                for parse_func in parse:
+                for parse_func in as_list(parse):
                     if multiple:
                         values = []
 

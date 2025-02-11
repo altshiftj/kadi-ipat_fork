@@ -64,7 +64,7 @@ from .utils import get_parent_collections
 
 @bp.get("")
 @login_required
-@qparam("user", multiple=True, parse=int)
+@qparam("user", type=const.QPARAM_TYPE_INT, multiple=True)
 def collections(qparams):
     """Collection overview page.
 
@@ -115,7 +115,7 @@ def _get_copied_collection(collection_id):
 
 @bp.route("/new", methods=["GET", "POST"])
 @permission_required("create", "collection", None)
-@qparam("collection", default=None, parse=int)
+@qparam("collection", type=const.QPARAM_TYPE_INT, default=None)
 def new_collection(qparams):
     """Page to create a new collection."""
     import_data = None

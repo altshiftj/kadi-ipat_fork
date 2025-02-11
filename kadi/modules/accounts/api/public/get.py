@@ -23,7 +23,6 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
-from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
@@ -55,8 +54,8 @@ from kadi.modules.groups.utils import get_user_groups as _get_user_groups
 )
 @qparam(
     "inactive",
+    type=const.QPARAM_TYPE_BOOL,
     default=False,
-    parse=parse_boolean_string,
     description="Flag indicating whether inactive users should be returned as well.",
 )
 @status(
@@ -199,8 +198,8 @@ def _get_user_resources(resource_type, user_id, page, per_page, qparams):
 @sort_qparam("records")
 @qparam(
     "shared",
+    type=const.QPARAM_TYPE_BOOL,
     default=False,
-    parse=parse_boolean_string,
     description="Flag indicating whether records the user created should be returned or"
     " records created by the current user that were explicitly shared with the user.",
 )
@@ -218,8 +217,8 @@ def get_user_records(id, page, per_page, qparams):
 @sort_qparam("collections")
 @qparam(
     "shared",
+    type=const.QPARAM_TYPE_BOOL,
     default=False,
-    parse=parse_boolean_string,
     description="Flag indicating whether collections the user created should be"
     " returned or collections created by the current user that were explicitly shared"
     " with the user.",
@@ -238,8 +237,8 @@ def get_user_collections(id, page, per_page, qparams):
 @sort_qparam("templates")
 @qparam(
     "shared",
+    type=const.QPARAM_TYPE_BOOL,
     default=False,
-    parse=parse_boolean_string,
     description="Flag indicating whether templates the user created should be returned"
     " or templates created by the current user that were explicitly shared with the"
     " user.",
@@ -258,8 +257,8 @@ def get_user_templates(id, page, per_page, qparams):
 @sort_qparam("groups")
 @qparam(
     "common",
+    type=const.QPARAM_TYPE_BOOL,
     default=False,
-    parse=parse_boolean_string,
     description="Flag indicating whether groups the user created should be returned or"
     " groups that the current user and the specified user have in common regarding"
     " group membership.",

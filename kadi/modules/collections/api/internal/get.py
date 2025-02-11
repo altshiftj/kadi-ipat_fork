@@ -14,11 +14,11 @@
 from flask_login import current_user
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import normalize
-from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
@@ -38,9 +38,9 @@ from kadi.modules.records.models import Record
 @bp.get("/collections/<int:id>/export/internal/<export_type>")
 @permission_required("read", "collection", "id")
 @internal
-@qparam("filter", default=lambda: {}, parse=parse_json_object)
-@qparam("preview", default=False, parse=parse_boolean_string)
-@qparam("download", default=False, parse=parse_boolean_string)
+@qparam("filter", parse=parse_json_object, default=lambda: {})
+@qparam("preview", type=const.QPARAM_TYPE_BOOL, default=False)
+@qparam("download", type=const.QPARAM_TYPE_BOOL, default=False)
 def get_collection_export_internal(id, export_type, qparams):
     """Export a collection in a specific format."""
     collection = Collection.query.get_active_or_404(id)
@@ -70,12 +70,12 @@ def get_collection_links_graph(id, qparams):
 @bp.get("/collections/select")
 @login_required
 @internal
-@qparam("page", default=1, parse=int)
+@qparam("page", type=const.QPARAM_TYPE_INT, default=1)
 @qparam("term", parse=normalize)
-@qparam("exclude", multiple=True, parse=int)
+@qparam("exclude", type=const.QPARAM_TYPE_INT, multiple=True)
 @qparam("action", multiple=True)
-@qparam("record", default=None, parse=int)
-@qparam("collection", default=None, parse=int)
+@qparam("record", type=const.QPARAM_TYPE_INT, default=None)
+@qparam("collection", type=const.QPARAM_TYPE_INT, default=None)
 def select_collections(qparams):
     """Search collections in dynamic selections.
 

@@ -23,7 +23,6 @@ from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
 from kadi.lib.conversion import normalize
-from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
 from kadi.lib.federation import federated_request
@@ -39,6 +38,7 @@ from kadi.lib.web import url_for
 from kadi.modules.templates.export import get_export_data
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.models import TemplateState
+from kadi.modules.templates.models import TemplateType
 from kadi.modules.templates.schemas import TemplateSchema
 from kadi.modules.templates.utils import search_templates
 
@@ -55,38 +55,47 @@ from kadi.modules.templates.utils import search_templates
 )
 @qparam(
     "sort",
-    default="_score",
     parse=strip,
-    description="The order of the search results. One of ``_score``, ``last_modified``,"
-    " ``-last_modified``, ``created_at``, ``-created_at``, ``title``, ``-title``,"
-    " ``identifier`` or ``-identifier``. Falls back to ``-last_modified`` if no search"
-    " query is given.",
+    default="_score",
+    choice=[
+        "_score",
+        "last_modified",
+        "-last_modified",
+        "created_at",
+        "-created_at",
+        "title",
+        "-title",
+        "identifier",
+        "-identifier",
+    ],
+    description="The order of the search results. Falls back to ``-last_modified`` if"
+    " no search query is given.",
 )
 @qparam(
     "visibility",
     parse=strip,
-    description="A visibility value to filter the templates with. One of ``private``"
-    " or ``public``.",
+    choice=[const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC],
+    description="A visibility value to filter the templates with.",
 )
 @qparam(
     "explicit_permissions",
+    type=const.QPARAM_TYPE_BOOL,
     default=False,
-    parse=parse_boolean_string,
     description="Flag indicating whether only templates with explicit access"
     " permissions should be included, independent of their visibility.",
 )
 @qparam(
     "user",
+    type=const.QPARAM_TYPE_INT,
     multiple=True,
-    parse=int,
     description="User IDs to filter the templates with in relation to their creator."
     " All given users are filtered using an *OR* operation.",
 )
 @qparam(
     "type",
     parse=strip,
-    description="A type value to filter the templates with. One of ``record`` or"
-    " ``extras``.",
+    choice=[TemplateType.RECORD, TemplateType.EXTRAS],
+    description="A type value to filter the templates with.",
 )
 @qparam(
     "instance",
@@ -164,7 +173,12 @@ def get_template_by_identifier(identifier):
     parse=strip,
     description="A query to filter the users by their username or display name.",
 )
-@qparam("exclude", multiple=True, parse=int, description="User IDs to exclude.")
+@qparam(
+    "exclude",
+    type=const.QPARAM_TYPE_INT,
+    multiple=True,
+    description="User IDs to exclude.",
+)
 @status(
     200,
     "Return a paginated array of user roles, sorted by role name and then by user ID in"
@@ -261,8 +275,8 @@ def get_template_revisions(id, page, per_page):
 @scopes_required("template.read")
 @qparam(
     "revision",
+    type=const.QPARAM_TYPE_INT,
     default=None,
-    parse=int,
     description="The ID of a revision to compare with instead of the previous one.",
 )
 @status(200, "Return the revision.")
@@ -300,8 +314,8 @@ def get_template_revision(template_id, revision_id, qparams):
 @scopes_required("template.read")
 @qparam(
     "filter",
-    default=lambda: {},
     parse=parse_json_object,
+    default=lambda: {},
     description="An URL-encoded JSON object to specify various filters to adjust"
     " the returned export data. See the ``export_filter`` parameter in"
     " :func:`kadi.modules.templates.export.get_export_data` for a more detailed"

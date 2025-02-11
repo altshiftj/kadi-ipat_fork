@@ -539,9 +539,17 @@ def sort_qparam(resource_type):
     """
     return qparam(
         "sort",
-        default="-last_modified",
         parse=strip,
-        description=f"The order of the returned {resource_type}. One of"
-        " ``last_modified``, ``-last_modified``, ``created_at``, ``-created_at``,"
-        " ``title``, ``-title``, ``identifier`` or ``-identifier``.",
+        default="-last_modified",
+        choice=[
+            "last_modified",
+            "-last_modified",
+            "created_at",
+            "-created_at",
+            "title",
+            "-title",
+            "identifier",
+            "-identifier",
+        ],
+        description=f"The order of the returned {resource_type}.",
     )

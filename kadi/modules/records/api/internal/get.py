@@ -22,7 +22,6 @@ from kadi.lib.api.core import json_error_response
 from kadi.lib.api.core import json_response
 from kadi.lib.conversion import clamp
 from kadi.lib.conversion import normalize
-from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
@@ -48,9 +47,9 @@ from kadi.modules.records.previews import get_preview_data
 @bp.get("/records/<int:id>/export/internal/<export_type>")
 @permission_required("read", "record", "id")
 @internal
-@qparam("filter", default=lambda: {}, parse=parse_json_object)
-@qparam("preview", default=False, parse=parse_boolean_string)
-@qparam("download", default=False, parse=parse_boolean_string)
+@qparam("filter", parse=parse_json_object, default=lambda: {})
+@qparam("preview", type=const.QPARAM_TYPE_BOOL, default=False)
+@qparam("download", type=const.QPARAM_TYPE_BOOL, default=False)
 def get_record_export_internal(id, export_type, qparams):
     """Export a record in a specific format."""
     record = Record.query.get_active_or_404(id)
@@ -64,7 +63,12 @@ def get_record_export_internal(id, export_type, qparams):
 @bp.get("/records/<int:id>/graph")
 @permission_required("read", "record", "id")
 @internal
-@qparam("depth", default=1, parse=[int, lambda x: clamp(x, 1, 3)])
+@qparam(
+    "depth",
+    type=const.QPARAM_TYPE_INT,
+    parse=[int, lambda x: clamp(x, 1, 3)],
+    default=1,
+)
 @qparam("direction")
 def get_record_links_graph(id, qparams):
     """Get links of a record for visualizing them in a graph."""
@@ -117,11 +121,11 @@ def preview_file(record_id, file_id):
 @bp.get("/records/select")
 @login_required
 @internal
-@qparam("page", default=1, parse=int)
+@qparam("page", type=const.QPARAM_TYPE_INT, default=1)
 @qparam("term", parse=normalize)
-@qparam("exclude", multiple=True, parse=int)
+@qparam("exclude", type=const.QPARAM_TYPE_INT, multiple=True)
 @qparam("action", multiple=True)
-@qparam("collection", default=None, parse=int)
+@qparam("collection", type=const.QPARAM_TYPE_INT, default=None)
 def select_records(qparams):
     """Search records in dynamic selections.
 
@@ -155,7 +159,7 @@ def select_records(qparams):
 @bp.get("/records/types/select")
 @login_required
 @internal
-@qparam("page", default=1, parse=int)
+@qparam("page", type=const.QPARAM_TYPE_INT, default=1)
 @qparam("term", parse=normalize)
 def select_record_types(qparams):
     """Search record types in dynamic selections.
@@ -189,7 +193,7 @@ def select_record_types(qparams):
 @bp.get("/records/mimetypes/select")
 @login_required
 @internal
-@qparam("page", default=1, parse=int)
+@qparam("page", type=const.QPARAM_TYPE_INT, default=1)
 @qparam("term", parse=strip)
 def select_mimetypes(qparams):
     """Search MIME types of record files in dynamic selections.
@@ -224,10 +228,10 @@ def select_mimetypes(qparams):
 @bp.get("/records/files/select")
 @login_required
 @internal
-@qparam("page", default=1, parse=int)
+@qparam("page", type=const.QPARAM_TYPE_INT, default=1)
 @qparam("term", parse=strip)
-@qparam("record", default=None, parse=int)
-@qparam("order_by_record", default=None, parse=int)
+@qparam("record", type=const.QPARAM_TYPE_INT, default=None)
+@qparam("order_by_record", type=const.QPARAM_TYPE_INT, default=None)
 @qparam("mimetype", multiple=True)
 def select_files(qparams):
     """Search record files in dynamic selections.
@@ -282,7 +286,7 @@ def select_files(qparams):
 @bp.get("/records/links/select")
 @login_required
 @internal
-@qparam("page", default=1, parse=int)
+@qparam("page", type=const.QPARAM_TYPE_INT, default=1)
 @qparam("term", parse=strip)
 def select_link_names(qparams):
     """Search the names of record links in dynamic selections.

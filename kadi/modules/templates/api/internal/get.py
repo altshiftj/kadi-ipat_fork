@@ -13,6 +13,7 @@
 # limitations under the License.
 from flask_login import login_required
 
+import kadi.lib.constants as const
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.conversion import normalize
@@ -24,7 +25,7 @@ from kadi.modules.templates.models import Template
 @bp.get("/templates/select")
 @login_required
 @internal
-@qparam("page", default=1, parse=int)
+@qparam("page", type=const.QPARAM_TYPE_INT, default=1)
 @qparam("term", parse=normalize)
 @qparam("type", multiple=True)
 def select_templates(qparams):

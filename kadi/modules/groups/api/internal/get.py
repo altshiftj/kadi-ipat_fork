@@ -71,12 +71,12 @@ def get_group_role_rules(id, page, per_page):
 @bp.get("/groups/select")
 @login_required
 @internal
-@qparam("page", default=1, parse=int)
+@qparam("page", type=const.QPARAM_TYPE_INT, default=1)
 @qparam("term", parse=normalize)
-@qparam("exclude", multiple=True, parse=int)
+@qparam("exclude", type=const.QPARAM_TYPE_INT, multiple=True)
 @qparam("action", multiple=True)
 @qparam("resource_type")
-@qparam("resource_id", default=None, parse=int)
+@qparam("resource_id", type=const.QPARAM_TYPE_INT, default=None)
 def select_groups(qparams):
     """Search groups in dynamic selections.
 

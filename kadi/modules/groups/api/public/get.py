@@ -22,7 +22,6 @@ from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
 from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.api.utils import status
-from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.permissions.core import get_permitted_objects
@@ -55,30 +54,39 @@ from kadi.modules.groups.utils import search_groups
 )
 @qparam(
     "sort",
-    default="_score",
     parse=strip,
-    description="The order of the search results. One of ``_score``, ``last_modified``,"
-    " ``-last_modified``, ``created_at``, ``-created_at``, ``title``, ``-title``,"
-    " ``identifier`` or ``-identifier``. Falls back to ``-last_modified`` if no search"
-    " query is given.",
+    default="_score",
+    choice=[
+        "_score",
+        "last_modified",
+        "-last_modified",
+        "created_at",
+        "-created_at",
+        "title",
+        "-title",
+        "identifier",
+        "-identifier",
+    ],
+    description="The order of the search results. Falls back to ``-last_modified`` if"
+    " no search query is given.",
 )
 @qparam(
     "visibility",
     parse=strip,
-    description="A visibility value to filter the groups with. One of ``private`` or"
-    " ``public``.",
+    choice=[const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC],
+    description="A visibility value to filter the groups with.",
 )
 @qparam(
     "member_only",
+    type=const.QPARAM_TYPE_BOOL,
     default=False,
-    parse=parse_boolean_string,
     description="Flag indicating whether only groups with membership should be"
     " included, independent of their visibility.",
 )
 @qparam(
     "user",
+    type=const.QPARAM_TYPE_INT,
     multiple=True,
-    parse=int,
     description="User IDs to filter the groups with in relation to their creator. All"
     " given users are filtered using an *OR* operation.",
 )
@@ -139,7 +147,12 @@ def get_group_by_identifier(identifier):
     parse=strip,
     description="A query to filter the members by their username or display name.",
 )
-@qparam("exclude", multiple=True, parse=int, description="User IDs to exclude.")
+@qparam(
+    "exclude",
+    type=const.QPARAM_TYPE_INT,
+    multiple=True,
+    description="User IDs to exclude.",
+)
 @status(
     200,
     "Return a paginated array of members, sorted by role name and then by user ID in"
@@ -282,8 +295,8 @@ def get_group_revisions(id, page, per_page):
 @scopes_required("group.read")
 @qparam(
     "revision",
+    type=const.QPARAM_TYPE_INT,
     default=None,
-    parse=int,
     description="The ID of a revision to compare with instead of the previous one.",
 )
 @status(200, "Return the revision.")

@@ -90,11 +90,11 @@ def get_favorite_resources(resource_type, page, per_page):
 @bp.get("/users/select")
 @login_required
 @internal
-@qparam("page", default=1, parse=int)
+@qparam("page", type=const.QPARAM_TYPE_INT, default=1)
 @qparam("term", parse=strip)
-@qparam("exclude", multiple=True, parse=int)
+@qparam("exclude", type=const.QPARAM_TYPE_INT, multiple=True)
 @qparam("resource_type")
-@qparam("resource_id", default=None, parse=int)
+@qparam("resource_id", type=const.QPARAM_TYPE_INT, default=None)
 def select_users(qparams):
     """Search users in dynamic selections.
 

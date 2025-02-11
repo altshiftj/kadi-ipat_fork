@@ -23,7 +23,6 @@ from flask_login import login_required
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
-from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.exceptions import KadiValidationError
 from kadi.lib.federation import get_federated_instances
@@ -81,8 +80,8 @@ from .schemas import RecordSchema
 
 @bp.get("")
 @login_required
-@qparam("user", multiple=True, parse=int)
-@qparam("collection", multiple=True, parse=int)
+@qparam("user", type=const.QPARAM_TYPE_INT, multiple=True)
+@qparam("collection", type=const.QPARAM_TYPE_INT, multiple=True)
 def records(qparams):
     """Record overview page.
 
@@ -161,9 +160,9 @@ def _get_linked_collection(collection_id):
 
 @bp.route("/new", methods=["GET", "POST"])
 @permission_required("create", "record", None)
-@qparam("record", default=None, parse=int)
-@qparam("template", default=None, parse=int)
-@qparam("collection", default=None, parse=int)
+@qparam("record", type=const.QPARAM_TYPE_INT, default=None)
+@qparam("template", type=const.QPARAM_TYPE_INT, default=None)
+@qparam("collection", type=const.QPARAM_TYPE_INT, default=None)
 @qparam("redirect", default="files")
 def new_record(qparams):
     """Page to create a new record."""
@@ -280,7 +279,7 @@ def edit_record(id, qparams):
 
 @bp.get("/<int:id>")
 @permission_required("read", "record", "id")
-@qparam("collection", default=None, parse=int)
+@qparam("collection", type=const.QPARAM_TYPE_INT, default=None)
 def view_record(id, qparams):
     """Page to view a record."""
     record = Record.query.get_active_or_404(id)
@@ -655,7 +654,7 @@ def edit_file_metadata(record_id, file_id):
 
 @bp.get("/<int:record_id>/revisions/<int:revision_id>")
 @permission_required("read", "record", "record_id")
-@qparam("compare_latest", default=False, parse=parse_boolean_string)
+@qparam("compare_latest", type=const.QPARAM_TYPE_BOOL, default=False)
 def view_record_revision(record_id, revision_id, qparams):
     """Page to view a specific revision of a record."""
     record = Record.query.get_active_or_404(record_id)
