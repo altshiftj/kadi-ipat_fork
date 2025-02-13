@@ -136,6 +136,7 @@ newVue({
     },
     saveImage(canvas) {
       let filename = this.fileTypes.image.filename;
+
       if (!filename.endsWith('.png')) {
         filename += '.png';
       }
@@ -152,14 +153,16 @@ newVue({
       const file = new File([u8arr], filename);
       this.uploadFile(file, 'image');
     },
-    saveText(document, newline) {
+    saveText(editor, newline) {
       let filename = this.fileTypes.text.filename;
+
       // Only do a very basic check whether any file extension exists at all.
       if (!filename.includes('.')) {
         filename += '.txt';
       }
 
-      let text = document.toString();
+      let text = editor.state.doc.toString();
+
       if (newline === 'windows') {
         text = text.replaceAll('\n', '\r\n');
       }
@@ -169,6 +172,7 @@ newVue({
     },
     saveWorkflow(editor) {
       let filename = this.fileTypes.workflow.filename;
+
       if (!filename.endsWith('.flow')) {
         filename += '.flow';
       }

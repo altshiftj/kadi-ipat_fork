@@ -55,7 +55,7 @@
         <small class="text-muted">{{ $t('Note that text files are always handled using UTF-8 encoding.') }}</small>
       </div>
     </div>
-    <slot :document="editor ? editor.state.doc : null" :newline="newline"></slot>
+    <slot :editor="editor" :newline="newline"></slot>
   </div>
 </template>
 

@@ -21,6 +21,11 @@
   automatically receive all currently available scopes, i.e. they will continue
   to work as-is.
 
+**Fixes**
+
+* Fixed not all changes being uploaded when editing text files using the text
+  editor.
+
 ## 1.3.1 (2025-01-20)
 
 **Changes**

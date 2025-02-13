@@ -22,7 +22,7 @@
         <button type="button"
                 class="btn btn-sm btn-block btn-primary"
                 :disabled="uploadDisabled('text')"
-                @click="saveText(props.document, props.newline)">
+                @click="saveText(props.editor, props.newline)">
           <i class="fa-solid fa-upload"></i> {% trans %}Upload as file{% endtrans %}
         </button>
       </div>
