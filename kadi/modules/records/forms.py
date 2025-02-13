@@ -18,9 +18,7 @@ from flask_babel import lazy_gettext as _l
 from flask_login import current_user
 from marshmallow import ValidationError
 from wtforms.validators import DataRequired
-from wtforms.validators import InputRequired
 from wtforms.validators import Length
-from wtforms.validators import NumberRange
 from wtforms.validators import StopValidation
 
 import kadi.lib.constants as const
@@ -30,11 +28,9 @@ from kadi.lib.conversion import lower
 from kadi.lib.conversion import none
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
-from kadi.lib.format import filesize
 from kadi.lib.forms import BaseForm
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
-from kadi.lib.forms import IntegerField
 from kadi.lib.forms import JSONField
 from kadi.lib.forms import LFTextAreaField
 from kadi.lib.forms import StringField
@@ -57,12 +53,10 @@ from kadi.modules.templates.models import TemplateType
 
 from .extras import ExtrasField
 from .links import get_linked_record
-from .models import Chunk
 from .models import File
 from .models import FileState
 from .models import Record
 from .models import RecordLink
-from .models import Upload
 from .schemas import RecordLinkDataSchema
 
 
@@ -549,104 +543,6 @@ class AddRolesForm(BaseForm):
     )
 
     submit = SubmitField(_l("Add permissions"))
-
-
-class UploadDataForm(BaseForm):
-    """A form for use in uploading data for direct uploads.
-
-    Currently only used within the API with data sent via custom headers.
-    """
-
-    class Meta:
-        """Container to store meta class attributes."""
-
-        csrf = False
-
-    checksum = StringField(
-        filters=[strip, none],
-        validators=[
-            Length(max=Upload.Meta.check_constraints["checksum"]["length"]["max"])
-        ],
-    )
-
-
-# Custom validation messages for form fields used in an API context to better match the
-# usual schema validation.
-FORM_VALIDATION_MISSING_DATA = "Missing data for required field."
-FORM_VALIDATION_RANGE_GTE = "Must be greater than or equal to %(min)s."
-
-
-class UploadChunkForm(BaseForm):
-    """A form for use in uploading data for chunked uploads.
-
-    Currently only used within the API with data sent via custom headers.
-
-    :param chunk_count: The total amount of chunks that the upload this chunk is part of
-        has. Will be used to validate the chunk's index and size.
-    """
-
-    class Meta:
-        """Container to store meta class attributes."""
-
-        csrf = False
-
-    index = IntegerField(
-        validators=[
-            InputRequired(message=FORM_VALIDATION_MISSING_DATA),
-            NumberRange(
-                min=Chunk.Meta.check_constraints["index"]["range"]["min"],
-                message=FORM_VALIDATION_RANGE_GTE,
-            ),
-        ]
-    )
-
-    size = IntegerField(
-        validators=[
-            InputRequired(message=FORM_VALIDATION_MISSING_DATA),
-            NumberRange(
-                min=Chunk.Meta.check_constraints["size"]["range"]["min"],
-                message=FORM_VALIDATION_RANGE_GTE,
-            ),
-        ],
-    )
-
-    checksum = StringField(
-        filters=[strip, none],
-        validators=[
-            Length(max=Chunk.Meta.check_constraints["checksum"]["length"]["max"])
-        ],
-    )
-
-    def __init__(self, chunk_count, *args, **kwargs):
-        self.chunk_count = chunk_count
-        super().__init__(*args, **kwargs)
-
-    def validate_index(self, field):
-        # pylint: disable=missing-function-docstring
-        if field.data is not None and field.data >= self.chunk_count:
-            raise StopValidation(f"Must be less than {self.chunk_count}.")
-
-    def validate_size(self, field):
-        # pylint: disable=missing-function-docstring
-        chunk_size = field.data
-
-        if chunk_size is not None:
-            if chunk_size > const.UPLOAD_CHUNK_SIZE:
-                raise StopValidation(
-                    f"Chunk size ({filesize(const.UPLOAD_CHUNK_SIZE)}) exceeded."
-                )
-
-            chunk_index = self.index.data
-
-            if (
-                chunk_index is not None
-                and chunk_size < const.UPLOAD_CHUNK_SIZE
-                and chunk_index < self.chunk_count - 1
-            ):
-                raise StopValidation(
-                    "Only the last chunk may be smaller than the chunk size"
-                    f" ({filesize(const.UPLOAD_CHUNK_SIZE)})."
-                )
 
 
 class EditFileForm(BaseForm):

@@ -269,17 +269,10 @@ def http_directive(method, paths, docstring, apidoc_meta, version):
     if const.APIDOC_REQ_HEADERS_KEY in apidoc_meta:
         reqheaders_meta = apidoc_meta[const.APIDOC_REQ_HEADERS_KEY]
 
-        sorted_headers = sorted(reqheaders_meta.items(), key=lambda field: field[0])
-        sorted_headers = sorted(
-            sorted_headers,
-            key=lambda field: field[1].get("required", False),
-            reverse=True,
-        )
-
         yield ""
         yield "  **Custom request headers:**"
         yield ""
-        yield from _reqheaders(dict(sorted_headers))
+        yield from _reqheaders(reqheaders_meta)
 
     # Status codes.
     if const.APIDOC_STATUS_CODES_KEY in apidoc_meta:

@@ -14,14 +14,12 @@
 import pytest
 from werkzeug.datastructures import MultiDict
 
-import kadi.lib.constants as const
 from kadi.lib.forms import BaseForm
 from kadi.lib.permissions.core import add_role
 from kadi.lib.resources.utils import add_link
 from kadi.modules.records.forms import EditFileForm
 from kadi.modules.records.forms import NewRecordForm
 from kadi.modules.records.forms import RecordLinksField
-from kadi.modules.records.forms import UploadChunkForm
 from kadi.modules.records.links import create_record_link
 
 
@@ -194,23 +192,6 @@ def test_new_record_form_collection(dummy_collection, dummy_user):
     assert form.collections.initial == [
         (dummy_collection.id, f"@{dummy_collection.identifier}")
     ]
-
-
-@pytest.mark.parametrize(
-    "chunk_count,index,size,is_valid",
-    [
-        (1, 0, 10, True),
-        (1, 0, const.UPLOAD_CHUNK_SIZE, True),
-        (1, 0, const.UPLOAD_CHUNK_SIZE + 1, False),
-        (2, 0, 10, False),
-    ],
-)
-def test_upload_chunk_form(chunk_count, index, size, is_valid):
-    """Test if validating the "UploadChunkForm" works correctly."""
-    form = UploadChunkForm(
-        chunk_count, formdata=MultiDict({"index": str(index), "size": str(size)})
-    )
-    assert form.validate() is is_valid
 
 
 def test_edit_file_form_validate_name(dummy_file, new_file):

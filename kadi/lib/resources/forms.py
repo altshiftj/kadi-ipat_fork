@@ -113,7 +113,7 @@ class RolesField(JSONField):
             try:
                 roles = [r for r, _ in self.roles]
                 schema = ResourceRoleDataSchema(
-                    roles, allow_none=self.allow_none, many=True
+                    roles, many=True, allow_none=self.allow_none
                 )
                 self.data = schema.load(self.data)
 

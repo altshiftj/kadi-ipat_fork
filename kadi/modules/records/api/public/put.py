@@ -15,7 +15,6 @@ from flask import current_app
 from flask import request
 from flask_babel import gettext as _
 from flask_login import current_user
-from werkzeug.datastructures import MultiDict
 
 from kadi.ext.db import db
 from kadi.lib.api.blueprint import bp
@@ -28,13 +27,12 @@ from kadi.lib.api.utils import status
 from kadi.lib.exceptions import KadiStorageError
 from kadi.lib.format import filesize
 from kadi.lib.permissions.utils import permission_required
-from kadi.modules.records.forms import UploadChunkForm
-from kadi.modules.records.forms import UploadDataForm
 from kadi.modules.records.models import File
 from kadi.modules.records.models import Record
 from kadi.modules.records.models import Upload
 from kadi.modules.records.models import UploadState
 from kadi.modules.records.models import UploadType
+from kadi.modules.records.schemas import ChunkSchema
 from kadi.modules.records.schemas import FileSchema
 from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.uploads import delete_upload
@@ -47,7 +45,8 @@ from kadi.modules.records.utils import get_user_quota
 @permission_required("update", "record", "record_id")
 @scopes_required("record.update")
 @reqschema(
-    UploadSchema(exclude=["name"]), description="The metadata of the new upload."
+    UploadSchema(exclude=["name", "checksum"]),
+    description="The metadata of the new upload.",
 )
 @status(201, "Return the new upload.")
 @status(413, "The user's upload quota was exceeded.")
@@ -96,10 +95,6 @@ CHUNK_SIZE_HEADER = "Kadi-Chunk-Size"
 @scopes_required("record.update")
 @reqheaders(
     {
-        CHECKSUM_HEADER: {
-            "description": "An MD5 hash of the content of the uploaded data. If given,"
-            " it will be used to verify the integrity of the data once uploaded.",
-        },
         CHUNK_INDEX_HEADER: {
             "type": "integer",
             "required": True,
@@ -111,6 +106,10 @@ CHUNK_SIZE_HEADER = "Kadi-Chunk-Size"
             "required": True,
             "description": "The size of an uploaded chunk in bytes. Only relevant for"
             " chunked uploads.",
+        },
+        CHECKSUM_HEADER: {
+            "description": "An MD5 hash of the content of the uploaded data. If given,"
+            " it will be used to verify the integrity of the data once uploaded.",
         },
     }
 )
@@ -147,31 +146,27 @@ def upload_data(record_id, upload_id):
         Upload.state == UploadState.ACTIVE,
     ).first_or_404()
 
-    if upload.upload_type == UploadType.DIRECT:
-        form = UploadDataForm(
-            formdata=MultiDict({"checksum": request.headers.get(CHECKSUM_HEADER, "")})
-        )
-    else:
-        form = UploadChunkForm(
-            upload.chunk_count,
-            formdata=MultiDict(
-                {
-                    "index": request.headers.get(CHUNK_INDEX_HEADER, ""),
-                    "size": request.headers.get(CHUNK_SIZE_HEADER, ""),
-                    "checksum": request.headers.get(CHECKSUM_HEADER, ""),
-                }
-            ),
-        )
+    headers = {}
 
-    if not form.validate():
-        return json_error_response(400, errors=form.errors)
+    for key, header in [
+        ("index", CHUNK_INDEX_HEADER),
+        ("size", CHUNK_SIZE_HEADER),
+        ("checksum", CHECKSUM_HEADER),
+    ]:
+        if header in request.headers:
+            headers[key] = request.headers[header]
+
+    if upload.upload_type == UploadType.DIRECT:
+        data = UploadSchema(only=["checksum"]).load_or_400(headers)
+    else:
+        data = ChunkSchema(chunk_count=upload.chunk_count).load_or_400(headers)
 
     if upload.upload_type == UploadType.DIRECT:
         upload.state = UploadState.PROCESSING
         db.session.commit()
 
         try:
-            file = save_upload_data(upload, request.stream, checksum=form.checksum.data)
+            file = save_upload_data(upload, request.stream, **data)
         except KadiStorageError as e:
             return json_error_response(400, description=str(e))
 
@@ -181,13 +176,7 @@ def upload_data(record_id, upload_id):
         return json_response(201, FileSchema().dump(file))
 
     try:
-        save_chunk_data(
-            upload,
-            request.stream,
-            index=form.index.data,
-            size=form.size.data,
-            checksum=form.checksum.data,
-        )
+        save_chunk_data(upload, request.stream, **data)
     except KadiStorageError as e:
         return json_error_response(400, description=str(e))
 

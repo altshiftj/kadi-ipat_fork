@@ -216,7 +216,9 @@ def purge_record(id):
 @bp.post("/records/<int:id>/uploads")
 @permission_required("update", "record", "id")
 @scopes_required("record.update")
-@reqschema(UploadSchema, description="The metadata of the new upload.")
+@reqschema(
+    UploadSchema(exclude=["checksum"]), description="The metadata of the new upload."
+)
 @status(201, "Return the new upload.")
 @status(
     409,

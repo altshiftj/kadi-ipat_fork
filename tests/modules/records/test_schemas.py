@@ -14,11 +14,13 @@
 import pytest
 from marshmallow import ValidationError
 
+import kadi.lib.constants as const
+from kadi.modules.records.schemas import ChunkSchema
 from kadi.modules.records.schemas import FileSchema
 
 
-def test_file_schema_duplicate_file(dummy_file, dummy_record):
-    """Test if checking for duplicate files in the "FileSchema" works correctly."""
+def test_file_schema(dummy_file, dummy_record):
+    """Test if the "FileSchema" works correctly."""
     payload = {"name": dummy_file.name}
 
     FileSchema(only=["name"]).load(payload)
@@ -28,3 +30,18 @@ def test_file_schema_duplicate_file(dummy_file, dummy_record):
 
     with pytest.raises(ValidationError):
         FileSchema(only=["name"], record=dummy_record).load(payload)
+
+
+def test_chunk_schema():
+    """Test if the "ChunkSchema" works correctly."""
+    ChunkSchema().load({"index": 1, "size": 1})
+    ChunkSchema(chunk_count=1).load({"index": 0, "size": const.UPLOAD_CHUNK_SIZE})
+    ChunkSchema(chunk_count=2).load({"index": 1, "size": 1})
+
+    with pytest.raises(ValidationError):
+        # Size is too large.
+        ChunkSchema().load({"index": 0, "size": const.UPLOAD_CHUNK_SIZE + 1})
+        # Size is too small, as it's not the last chunk.
+        ChunkSchema(chunk_count=2).load({"index": 0, "size": 1})
+        # Index is too high.
+        ChunkSchema(chunk_count=1).load({"index": 1, "size": 1})

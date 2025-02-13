@@ -203,7 +203,7 @@ class _ValidationSchema(BaseSchema):
         return data
 
     @validates_schema(skip_on_field_errors=False)
-    def _validates_schema(self, data, **kwargs):
+    def _validate_schema(self, data, **kwargs):
         if "range" in data:
             self._check_type_compatibility("range", ["int", "float"])
 
@@ -268,7 +268,7 @@ class ExtraSchema(BaseSchema):
 
     value = fields.Raw(load_default=None)
 
-    unit = CustomString(load_default=None, filter=normalize)
+    unit = CustomString(filter=normalize, load_default=None)
 
     description = CustomString(filter=strip)
 
@@ -353,7 +353,7 @@ class ExtraSchema(BaseSchema):
         return data
 
     @validates_schema(pass_many=True, skip_on_field_errors=False)
-    def _validates_schema(self, data, **kwargs):
+    def _validate_schema(self, data, **kwargs):
         data = data if self.many else [data]
 
         # To collect all validation errors.

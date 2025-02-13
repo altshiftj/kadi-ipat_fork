@@ -16,6 +16,7 @@ from flask_login import current_user
 from marshmallow import fields
 from marshmallow import post_dump
 from marshmallow import validates
+from marshmallow import validates_schema
 from marshmallow.validate import Length
 from marshmallow.validate import OneOf
 from marshmallow.validate import Range
@@ -26,6 +27,7 @@ from kadi.lib.api.core import check_access_token_scopes
 from kadi.lib.conversion import lower
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import strip
+from kadi.lib.format import filesize
 from kadi.lib.licenses.schemas import LicenseSchema
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
@@ -41,6 +43,7 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.schemas import UserSchema
 from kadi.modules.records.extras import ExtraSchema
 
+from .models import Chunk
 from .models import File
 from .models import Record
 from .models import RecordLink
@@ -63,8 +66,8 @@ class RecordSchema(BaseResourceSchema):
     """
 
     type = CustomString(
-        allow_none=True,
         filter=[lower, normalize],
+        allow_none=True,
         validate=Length(max=Record.Meta.check_constraints["type"]["length"]["max"]),
     )
 
@@ -197,8 +200,8 @@ class BaseRecordLinkSchema(BaseSchema):
     )
 
     term = CustomString(
-        load_default=None,
         filter=strip,
+        load_default=None,
         validate=[
             Length(max=RecordLink.Meta.check_constraints["term"]["length"]["max"]),
             validate_iri,
@@ -491,7 +494,11 @@ class UploadSchema(BaseSchema):
         ],
     )
 
-    checksum = fields.String(dump_only=True)
+    checksum = CustomString(
+        filter=strip,
+        load_default=None,
+        validate=Length(max=Upload.Meta.check_constraints["checksum"]["length"]["max"]),
+    )
 
     chunk_count = fields.Integer(dump_only=True)
 
@@ -570,10 +577,54 @@ class ChunkSchema(BaseSchema):
     """Schema to represent chunks.
 
     See :class:`.Chunk`.
+
+    :param chunk_count: (optional) The total amount of chunks that the upload this chunk
+        is part of has. Will be used to validate the chunk's index and size.
     """
 
-    index = fields.Integer(dump_only=True)
+    index = fields.Integer(
+        required=True,
+        validate=Range(min=Chunk.Meta.check_constraints["index"]["range"]["min"]),
+    )
 
-    size = fields.Integer(dump_only=True)
+    size = fields.Integer(
+        required=True,
+        validate=Range(min=Chunk.Meta.check_constraints["size"]["range"]["min"]),
+    )
 
-    checksum = fields.String(dump_only=True)
+    checksum = CustomString(
+        filter=strip,
+        load_default=None,
+        validate=Length(max=Chunk.Meta.check_constraints["checksum"]["length"]["max"]),
+    )
+
+    def __init__(self, *args, chunk_count=None, **kwargs):
+        self.chunk_count = chunk_count
+        super().__init__(*args, **kwargs)
+
+    @validates("index")
+    def _validate_index(self, value):
+        if self.chunk_count is not None and value >= self.chunk_count:
+            raise ValidationError(f"Must be less than {self.chunk_count}.")
+
+    @validates_schema(skip_on_field_errors=False)
+    def _validate_schema(self, data, **kwargs):
+        if "size" not in data:
+            return
+
+        if data["size"] > const.UPLOAD_CHUNK_SIZE:
+            raise ValidationError(
+                f"Chunk size ({filesize(const.UPLOAD_CHUNK_SIZE)}) exceeded.", "size"
+            )
+
+        if (
+            self.chunk_count is not None
+            and "index" in data
+            and data["index"] < self.chunk_count - 1
+            and data["size"] < const.UPLOAD_CHUNK_SIZE
+        ):
+            raise ValidationError(
+                "Only the last chunk may be smaller than the chunk size"
+                f" ({filesize(const.UPLOAD_CHUNK_SIZE)}).",
+                "size",
+            )

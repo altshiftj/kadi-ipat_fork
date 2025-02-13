@@ -50,32 +50,31 @@ class RecordTemplateDataSchema(BaseSchema):
     identifier = CustomString(
         allow_ws_only=True,
         filter=[lower, strip],
-        validate=Length(max=const.RESOURCE_IDENTIFIER_MAX_LEN),
         load_default="",
+        validate=Length(max=const.RESOURCE_IDENTIFIER_MAX_LEN),
     )
 
     title = CustomString(
         allow_ws_only=True,
         filter=normalize,
-        validate=Length(max=const.RESOURCE_TITLE_MAX_LEN),
         load_default="",
+        validate=Length(max=const.RESOURCE_TITLE_MAX_LEN),
     )
 
     description = CustomString(
         allow_ws_only=True,
         filter=strip,
-        validate=Length(max=const.RESOURCE_DESCRIPTION_MAX_LEN),
         load_default="",
+        validate=Length(max=const.RESOURCE_DESCRIPTION_MAX_LEN),
     )
 
     type = CustomString(
-        allow_none=True,
         filter=[lower, normalize],
-        validate=Length(max=Record.Meta.check_constraints["type"]["length"]["max"]),
         load_default=None,
+        validate=Length(max=Record.Meta.check_constraints["type"]["length"]["max"]),
     )
 
-    license = CustomPluck(LicenseSchema, "name", allow_none=True, load_default=None)
+    license = CustomPluck(LicenseSchema, "name", load_default=None)
 
     extras = fields.Method(
         "_serialize_extras", deserialize="_deserialize_extras", load_default=lambda: []
