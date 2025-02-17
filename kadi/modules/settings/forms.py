@@ -399,7 +399,8 @@ class BaseApplicationForm(BaseForm):
         validators=[DataRequired()],
         description=_l(
             "One or multiple redirect URIs (one per line) that can be used for the"
-            " authorization callback. URIs must not contain fragments."
+            " authorization callback. URIs must match exactly and must not contain"
+            " fragments."
         ),
     )
 

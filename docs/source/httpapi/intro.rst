@@ -114,7 +114,7 @@ The following endpoints can be used to perform the supported OAuth2 authorizatio
     * **response_type** - Must be set to ``code``.
     * **client_id** - The client ID that was generated when registering the application.
     * **redirect_uri** - One of the redirect URIs that was specified when registering
-      the application.
+      the application. Note that redirect URIs must match exactly.
     * **state** (*Optional*) - A randomly generated string that the server will return
       unaltered after the user authorizes the application, which the application should
       verify. Mainly used to prevent CSRF attacks.
