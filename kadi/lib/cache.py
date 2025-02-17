@@ -33,20 +33,20 @@ def memoize_request(func):
     """Decorator to cache a function call's result during a request.
 
     Uses an in-memory dictionary as cache that will be deleted again after the current
-    request. The functions fully qualified name and arguments will be used as key to
+    request. The function's fully qualified name and arguments will be used as key to
     store its result for following calls.
 
-    Disabled during testing.
+    Can be disabled for individual function calls by passing ``_disable_cache=True`` to
+    a memoized function. Note that during testing, memoization is disabled
+    automatically.
     """
 
     @wraps(func)
     def wrapper(*args, **kwargs):
-        if not has_request_context() or current_app.testing:
-            return func(*args, **kwargs)
+        disable_cache = kwargs.pop("_disable_cache", False)
 
-        # pylint: disable=assigning-non-slot
-        if not hasattr(g, "_cache"):
-            g._cache = {}
+        if not has_request_context() or disable_cache or current_app.testing:
+            return func(*args, **kwargs)
 
         bound_args = signature(func).bind(*args, **kwargs)
         bound_args.apply_defaults()
@@ -56,6 +56,10 @@ def memoize_request(func):
             func.__name__,
             _make_hashable(dict(bound_args.arguments)),
         )
+
+        # pylint: disable=assigning-non-slot
+        if not hasattr(g, "_cache"):
+            g._cache = {}
 
         if key not in g._cache:
             g._cache[key] = func(*args, **kwargs)

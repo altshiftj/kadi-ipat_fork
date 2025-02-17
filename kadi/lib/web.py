@@ -99,6 +99,8 @@ def get_locale():
     The locale will be retrieved from a cookie as defined in
     :const:`kadi.lib.constants.LOCALE_COOKIE_NAME`.
 
+    Supports memoization via :func:`kadi.lib.cache.memoize_request`.
+
     :return: The current locale. If no valid locale could be found, the default locale
         will be returned.
     """

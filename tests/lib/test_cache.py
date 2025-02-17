@@ -45,3 +45,7 @@ def test_memoize_request(monkeypatch, request_context):
     _cached_func(a=1, b=1, c=3)
 
     assert function_calls == 3
+
+    _cached_func(1, _disable_cache=True)
+
+    assert function_calls == 4

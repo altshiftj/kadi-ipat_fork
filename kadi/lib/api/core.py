@@ -94,6 +94,8 @@ def get_access_token():
     Currently, this will either be a personal token or an OAuth2 server token. The token
     value has to be included as a *Bearer* token within an *Authorization* header.
 
+    Supports memoization via :func:`kadi.lib.cache.memoize_request`.
+
     :return: An access token object or ``None`` if no valid token can be found or no
         request context currently exists.
     """

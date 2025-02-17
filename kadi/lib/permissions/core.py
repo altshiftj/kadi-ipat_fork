@@ -65,6 +65,8 @@ def has_permission(
 
     Checks all permissions corresponding to the roles of the given subject.
 
+    Supports memoization via :func:`kadi.lib.cache.memoize_request`.
+
     :param subject: The :class:`.User` or :class:`.Group`.
     :param action: The action to check for.
     :param object_name: The type of object.

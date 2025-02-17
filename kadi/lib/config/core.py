@@ -51,6 +51,8 @@ def get_sys_config(key, use_fallback=True):
     This function can be used as an alternative to directly accessing the application's
     configuration if a certain config item can be stored in the database as well.
 
+    Supports memoization via :func:`kadi.lib.cache.memoize_request`.
+
     :param key: The key of the config item.
     :param use_fallback: (optional) Whether the application's configuration should be
         used as a fallback if no matching key could be found in the database.
@@ -126,6 +128,8 @@ def remove_sys_config(key):
 @memoize_request
 def get_user_config(key, user=None, default=MISSING, decrypt=False):
     """Get the value of a user-specific config item from the database.
+
+    Supports memoization via :func:`kadi.lib.cache.memoize_request`.
 
     :param key: The key of the config item.
     :param user: (optional) The user the config item belongs to. Defaults to the current
