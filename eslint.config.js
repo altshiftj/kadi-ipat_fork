@@ -12,13 +12,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-const globals = require('globals');
-const html = require('eslint-plugin-html');
-const js = require('@eslint/js');
-const stylisticJs = require('@stylistic/eslint-plugin-js');
-const vue = require('eslint-plugin-vue');
+import globals from 'globals';
+import html from 'eslint-plugin-html';
+import js from '@eslint/js';
+import stylisticJs from '@stylistic/eslint-plugin-js';
+import vue from 'eslint-plugin-vue';
 
-module.exports = [
+export default [
   js.configs.recommended,
   ...vue.configs['flat/recommended'],
   {

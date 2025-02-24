@@ -35,18 +35,6 @@ stages:
   - test
   - deploy
 
-pre-commit:
-  stage: pre
-  extends: .python
-  script:
-    - pre-commit run -a --show-diff-on-failure
-
-pylint:
-  stage: pre
-  extends: .python
-  script:
-    - pylint kadi tests
-
 check-db:
   stage: pre
   extends: .python
@@ -62,6 +50,37 @@ npm-audit:
   extends: .node
   script:
     - npm run audit
+
+pre-commit:
+  stage: pre
+  extends: .python
+  script:
+    - pre-commit run -a --show-diff-on-failure
+
+pylint:
+  stage: pre
+  extends: .python
+  script:
+    - pylint kadi tests
+
+test-assets:
+  stage: test
+  image: node:22-bookworm
+  extends: .node
+  script:
+    - npm run build
+
+test-docs:
+  stage: test
+  extends: .python
+  script:
+    - sphinx-build -W -b html -d docs/build/doctrees docs/source docs/build/html
+
+test-i18n:
+  stage: test
+  extends: .python
+  script:
+    - kadi i18n compile
 
 test-py39:
   stage: test
@@ -111,25 +130,6 @@ test-py313:
   script:
     - pytest --cov=kadi
   coverage: '/TOTAL.*\s+(\d+%)/'
-
-test-i18n:
-  stage: test
-  extends: .python
-  script:
-    - kadi i18n compile
-
-test-assets:
-  stage: test
-  image: node:22-bookworm
-  extends: .node
-  script:
-    - npm run build
-
-test-docs:
-  stage: test
-  extends: .python
-  script:
-    - sphinx-build -W -b html -d docs/build/doctrees docs/source docs/build/html
 
 release-pypi:
   stage: deploy
