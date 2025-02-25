@@ -11,11 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from flask import render_template
+from flask import current_app
 from flask_babel import gettext as _
 
-import kadi.lib.constants as const
 from kadi.ext.db import db
+from kadi.lib.plugins.core import run_hook
 from kadi.lib.tasks.models import Task
 from kadi.lib.tasks.models import TaskState
 
@@ -25,6 +25,9 @@ from .models import NotificationName
 def create_notification_data(notification):
     """Create notification data suitable for presenting it to a client.
 
+    Uses the :func:`kadi.plugins.spec.kadi_get_background_task_notification` plugin
+    hook for handling task status notifications.
+
     :param notification: A :class:`.Notification` object to use for creating the
         notification data.
     :return: A tuple containing the title and the HTML body of the notification.
@@ -33,14 +36,11 @@ def create_notification_data(notification):
 
     # Task status notifications.
     if notification.name == NotificationName.TASK_STATUS:
+        title = _("Task status")
         task = Task.query.filter(Task.id == notification.data["task_id"]).first()
 
-        # Default task status notifications.
-        title = _("Task status")
-
         if task is None:
-            body = _("Task no longer exists.")
-            return title, body
+            return title, _("Task no longer exists.")
 
         if task.state == TaskState.PENDING:
             body = _("Waiting for available resources...")
@@ -53,26 +53,15 @@ def create_notification_data(notification):
         elif task.state == TaskState.REVOKED:
             body = _("Task revoked.")
 
-        # Publish resource task.
-        if task.name == const.TASK_PUBLISH_RESOURCE:
-            title = _("Publish resource")
+        try:
+            data = run_hook("kadi_get_background_task_notification", task=task)
 
-            if task.state == TaskState.RUNNING:
-                body = render_template(
-                    "notifications/publish_resource.html", progress=task.progress
-                )
-            elif task.state in {TaskState.SUCCESS, TaskState.FAILURE}:
-                template = (
-                    task.result.get("template") if task.result is not None else None
-                )
-                body = template if template is not None else _("Unexpected error.")
+            if isinstance(data, tuple) and len(data) == 2:
+                title = data[0] if data[0] is not None else title
+                body = data[1] if data[1] is not None else body
 
-        # Check if the additional task notification metadata contains a custom title,
-        # which overwrites previous values.
-        task_meta = notification.data.get("task_meta")
-
-        if isinstance(task_meta, dict) and "task_title" in task_meta:
-            title = task_meta["task_title"]
+        except Exception as e:
+            current_app.logger.exception(e)
 
         title = f"{title} ({task.pretty_state})"
 

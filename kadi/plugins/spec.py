@@ -454,6 +454,28 @@ def kadi_get_background_tasks():
     """
 
 
+@hookspec(firstresult=True)
+def kadi_get_background_task_notification(task):
+    """Hook for collecting notification data related to a background task.
+
+    The notification data has to be returned as a tuple containing the title and the
+    (HTML) body of the notification. Each of these components may also be ``None``, in
+    which case a fallback value will be determined automatically depending on the state
+    of the task. If a certain task should be ignored, e.g. based on its name, ``None``
+    can be returned instead.
+
+    Note that this hook will only be triggered for tasks that are kept in the database
+    and for which notifications have been enabled. See also the parameters of
+    :func:`kadi.lib.tasks.core.launch_task`.
+
+    Needs to be used together with :func:`kadi_get_background_tasks`. Note that the
+    hook chain will stop after the first returned result that is not ``None``.
+
+    :param task: The :class:`.Task` object for which corresponding notification data
+        should be collected.
+    """
+
+
 @hookspec
 def kadi_get_background_task_schedules():
     """Hook for collecting background task schedules.

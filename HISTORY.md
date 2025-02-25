@@ -1,5 +1,12 @@
 # Release history
 
+## 1.5.0 (Unreleased)
+
+**Additions**
+
+* Added a new plugin hook `kadi_get_background_task_notification` to create
+  custom notification data based on plugin background tasks.
+
 ## 1.4.0 (2025-02-17)
 
 **Additions**

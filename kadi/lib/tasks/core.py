@@ -58,15 +58,7 @@ def _task_postrun(task_id, state, **kwargs):
             db.session.commit()
 
 
-def launch_task(
-    name,
-    args=None,
-    kwargs=None,
-    user=None,
-    keep=False,
-    notify=False,
-    notification_data=None,
-):
+def launch_task(name, args=None, kwargs=None, user=None, keep=False, notify=False):
     """Launch a new Celery task by name.
 
     Note that this function issues one or more database commits if ``keep`` is ``True``.
@@ -86,10 +78,6 @@ def launch_task(
         The data of this notification consists of a dictionary, containing the ID of the
         task as ``"task_id"``. This requires that a valid user is passed and ``keep``
         must be ``True`` as well.
-    :param notification_data: (optional) Additional, JSON serializable data which is
-        passed to the data dictionary of the :class:`.Notification` as ``"task_meta"``.
-        Requires ``notify`` to be ``True``. See also
-        :func:`kadi.lib.notifications.core.create_notification_data`.
     :return: A boolean indicating whether the task was launched successfully or not if
         ``keep`` is ``False``. A new :class:`.Task` object or ``None`` if ``keep`` is
         ``True``.
@@ -127,12 +115,9 @@ def launch_task(
         return False
 
     if user is not None and keep and notify:
-        data = {"task_id": str(task.id)}
-
-        if notification_data:
-            data["task_meta"] = notification_data
-
-        Notification.create(user=user, name=NotificationName.TASK_STATUS, data=data)
+        Notification.create(
+            user=user, name=NotificationName.TASK_STATUS, data={"task_id": str(task.id)}
+        )
         db.session.commit()
 
     return task if keep else True

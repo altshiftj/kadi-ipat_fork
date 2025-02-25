@@ -30,6 +30,7 @@ from kadi.lib.permissions.tasks import _apply_role_rules_task
 from kadi.lib.resources.tasks import _publish_resource_task
 from kadi.lib.resources.tasks import _purge_resources_task
 from kadi.lib.storage.local import LocalStorage
+from kadi.lib.tasks.models import TaskState
 from kadi.modules.accounts.blueprint import bp as accounts_bp
 from kadi.modules.accounts.tasks import _merge_users_task
 from kadi.modules.collections.blueprint import bp as collections_bp
@@ -147,6 +148,24 @@ def kadi_get_background_tasks():
         _purge_resources_task,
         _send_mail_task,
     ]
+
+
+@hookimpl(tryfirst=True)
+def kadi_get_background_task_notification(task):
+    if task.name != const.TASK_PUBLISH_RESOURCE:
+        return None
+
+    body = None
+
+    if task.state == TaskState.RUNNING:
+        body = render_template(
+            "notifications/publish_resource.html", progress=task.progress
+        )
+    elif task.state in {TaskState.SUCCESS, TaskState.FAILURE}:
+        template = task.result.get("template") if task.result is not None else None
+        body = template if template is not None else _("Unexpected error.")
+
+    return _("Publish resource"), body
 
 
 @hookimpl
