@@ -32,16 +32,16 @@ export class NodeRegistry {
     this.blueprints = {};
   }
 
+  has(name) {
+    return (name in this.blueprints);
+  }
+
   register(blueprint) {
-    if (blueprint.name in this.blueprints) {
+    if (this.has(blueprint.name)) {
       throw new Error(`Node blueprint '${blueprint.name}' is already registered.`);
     }
 
     this.blueprints[blueprint.name] = blueprint;
-  }
-
-  has(name) {
-    return (name in this.blueprints);
   }
 
   create(name, editor) {

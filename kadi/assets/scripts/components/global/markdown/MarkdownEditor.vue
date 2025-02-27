@@ -819,7 +819,7 @@ export default {
     },
 
     insertHorizontalRule() {
-      const rule = '\n\n---\n\n';
+      const rule = '\n---\n';
       this.insertText(rule);
     },
 
@@ -830,12 +830,12 @@ export default {
       const colSize = Math.max(column.length + 2, text.length);
       const divider = '-'.repeat(colSize);
 
-      column += ' '.repeat(Math.max(0, colSize - (column.length + 2)));
+      column += ' '.repeat(Math.max(0, colSize - column.length));
       text += ' '.repeat(Math.max(0, colSize - text.length));
 
-      const table = `\n\n| ${column} 1 | ${column} 2 | ${column} 3 |\n`
+      const table = `\n| ${column} | ${column} | ${column} |\n`
                   + `| ${divider} | ${divider} | ${divider} |\n`
-                  + `| ${text} | ${text} | ${text} |\n\n`;
+                  + `| ${text} | ${text} | ${text} |\n`;
       this.insertText(table);
     },
 
@@ -847,8 +847,11 @@ export default {
         // Resize the view again once the height of the toolbar is updated.
         this.$nextTick(this.resizeView);
       } else {
-        const link = `[${$t('Link text')}](https://)`;
-        this.insertText(link);
+        const textPlaceholder = $t('Text');
+        const selectionEnd = this.$refs.editor.selectionEnd + textPlaceholder.length + 3;
+
+        this.insertText(`[${textPlaceholder}](URL)`);
+        this.selectRange(selectionEnd, selectionEnd + 3);
       }
     },
 
@@ -875,13 +878,16 @@ export default {
         // Resize the view again once the height of the toolbar is updated.
         this.$nextTick(this.resizeView);
       } else {
-        let alt = $t('Alternative text');
+        let altPlaceholder = $t('Text');
 
         if (this.imageWidth || this.imageHeight) {
-          alt += `|${this.imageWidth || ''}x${this.imageHeight || ''}`;
+          altPlaceholder += `|${this.imageWidth || ''}x${this.imageHeight || ''}`;
         }
 
-        this.insertText(`![${alt}](https://)`);
+        const selectionEnd = this.$refs.editor.selectionEnd + altPlaceholder.length + 4;
+
+        this.insertText(`![${altPlaceholder}](URL)`);
+        this.selectRange(selectionEnd, selectionEnd + 3);
       }
     },
 
