@@ -6,6 +6,8 @@
 
 * Added a new plugin hook `kadi_get_background_task_notification` to create
   custom notification data based on plugin background tasks.
+* Added a generic `config_kwargs` configuration option to the S3 plugin for
+  advanced configuration needs.
 
 ## 1.4.0 (2025-02-17)
 

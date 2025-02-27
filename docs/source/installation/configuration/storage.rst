@@ -68,9 +68,9 @@ Others
 ~~~~~~
 
 If local storage is not suitable, other storage providers may be used via suitable
-plugins, such as the first-party :ref:`S3 plugin <installation-plugins-s3>` to integrate
-an S3-compatible object store with |kadi|. Note that each plugin uses its own,
-plugin-specific configuration.
+:ref:`plugins <installation-plugins>`, such as the first-party :ref:`S3 plugin
+<installation-plugins-s3>` to integrate an S3-compatible object store with |kadi|. Note
+that each plugin uses its own, plugin-specific configuration.
 
 .. _installation-configuration-storage-migration:
 

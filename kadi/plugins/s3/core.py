@@ -42,6 +42,9 @@ class S3Storage(BaseStorage):
     :param presigned_url_expiration: (optional) The expiration time in seconds to use
         for all generated, presigned URLs. Only relevant if ``use_presigned_urls`` is
         ``True``.
+    :param config_kwargs: (optional) A dictionary of additional configuration values
+        that will be passed as keyword arguments to the configuration object of the
+        Botocore client library.
     """
 
     def __init__(
@@ -55,6 +58,7 @@ class S3Storage(BaseStorage):
         signature_version=None,
         use_presigned_urls=True,
         presigned_url_expiration=60,
+        config_kwargs=None,
     ):
         super().__init__("s3", storage_name="S3")
 
@@ -66,6 +70,7 @@ class S3Storage(BaseStorage):
         self._signature_version = signature_version
         self._use_presigned_urls = use_presigned_urls
         self._presigned_url_expiration = presigned_url_expiration
+        self._config_kwargs = config_kwargs if config_kwargs is not None else {}
         self._cached_fs = None
 
     @property
@@ -82,6 +87,7 @@ class S3Storage(BaseStorage):
                 config_kwargs={
                     "region_name": self._region_name,
                     "signature_version": self._signature_version,
+                    **self._config_kwargs,
                 },
             )
 

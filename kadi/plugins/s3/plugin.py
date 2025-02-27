@@ -58,4 +58,5 @@ def kadi_get_storage_providers():
         signature_version=plugin_config.get("signature_version"),
         use_presigned_urls=plugin_config.get("use_presigned_urls", True),
         presigned_url_expiration=plugin_config.get("presigned_url_expiration", 60),
+        config_kwargs=plugin_config.get("config_kwargs", {}),
     )

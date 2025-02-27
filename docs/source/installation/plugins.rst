@@ -201,6 +201,17 @@ The following configuration values are supported by this plugin:
 
     Defaults to ``60``.
 
+.. confval:: config_kwargs
+    :noindex:
+
+    A dictionary of additional configuration values that will be passed as keyword
+    arguments to the configuration object of the `Botocore
+    <https://botocore.amazonaws.com/v1/documentation/api/latest/reference/config.html>`__
+    client library. This is usually only necessary for advanced configuration needs or
+    to fix incompatibilities with certain object store implementations.
+
+    Defaults to ``{}``.
+
 TIB TS
 ~~~~~~
 
