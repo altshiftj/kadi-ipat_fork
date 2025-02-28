@@ -207,10 +207,23 @@ The following configuration values are supported by this plugin:
     A dictionary of additional configuration values that will be passed as keyword
     arguments to the configuration object of the `Botocore
     <https://botocore.amazonaws.com/v1/documentation/api/latest/reference/config.html>`__
-    client library. This is usually only necessary for advanced configuration needs or
-    to fix incompatibilities with certain object store implementations.
+    client library.
 
     Defaults to ``{}``.
+
+    .. note::
+        This advanced configuration may be particularly useful to fix incompatibilities
+        between the S3 client and non-AWS S3 implementations. A common example are
+        differences in default integrity protections, which usually manifest in errors
+        related to missing or invalid checksums. These may be worked around by defining
+        the following configuration values:
+
+        .. code-block:: python
+
+            {
+                "request_checksum_calculation": "when_required",
+                "response_checksum_validation": "when_required",
+            }
 
 TIB TS
 ~~~~~~
