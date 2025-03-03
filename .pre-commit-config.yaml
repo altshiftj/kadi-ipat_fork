@@ -27,7 +27,7 @@ repos:
           - "html"
           - "jinja"
   - repo: https://github.com/pycqa/isort
-    rev: 6.0.0
+    rev: 6.0.1
     hooks:
       - id: isort
   - repo: https://github.com/PyCQA/autoflake
@@ -52,7 +52,7 @@ repos:
         exclude: ^kadi/templates/base.html$
         additional_dependencies:
           - "@eslint/js@9.21.0"
-          - "@stylistic/eslint-plugin-js@4.0.1"
+          - "@stylistic/eslint-plugin-js@4.1.0"
           - eslint@9.21.0
           - eslint-plugin-html@8.1.2
           - eslint-plugin-vue@9.32.0
