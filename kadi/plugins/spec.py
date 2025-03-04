@@ -652,3 +652,19 @@ def kadi_register_oauth2_providers(registry):
     :param registry: The OAuth2 provider registry, which is used to register the
         provider via its ``register`` method.
     """
+
+
+@hookspec
+def kadi_post_app_initialization(app):
+    """Hook to register extensions that depend on the Flask application
+
+    This hook allows plugins to register and initialize additional extensions
+    within the given Flask application. These extensions can include
+    middleware, background tasks, databases,
+    or other components that enhance the app's functionality.
+
+    Implementations of this hook should take care of correctly integrating
+    their extensions with the provided Flask app instance.
+
+    :param app: The Flask application instance where extensions should be registered.
+    """
