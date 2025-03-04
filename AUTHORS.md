@@ -15,3 +15,4 @@ date of first contribution:
 * **Johannes Steinhülb**
 * **Luka Radosevic**
 * **Manideep Jayavarapu**
+* **Bulat Fakhrutdinov**
