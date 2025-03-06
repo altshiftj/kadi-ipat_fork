@@ -333,11 +333,13 @@ export default {
     }
 
     window.addEventListener('resize', this.resizeVisibleCanvas);
+    window.addEventListener('fullscreenchange', this.resizeVisibleCanvas);
     window.addEventListener('paste', this.pasteImage);
     window.addEventListener('beforeunload', this.beforeUnload);
   },
   unmounted() {
     window.removeEventListener('resize', this.resizeVisibleCanvas);
+    window.removeEventListener('fullscreenchange', this.resizeVisibleCanvas);
     window.removeEventListener('paste', this.pasteImage);
     window.removeEventListener('beforeunload', this.beforeUnload);
   },

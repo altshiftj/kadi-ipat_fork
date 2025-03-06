@@ -303,10 +303,9 @@ export default {
   /** Toggle a full screen view of the current page for the given element. */
   toggleFullscreen(element) {
     if (kadi.utils.isFullscreen()) {
-      document.exitFullscreen();
-    } else {
-      element.requestFullscreen();
+      return document.exitFullscreen();
     }
+    return element.requestFullscreen();
   },
 
   /** Truncate a string based on a given length. */

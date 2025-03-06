@@ -174,9 +174,11 @@ export default {
     this.updateData();
 
     window.addEventListener('resize', this.resizeCallback);
+    window.addEventListener('fullscreenchange', this.resizeCallback);
   },
   unmounted() {
     window.removeEventListener('resize', this.resizeCallback);
+    window.removeEventListener('fullscreenchange', this.resizeCallback);
   },
   methods: {
     getStartNode() {

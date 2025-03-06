@@ -8,8 +8,13 @@
   custom notification data based on plugin background tasks.
 * Added a generic `config_kwargs` configuration option to the S3 plugin for
   advanced configuration needs.
-* Added new hook `kadi_post_app_initialization` for providing Flask
-  application to additional extensions
+* Added a new plugin hook `kadi_post_app_initialization` for plugins to provide
+  additional initializations during app startup.
+
+**Fixes**
+
+* Fixed handling of fullscreen views when browsers are already in fullscreen
+  mode.
 
 ## 1.4.0 (2025-02-17)
 

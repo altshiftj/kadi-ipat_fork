@@ -266,10 +266,12 @@ export default {
     }
 
     window.addEventListener('resize', this.resizeView);
+    window.addEventListener('fullscreenchange', this.resizeView);
     window.addEventListener('beforeunload', this.beforeUnload);
   },
   unmounted() {
     window.removeEventListener('resize', this.resizeView);
+    window.removeEventListener('fullscreenchange', this.resizeView);
     window.removeEventListener('beforeunload', this.beforeUnload);
 
     this.area.destroy();

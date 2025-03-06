@@ -165,6 +165,7 @@ export default {
   },
   unmounted() {
     window.removeEventListener('resize', this.resizeView);
+    window.removeEventListener('fullscreenchange', this.resizeView);
   },
   methods: {
     toggleWireframe() {
@@ -377,6 +378,7 @@ export default {
       this.loading = false;
 
       window.addEventListener('resize', this.resizeView);
+      window.addEventListener('fullscreenchange', this.resizeView);
     },
   },
 };
