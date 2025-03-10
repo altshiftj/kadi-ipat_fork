@@ -14,7 +14,7 @@
 
 <template>
   <div ref="menu" class="menu" @pointerdown.stop @wheel.stop>
-    <search v-if="searchBar" @filter="filter = $event"></search>
+    <search-bar v-if="searchBar" @filter="filter = $event"></search-bar>
     <item v-for="item in filteredItems" :key="item.key" :item="item" @hide="onHide"></item>
   </div>
 </template>
@@ -49,7 +49,7 @@ function extractLeafs(items) {
 export default {
   components: {
     Item,
-    Search,
+    SearchBar: Search,
   },
   props: {
     items: Array,

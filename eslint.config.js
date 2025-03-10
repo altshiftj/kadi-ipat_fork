@@ -339,7 +339,6 @@ export default [
       'vue/this-in-template': 'error',
       'vue/v-bind-style': 'error',
       'vue/v-on-style': 'error',
-      'vue/v-on-function-call': 'error',
       'vue/v-slot-style': 'error',
     },
   },
