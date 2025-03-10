@@ -8,7 +8,7 @@
   custom notification data based on plugin background tasks.
 * Added a generic `config_kwargs` configuration option to the S3 plugin for
   advanced configuration needs.
-* Added a new plugin hook `kadi_post_app_initialization` for plugins to provide
+* Added a new plugin hook `kadi_post_app_initialization` for plugins to perform
   additional initializations during app startup.
 
 **Fixes**

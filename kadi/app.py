@@ -166,7 +166,8 @@ def create_app(environment=None, config=None):
         # Close any potential database connections in case the application is forked
         # after initialization, as each process should create its own connection.
         db.engine.dispose()
-        # Trigger the hook for registering additional extensions in the Flask app.
+
+        # Perform additional plugin initializations.
         run_hook("kadi_post_app_initialization", app=app)
 
     return app

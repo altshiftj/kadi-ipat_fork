@@ -593,6 +593,20 @@ def kadi_get_translations_paths():
 
 
 @hookspec
+def kadi_post_app_initialization(app):
+    """Hook to perform additional initializations during application startup.
+
+    This hook allows plugins to perform additional initializations during application
+    startup. Specifically, the hook is run directly after all other initializations have
+    been completed, including configuration handling and the registration of Flask
+    extensions and background tasks.
+
+    :param app: The Flask application instance which can be used to perform all
+        necessary initializations.
+    """
+
+
+@hookspec
 def kadi_post_resource_change(revision):
     """Hook to run operations after a resource was created or changed.
 
@@ -651,20 +665,4 @@ def kadi_register_oauth2_providers(registry):
 
     :param registry: The OAuth2 provider registry, which is used to register the
         provider via its ``register`` method.
-    """
-
-
-@hookspec
-def kadi_post_app_initialization(app):
-    """Hook to register extensions that depend on the Flask application
-
-    This hook allows plugins to register and initialize additional extensions
-    within the given Flask application. These extensions can include
-    middleware, background tasks, databases,
-    or other components that enhance the app's functionality.
-
-    Implementations of this hook should take care of correctly integrating
-    their extensions with the provided Flask app instance.
-
-    :param app: The Flask application instance where extensions should be registered.
     """
