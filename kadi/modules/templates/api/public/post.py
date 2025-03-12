@@ -63,7 +63,7 @@ def new_template(schema):
 @status(201, "User role successfully added to template.")
 @status(409, "A role for that user already exists.")
 def add_template_user_role(id, schema):
-    """Add a user role to the template specified by the given *id*."""
+    """Add a user role to the template specified by the given ID."""
     template = Template.query.get_active_or_404(id)
     data = schema.load_or_400()
     user = User.query.get_active_or_404(data["user"]["id"])
@@ -84,7 +84,7 @@ def add_template_user_role(id, schema):
 @status(201, "Group role successfully added to template.")
 @status(409, "A role for that group already exists.")
 def add_template_group_role(id, schema):
-    """Add a group role to the template specified by the given *id*."""
+    """Add a group role to the template specified by the given ID."""
     template = Template.query.get_active_or_404(id)
     data = schema.load_or_400()
     group = Group.query.get_active_or_404(data["group"]["id"])
@@ -97,7 +97,7 @@ def add_template_group_role(id, schema):
 @scopes_required("misc.manage_trash")
 @status(200, "Return the restored template.")
 def restore_template(id):
-    """Restore the deleted template specified by the given *id*.
+    """Restore the deleted template specified by the given ID.
 
     Only the creator of a template can restore it.
     """
@@ -117,7 +117,7 @@ def restore_template(id):
 @scopes_required("misc.manage_trash")
 @status(204, "Template purged successfully.")
 def purge_template(id):
-    """Purge the deleted template specified by the given *id*.
+    """Purge the deleted template specified by the given ID.
 
     Will remove the template permanently. Only the creator of a template can purge it.
     """

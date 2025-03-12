@@ -78,8 +78,8 @@ from kadi.modules.records.schemas import RecordSchema
         "identifier",
         "-identifier",
     ],
-    description="The order of the search results. Falls back to ``-last_modified`` if"
-    " no search query is given.",
+    description="The order of the search results. Falls back to `-last_modified` if no"
+    " search query is given.",
 )
 @qparam(
     "visibility",
@@ -106,7 +106,7 @@ from kadi.modules.records.schemas import RecordSchema
     multiple=True,
     parse=[lower, normalize],
     description="Tags to filter the collections with. All given tags are filtered using"
-    " the operator specified via the **tag_operator**.",
+    " the operator specified via the **tag_operator** parameter.",
 )
 @qparam(
     "tag_operator",
@@ -162,7 +162,7 @@ def get_collections(page, per_page, qparams):
 @scopes_required("collection.read")
 @status(200, "Return the collection.")
 def get_collection(id):
-    """Get the collection specified by the given *id*."""
+    """Get the collection specified by the given ID."""
     collection = Collection.query.get_active_or_404(id)
     return json_response(200, CollectionSchema().dump(collection))
 
@@ -172,7 +172,7 @@ def get_collection(id):
 @scopes_required("collection.read")
 @status(200, "Return the collection.")
 def get_collection_by_identifier(identifier):
-    """Get the collection specified by the given *identifier*."""
+    """Get the collection specified by the given identifier."""
     collection = Collection.query.filter_by(
         identifier=identifier, state=CollectionState.ACTIVE
     ).first_or_404()
@@ -205,7 +205,7 @@ def get_collection_by_identifier(identifier):
 )
 @status(200, "Return a paginated array of records.")
 def get_collection_records(id, page, per_page, qparams):
-    """Get records the collection specified by the given *id* contains."""
+    """Get records the collection specified by the given ID contains."""
     collection = Collection.query.get_active_or_404(id)
 
     filter_term = escape_like(qparams["filter"])
@@ -258,7 +258,7 @@ def get_collection_records(id, page, per_page, qparams):
 )
 @status(200, "Return a paginated array of collections.")
 def get_child_collections(id, page, per_page, qparams):
-    """Get child collections of the collection specified by the given *id*."""
+    """Get child collections of the collection specified by the given ID."""
     collection = Collection.query.get_active_or_404(id)
 
     filter_term = escape_like(qparams["filter"])
@@ -309,7 +309,7 @@ def get_child_collections(id, page, per_page, qparams):
     " ascending order. The creator will always be listed first.",
 )
 def get_collection_user_roles(id, page, per_page, qparams):
-    """Get user roles of the collection specified by the given *id*."""
+    """Get user roles of the collection specified by the given ID."""
     collection = Collection.query.get_active_or_404(id)
 
     items, total = get_resource_user_roles(
@@ -342,11 +342,11 @@ def get_collection_user_roles(id, page, per_page, qparams):
     " in ascending order.",
 )
 def get_collection_group_roles(id, page, per_page, qparams):
-    """Get group roles of the collection specified by the given *id*.
+    """Get group roles of the collection specified by the given ID.
 
     If a user can manage permissions of this collection, all group roles are returned.
     However, groups that a user can normally not read include only a limited subset of
-    attributes (``id``, ``title``, ``identifier`` and ``visibility``).
+    attributes (`id`, `title`, `identifier` and `visibility`).
     """
     collection = Collection.query.get_active_or_404(id)
 
@@ -371,7 +371,7 @@ def get_collection_group_roles(id, page, per_page, qparams):
     " order.",
 )
 def get_collection_revisions(id, page, per_page):
-    """Get revisions of the collection specified by the given *id*."""
+    """Get revisions of the collection specified by the given ID."""
     collection = Collection.query.get_active_or_404(id)
     paginated_revisions = collection.ordered_revisions.paginate(
         page=page, per_page=per_page, error_out=False
@@ -407,8 +407,8 @@ def get_collection_revisions(id, page, per_page):
 def get_collection_revision(collection_id, revision_id, qparams):
     """Get a collection revision.
 
-    Will return the revision specified by the given *revision_id* of the collection
-    specified by the given *collection_id*.
+    Will return the revision specified by the given revision ID of the collection
+    specified by the given collection ID.
     """
     collection = Collection.query.get_active_or_404(collection_id)
     revision = collection.revisions.filter(
@@ -441,15 +441,15 @@ def get_collection_revision(collection_id, revision_id, qparams):
     parse=parse_json_object,
     default=lambda: {},
     description="An URL-encoded JSON object to specify various filters to adjust"
-    " the returned export data. See the ``export_filter`` parameter in"
-    " :func:`kadi.modules.collections.export.get_export_data` for a more detailed"
-    " description (in Python syntax).",
+    " the returned export data. See the `export_filter` parameter in"
+    " kadi.modules.collections.export.get_export_data for a more detailed description"
+    " (in Python syntax).",
 )
 @status(200, "Return the exported collection data.")
 def get_collection_export(id, export_type, qparams):
-    """Export the collection specified by the given *id*.
+    """Export the collection specified by the given ID using the given export type.
 
-    Currently, ``json``, ``rdf``, ``qr`` and ``ro-crate`` are supported as export types.
+    Currently, `json`, `rdf`, `qr` and `ro-crate` are supported as export types.
     """
     collection = Collection.query.get_active_or_404(id)
     export_types = const.EXPORT_TYPES["collection"]

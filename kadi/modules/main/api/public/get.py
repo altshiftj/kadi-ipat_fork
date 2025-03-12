@@ -152,10 +152,10 @@ def get_licenses(page, per_page, qparams):
 def get_trash(page, per_page, qparams):
     """Get deleted resources the current user created.
 
-    Only the ``id`` and ``identifier`` of the resources are returned. Additionally, each
-    resource contains its resource type (``type``), its deletion date (``deleted_at``)
-    as well as endpoints to restore (``_actions.restore``) or purge (``_actions.purge``)
-    the resource.
+    Only the `id` and `identifier` of the resources are returned. Additionally, each
+    resource contains its resource type (`type`), its deletion date (`deleted_at`) as
+    well as endpoints to restore (`_actions.restore`) or purge (`_actions.purge`) the
+    resource.
     """
     queries = []
 

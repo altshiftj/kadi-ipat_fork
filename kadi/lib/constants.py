@@ -90,19 +90,19 @@ API_VERSIONS = ["v1"]
 API_VERSION_DEFAULT = "v1"
 
 
-# Name of the attribute to store the API documentation meta dictionary in view functions
-# for use in the API documentation.
-APIDOC_META_ATTR = "__apidoc__"
+# Name of the attribute to store the API specification meta dictionary within view
+# functions.
+APISPEC_META_ATTR = "__apispec__"
 
-# Keys to store various information in the API documentation meta dictionary.
-APIDOC_EXPERIMENTAL_KEY = "experimental"
-APIDOC_INTERNAL_KEY = "internal"
-APIDOC_PAGINATION_KEY = "pagination"
-APIDOC_QPARAMS_KEY = "qparams"
-APIDOC_REQ_HEADERS_KEY = "reqheaders"
-APIDOC_REQ_SCHEMA_KEY = "reqschema"
-APIDOC_SCOPES_KEY = "scopes"
-APIDOC_STATUS_CODES_KEY = "status_codes"
+# Keys to store various information in the API specification meta dictionary.
+APISPEC_EXPERIMENTAL_KEY = "experimental"
+APISPEC_INTERNAL_KEY = "internal"
+APISPEC_PAGINATION_KEY = "pagination"
+APISPEC_QPARAMS_KEY = "qparams"
+APISPEC_REQ_HEADERS_KEY = "reqheaders"
+APISPEC_REQ_SCHEMA_KEY = "reqschema"
+APISPEC_SCOPES_KEY = "scopes"
+APISPEC_STATUS_KEY = "status"
 
 
 # Type values for all built-in authentication providers and identities.

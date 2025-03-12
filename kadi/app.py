@@ -140,6 +140,15 @@ class Kadi(Flask):
         """Get the current environment of the application."""
         return self.config[const.VAR_ENV]
 
+    @property
+    def base_url(self):
+        """Get the static base URL of the application.
+
+        Based on the ``PREFERRED_URL_SCHEME`` and ``SERVER_NAME`` as specified in the
+        application's configuration.
+        """
+        return f"{self.config['PREFERRED_URL_SCHEME']}://{self.config['SERVER_NAME']}"
+
 
 def create_app(environment=None, config=None):
     """Create a new application object.

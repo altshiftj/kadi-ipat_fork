@@ -19,47 +19,37 @@ relevant for the API. For possible license and role values, see also the
 GET
 ~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.records.api
+.. openapi:: v1
+    :tags: records
     :methods: get
-    :autoquickref:
 
 POST
 ~~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.records.api
+.. openapi:: v1
+    :tags: records
     :methods: post
-    :autoquickref:
 
 PATCH
 ~~~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.records.api
+.. openapi:: v1
+    :tags: records
     :methods: patch
-    :autoquickref:
 
 PUT
 ~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.records.api
+.. openapi:: v1
+    :tags: records
     :methods: put
-    :autoquickref:
 
 DELETE
 ~~~~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.records.api
+.. openapi:: v1
+    :tags: records
     :methods: delete
-    :autoquickref:
 
 Collections
 -----------
@@ -73,38 +63,30 @@ role values, see also the :ref:`Miscellaneous <httpapi-endpoints-v1-misc>` endpo
 GET
 ~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.collections.api
+.. openapi:: v1
+    :tags: collections
     :methods: get
-    :autoquickref:
 
 POST
 ~~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.collections.api
+.. openapi:: v1
+    :tags: collections
     :methods: post
-    :autoquickref:
 
 PATCH
 ~~~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.collections.api
+.. openapi:: v1
+    :tags: collections
     :methods: patch
-    :autoquickref:
 
 DELETE
 ~~~~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.collections.api
+.. openapi:: v1
+    :tags: collections
     :methods: delete
-    :autoquickref:
 
 Templates
 ---------
@@ -118,38 +100,30 @@ especially :attr:`.Template.data`. For possible role values, see also the
 GET
 ~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.templates.api
+.. openapi:: v1
+    :tags: templates
     :methods: get
-    :autoquickref:
 
 POST
 ~~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.templates.api
+.. openapi:: v1
+    :tags: templates
     :methods: post
-    :autoquickref:
 
 PATCH
 ~~~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.templates.api
+.. openapi:: v1
+    :tags: templates
     :methods: patch
-    :autoquickref:
 
 DELETE
 ~~~~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.templates.api
+.. openapi:: v1
+    :tags: templates
     :methods: delete
-    :autoquickref:
 
 Users
 -----
@@ -162,11 +136,9 @@ and the different :class:`.Identity` classes.
 GET
 ~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.accounts.api
+.. openapi:: v1
+    :tags: users
     :methods: get
-    :autoquickref:
 
 Groups
 ------
@@ -179,38 +151,30 @@ role values, see also the :ref:`Miscellaneous <httpapi-endpoints-v1-misc>` endpo
 GET
 ~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.groups.api
+.. openapi:: v1
+    :tags: groups
     :methods: get
-    :autoquickref:
 
 POST
 ~~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.groups.api
+.. openapi:: v1
+    :tags: groups
     :methods: post
-    :autoquickref:
 
 PATCH
 ~~~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.groups.api
+.. openapi:: v1
+    :tags: groups
     :methods: patch
-    :autoquickref:
 
 DELETE
 ~~~~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.groups.api
+.. openapi:: v1
+    :tags: groups
     :methods: delete
-    :autoquickref:
 
 .. _httpapi-endpoints-v1-misc:
 
@@ -225,8 +189,6 @@ representation of resources, see also :class:`.License`, :class:`.Role` and
 GET
 ~~~
 
-.. autoflask:: kadi.wsgi:app
-    :version: v1
-    :packages: kadi.modules.main.api
+.. openapi:: v1
+    :tags: misc
     :methods: get
-    :autoquickref:

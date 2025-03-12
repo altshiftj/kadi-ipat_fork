@@ -42,11 +42,11 @@ from kadi.modules.records.uploads import delete_upload as _delete_upload
 @scopes_required("record.delete")
 @status(204, "Record successfully marked as deleted.")
 def delete_record(id):
-    """Mark the record specified by the given *id* as deleted.
+    """Mark the record specified by the given ID as deleted.
 
-    Until being removed automatically, a deleted record may be :http:post:`restored
-    </api/records/(int:id)/restore>` or :http:post:`purged
-    </api/records/(int:id)/purge>`.
+    Until being removed automatically, a deleted record may be restored or purged using
+    the endpoints `POST /api/records/{id}/restore` or `POST /api/records/{id}/purge`,
+    respectively.
     """
     record = Record.query.get_active_or_404(id)
     _delete_record(record)
@@ -61,8 +61,8 @@ def delete_record(id):
 def remove_record_link(record_id, link_id):
     """Remove a record link.
 
-    Will remove the outgoing record link specified by the given *link_id* from the
-    record specified by the given *record_id*.
+    Will remove the outgoing record link specified by the given link ID from the record
+    specified by the given record ID.
     """
     record = Record.query.get_active_or_404(record_id)
     record_link = record.links_to.filter(RecordLink.id == link_id).first_or_404()
@@ -82,8 +82,8 @@ def remove_record_link(record_id, link_id):
 def remove_record_collection(record_id, collection_id):
     """Remove a record from a collection.
 
-    Will remove the record specified by the given *record_id* from the collection
-    specified by the given *collection_id*.
+    Will remove the record specified by the given record ID from the collection
+    specified by the given collection ID.
     """
     record = Record.query.get_active_or_404(record_id)
     collection = Collection.query.get_active_or_404(collection_id)
@@ -99,8 +99,8 @@ def remove_record_collection(record_id, collection_id):
 def remove_record_user_role(record_id, user_id):
     """Remove a user role from a record.
 
-    Will remove the role of the user specified by the given *user_id* from the record
-    specified by the given *record_id*.
+    Will remove the role of the user specified by the given user ID from the record
+    specified by the given record ID.
     """
     record = Record.query.get_active_or_404(record_id)
     user = User.query.get_active_or_404(user_id)
@@ -118,8 +118,8 @@ def remove_record_user_role(record_id, user_id):
 def remove_record_group_role(record_id, group_id):
     """Remove a group role from a record.
 
-    Will remove the role of the group specified by the given *group_id* from the record
-    specified by the given *record_id*.
+    Will remove the role of the group specified by the given group ID from the record
+    specified by the given record ID.
     """
     record = Record.query.get_active_or_404(record_id)
     group = Group.query.get_active_or_404(group_id)
@@ -134,8 +134,8 @@ def remove_record_group_role(record_id, group_id):
 def delete_file(record_id, file_id):
     """Delete a file of a record.
 
-    Will delete the file specified by the given *file_id* of the record specified by the
-    given *record_id*.
+    Will delete the file specified by the given file ID of the record specified by the
+    given record ID.
     """
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()
@@ -151,8 +151,8 @@ def delete_file(record_id, file_id):
 def delete_upload(record_id, upload_id):
     """Delete an upload of a record.
 
-    Will delete the upload specified by the given *upload_id* of the record specified by
-    the given *record_id*. Only uploads owned by the current user can be deleted.
+    Will delete the upload specified by the given upload ID of the record specified by
+    the given record ID. Only uploads owned by the current user can be deleted.
     """
     record = Record.query.get_active_or_404(record_id)
     upload = record.uploads.filter(

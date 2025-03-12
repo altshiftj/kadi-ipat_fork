@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2025-02-17 15:19+0100\n"
+"POT-Creation-Date: 2025-03-12 11:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1752,6 +1752,10 @@ msgstr ""
 msgid "Size of database"
 msgstr ""
 
+#, python-format
+msgid "Some parts of the API may also be tested out directly via the web browser by navigating to %(a_api_open)s%(api_link)s%(a_close)s, while an OpenAPI specification of the API can be retrieved via %(a_apispec_open)s%(apispec_link)s%(a_close)s. Note that both links require being logged in."
+msgstr ""
+
 msgid "Sort by"
 msgstr ""
 
@@ -1949,7 +1953,7 @@ msgid "This checksum can be used to verify the integrity of this file and is cre
 msgstr ""
 
 #, python-format
-msgid "This menu can be used to create and manage personal access tokens (PATs). Creating a PAT makes it possible to directly interact with the HTTP API that Kadi4Mat provides. Detailed information about the API and PATs can be found in Kadi4Mat's %(a_docs_open)sdocumentation%(a_close)s. Some parts of the API may also be tested out directly via the browser by navigating to %(a_api_open)s%(api_link)s%(a_close)s."
+msgid "This menu can be used to create and manage personal access tokens (PATs). Creating a PAT makes it possible to directly interact with the HTTP API that Kadi4Mat provides. Detailed information about the API and PATs can be found in Kadi4Mat's %(a_docs_open)sdocumentation%(a_close)s."
 msgstr ""
 
 #, python-format

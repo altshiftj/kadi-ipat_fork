@@ -307,19 +307,19 @@ def html_error_response(status_code, description=None):
     return current_app.response_class(response=template, status=status_code)
 
 
-def get_apidoc_meta(func):
-    """Get the API documentation meta dictionary of a view function.
+def get_apispec_meta(func):
+    """Get the API specification meta dictionary of a view function.
 
-    If not present yet, a corresponding dictionary will be created first as an attribute
-    of the given view function.
+    If not present yet, a corresponding dictionary will be created and set as an
+    attribute of the given view function.
 
     :param func: The view function.
     :return: The newly created or existing meta dictionary.
     """
-    if not hasattr(func, const.APIDOC_META_ATTR):
-        setattr(func, const.APIDOC_META_ATTR, {})
+    if not hasattr(func, const.APISPEC_META_ATTR):
+        setattr(func, const.APISPEC_META_ATTR, {})
 
-    return getattr(func, const.APIDOC_META_ATTR)
+    return getattr(func, const.APISPEC_META_ATTR)
 
 
 def qparam(
@@ -340,7 +340,7 @@ def qparam(
     respective value.
 
     Some information about the query parameter is also used when generating the API
-    documentation.
+    specification.
 
     :param name: The name of both the query parameter and the dictionary key that is
         injected into the decorated function.
@@ -358,9 +358,9 @@ def qparam(
         to use in case the query parameter is missing and ``multiple`` is ``False``,
         otherwise the default value will always be an empty list.
     :param choice: (optional) A list of possible parameter values, which is only used
-        when generating the API documentation.
+        when generating the API specification.
     :param description: (optional) A description of the query parameter, which is only
-        used when generating the API documentation. Supports reST syntax.
+        used when generating the API specification. Supports basic Markdown syntax.
     """
     parse = parse if parse is not None else []
     choice = choice if choice is not None else []
@@ -376,9 +376,9 @@ def qparam(
         def _get_default_value(default):
             return default if not callable(default) else default()
 
-        apidoc_meta = get_apidoc_meta(func)
+        apispec_meta = get_apispec_meta(func)
 
-        qparam_meta = apidoc_meta.get(const.APIDOC_QPARAMS_KEY, OrderedDict())
+        qparam_meta = apispec_meta.get(const.APISPEC_QPARAMS_KEY, OrderedDict())
         qparam_meta[name] = {
             "type": type,
             "multiple": multiple,
@@ -388,8 +388,8 @@ def qparam(
         }
         qparam_meta.move_to_end(name, last=False)
 
-        if const.APIDOC_QPARAMS_KEY not in apidoc_meta:
-            apidoc_meta[const.APIDOC_QPARAMS_KEY] = qparam_meta
+        if const.APISPEC_QPARAMS_KEY not in apispec_meta:
+            apispec_meta[const.APISPEC_QPARAMS_KEY] = qparam_meta
 
         @wraps(func)
         def wrapper(*args, **kwargs):
@@ -446,7 +446,7 @@ def paginated(page_max=None, per_page_max=100):
     ``per_page``.
 
     The information about the query parameters is also used when generating the API
-    documentation.
+    specification.
 
     :param page_max: (optional) The maximum possible value of the ``"page"`` parameter.
     :param per_page_max: (optional) The maximum possible value of the ``"per_page"``
@@ -454,8 +454,8 @@ def paginated(page_max=None, per_page_max=100):
     """
 
     def decorator(func):
-        apidoc_meta = get_apidoc_meta(func)
-        apidoc_meta[const.APIDOC_PAGINATION_KEY] = {
+        apispec_meta = get_apispec_meta(func)
+        apispec_meta[const.APISPEC_PAGINATION_KEY] = {
             "page_max": page_max,
             "per_page_max": per_page_max,
         }

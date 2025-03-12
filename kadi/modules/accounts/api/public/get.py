@@ -100,7 +100,7 @@ def get_current_user():
 @scopes_required("user.read")
 @status(200, "Return the user.")
 def get_user(id):
-    """Get the user specified by the given *id*."""
+    """Get the user specified by the given ID."""
     user = User.query.get_or_404(id)
 
     if user.is_merged:
@@ -114,7 +114,7 @@ def get_user(id):
 @scopes_required("user.read")
 @status(200, "Return the user.")
 def get_user_by_identity(identity_type, username):
-    """Get the user specified by the given *identity_type* and *username*."""
+    """Get the user specified by the given identity type and username."""
     provider_config = current_app.config["AUTH_PROVIDERS"].get(identity_type)
 
     if provider_config is None:
@@ -135,7 +135,7 @@ def get_user_by_identity(identity_type, username):
     200, "Return an array of identities, sorted by creation date in ascending order."
 )
 def get_user_identities(id):
-    """Get all identities of the user specified by the given *id*."""
+    """Get all identities of the user specified by the given ID."""
     user = User.query.get_or_404(id)
 
     if user.is_merged:
@@ -205,7 +205,7 @@ def _get_user_resources(resource_type, user_id, page, per_page, qparams):
 )
 @status(200, "Return a paginated array of records.")
 def get_user_records(id, page, per_page, qparams):
-    """Get created or shared records of the user specified by the given *id*."""
+    """Get created or shared records of the user specified by the given ID."""
     return _get_user_resources("record", id, page, per_page, qparams)
 
 
@@ -225,7 +225,7 @@ def get_user_records(id, page, per_page, qparams):
 )
 @status(200, "Return a paginated array of collections.")
 def get_user_collections(id, page, per_page, qparams):
-    """Get created or shared collections of the user specified by the given *id*."""
+    """Get created or shared collections of the user specified by the given ID."""
     return _get_user_resources("collection", id, page, per_page, qparams)
 
 
@@ -245,7 +245,7 @@ def get_user_collections(id, page, per_page, qparams):
 )
 @status(200, "Return a paginated array of templates.")
 def get_user_templates(id, page, per_page, qparams):
-    """Get created or shared templates of the user specified by the given *id*."""
+    """Get created or shared templates of the user specified by the given ID."""
     return _get_user_resources("template", id, page, per_page, qparams)
 
 
@@ -265,7 +265,7 @@ def get_user_templates(id, page, per_page, qparams):
 )
 @status(200, "Return a paginated array of groups.")
 def get_user_groups(id, page, per_page, qparams):
-    """Get created or common groups of the user specified by the given *id*."""
+    """Get created or common groups of the user specified by the given ID."""
     user = User.query.get_or_404(id)
 
     if user.is_merged:

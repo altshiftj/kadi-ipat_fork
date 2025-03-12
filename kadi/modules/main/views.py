@@ -21,10 +21,13 @@ from flask_login import login_required
 import kadi.lib.constants as const
 from kadi.ext.csrf import csrf
 from kadi.ext.oauth import oauth_server
+from kadi.lib.api.core import json_response
 from kadi.lib.config.core import get_sys_config
 from kadi.lib.oauth.core import RevocationEndpoint
+from kadi.lib.openapi import OpenAPISpec
 from kadi.lib.web import get_preferred_locale
 from kadi.lib.web import html_error_response
+from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 
 from .blueprint import bp
@@ -115,6 +118,15 @@ def legal_notice():
         endpoint="legal_notice",
         config_item=config_item,
     )
+
+
+@bp.get("/openapi.json")
+@qparam("v")
+@login_required
+def apispec(qparams):
+    """Endpoint to retrieve an OpenAPI specification of the HTTP API."""
+    apispec = OpenAPISpec(qparams["v"])
+    return json_response(200, apispec.spec)
 
 
 @bp.route("/oauth/authorize", methods=["GET", "POST"])

@@ -45,7 +45,7 @@ from kadi.modules.records.schemas import RecordSchema
 @status(200, "Return the updated record.")
 @status(409, "A conflict occured while trying to update the record.")
 def edit_record(id):
-    """Update the record specified by the given *id*."""
+    """Update the record specified by the given ID."""
     record = Record.query.get_active_or_404(id)
     data = RecordSchema(
         previous_record=record, exclude=["id"], partial=True
@@ -69,8 +69,8 @@ def edit_record(id):
 def edit_record_link(record_id, link_id, schema):
     """Update a record link.
 
-    Will update the outgoing record link specified by the given *link_id* from the
-    record specified by the given *record_id*.
+    Will update the outgoing record link specified by the given link ID from the record
+    specified by the given record ID.
     """
     record = Record.query.get_active_or_404(record_id)
     record_link = record.links_to.filter(RecordLink.id == link_id).first_or_404()
@@ -108,8 +108,8 @@ def edit_record_link(record_id, link_id, schema):
 def change_record_user_role(record_id, user_id, schema):
     """Change a user role of a record.
 
-    Will change the role of the user specified by the given *user_id* of the record
-    specified by the given *record_id*.
+    Will change the role of the user specified by the given user ID of the record
+    specified by the given record ID.
     """
     record = Record.query.get_active_or_404(record_id)
     user = User.query.get_active_or_404(user_id)
@@ -129,8 +129,8 @@ def change_record_user_role(record_id, user_id, schema):
 def change_record_group_role(record_id, group_id, schema):
     """Change a group role of a record.
 
-    Will change the role of the group specified by the given *group_id* of the record
-    specified by the given *record_id*.
+    Will change the role of the group specified by the given group ID of the record
+    specified by the given record ID.
     """
     record = Record.query.get_active_or_404(record_id)
     group = Group.query.get_active_or_404(group_id)
@@ -151,8 +151,8 @@ def change_record_group_role(record_id, group_id, schema):
 def edit_file_metadata(record_id, file_id):
     """Update the metadata of a file of a record.
 
-    Will update the file specified by the given *file_id* of the record specified by the
-    given *record_id*.
+    Will update the file specified by the given file ID of the record specified by the
+    given record ID.
     """
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()

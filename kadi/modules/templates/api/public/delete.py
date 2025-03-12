@@ -30,11 +30,11 @@ from kadi.modules.templates.models import Template
 @scopes_required("template.delete")
 @status(204, "Template successfully marked as deleted.")
 def delete_template(id):
-    """Mark the template specified by the given *id* as deleted.
+    """Mark the template specified by the given ID as deleted.
 
-    Until being removed automatically, a deleted template may be :http:post:`restored
-    </api/templates/(int:id)/restore>` or :http:post:`purged
-    </api/templates/(int:id)/purge>`.
+    Until being removed automatically, a deleted template may be restored or purged
+    using the endpoints `POST /api/templates/{id}/restore` or `POST
+    /api/templates/{id}/purge`, respectively.
     """
     template = Template.query.get_active_or_404(id)
 
@@ -52,8 +52,8 @@ def delete_template(id):
 def remove_template_user_role(template_id, user_id):
     """Remove a user role from a template.
 
-    Will remove the role of the user specified by the given *user_id* from the template
-    specified by the given *template_id*.
+    Will remove the role of the user specified by the given user ID from the template
+    specified by the given template ID.
     """
     template = Template.query.get_active_or_404(template_id)
     user = User.query.get_active_or_404(user_id)
@@ -71,8 +71,8 @@ def remove_template_user_role(template_id, user_id):
 def remove_template_group_role(template_id, group_id):
     """Remove a group role from a template.
 
-    Will remove the role of the group specified by the given *group_id* from the
-    template specified by the given *template_id*.
+    Will remove the role of the group specified by the given group ID from the template
+    specified by the given template ID.
     """
     template = Template.query.get_active_or_404(template_id)
     group = Group.query.get_active_or_404(group_id)

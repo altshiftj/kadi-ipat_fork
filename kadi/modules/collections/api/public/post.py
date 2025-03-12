@@ -67,7 +67,7 @@ def new_collection(schema):
 @status(201, "Record successfully added to collection.")
 @status(409, "The link already exists.")
 def add_collection_record(id, schema):
-    """Add a record to the collection specified by the given *id*."""
+    """Add a record to the collection specified by the given ID."""
     collection = Collection.query.get_active_or_404(id)
     record = Record.query.get_active_or_404(schema.load_or_400()["id"])
 
@@ -88,7 +88,7 @@ def add_collection_record(id, schema):
     " parent or it is already a parent of the collection.",
 )
 def add_child_collection(id, schema):
-    """Add a child collection to the collection specified by the given *id*."""
+    """Add a child collection to the collection specified by the given ID."""
     collection = Collection.query.get_active_or_404(id)
     child_collection = Collection.query.get_active_or_404(schema.load_or_400()["id"])
 
@@ -113,7 +113,7 @@ def add_child_collection(id, schema):
 @status(201, "User role successfully added to collection.")
 @status(409, "A role for that user already exists.")
 def add_collection_user_role(id, schema):
-    """Add a user role to the collection specified by the given *id*."""
+    """Add a user role to the collection specified by the given ID."""
     collection = Collection.query.get_active_or_404(id)
     data = schema.load_or_400()
     user = User.query.get_active_or_404(data["user"]["id"])
@@ -134,7 +134,7 @@ def add_collection_user_role(id, schema):
 @status(201, "Group role successfully added to collection.")
 @status(409, "A role for that group already exists.")
 def add_collection_group_role(id, schema):
-    """Add a group role to the collection specified by the given *id*."""
+    """Add a group role to the collection specified by the given ID."""
     collection = Collection.query.get_active_or_404(id)
     data = schema.load_or_400()
     group = Group.query.get_active_or_404(data["group"]["id"])
@@ -147,7 +147,7 @@ def add_collection_group_role(id, schema):
 @scopes_required("misc.manage_trash")
 @status(200, "Return the restored collection.")
 def restore_collection(id):
-    """Restore the deleted collection specified by the given *id*.
+    """Restore the deleted collection specified by the given ID.
 
     Only the creator of a collection can restore it.
     """
@@ -169,7 +169,7 @@ def restore_collection(id):
 @scopes_required("misc.manage_trash")
 @status(204, "Collection purged successfully.")
 def purge_collection(id):
-    """Purge the deleted collection specified by the given *id*.
+    """Purge the deleted collection specified by the given ID.
 
     Will remove the collection permanently. Only the creator of a collection can purge
     it.

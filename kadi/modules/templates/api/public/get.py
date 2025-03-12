@@ -68,8 +68,8 @@ from kadi.modules.templates.utils import search_templates
         "identifier",
         "-identifier",
     ],
-    description="The order of the search results. Falls back to ``-last_modified`` if"
-    " no search query is given.",
+    description="The order of the search results. Falls back to `-last_modified` if no"
+    " search query is given.",
 )
 @qparam(
     "visibility",
@@ -143,7 +143,7 @@ def get_templates(page, per_page, qparams):
 @scopes_required("template.read")
 @status(200, "Return the template.")
 def get_template(id):
-    """Get the template specified by the given *id*."""
+    """Get the template specified by the given ID."""
     template = Template.query.get_active_or_404(id)
     return json_response(200, TemplateSchema().dump(template))
 
@@ -153,7 +153,7 @@ def get_template(id):
 @scopes_required("template.read")
 @status(200, "Return the template.")
 def get_template_by_identifier(identifier):
-    """Get the template specified by the given *identifier*."""
+    """Get the template specified by the given identifier."""
     template = Template.query.filter_by(
         identifier=identifier, state=TemplateState.ACTIVE
     ).first_or_404()
@@ -185,7 +185,7 @@ def get_template_by_identifier(identifier):
     " ascending order. The creator will always be listed first.",
 )
 def get_template_user_roles(id, page, per_page, qparams):
-    """Get user roles of the template specified by the given *id*."""
+    """Get user roles of the template specified by the given ID."""
     template = Template.query.get_active_or_404(id)
 
     items, total = get_resource_user_roles(
@@ -218,11 +218,11 @@ def get_template_user_roles(id, page, per_page, qparams):
     " in ascending order.",
 )
 def get_template_group_roles(id, page, per_page, qparams):
-    """Get group roles of the template specified by the given *id*.
+    """Get group roles of the template specified by the given ID.
 
     If a user can manage permissions of this template, all group roles are returned.
     However, groups that a user can normally not read include only a limited subset of
-    attributes (``id``, ``title``, ``identifier`` and ``visibility``).
+    attributes (`id`, `title`, `identifier` and `visibility`).
     """
     template = Template.query.get_active_or_404(id)
 
@@ -247,7 +247,7 @@ def get_template_group_roles(id, page, per_page, qparams):
     " order.",
 )
 def get_template_revisions(id, page, per_page):
-    """Get revisions of the template specified by the given *id*."""
+    """Get revisions of the template specified by the given ID."""
     template = Template.query.get_active_or_404(id)
     paginated_revisions = template.ordered_revisions.paginate(
         page=page, per_page=per_page, error_out=False
@@ -283,8 +283,8 @@ def get_template_revisions(id, page, per_page):
 def get_template_revision(template_id, revision_id, qparams):
     """Get a template revision.
 
-    Will return the revision specified by the given *revision_id* of the template
-    specified by the given *template_id*.
+    Will return the revision specified by the given revision ID of the template
+    specified by the given template ID.
     """
     template = Template.query.get_active_or_404(template_id)
     revision = template.revisions.filter(
@@ -316,16 +316,16 @@ def get_template_revision(template_id, revision_id, qparams):
     "filter",
     parse=parse_json_object,
     default=lambda: {},
-    description="An URL-encoded JSON object to specify various filters to adjust"
-    " the returned export data. See the ``export_filter`` parameter in"
-    " :func:`kadi.modules.templates.export.get_export_data` for a more detailed"
-    " description (in Python syntax).",
+    description="An URL-encoded JSON object to specify various filters to adjust the"
+    " returned export data. See the `export_filter` parameter in"
+    " kadi.modules.templates.export.get_export_data for a more detailed description (in"
+    " Python syntax).",
 )
 @status(200, "Return the exported template data.")
 def get_template_export(id, export_type, qparams):
-    """Export the template specified by the given *id*.
+    """Export the template specified by the given ID using the given export type.
 
-    Currently, ``json``, ``json-schema`` and ``shacl`` are supported as export types.
+    Currently, `json`, `json-schema` and `shacl` are supported as export types.
     """
     template = Template.query.get_active_or_404(id)
     export_types = const.EXPORT_TYPES["template"]

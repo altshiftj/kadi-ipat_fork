@@ -38,7 +38,7 @@ from kadi.modules.groups.schemas import GroupSchema
 @status(200, "Return the updated group.")
 @status(409, "A conflict occured while trying to update the group.")
 def edit_group(id):
-    """Update the group specified by the given *id*."""
+    """Update the group specified by the given ID."""
     group = Group.query.get_active_or_404(id)
     data = GroupSchema(previous_group=group, exclude=["id"], partial=True).load_or_400()
 
@@ -63,8 +63,8 @@ def edit_group(id):
 def change_group_member(group_id, user_id, schema):
     """Change a member's role of a group.
 
-    Will change the role of the member specified by the given *user_id* of the group
-    specified by the given *group_id*.
+    Will change the role of the member specified by the given user ID of the group
+    specified by the given group ID.
     """
     group = Group.query.get_active_or_404(group_id)
     user = User.query.get_active_or_404(user_id)

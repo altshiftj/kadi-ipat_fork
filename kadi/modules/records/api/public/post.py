@@ -84,7 +84,7 @@ def new_record(schema):
 def new_record_link(id, schema):
     """Create a new record link.
 
-    Will create a new outgoing record link from the record specified by the given *id*.
+    Will create a new outgoing record link from the record specified by the given ID.
     """
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()
@@ -113,7 +113,7 @@ def new_record_link(id, schema):
 @status(201, "Record successfully added to collection.")
 @status(409, "The link already exists.")
 def add_record_collection(id, schema):
-    """Add the record specified by the given *id* to a collection."""
+    """Add the record specified by the given ID to a collection."""
     record = Record.query.get_active_or_404(id)
     collection = Collection.query.get_active_or_404(schema.load_or_400()["id"])
 
@@ -130,7 +130,7 @@ def add_record_collection(id, schema):
 @status(201, "User role successfully added to record.")
 @status(409, "A role for that user already exists.")
 def add_record_user_role(id, schema):
-    """Add a user role to the record specified by the given *id*."""
+    """Add a user role to the record specified by the given ID."""
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()
     user = User.query.get_active_or_404(data["user"]["id"])
@@ -151,7 +151,7 @@ def add_record_user_role(id, schema):
 @status(201, "Group role successfully added to record.")
 @status(409, "A role for that group already exists.")
 def add_record_group_role(id, schema):
-    """Add a group role to the record specified by the given *id*."""
+    """Add a group role to the record specified by the given ID."""
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()
     group = Group.query.get_active_or_404(data["group"]["id"])
@@ -164,7 +164,7 @@ def add_record_group_role(id, schema):
 @scopes_required("misc.manage_trash")
 @status(200, "Return the restored record.")
 def restore_record(id):
-    """Restore the deleted record specified by the given *id*.
+    """Restore the deleted record specified by the given ID.
 
     Only the creator of a record can restore it.
     """
@@ -188,7 +188,7 @@ def restore_record(id):
     " case.",
 )
 def purge_record(id):
-    """Purge the deleted record specified by the given *id*.
+    """Purge the deleted record specified by the given ID.
 
     Will remove the record permanently, including all of its files. The actual deletion
     process will happen in a background task. Only the creator of a record can purge it.
@@ -223,28 +223,26 @@ def purge_record(id):
 @status(
     409,
     "A file with the name of the upload already exists. The file will be returned as"
-    " part of the error response as the ``file`` property and can be updated using the"
-    " following :http:put:`endpoint"
-    " </api/records/(int:record_id)/files/(uuid:file_id)>`, which is also returned as"
-    " the ``_actions.edit_data`` property of the returned file.",
+    " part of the error response as the `file` property and can be updated using the"
+    " endpoint `PUT /api/records/{record_id}/files/{file_id}`, which is also returned"
+    " as the `_actions.edit_data` property of the returned file.",
 )
 @status(413, "The user's upload quota was exceeded.")
 def new_upload(id, schema):
-    """Upload a new file to the record specified by the given *id*.
+    """Upload a new file to the record specified by the given ID.
 
     This endpoint will initiate a new upload with the given metadata. The corresponding
     file data has to be uploaded separately, either directly or via multiple file
     chunks, depending on the size of the upload. Which method to choose will be
-    indicated by the ``upload_type`` property of the returned upload, being either one
-    of ``"direct"`` or ``"chunked"``.
+    indicated by the `upload_type` property of the returned upload, being either one of
+    `"direct"` or `"chunked"`.
 
-    For both upload types, the following :http:put:`endpoint
-    </api/records/(int:record_id)/uploads/(uuid:upload_id)>` is used to upload the file
-    data, which is also returned as the ``_actions.upload_data`` property of the
-    returned upload. The required size for uploading chunks (except for the final chunk
-    for chunked uploads) is returned as the ``_meta.chunk_size`` property of the
-    returned upload. For direct uploads, the chunk size is always equal to the total
-    upload size.
+    For both upload types, the endpoint `PUT
+    /api/records/{record_id}/uploads/{upload_id}` is used to upload the file data, which
+    is also returned as the `_actions.upload_data` property of the returned upload. The
+    required size for uploading chunks (except for the final chunk for chunked uploads)
+    is returned as the `_meta.chunk_size` property of the returned upload. For direct
+    uploads, the chunk size is always equal to the total upload size.
     """
     record = Record.query.get_active_or_404(id)
     data = schema.load_or_400()
@@ -294,14 +292,14 @@ def new_upload(id, schema):
 def finish_upload(record_id, upload_id):
     """Finish a chunked upload.
 
-    Will finish the chunked upload specified by the given *upload_id* of the record
-    specified by the given *record_id*. Only uploads owned by the current user can be
+    Will finish the chunked upload specified by the given upload ID of the record
+    specified by the given record ID. Only uploads owned by the current user can be
     finished.
 
     The upload will be finished by starting an upload processing task to finalize it.
-    The status of this task can be queried using the following
-    :http:get:`endpoint </api/records/(int:record_id)/uploads/(uuid:upload_id)>`, which
-    is also returned as the ``_links.self`` property of the returned upload.
+    The status of this task can be queried using the endpoint
+    `GET /api/records/{record_id}/uploads/{upload_id}`, which is also returned as the
+    `_links.self` property of the returned upload.
     """
     record = Record.query.get_active_or_404(record_id)
     upload = record.uploads.filter(

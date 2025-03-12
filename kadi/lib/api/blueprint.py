@@ -37,11 +37,10 @@ class APIBlueprint(Blueprint):
             def get_records():
                 pass
 
-        The specified API versions all have to be valid, i.e. they have to be part of
-        the available API versions defined in :const:`kadi.lib.constants.API_VERSIONS`.
-        If no versions are given, the endpoint defaults to all available versions. The
-        regular endpoint without any version will be created as well, pointing to the
-        same function as the endpoint correponding to the version defined in
+        Each specified API version has to be valid, otherwise it will be ignored. If no
+        versions are given, the endpoint defaults to all available versions. The regular
+        endpoint without any version will be created as well, pointing to the same
+        function as the endpoint corresponding to the version defined in
         :const:`kadi.lib.constants.API_VERSION_DEFAULT`.
 
         The code snippet above would lead to the following endpoints and URLs, assuming

@@ -12,6 +12,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
+a code {
+  color: #404040 !important;
+  font-weight: 700;
+}
+
+code {
+  color: #e74c3c !important;
+  white-space: pre !important;
+}
+
 .caption-text {
   color: #009682;
 }

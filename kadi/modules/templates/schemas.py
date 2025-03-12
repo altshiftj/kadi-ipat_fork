@@ -125,7 +125,17 @@ class TemplateSchema(BaseResourceSchema):
         validate=OneOf(Template.Meta.check_constraints["type"]["values"]),
     )
 
-    data = fields.Raw(required=True, metadata={"type": "Object | Array [Object]"})
+    data = fields.Raw(
+        required=True,
+        metadata={
+            "type": {
+                "oneOf": [
+                    {"type": "object"},
+                    {"type": "array", "items": {"type": "object"}},
+                ]
+            },
+        },
+    )
 
     _links = fields.Method("_generate_links")
 

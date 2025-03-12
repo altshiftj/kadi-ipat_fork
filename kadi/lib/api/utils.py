@@ -23,7 +23,7 @@ import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.db import get_class_by_tablename
 from kadi.lib.utils import rgetattr
-from kadi.lib.web import get_apidoc_meta
+from kadi.lib.web import get_apispec_meta
 from kadi.lib.web import url_for
 
 
@@ -174,23 +174,23 @@ def create_pagination_data(total, page, per_page, endpoint=None, **kwargs):
 def status(status_code, description):
     """Decorator to add response status information to an API endpoint.
 
-    This information is currently only used when generating the API documentation.
+    This information is currently only used when generating the API specification.
 
     :param status_code: The status code of the response.
     :param description: The description corresponding to the status code, describing
-        when the status code occurs or whether there is a response body. Supports reST
+        when it occurs or whether there is a response body. Supports basic Markdown
         syntax.
     """
 
     def decorator(func):
-        apidoc_meta = get_apidoc_meta(func)
+        apispec_meta = get_apispec_meta(func)
 
-        status_meta = apidoc_meta.get(const.APIDOC_STATUS_CODES_KEY, OrderedDict())
+        status_meta = apispec_meta.get(const.APISPEC_STATUS_KEY, OrderedDict())
         status_meta[status_code] = description
         status_meta.move_to_end(status_code, last=False)
 
-        if const.APIDOC_STATUS_CODES_KEY not in apidoc_meta:
-            apidoc_meta[const.APIDOC_STATUS_CODES_KEY] = status_meta
+        if const.APISPEC_STATUS_KEY not in apispec_meta:
+            apispec_meta[const.APISPEC_STATUS_KEY] = status_meta
 
         return func
 
@@ -200,12 +200,12 @@ def status(status_code, description):
 def reqschema(schema, description="", bind=True):
     """Decorator to add request body information to an API endpoint using a schema.
 
-    This information is mainly used when generating the API documentation.
+    This information is mainly used when generating the API specification.
 
     :param schema: The schema class or instance to use as base for the request body
         information.
     :param description: (optional) Additional description of the request body. Supports
-        reST syntax.
+        basic Markdown syntax.
     :param bind: (optional) Flag indicating whether the schema should also be injected
         into the decorated function as keyword argument ``schema``.
     """
@@ -213,8 +213,8 @@ def reqschema(schema, description="", bind=True):
         schema = schema()
 
     def decorator(func):
-        apidoc_meta = get_apidoc_meta(func)
-        apidoc_meta[const.APIDOC_REQ_SCHEMA_KEY] = {
+        apispec_meta = get_apispec_meta(func)
+        apispec_meta[const.APISPEC_REQ_SCHEMA_KEY] = {
             "schema": schema,
             "description": description,
         }
@@ -234,7 +234,7 @@ def reqschema(schema, description="", bind=True):
 def reqheaders(headers):
     """Decorator to add custom request header information to an API endpoint.
 
-    This information is currently only used when generating the API documentation.
+    This information is currently only used when generating the API specification.
 
     :param headers: The custom request header information as a dictionary in the
         following form:
@@ -245,15 +245,15 @@ def reqheaders(headers):
                 "<header>": {
                     "type": "integer",
                     "required": True,
-                    # Supports reST syntax.
+                    # Supports basic Markdown syntax.
                     "description": "",
                 }
             }
     """
 
     def decorator(func):
-        apidoc_meta = get_apidoc_meta(func)
-        apidoc_meta[const.APIDOC_REQ_HEADERS_KEY] = headers
+        apispec_meta = get_apispec_meta(func)
+        apispec_meta[const.APISPEC_REQ_HEADERS_KEY] = headers
 
         return func
 

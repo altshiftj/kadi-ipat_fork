@@ -18,14 +18,10 @@ from importlib import metadata
 from sphinx.domains.python import PyField
 from sphinx.util.docfields import Field
 
-import kadi.lib.constants as const
 from kadi.lib.utils import utcnow
 
 
 # -- System setup ------------------------------------------------------------
-
-# Use the development environment when importing the application.
-os.environ[const.VAR_ENV] = const.ENV_DEVELOPMENT
 
 # Add the directory of our custom extensions to the search path so Sphinx can find them.
 sys.path.append(os.path.abspath(".."))
@@ -42,7 +38,7 @@ release = metadata.version("kadi")
 # Add any Sphinx extension module names here, as strings. They can be extensions coming
 # with Sphinx (named "sphinx.ext.*") or your custom ones.
 extensions = [
-    "ext.autoflask",
+    "ext.openapi",
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
     "myst_parser",

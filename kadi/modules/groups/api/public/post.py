@@ -59,7 +59,7 @@ def new_group(schema):
 @status(201, "Member successfully added to group.")
 @status(409, "Member already exists.")
 def add_group_member(id, schema):
-    """Add a member to the group specified by the given *id*."""
+    """Add a member to the group specified by the given ID."""
     group = Group.query.get_active_or_404(id)
     data = schema.load_or_400()
     user = User.query.get_active_or_404(data["user"]["id"])
@@ -75,7 +75,7 @@ def add_group_member(id, schema):
 @scopes_required("misc.manage_trash")
 @status(200, "Return the restored group.")
 def restore_group(id):
-    """Restore the deleted group specified by the given *id*.
+    """Restore the deleted group specified by the given ID.
 
     Only the creator of a group can restore it.
     """
@@ -94,7 +94,7 @@ def restore_group(id):
 @scopes_required("misc.manage_trash")
 @status(204, "Group purged successfully.")
 def purge_group(id):
-    """Purge the deleted group specified by the given *id*.
+    """Purge the deleted group specified by the given ID.
 
     Will remove the group permanently. Only the creator of a group can purge it.
     """

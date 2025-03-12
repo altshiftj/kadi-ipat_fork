@@ -123,6 +123,11 @@ OAuth
 
 .. automodule:: kadi.lib.oauth.utils
 
+OpenAPI
+-------
+
+.. automodule:: kadi.lib.openapi
+
 Permissions
 -----------
 

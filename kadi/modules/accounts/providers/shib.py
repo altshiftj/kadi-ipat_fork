@@ -185,10 +185,7 @@ class ShibProvider(BaseProvider):
         sp_entity_id = config["sp_entity_id"]
 
         if sp_entity_id is None:
-            url_scheme = current_app.config["PREFERRED_URL_SCHEME"]
-            server_name = current_app.config["SERVER_NAME"]
-
-            sp_entity_id = f"{url_scheme}://{server_name}/shibboleth"
+            sp_entity_id = f"{current_app.base_url}/shibboleth"
 
         idp_support_contact = cls._get_env_value(config["idp_support_contact_attr"])
 

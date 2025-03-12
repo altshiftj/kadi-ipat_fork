@@ -54,10 +54,10 @@ def edit_file_data(record_id, file_id, schema):
     """Update the data of a file of a record.
 
     This endpoint will initiate a new upload with the given metadata in the record
-    specified by the given *record_id*, replacing the data of the file specified by the
-    given *file_id* once the upload is finished. The corresponding file data has to be
-    uploaded separately in the same way as for new uploads, see the following
-    :http:post:`endpoint </api/records/(int:id)/uploads>`.
+    specified by the given record ID, replacing the data of the file specified by the
+    given file ID once the upload is finished. The corresponding file data has to be
+    uploaded separately in the same way as when using the endpoint
+    `POST /api/records/{id}/uploads` for new uploads.
     """
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()
@@ -98,7 +98,7 @@ CHUNK_SIZE_HEADER = "Kadi-Chunk-Size"
         CHUNK_INDEX_HEADER: {
             "type": "integer",
             "required": True,
-            "description": "The index of an uploaded chunk starting at ``0``. Only"
+            "description": "The index of an uploaded chunk starting at `0`. Only"
             " relevant for chunked uploads.",
         },
         CHUNK_SIZE_HEADER: {
@@ -123,21 +123,20 @@ def upload_data(record_id, upload_id):
     """Upload the data of an upload.
 
     This endpoint is used to upload file data to the upload specified by the given
-    *upload_id* of the record specified by the given *record_id*. Only uploads owned by
-    the current user can be uploaded to.
+    upload ID of the record specified by the given record ID. Only uploads owned by the
+    current user can be uploaded to.
 
     The actual data has to be uploaded as a binary stream of a file's content using the
-    generic ``application/octet-stream`` content type. Which contents to actually upload
-    depends on the upload type (see also the following
-    :http:post:`endpoint </api/records/(int:id)/uploads>`):
+    generic `application/octet-stream` content type. Which contents to actually upload
+    depends on the upload type:
 
     * For **direct** uploads, the whole file content is uploaded. Once the data is
       uploaded successfully, the upload process is finished.
+
     * For **chunked** uploads, the file content is uploaded in multiple chunks. Once all
       chunks have been uploaded successfully, the upload has to be finished using the
-      following :http:post:`endpoint
-      </api/records/(int:record_id)/uploads/(uuid:upload_id)>`, which is also returned
-      as the ``_actions.finish`` property of the returned upload.
+      endpoint `POST /api/records/{record_id}/uploads/{upload_id}`, which is also
+      returned as the `_actions.finish` property of the returned upload.
     """
     record = Record.query.get_active_or_404(record_id)
     upload = record.uploads.filter(

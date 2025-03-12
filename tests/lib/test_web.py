@@ -130,21 +130,17 @@ def test_qparam():
 
 def test_url_for(api_client, dummy_personal_token):
     """Test if URLs are generated correctly."""
-    base_url = (
-        f"{current_app.config['PREFERRED_URL_SCHEME']}://"
-        f"{current_app.config['SERVER_NAME']}"
-    )
 
     # Test the URL generation without a request context.
-    assert url_for("main.index") == f"{base_url}/"
-    assert url_for("api.index") == f"{base_url}/api"
+    assert url_for("main.index") == f"{current_app.base_url}/"
+    assert url_for("api.index") == f"{current_app.base_url}/api"
     assert (
         url_for(f"api.index_{const.API_VERSION_DEFAULT}")
-        == f"{base_url}/api/{const.API_VERSION_DEFAULT}"
+        == f"{current_app.base_url}/api/{const.API_VERSION_DEFAULT}"
     )
     assert (
         url_for(f"api.index_{const.API_VERSION_DEFAULT}", _ignore_version=True)
-        == f"{base_url}/api/{const.API_VERSION_DEFAULT}"
+        == f"{current_app.base_url}/api/{const.API_VERSION_DEFAULT}"
     )
 
     # Test the URL generation with a request context.
@@ -152,28 +148,28 @@ def test_url_for(api_client, dummy_personal_token):
         # Make a request to an endpoint without explicit API version.
         _api_client.get(url_for("api.index"))
 
-        assert url_for("api.index") == f"{base_url}/api"
+        assert url_for("api.index") == f"{current_app.base_url}/api"
 
         # Make a request to an endpoint with an explicit API version.
         _api_client.get(url_for(f"api.index_{const.API_VERSION_DEFAULT}"))
 
-        assert url_for("api.index") == f"{base_url}/api/{const.API_VERSION_DEFAULT}"
-        assert url_for("api.index", _ignore_version=True) == f"{base_url}/api"
+        assert (
+            url_for("api.index")
+            == f"{current_app.base_url}/api/{const.API_VERSION_DEFAULT}"
+        )
+        assert (
+            url_for("api.index", _ignore_version=True) == f"{current_app.base_url}/api"
+        )
 
 
 def test_static_url(monkeypatch):
     """Test if static URLs are generated correctly."""
-    base_url = (
-        f"{current_app.config['PREFERRED_URL_SCHEME']}://"
-        f"{current_app.config['SERVER_NAME']}"
-    )
-
-    assert static_url("test") == f"{base_url}/static/test"
+    assert static_url("test") == f"{current_app.base_url}/static/test"
 
     monkeypatch.setitem(current_app.config, "MANIFEST_MAPPING", {"foo": "bar"})
 
-    assert static_url("test") == f"{base_url}/static/test"
-    assert static_url("foo") == f"{base_url}/static/bar"
+    assert static_url("test") == f"{current_app.base_url}/static/test"
+    assert static_url("foo") == f"{current_app.base_url}/static/bar"
 
 
 def test_get_next_url(request_context):

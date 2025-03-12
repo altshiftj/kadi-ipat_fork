@@ -38,7 +38,7 @@ from kadi.modules.groups.models import Group
 @status(200, "Return the updated collection.")
 @status(409, "A conflict occured while trying to update the collection.")
 def edit_collection(id):
-    """Update the collection specified by the given *id*."""
+    """Update the collection specified by the given ID."""
     collection = Collection.query.get_active_or_404(id)
     data = CollectionSchema(
         previous_collection=collection, exclude=["id"], partial=True
@@ -63,8 +63,8 @@ def edit_collection(id):
 def change_collection_user_role(collection_id, user_id, schema):
     """Change a user role of a collection.
 
-    Will change the role of the user specified by the given *user_id* of the collection
-    specified by the given *collection_id*.
+    Will change the role of the user specified by the given user ID of the collection
+    specified by the given collection ID.
     """
     collection = Collection.query.get_active_or_404(collection_id)
     user = User.query.get_active_or_404(user_id)
@@ -84,8 +84,8 @@ def change_collection_user_role(collection_id, user_id, schema):
 def change_collection_group_role(collection_id, group_id, schema):
     """Change a group role of a collection.
 
-    Will change the role of the group specified by the given *group_id* of the
-    collection specified by the given *collection_id*.
+    Will change the role of the group specified by the given group ID of the collection
+    specified by the given collection ID.
     """
     collection = Collection.query.get_active_or_404(collection_id)
     group = Group.query.get_active_or_404(group_id)

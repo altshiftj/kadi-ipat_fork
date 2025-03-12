@@ -31,11 +31,11 @@ from kadi.modules.records.models import Record
 @scopes_required("collection.delete")
 @status(204, "Collection successfully marked as deleted.")
 def delete_collection(id):
-    """Mark the collection specified by the given *id* as deleted.
+    """Mark the collection specified by the given ID as deleted.
 
-    Until being removed automatically, a deleted collection may be :http:post:`restored
-    </api/collections/(int:id)/restore>` or :http:post:`purged
-    </api/collections/(int:id)/purge>`.
+    Until being removed automatically, a deleted collection may be restored or purged
+    using the endpoints `POST /api/collections/{id}/restore` or
+    `POST /api/collections/{id}/purge`, respectively.
     """
     collection = Collection.query.get_active_or_404(id)
     _delete_collection(collection)
@@ -50,8 +50,8 @@ def delete_collection(id):
 def remove_collection_record(collection_id, record_id):
     """Remove a record from a collection.
 
-    Will remove the record specified by the given *record_id* from the collection
-    specified by the given *collection_id*.
+    Will remove the record specified by the given record ID from the collection
+    specified by the given collection ID.
     """
     collection = Collection.query.get_active_or_404(collection_id)
     record = Record.query.get_active_or_404(record_id)
@@ -66,8 +66,8 @@ def remove_collection_record(collection_id, record_id):
 def remove_child_collection(collection_id, child_id):
     """Remove a child collection from a collection.
 
-    Will remove the child collection specified by the given *child_id* from the
-    collection specified by the given *collection_id*.
+    Will remove the child collection specified by the given child ID from the collection
+    specified by the given collection ID.
     """
     collection = Collection.query.get_active_or_404(collection_id)
     child = Collection.query.get_active_or_404(child_id)
@@ -83,8 +83,8 @@ def remove_child_collection(collection_id, child_id):
 def remove_collection_user_role(collection_id, user_id):
     """Remove a user role from a collection.
 
-    Will remove the role of the user specified by the given *user_id* from the
-    collection specified by the given *collection_id*.
+    Will remove the role of the user specified by the given user ID from the collection
+    specified by the given collection ID.
     """
     collection = Collection.query.get_active_or_404(collection_id)
     user = User.query.get_active_or_404(user_id)
@@ -102,8 +102,8 @@ def remove_collection_user_role(collection_id, user_id):
 def remove_collection_group_role(collection_id, group_id):
     """Remove a group role from a collection.
 
-    Will remove the role of the group specified by the given *group_id* from the
-    collection specified by the given *collection_id*.
+    Will remove the role of the group specified by the given group ID from the
+    collection specified by the given collection ID.
     """
     collection = Collection.query.get_active_or_404(collection_id)
     group = Group.query.get_active_or_404(group_id)

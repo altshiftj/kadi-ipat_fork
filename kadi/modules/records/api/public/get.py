@@ -99,9 +99,9 @@ def _parse_extra_search_queries(extras_str):
     parse=_parse_extra_search_queries,
     default=lambda: [],
     description="An URL-encoded array of JSON objects to specify the search within the"
-    " extra metadata of a record. See the ``extras`` parameter in"
-    " :func:`kadi.modules.records.utils.search_records` for a more detailed description"
-    " (in Python syntax).",
+    " extra metadata of a record. See the `extras` parameter in"
+    " kadi.modules.records.utils.search_records for a more detailed description (in"
+    " Python syntax).",
 )
 @qparam(
     "sort",
@@ -118,8 +118,8 @@ def _parse_extra_search_queries(extras_str):
         "identifier",
         "-identifier",
     ],
-    description="The order of the search results. Falls back to ``-last_modified`` if"
-    " no search query is given.",
+    description="The order of the search results. Falls back to `-last_modified` if no"
+    " search query is given.",
 )
 @qparam(
     "visibility",
@@ -240,7 +240,7 @@ def get_records(page, per_page, qparams):
 @scopes_required("record.read")
 @status(200, "Return the record.")
 def get_record(id):
-    """Get the record specified by the given *id*."""
+    """Get the record specified by the given ID."""
     record = Record.query.get_active_or_404(id)
     return json_response(200, RecordSchema().dump(record))
 
@@ -250,7 +250,7 @@ def get_record(id):
 @scopes_required("record.read")
 @status(200, "Return the record.")
 def get_record_by_identifier(identifier):
-    """Get the record specified by the given *identifier*."""
+    """Get the record specified by the given identifier."""
     record = Record.query.filter_by(
         identifier=identifier, state=RecordState.ACTIVE
     ).first_or_404()
@@ -269,10 +269,10 @@ def get_record_by_identifier(identifier):
     "direction",
     parse=strip,
     default="out",
-    description="The direction of the record links. ``out`` will return outgoing"
-    " links from the current record, while ``in`` will return incoming links to the"
-    " current record. Depending on direction, linked records will be included as"
-    " ``record_to`` or ``record_from`` respectively.",
+    description="The direction of the record links. `out` will return outgoing links"
+    " from the current record, while `in` will return incoming links to the current"
+    " record. Depending on direction, linked records will be included as `record_to` or"
+    " `record_from` respectively.",
 )
 @qparam(
     "filter",
@@ -303,7 +303,7 @@ def get_record_by_identifier(identifier):
 )
 @status(200, "Return a paginated array of record links.")
 def get_record_links(id, page, per_page, qparams):
-    """Get the record links of the record specified by the given *id*."""
+    """Get the record links of the record specified by the given ID."""
     record = Record.query.get_active_or_404(id)
 
     sort = qparams["sort"]
@@ -378,8 +378,8 @@ def get_record_links(id, page, per_page, qparams):
 def get_record_link(record_id, link_id):
     """Get a record link.
 
-    Will return the outgoing record link specified by the given *link_id* from the
-    record specified by the given *record_id*.
+    Will return the outgoing record link specified by the given link ID from the record
+    specified by the given record ID.
     """
     record_from = Record.query.get_active_or_404(record_id)
     record_link = record_from.links_to.filter(RecordLink.id == link_id).first_or_404()
@@ -401,7 +401,7 @@ def get_record_link(record_id, link_id):
 @scopes_required("record.read")
 @status(200, "Return the record link.")
 def get_record_link_by_id(id):
-    """Get a record link directly by its *id*."""
+    """Get a record link directly by its ID."""
     record_link = RecordLink.query.get_or_404(id)
     record_to = record_link.record_to
     record_from = record_link.record_from
@@ -432,7 +432,7 @@ def get_record_link_by_id(id):
 )
 @status(200, "Return a paginated array of collections.")
 def get_record_collections(id, page, per_page, qparams):
-    """Get collections the record specified by the given *id* is part of."""
+    """Get collections the record specified by the given ID is part of."""
     record = Record.query.get_active_or_404(id)
 
     filter_term = escape_like(qparams["filter"])
@@ -483,7 +483,7 @@ def get_record_collections(id, page, per_page, qparams):
     " ascending order. The creator will always be listed first.",
 )
 def get_record_user_roles(id, page, per_page, qparams):
-    """Get user roles of the record specified by the given *id*."""
+    """Get user roles of the record specified by the given ID."""
     record = Record.query.get_active_or_404(id)
 
     items, total = get_resource_user_roles(
@@ -516,11 +516,11 @@ def get_record_user_roles(id, page, per_page, qparams):
     " in ascending order.",
 )
 def get_record_group_roles(id, page, per_page, qparams):
-    """Get group roles of the record specified by the given *id*.
+    """Get group roles of the record specified by the given ID.
 
     If a user can manage permissions of this record, all group roles are returned.
     However, groups that a user can normally not read include only a limited subset of
-    attributes (``id``, ``title``, ``identifier`` and ``visibility``).
+    attributes (`id`, `title`, `identifier` and `visibility`).
     """
     record = Record.query.get_active_or_404(id)
 
@@ -545,7 +545,7 @@ def get_record_group_roles(id, page, per_page, qparams):
     " descending order.",
 )
 def get_record_revisions(id, page, per_page):
-    """Get record revisions of the record specified by the given *id*."""
+    """Get record revisions of the record specified by the given ID."""
     record = Record.query.get_active_or_404(id)
     paginated_revisions = record.ordered_revisions.paginate(
         page=page, per_page=per_page, error_out=False
@@ -581,8 +581,8 @@ def get_record_revisions(id, page, per_page):
 def get_record_revision(record_id, revision_id, qparams):
     """Get a record revision.
 
-    Will return the record revision specified by the given *revision_id* of the record
-    specified by the given *record_id*.
+    Will return the record revision specified by the given revision ID of the record
+    specified by the given record ID.
     """
     record = Record.query.get_active_or_404(record_id)
     revision = record.revisions.filter(
@@ -615,16 +615,15 @@ def get_record_revision(record_id, revision_id, qparams):
     parse=parse_json_object,
     default=lambda: {},
     description="An URL-encoded JSON object to specify various filters to adjust"
-    " the returned export data. See the ``export_filter`` parameter in"
-    " :func:`kadi.modules.records.export.get_record_export_data` for a more detailed"
+    " the returned export data. See the `export_filter` parameter in"
+    " kadi.modules.records.export.get_record_export_data for a more detailed"
     " description (in Python syntax).",
 )
 @status(200, "Return the exported record data.")
 def get_record_export(id, export_type, qparams):
-    """Export the record specified by the given *id*.
+    """Export the record specified by the given ID using the given export type.
 
-    Currently, ``json``, ``rdf``, ``pdf``, ``qr`` and ``ro-crate`` are supported as
-    export types.
+    Currently, `json`, `rdf`, `pdf`, `qr` and `ro-crate` are supported as export types.
     """
     record = Record.query.get_active_or_404(id)
     export_types = const.EXPORT_TYPES["record"]
@@ -664,15 +663,15 @@ def get_record_export(id, export_type, qparams):
     parse=parse_json_object,
     default=lambda: {},
     description="An URL-encoded JSON object to specify various filters to adjust"
-    " the returned export data. See the ``export_filter`` parameter in"
-    " :func:`kadi.modules.records.export.get_extras_export_data` for a more detailed"
+    " the returned export data. See the `export_filter` parameter in"
+    " kadi.modules.records.export.get_extras_export_data for a more detailed"
     " description (in Python syntax).",
 )
 @status(200, "Return the exported extras data.")
 def get_extras_export(id, export_type, qparams):
-    """Export the extras of a record specified by the given *id*.
+    """Export the extras of a record specified by the given ID.
 
-    Currently, only ``json`` is supported as export type.
+    Currently, only `json` is supported as export type.
     """
     record = Record.query.get_active_or_404(id)
     export_types = const.EXPORT_TYPES["extras"]
@@ -711,7 +710,7 @@ def get_extras_export(id, export_type, qparams):
 )
 @status(200, "Return a paginated array of files.")
 def get_files(id, page, per_page, qparams):
-    """Get files of the record specified by the given *id*."""
+    """Get files of the record specified by the given ID."""
     record = Record.query.get_active_or_404(id)
 
     sort = qparams["sort"]
@@ -759,8 +758,8 @@ def get_files(id, page, per_page, qparams):
 def get_file(record_id, file_id):
     """Get a file of a record.
 
-    Will return the file specified by the given *file_id* of the record specified by the
-    given *record_id*.
+    Will return the file specified by the given file ID of the record specified by the
+    given record ID.
     """
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()
@@ -775,8 +774,8 @@ def get_file(record_id, file_id):
 def get_file_by_name(record_id, filename):
     """Get a file of a record by its name.
 
-    Will return the file specified by the given *filename* of the record specified by
-    the given *record_id*.
+    Will return the file specified by the given filename of the record specified by the
+    given record ID.
     """
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.name == filename).first_or_404()
@@ -789,7 +788,7 @@ def get_file_by_name(record_id, filename):
 @scopes_required("record.read")
 @status(200, "Return the file.")
 def get_file_by_id(id):
-    """Get a file of a record directly by its *id*."""
+    """Get a file of a record directly by its ID."""
     file = File.query.get_active_or_404(id)
     record = file.record
 
@@ -809,8 +808,8 @@ def get_file_by_id(id):
 def download_file(record_id, file_id):
     """Download a file of a record.
 
-    Will return the file specified by the given *file_id* of the record specified by the
-    given *record_id* as attachment.
+    Will return the file specified by the given file ID of the record specified by the
+    given record ID as attachment.
     """
     record = Record.query.get_active_or_404(record_id)
     file = record.active_files.filter(File.id == file_id).first_or_404()
@@ -827,7 +826,7 @@ def download_file(record_id, file_id):
 def download_files(id):
     """Download all files of a record.
 
-    Will return all files of the record specified by the given *id* as a ZIP archive as
+    Will return all files of the record specified by the given ID as a ZIP archive as
     attachment.
     """
     record = Record.query.get_active_or_404(id)
@@ -844,7 +843,7 @@ def download_files(id):
     " descending order.",
 )
 def get_file_revisions(id, page, per_page):
-    """Get file revisions of the record specified by the given *id*."""
+    """Get file revisions of the record specified by the given ID."""
     record = Record.query.get_active_or_404(id)
 
     paginated_revisions = (
@@ -885,8 +884,8 @@ def get_file_revisions(id, page, per_page):
 def get_file_revision(record_id, revision_id, qparams):
     """Get a file revision.
 
-    Will return the file revision specified by the given *revision_id* of the record
-    specified by the given *record_id*.
+    Will return the file revision specified by the given revision ID of the record
+    specified by the given record ID.
     """
     record = Record.query.get_active_or_404(record_id)
     revision = File.revision_class.query.get_or_404(revision_id)
@@ -925,11 +924,11 @@ def get_file_revision(record_id, revision_id, qparams):
 @scopes_required("record.update")
 @status(200, "Return the uploads, sorted by creation date in ascending order.")
 def get_uploads(id):
-    """Get all active and processing uploads of the record specified by the given *id*.
+    """Get all active and processing uploads of the record specified by the given ID.
 
     Only uploads owned by the current user will be returned. The required size for
     uploading chunks (except for the final chunk for chunked uploads) is returned as the
-    ``_meta.chunk_size`` property of each upload. For direct uploads, the chunk size is
+    `_meta.chunk_size` property of each upload. For direct uploads, the chunk size is
     always equal to the total upload size.
     """
     record = Record.query.get_active_or_404(id)
@@ -948,14 +947,14 @@ def get_uploads(id):
 def get_upload(record_id, upload_id):
     """Get an upload of a record.
 
-    Will return the upload specified by the given *upload_id* of the record specified by
-    the given *record_id*. Only uploads owned by the current user can be retrieved.
+    Will return the upload specified by the given upload ID of the record specified by
+    the given record ID. Only uploads owned by the current user can be retrieved.
 
     For chunked uploads, this endpoint can also be used to query the state of the upload
     processing task after the upload has been finished. The task will be included as the
-    ``_meta.task`` property, and includes its ``state`` and, for uploads that have
-    finished processing, either the newly created ``file`` when the processing task
-    finished successfully or an ``error`` message otherwise.
+    `_meta.task` property, and includes its `state` and, for uploads that have finished
+    processing, either the newly created `file` when the processing task finished
+    successfully or an `error` message otherwise.
     """
     record = Record.query.get_active_or_404(record_id)
     upload = record.uploads.filter(

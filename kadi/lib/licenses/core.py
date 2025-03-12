@@ -48,11 +48,11 @@ def get_builtin_licenses():
         another dictionary, containing the title (``"title"``) and url (``"url"``) of
         each license.
     """
-    resources_path = current_app.config["RESOURCES_PATH"]
+    licenses_path = os.path.join(
+        current_app.config["RESOURCES_PATH"], "opendefinition.json"
+    )
 
-    with open(
-        os.path.join(resources_path, "opendefinition.json"), encoding="utf-8"
-    ) as f:
+    with open(licenses_path, encoding="utf-8") as f:
         return json.load(f)
 
 

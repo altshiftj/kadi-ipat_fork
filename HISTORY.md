@@ -10,6 +10,9 @@
   advanced configuration needs.
 * Added a new plugin hook `kadi_post_app_initialization` for plugins to perform
   additional initializations during app startup.
+* Added an `/openapi.json` endpoint to retrieve an OpenAPI specification of
+  Kadi4Mat's HTTP API. This specification is now also used as a basis for
+  generating the HTTP API documentation.
 
 **Fixes**
 

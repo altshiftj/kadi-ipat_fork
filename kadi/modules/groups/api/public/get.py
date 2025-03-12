@@ -67,8 +67,8 @@ from kadi.modules.groups.utils import search_groups
         "identifier",
         "-identifier",
     ],
-    description="The order of the search results. Falls back to ``-last_modified`` if"
-    " no search query is given.",
+    description="The order of the search results. Falls back to `-last_modified` if no"
+    " search query is given.",
 )
 @qparam(
     "visibility",
@@ -117,7 +117,7 @@ def get_groups(page, per_page, qparams):
 @scopes_required("group.read")
 @status(200, "Return the group.")
 def get_group(id):
-    """Get the group specified by the given *id*."""
+    """Get the group specified by the given ID."""
     group = Group.query.get_active_or_404(id)
     return json_response(200, GroupSchema().dump(group))
 
@@ -127,7 +127,7 @@ def get_group(id):
 @scopes_required("group.read")
 @status(200, "Return the group.")
 def get_group_by_identifier(identifier):
-    """Get the group specified by the given *identifier*."""
+    """Get the group specified by the given identifier."""
     group = Group.query.filter_by(
         identifier=identifier, state=GroupState.ACTIVE
     ).first_or_404()
@@ -159,7 +159,7 @@ def get_group_by_identifier(identifier):
     " ascending order. The creator will always be listed first.",
 )
 def get_group_members(id, page, per_page, qparams):
-    """Get members of the group specified by the given *id*."""
+    """Get members of the group specified by the given ID."""
     group = Group.query.get_active_or_404(id)
 
     items, total = get_resource_user_roles(
@@ -220,7 +220,7 @@ def _get_group_resources(resource_type, group_id, page, per_page, qparams):
 @sort_qparam("records")
 @status(200, "Return a paginated array of records.")
 def get_group_records(id, page, per_page, qparams):
-    """Get records shared with the group with the given *id*.
+    """Get records shared with the group with the given ID.
 
     Shared means that the group needs to have explicit read permission for a record.
     """
@@ -235,7 +235,7 @@ def get_group_records(id, page, per_page, qparams):
 @sort_qparam("collections")
 @status(200, "Return a paginated array of collections.")
 def get_group_collections(id, page, per_page, qparams):
-    """Get collections shared with the group with the given *id*.
+    """Get collections shared with the group with the given ID.
 
     Shared means that the group needs to have explicit read permission for a collection.
     """
@@ -250,7 +250,7 @@ def get_group_collections(id, page, per_page, qparams):
 @sort_qparam("templates")
 @status(200, "Return a paginated array of templates.")
 def get_group_templates(id, page, per_page, qparams):
-    """Get templates shared with the group with the given *id*.
+    """Get templates shared with the group with the given ID.
 
     Shared means that the group needs to have explicit read permission for a template.
     """
@@ -267,7 +267,7 @@ def get_group_templates(id, page, per_page, qparams):
     " order.",
 )
 def get_group_revisions(id, page, per_page):
-    """Get revisions of the group specified by the given *id*."""
+    """Get revisions of the group specified by the given ID."""
     group = Group.query.get_active_or_404(id)
     paginated_revisions = group.ordered_revisions.paginate(
         page=page, per_page=per_page, error_out=False
@@ -303,8 +303,8 @@ def get_group_revisions(id, page, per_page):
 def get_group_revision(group_id, revision_id, qparams):
     """Get a group revision.
 
-    Will return the revision specified by the given *revision_id* of the group specified
-    by the given *group_id*.
+    Will return the revision specified by the given revision ID of the group specified
+    by the given group ID.
     """
     group = Group.query.get_active_or_404(group_id)
     revision = group.revisions.filter(

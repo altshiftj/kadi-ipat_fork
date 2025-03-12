@@ -23,7 +23,7 @@ import kadi.lib.constants as const
 from kadi.lib.cache import memoize_request
 from kadi.lib.oauth.models import OAuth2ServerToken
 from kadi.lib.utils import compact_json
-from kadi.lib.web import get_apidoc_meta
+from kadi.lib.web import get_apispec_meta
 from kadi.lib.web import get_error_description
 
 from .models import PersonalToken
@@ -158,14 +158,14 @@ def scopes_required(*scopes):
             pass
 
     The information about the scope values is also used when generating the API
-    documentation.
+    specification.
 
     :param \*scopes: See :func:`check_access_token_scopes`.
     """
 
     def decorator(func):
-        apidoc_meta = get_apidoc_meta(func)
-        apidoc_meta[const.APIDOC_SCOPES_KEY] = scopes
+        apispec_meta = get_apispec_meta(func)
+        apispec_meta[const.APISPEC_SCOPES_KEY] = scopes
 
         @wraps(func)
         def wrapper(*args, **kwargs):
@@ -192,10 +192,10 @@ def internal(func):
     is not to be confused with :func:`kadi.lib.api.utils.is_internal_api_request`.
 
     The information about an endpoint being internal is also used when generating the
-    API documentation.
+    API specification.
     """
-    apidoc_meta = get_apidoc_meta(func)
-    apidoc_meta[const.APIDOC_INTERNAL_KEY] = True
+    apispec_meta = get_apispec_meta(func)
+    apispec_meta[const.APISPEC_INTERNAL_KEY] = True
 
     @wraps(func)
     def wrapper(*args, **kwargs):
@@ -216,10 +216,10 @@ def experimental(func):
     the application's configuration is set.
 
     The information about an endpoint being experimental is also used when generating
-    the API documentation.
+    the API specification.
     """
-    apidoc_meta = get_apidoc_meta(func)
-    apidoc_meta[const.APIDOC_EXPERIMENTAL_KEY] = True
+    apispec_meta = get_apispec_meta(func)
+    apispec_meta[const.APISPEC_EXPERIMENTAL_KEY] = True
 
     @wraps(func)
     def wrapper(*args, **kwargs):

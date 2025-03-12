@@ -28,10 +28,11 @@ from kadi.modules.groups.models import Group
 @scopes_required("group.delete")
 @status(204, "Group successfully marked as deleted.")
 def delete_group(id):
-    """Mark the group specified by the given *id* as deleted.
+    """Mark the group specified by the given ID as deleted.
 
-    Until being removed automatically, a deleted group may be :http:post:`restored
-    </api/groups/(int:id)/restore>` or :http:post:`purged </api/groups/(int:id)/purge>`.
+    Until being removed automatically, a deleted group may be restored or purged using
+    the endpoints `POST /api/groups/{id}/restore` or `POST /api/groups/{id}/purge`,
+    respectively.
     """
     group = Group.query.get_active_or_404(id)
     _delete_group(group)
@@ -47,8 +48,8 @@ def delete_group(id):
 def remove_group_member(group_id, user_id):
     """Remove a member from a group.
 
-    Will remove the member specified by the given *user_id* from the group specified by
-    the given *group_id*.
+    Will remove the member specified by the given user ID from the group specified by
+    the given group ID.
     """
     group = Group.query.get_active_or_404(group_id)
     user = User.query.get_active_or_404(user_id)

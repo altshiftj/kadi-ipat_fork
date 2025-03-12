@@ -37,7 +37,7 @@ from kadi.modules.templates.schemas import TemplateSchema
 )
 @status(200, "Return the updated template.")
 def edit_template(id):
-    """Update the template specified by the given *id*."""
+    """Update the template specified by the given ID."""
     template = Template.query.get_active_or_404(id)
 
     data = TemplateSchema(
@@ -66,8 +66,8 @@ def edit_template(id):
 def change_template_user_role(template_id, user_id, schema):
     """Change a user role of a template.
 
-    Will change the role of the user specified by the given *user_id* of the template
-    specified by the given *template_id*.
+    Will change the role of the user specified by the given user ID of the template
+    specified by the given template ID.
     """
     template = Template.query.get_active_or_404(template_id)
     user = User.query.get_active_or_404(user_id)
@@ -87,8 +87,8 @@ def change_template_user_role(template_id, user_id, schema):
 def change_template_group_role(template_id, group_id, schema):
     """Change a group role of a template.
 
-    Will change the role of the group specified by the given *group_id* of the template
-    specified by the given *template_id*.
+    Will change the role of the group specified by the given group ID of the template
+    specified by the given template ID.
     """
     template = Template.query.get_active_or_404(template_id)
     group = Group.query.get_active_or_404(group_id)

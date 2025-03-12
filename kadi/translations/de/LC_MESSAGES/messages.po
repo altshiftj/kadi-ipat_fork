@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2025-02-17 15:19+0100\n"
+"POT-Creation-Date: 2025-03-12 11:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1764,6 +1764,10 @@ msgstr "Größe der aktiven Dateien"
 msgid "Size of database"
 msgstr "Größe der Datenbank"
 
+#, python-format
+msgid "Some parts of the API may also be tested out directly via the web browser by navigating to %(a_api_open)s%(api_link)s%(a_close)s, while an OpenAPI specification of the API can be retrieved via %(a_apispec_open)s%(apispec_link)s%(a_close)s. Note that both links require being logged in."
+msgstr "Einige Teile der API können auch direkt über den Webbrowser getestet werden, durch Navigation zu %(a_api_open)s%(api_link)s%(a_close)s, während eine OpenAPI-Spezifikation der API über %(a_apispec_open)s%(apispec_link)s%(a_close)s abgerufen werden kann. Beachten Sie, dass beide Links erfordern, eingeloggt zu sein."
+
 msgid "Sort by"
 msgstr "Sortieren nach"
 
@@ -1961,8 +1965,8 @@ msgid "This checksum can be used to verify the integrity of this file and is cre
 msgstr "Diese Prüfsumme kann verwendet werden, um die Integrität dieser Datei zu überprüfen und wird in mehreren Schritten erstellt. Zuerst werden MD5-Hashes von allen einzelnen Chunk-Inhalten berechnet, die zum Hochladen dieser Datei verwendet wurden (mit einer Chunk-Größe von %(size)s). Diese Hashes werden (in Reihenfolge der Chunk-Indizes) verkettet und ein MD5-Hash des Ergebnisses berechnet. Abschließend werden ein Bindestrich und die Anzahl der Chunks angehängt."
 
 #, python-format
-msgid "This menu can be used to create and manage personal access tokens (PATs). Creating a PAT makes it possible to directly interact with the HTTP API that Kadi4Mat provides. Detailed information about the API and PATs can be found in Kadi4Mat's %(a_docs_open)sdocumentation%(a_close)s. Some parts of the API may also be tested out directly via the browser by navigating to %(a_api_open)s%(api_link)s%(a_close)s."
-msgstr "Dieses Menü kann dazu verwendet werden, persönliche Access Tokens (PATs) zu erstellen und zu verwalten. Die Erstellung eines PATs ermöglicht die direkte Interaktion mit der HTTP-API, die Kadi4Mat zur Verfügung stellt. Detaillierte Informationen über die API und PATs können in der %(a_docs_open)sDokumentation%(a_close)s von Kadi4Mat gefunden werden. Einige Teile der API können auch direkt über den Browser getestet werden, durch Navigation zu %(a_api_open)s%(api_link)s%(a_close)s."
+msgid "This menu can be used to create and manage personal access tokens (PATs). Creating a PAT makes it possible to directly interact with the HTTP API that Kadi4Mat provides. Detailed information about the API and PATs can be found in Kadi4Mat's %(a_docs_open)sdocumentation%(a_close)s."
+msgstr "Dieses Menü kann dazu verwendet werden, persönliche Access Tokens (PATs) zu erstellen und zu verwalten. Die Erstellung eines PATs ermöglicht die direkte Interaktion mit der HTTP-API, die Kadi4Mat zur Verfügung stellt. Detaillierte Informationen über die API und PATs können in der %(a_docs_open)sDokumentation%(a_close)s von Kadi4Mat gefunden werden."
 
 #, python-format
 msgid "This menu can be used to register and manage registered or authorized applications. An application can be used to integrate another service with the HTTP API that Kadi4Mat provides. For authorization, OAuth2 tokens are used, which an application can request by implementing the corresponding OAuth2 authorization flow. Detailed information about the API and OAuth2 tokens can be found in Kadi4Mat's %(a_open)sdocumentation%(a_close)s."
