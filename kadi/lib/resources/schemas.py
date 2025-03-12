@@ -58,10 +58,11 @@ class BaseResourceSchema(BaseSchema):
         validate=Length(max=const.RESOURCE_DESCRIPTION_MAX_LEN),
     )
 
-    visibility = fields.String(
+    visibility = CustomString(
+        filter=[lower, strip],
         validate=OneOf(
             [const.RESOURCE_VISIBILITY_PRIVATE, const.RESOURCE_VISIBILITY_PUBLIC]
-        )
+        ),
     )
 
     plain_description = fields.String(dump_only=True)
