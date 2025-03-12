@@ -516,9 +516,7 @@ class UploadSchema(BaseSchema):
 
     file = fields.Nested(FileSchema, dump_only=True)
 
-    chunks = fields.Nested(
-        "ChunkSchema", attribute="active_chunks", many=True, dump_only=True
-    )
+    chunks = fields.Method("_generate_chunks")
 
     _links = fields.Method("_generate_links")
 
@@ -535,6 +533,11 @@ class UploadSchema(BaseSchema):
             del data["_meta"]
 
         return data
+
+    def _generate_chunks(self, obj):
+        return ChunkSchema(many=True).dump(
+            obj.active_chunks.with_entities(Chunk.index, Chunk.size, Chunk.checksum)
+        )
 
     def _generate_links(self, obj):
         return {
