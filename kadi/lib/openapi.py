@@ -151,6 +151,8 @@ class OpenAPISpec:
 
             self._routes.append(route)
 
+        self._routes.sort(key=lambda route: route["path"])
+
     def _populate_paths(self):
         for route in self._routes:
             path = route["path"]
