@@ -1,6 +1,7 @@
 {
   "allowlist": [
-    "GHSA-vc8w-jr9v-vj7f|bootstrap"
+    "GHSA-vc8w-jr9v-vj7f|bootstrap",
+    "GHSA-968p-4wvh-cqc8|@kitware/vtk.js>@babel/runtime"
   ],
   "low": true,
   "package-manager": "npm"
