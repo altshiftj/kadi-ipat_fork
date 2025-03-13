@@ -14,7 +14,7 @@
 
 <template>
   <dynamic-pagination :endpoint="endpoint"
-                      :args="{sort}"
+                      :args="{sort: sortAscending ? sort : `-${sort}`}"
                       :placeholder="placeholder"
                       :per-page="perPage"
                       :enable-filter="enableFilter">
@@ -34,9 +34,23 @@
               <div class="input-group-prepend">
                 <label class="input-group-text" :for="`sort-${id}`">{{ $t('Sort by') }}</label>
               </div>
-              <select :id="`sort-${id}`" v-model="sort" class="custom-select">
-                <option v-for="option in sortOptions" :key="option[0]" :value="option[0]">{{ option[1] }}</option>
+              <select :id="`sort-${id}`"
+                      class="custom-select"
+                      :value="sort"
+                      @input="changeSortOption($event.target.value)">
+                <option v-for="option in sortOptions" :key="option.name" :value="option.name">
+                  {{ option.title }}
+                </option>
               </select>
+              <div class="input-group-append">
+                <button type="button"
+                        class="btn btn-light"
+                        :title="sortAscending ? $t('Ascending') : $t('Descending')"
+                        @click="sortAscending = !sortAscending">
+                  <i v-if="sortAscending" class="fa-solid fa-arrow-down-short-wide"></i>
+                  <i v-else class="fa-solid fa-arrow-down-wide-short"></i>
+                </button>
+              </div>
             </div>
           </div>
           <div v-if="paginationProps.total > 0">
@@ -128,16 +142,13 @@ export default {
       id: kadi.utils.randomAlnum(),
       viewStorageKey: 'resource_view_list_layout',
       isListView: false,
-      sort: '-last_modified',
+      sort: 'last_modified',
+      sortAscending: false,
       sortOptions: [
-        ['-last_modified', $t('Last modified (newest first)')],
-        ['last_modified', $t('Last modified (oldest first)')],
-        ['-created_at', $t('Created at (newest first)')],
-        ['created_at', $t('Created at (oldest first)')],
-        ['title', $t('Title (ascending)')],
-        ['-title', $t('Title (descending)')],
-        ['identifier', $t('Identifier (ascending)')],
-        ['-identifier', $t('Identifier (descending)')],
+        {name: 'last_modified', title: $t('Modification date'), sortAscending: false},
+        {name: 'created_at', title: $t('Creation date'), sortAscending: false},
+        {name: 'title', title: $t('Title'), sortAscending: true},
+        {name: 'identifier', title: $t('Identifier'), sortAscending: true},
       ],
     };
   },
@@ -153,6 +164,11 @@ export default {
     });
   },
   methods: {
+    changeSortOption(sort) {
+      const option = this.sortOptions.find((option) => option.name === sort);
+      this.sort = sort;
+      this.sortAscending = option.sortAscending;
+    },
     changeView() {
       this.isListView = !this.isListView;
 

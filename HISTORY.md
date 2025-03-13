@@ -14,6 +14,11 @@
   Kadi4Mat's HTTP API. This specification is now also used as a basis for
   generating the HTTP API documentation.
 
+**Changes**
+
+* Split the sorting option on the resource search and overview pages into two
+  separate inputs for specifying the sort attribute and order.
+
 **Fixes**
 
 * Fixed handling of fullscreen views when browsers are already in fullscreen

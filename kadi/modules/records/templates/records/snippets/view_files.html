@@ -28,7 +28,7 @@
 <dynamic-pagination ref="filesPagination"
                     endpoint="{{ url_for('api.get_files', id=record.id) }}"
                     placeholder="{% trans %}No files.{% endtrans %}"
-                    :args="{sort: sortFiles}"
+                    :args="{sort: sortFilesAscending ? sortFiles : `-${sortFiles}`}"
                     :enable-filter="true"
                     :per-page="5">
   <template #default="props">
@@ -44,9 +44,23 @@
           <div class="input-group-prepend">
             <label class="input-group-text" for="sort-files">{% trans %}Sort by{% endtrans %}</label>
           </div>
-          <select id="sort-files" v-model="sortFiles" class="custom-select">
-            <option v-for="option in sortFileOptions" :key="option[0]" :value="option[0]">{$ option[1] $}</option>
+          <select id="sort-files"
+                  class="custom-select"
+                  :value="sortFiles"
+                  @input="changeSortFilesOption($event.target.value)">
+            <option v-for="option in sortFilesOptions" :key="option.name" :value="option.name">
+              {$ option.title $}
+            </option>
           </select>
+          <div class="input-group-append">
+            <button type="button"
+                    class="btn btn-light"
+                    :title="sortFilesAscending ? $t('Ascending') : $t('Descending')"
+                    @click="sortFilesAscending = !sortFilesAscending">
+              <i v-if="sortFilesAscending" class="fa-solid fa-arrow-down-short-wide"></i>
+              <i v-else class="fa-solid fa-arrow-down-wide-short"></i>
+            </button>
+          </div>
         </div>
       </div>
     </div>

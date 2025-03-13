@@ -24,16 +24,13 @@ newVue({
   data() {
     return {
       currentTab: null,
-      sortFiles: '-last_modified',
-      sortFileOptions: [
-        ['-last_modified', $t('Last modified (newest first)')],
-        ['last_modified', $t('Last modified (oldest first)')],
-        ['-created_at', $t('Created at (newest first)')],
-        ['created_at', $t('Created at (oldest first)')],
-        ['name', $t('Name (ascending)')],
-        ['-name', $t('Name (descending)')],
-        ['size', $t('Size (ascending)')],
-        ['-size', $t('Size (descending)')],
+      sortFiles: 'last_modified',
+      sortFilesAscending: false,
+      sortFilesOptions: [
+        {name: 'last_modified', title: $t('Modification date'), sortAscending: false},
+        {name: 'created_at', title: $t('Creation date'), sortAscending: false},
+        {name: 'name', title: $t('Name'), sortAscending: true},
+        {name: 'size', title: $t('Size'), sortAscending: false},
       ],
       renderLinksGraph: false,
       visualizeLinks: false,
@@ -109,6 +106,11 @@ newVue({
         // Prevent the component from being made deeply reactive for performance reasons.
         this.dashboardComponent = shallowRef(mod.default);
       }
+    },
+    changeSortFilesOption(sort) {
+      const option = this.sortFilesOptions.find((option) => option.name === sort);
+      this.sortFiles = sort;
+      this.sortFilesAscending = option.sortAscending;
     },
     async deleteFile(file) {
       const input = await this.$refs.dialog.open($t('Are you sure you want to delete this file?'));
