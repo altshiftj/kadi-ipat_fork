@@ -29,13 +29,14 @@ dependencies = [
   "click==8.1.8",
   "cryptography==44.0.2",
   "defusedxml==0.7.1",
-  "elastic-transport==8.17.0",
+  "elastic-transport==8.17.1",
   "elasticsearch==8.17.2",
   "elasticsearch-dsl==8.17.1",
   "email-validator==2.1.1",
   "Flask==3.1.0",
   "flask-babel==4.0.0",
-  "Flask-Limiter==3.10.1",
+  # Version >=3.12 requires Python >=3.10.
+  "Flask-Limiter==3.11.0",
   "Flask-Login==0.6.3",
   "Flask-Migrate==4.1.0",
   # Version >=3.1 requires SQLAlchemy >=2.
@@ -48,9 +49,10 @@ dependencies = [
   "itsdangerous==2.2.0",
   "Jinja2==3.1.6",
   "jsonref==1.1.0",
-  "kombu==5.4.2",
+  "kombu==5.5.0",
   "ldap3==2.9.1",
-  "limits==4.1.0",
+  # Version >=4.3 requires Python >=3.10.
+  "limits==4.2.0",
   "markdown-it-py==3.0.0",
   "MarkupSafe==3.0.2",
   "marshmallow==3.26.1",
@@ -68,7 +70,7 @@ dependencies = [
   "redis==5.2.1",
   "requests==2.32.3",
   "s3fs==2025.3.0",
-  "sentry-sdk==2.22.0",
+  "sentry-sdk==2.23.1",
   # Version >=2 requires larger refactorings.
   "SQLAlchemy==1.4.54",
   "SQLAlchemy-Utils==0.41.2",
@@ -90,7 +92,7 @@ dev = [
   # Version >=4 requires Python >=3.10.
   "myst-parser==3.0.1",
   "pre-commit==4.0.1",
-  "pylint==3.3.5",
+  "pylint==3.3.6",
   "pyproject-parser==0.13.0",
   "pytest==8.3.5",
   "pytest-cov==6.0.0",
