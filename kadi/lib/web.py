@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import re
 import unicodedata
 from collections import OrderedDict
 from functools import wraps
@@ -36,6 +37,22 @@ import kadi.lib.constants as const
 from kadi.lib.cache import memoize_request
 from kadi.lib.conversion import parse_boolean_string
 from kadi.lib.utils import as_list
+
+
+URL_RULE_REGEX = re.compile(
+    r"""
+    (?P<static>[^<]*)                          # Static rule data
+    <
+    (?:
+        (?P<converter>[a-zA-Z_][a-zA-Z0-9_]*)  # Converter name
+        (?:\((?P<args>.*?)\))?                 # Converter arguments
+        \:                                     # Variable delimiter
+    )?
+    (?P<variable>[a-zA-Z_][a-zA-Z0-9_]*)       # Variable name
+    >
+    """,
+    re.VERBOSE,
+)
 
 
 class IdentifierConverter(BaseConverter):
@@ -263,6 +280,49 @@ def get_next_url(fallback=None):
             return next_url
 
     return fallback if fallback is not None else url_for("main.index")
+
+
+def parse_url_rule(rule):
+    """Parse an URL rule as used by Werkzeug's internal URL routing.
+
+    Note that this function matches the original URL rule parsing found in
+    ``werkzeug.routing.parse_rule`` prior to Werkzeug 2.2.0.
+
+    :param rule: The URL rule to parse.
+    :return: A generator of tuples in the form of ``(converter, arguments, variable)``.
+    """
+    pos = 0
+    end = len(rule)
+    used_names = set()
+
+    while pos < end:
+        m = URL_RULE_REGEX.match(rule, pos)
+
+        if m is None:
+            break
+
+        data = m.groupdict()
+
+        if data["static"]:
+            yield None, None, data["static"]
+
+        variable = data["variable"]
+        converter = data["converter"] or "default"
+
+        if variable in used_names:
+            raise ValueError(f"Variable name {variable!r} used twice.")
+
+        used_names.add(variable)
+        yield converter, data["args"] or None, variable
+        pos = m.end()
+
+    if pos < end:
+        remaining = rule[pos:]
+
+        if ">" in remaining or "<" in remaining:
+            raise ValueError(f"Malformed url rule: {rule!r}")
+
+        yield None, None, remaining
 
 
 def get_error_description(status_code):

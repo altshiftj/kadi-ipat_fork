@@ -1,5 +1,11 @@
 # Release history
 
+## 1.6.0 (Unreleased)
+
+**Fixes**
+
+* Fixed a missing Python dependency in production environments.
+
 ## 1.5.0 (2025-03-24)
 
 **Additions**

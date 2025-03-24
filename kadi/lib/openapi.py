@@ -16,10 +16,10 @@ from importlib import metadata
 
 from flask import current_app
 from marshmallow import fields
-from sphinxcontrib.autohttp.flask_base import parse_rule
 
 import kadi.lib.constants as const
 from kadi.lib.schemas import CustomString
+from kadi.lib.web import parse_url_rule
 
 
 MODULE_REGEX = re.compile(r"kadi\.modules\.([a-z]+)[^\s]+")
@@ -142,7 +142,7 @@ class OpenAPISpec:
                 "path": "",
             }
 
-            for conv, _, var in parse_rule(rule.rule):
+            for conv, _, var in parse_url_rule(rule.rule):
                 if conv:
                     route["path"] += f"{{{var}}}"
                     route["parameters"][var] = conv
