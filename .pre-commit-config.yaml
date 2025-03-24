@@ -51,9 +51,9 @@ repos:
         files: \.(js|vue|html)$
         exclude: ^kadi/templates/base.html$
         additional_dependencies:
-          - "@eslint/js@9.22.0"
+          - "@eslint/js@9.23.0"
           - "@stylistic/eslint-plugin-js@4.2.0"
-          - eslint@9.22.0
+          - eslint@9.23.0
           - eslint-plugin-html@8.1.2
           - eslint-plugin-vue@10.0.0
           - globals@16.0.0
