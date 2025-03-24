@@ -104,37 +104,8 @@ def _run_npm(args, prefix):
     run_command(["npm"] + args + prefix)
 
 
-# The following code is a slightly modified version of flask-static-digest's core
-# functionality, which is licensed under the MIT license and available at:
-#
-# https://github.com/nickjj/flask-static-digest/tree/v0.4.1
-#
-# The MIT License (MIT)
-#
-# Copyright (c) 2019 Nick Janetakis
-#
-# Permission is hereby granted, free of charge, to any person obtaining
-# a copy of this software and associated documentation files (the
-# 'Software'), to deal in the Software without restriction, including
-# without limitation the rights to use, copy, modify, merge, publish,
-# distribute, sublicense, and/or sell copies of the Software, and to
-# permit persons to whom the Software is furnished to do so, subject to
-# the following conditions:
-#
-# The above copyright notice and this permission notice shall be
-# included in all copies or substantial portions of the Software.
-#
-# THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
-# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-# IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-# CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-# TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-# SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-
-# Also takes files into account that have already been hashed via webpack.
 def _is_compiled_file(filepath):
+    # Also takes files into account that have already been hashed via webpack.
     return re.search(r"-[a-f\d]{32}", os.path.basename(filepath))
 
 
@@ -146,11 +117,24 @@ def _skip_file(filepath):
     )
 
 
+def _clean_assets():
+    search_path = os.path.join(current_app.static_folder, "**", "*")
+
+    for item in glob.iglob(search_path, recursive=True):
+        if os.path.isfile(item) and _is_compiled_file(item):
+            os.remove(item)
+
+    try:
+        os.remove(current_app.config["MANIFEST_PATH"])
+    except FileNotFoundError:
+        pass
+
+
 def _compile_assets():
     static_path = current_app.static_folder
     search_path = os.path.join(static_path, "**", "*")
 
-    # Collect all static files to "compile".
+    # Collect all static files to compile.
     files = []
 
     for item in glob.iglob(search_path, recursive=True):
@@ -178,16 +162,3 @@ def _compile_assets():
     # Finally, save the manifest in a file.
     with open(current_app.config["MANIFEST_PATH"], mode="w", encoding="utf-8") as f:
         f.write(compact_json(manifest))
-
-
-def _clean_assets():
-    search_path = os.path.join(current_app.static_folder, "**", "*")
-
-    for item in glob.iglob(search_path, recursive=True):
-        if os.path.isfile(item) and _is_compiled_file(item):
-            os.remove(item)
-
-    try:
-        os.remove(current_app.config["MANIFEST_PATH"])
-    except FileNotFoundError:
-        pass
