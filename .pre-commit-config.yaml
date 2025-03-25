@@ -11,6 +11,13 @@ repos:
       - id: fix-byte-order-marker
       - id: mixed-line-ending
       - id: trailing-whitespace
+  - repo: https://gitlab.com/yaml2script/yaml2script
+    rev: 0.1.5
+    hooks:
+      - id: yaml2script-all
+        name: Check scripts in CI config
+        additional_dependencies:
+          - shellcheck-py
   - repo: https://github.com/asottile/pyupgrade
     rev: v3.19.1
     hooks:
@@ -57,9 +64,3 @@ repos:
           - eslint-plugin-html@8.1.2
           - eslint-plugin-vue@10.0.0
           - globals@16.0.0
-  - repo: https://gitlab.com/yaml2script/yaml2script
-    rev: 0.1.5
-    hooks:
-      - id: yaml2script-all
-        additional_dependencies:
-          - shellcheck-py
