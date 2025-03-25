@@ -1,20 +1,6 @@
 Welcome to |kadi|'s documentation!
 ==================================
 
-|pypi| |license| |zenodo|
-
-.. |pypi| image:: https://img.shields.io/pypi/v/kadi
-    :target: https://pypi.org/project/kadi/
-    :alt: PyPI
-
-.. |license| image:: https://img.shields.io/pypi/l/kadi
-    :target: https://opensource.org/licenses/Apache-2.0
-    :alt: License
-
-.. |zenodo| image:: https://zenodo.org/badge/DOI/10.5281/zenodo.4088269.svg
-    :target: https://doi.org/10.5281/zenodo.4088269
-    :alt: Zenodo
-
 **Kadi4Mat**, or **Kadi** for short, is a generic and open source virtual research
 environment. Originally developed in the context of materials science, Kadi4Mat can be
 used for the management of any type of research data within different research
