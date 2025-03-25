@@ -22,9 +22,9 @@ default:
     POSTGRES_PASSWORD: ""
     POSTGRES_HOST_AUTH_METHOD: trust
   before_script:
-    - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" >> ${KADI_CONFIG_FILE}
-    - pip install -U pip
-    - pip install .[dev]
+    - echo "SQLALCHEMY_DATABASE_URI='postgresql://kadi:@postgres:5432/kadi'" >> "${KADI_CONFIG_FILE}"
+    - pip install --root-user-action=ignore -U pip
+    - pip install --root-user-action=ignore .[dev]
 
 .node:
   before_script:
