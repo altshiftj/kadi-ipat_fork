@@ -48,13 +48,11 @@ def search_terms(endpoint, query, page, per_page):
         item_type = item["type"]
         description = ""
 
-        if "description" in item:
-            # Descriptions seem to always be wrapped in a list with a single entry, but
-            # we try to be flexible in case this changes in the future.
-            descriptions = item["description"]
-
+        # Descriptions are wrapped in a (potentially empty) list with a single entry,
+        # but we try to be flexible in case this changes in the future.
+        if (descriptions := item.get("description")) is not None:
             if isinstance(descriptions, list):
-                description = descriptions[0]
+                description = descriptions[0] if len(descriptions) > 0 else ""
             else:
                 description = descriptions
 

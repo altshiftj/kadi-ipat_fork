@@ -1,5 +1,12 @@
 # Release history
 
+## 1.6.0 (Unreleased)
+
+**Changes**
+
+* Updated the TIB terminology service plugin to use the new API search endpoint
+  by default.
+
 ## 1.5.1 (2025-03-24)
 
 **Fixes**

@@ -15,7 +15,7 @@
 
 PLUGIN_NAME = "tib_ts"
 
-DEFAULT_ENDPOINT = "https://service.tib.eu/ts4tib/api/search"
+DEFAULT_ENDPOINT = "https://api.terminology.tib.eu/api/search"
 
 TYPE_COLOR_MAP = {
     "class": "success",
