@@ -12,7 +12,7 @@ repos:
       - id: mixed-line-ending
       - id: trailing-whitespace
   - repo: https://gitlab.com/yaml2script/yaml2script
-    rev: 0.1.5
+    rev: 0.2.0
     hooks:
       - id: yaml2script-all
         name: Check scripts in CI config
