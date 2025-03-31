@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 import click
-from pyproject_parser import PyProject
+import tomli
 
 
 def _get_max_len(header, requirements, key=None):
@@ -23,22 +23,23 @@ def _get_max_len(header, requirements, key=None):
 def check_requirements():
     """Check all Python dependencies for updates."""
     requirements = {}
-
     filepath = os.path.join(os.path.dirname(__file__), "..", "pyproject.toml")
-    project = PyProject.load(filepath).project
 
-    for dependency in project["dependencies"]:
-        version = str(dependency.specifier).replace("==", "")
-        requirements[dependency.name] = {
+    with open(filepath, mode="rb") as f:
+        project_data = tomli.load(f)["project"]
+
+    for dependency in project_data["dependencies"]:
+        package, version = dependency.split("==")
+        requirements[package.lower()] = {
             "extra": "-",
             "current": version,
             "latest": None,
         }
 
-    for extra, dependencies in project["optional-dependencies"].items():
+    for extra, dependencies in project_data["optional-dependencies"].items():
         for dependency in dependencies:
-            version = str(dependency.specifier).replace("==", "")
-            requirements[dependency.name] = {
+            package, version = dependency.split("==")
+            requirements[package.lower()] = {
                 "extra": extra,
                 "current": version,
                 "latest": None,

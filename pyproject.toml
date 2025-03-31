@@ -93,7 +93,6 @@ dev = [
   "myst-parser==3.0.1",
   "pre-commit==4.0.1",
   "pylint==3.3.6",
-  "pyproject-parser==0.13.0",
   "pytest==8.3.5",
   "pytest-cov==6.0.0",
   "rfc3339-validator==0.1.4",
@@ -104,6 +103,7 @@ dev = [
   # Version >=2024.2.24 requires Python >=3.10.
   "Sphinx-Substitution-Extensions==2022.2.16",
   "sphinxcontrib-httpdomain==1.8.1",
+  "tomli==2.2.1",
   "twine==6.1.0",
   "watchdog==6.0.0",
 ]
