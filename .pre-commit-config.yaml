@@ -12,7 +12,7 @@ repos:
       - id: mixed-line-ending
       - id: trailing-whitespace
   - repo: https://gitlab.com/yaml2script/yaml2script
-    rev: 0.1.5
+    rev: 0.2.0
     hooks:
       - id: yaml2script-all
         name: Check scripts in CI config
@@ -57,6 +57,7 @@ repos:
           - file
         files: \.(js|vue|html)$
         exclude: ^kadi/templates/base.html$
+        # Note that these need to be updated manually.
         additional_dependencies:
           - "@eslint/js@9.23.0"
           - "@stylistic/eslint-plugin-js@4.2.0"

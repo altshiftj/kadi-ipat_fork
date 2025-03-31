@@ -144,7 +144,8 @@ dependency, the following command can be used.
     npm install <package>
 
 This will add the new dependency to ``package.json`` automatically. In order to check
-all existing dependencies for updates, the following command can be used:
+all existing dependencies for updates (excluding those not managed by npm), the
+following command can be used:
 
 .. code-block:: bash
 

@@ -21,14 +21,14 @@
     "defaults"
   ],
   "dependencies": {
-    "@codemirror/commands": "^6.8.0",
+    "@codemirror/commands": "^6.8.1",
     "@codemirror/language": "^6.11.0",
     "@codemirror/state": "^6.5.2",
-    "@codemirror/view": "^6.36.4",
+    "@codemirror/view": "^6.36.5",
     "@eslint/js": "^9.23.0",
     "@floating-ui/dom": "^1.6.13",
     "@fortawesome/fontawesome-free": "^6.7.2",
-    "@kitware/vtk.js": "^32.12.1",
+    "@kitware/vtk.js": "^32.12.2",
     "@stylistic/eslint-plugin-js": "^4.2.0",
     "@ttskch/select2-bootstrap4-theme": "^1.5.2",
     "audit-ci": "^7.1.0",
@@ -75,12 +75,21 @@
     "select2": "^4.0.13",
     "shepherd.js": "~13.0.3",
     "style-loader": "^4.0.0",
-    "three": "^0.174.0",
+    "three": "^0.175.0",
     "vue": "^3.5.13",
     "vue-loader": "^17.4.2",
     "vuedraggable": "^4.1.0",
     "webpack": "^5.98.0",
     "webpack-cli": "^6.0.1",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "dependenciesComments": {
+    "bootstrap": "Version >=5 requires larger refactorings.",
+    "bootswatch": "Version >=5 requires Bootstrap >=5.",
+    "flatpickr": "Version >=4.6.10 introduces various bugs. Currently unmaintained.",
+    "sass-embedded": "Version >=1.62 requires Bootstrap >=5.",
+    "select2": "Version >=4.1 is only available as release client. Currently unmaintained.",
+    "shepherd.js": "Version >=14 changes the license to AGPL-3.0.",
+    "xlsx": "Requires manual updates due to being removed from npm."
   }
 }
