@@ -16,3 +16,4 @@ date of first contribution:
 * **Luka Radosevic**
 * **Manideep Jayavarapu**
 * **Bulat Fakhrutdinov**
+* **Daniel Mohr**
