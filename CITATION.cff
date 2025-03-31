@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: Kadi4Mat
+message: If you use this software, please cite it using the metadata from this file.
+type: software
+authors:
+  - family-names: Kadi4Mat Team and Contributors
+identifiers:
+  - description: The concept DOI of the work.
+    type: doi
+    value: 10.5281/zenodo.4088269
+repository-code: https://gitlab.com/projects/18483189
+url: https://kadi.iam.kit.edu/
+abstract: |-
+  Kadi4Mat, or Kadi for short, is a generic and open source virtual research environment. Originally developed in the context of materials science, Kadi4Mat can be used for the management of any type of research data within different research disciplines and use cases.
+
+keywords:
+  - Kadi4Mat
+  - research environment
+  - research data management
+license: Apache-2.0
+doi: 10.5281/zenodo.4088269
