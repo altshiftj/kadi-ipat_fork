@@ -15,14 +15,14 @@
 <template>
   <div>
     <div class="row mb-4">
-      <div class="col-md-6 mb-2 mb-md-0">
-        <a class="btn btn-sm btn-light" :href="downloadEndpoint">
-          <i class="fa-solid fa-download"></i>
-          {{ $t('Download') }}
-        </a>
-      </div>
-      <div v-if="isCustomizable" class="col-md-6 d-md-flex justify-content-end">
+      <div v-if="isCustomizable" class="col-md-6 mb-2 mb-md-0">
         <div>
+          <collapse-item :id="`collapse-${suffix}`"
+                         :is-collapsed="true"
+                         class="btn btn-sm btn-light"
+                         @collapse="showUpdateButton = !$event">
+            {{ $t('Customize') }}
+          </collapse-item>
           <button v-if="showUpdateButton"
                   type="button"
                   class="btn btn-sm btn-light"
@@ -31,13 +31,13 @@
             <i class="fa-solid fa-eye"></i>
             {{ $t('Update preview') }}
           </button>
-          <collapse-item :id="`collapse-${suffix}`"
-                         :is-collapsed="true"
-                         class="btn btn-sm btn-light"
-                         @collapse="showUpdateButton = !$event">
-            {{ $t('Customize') }}
-          </collapse-item>
         </div>
+      </div>
+      <div class="d-md-flex justify-content-end" :class="isCustomizable ? 'col-md-6' : 'col-md-12'">
+        <a class="btn btn-sm btn-light" :href="downloadEndpoint">
+          <i class="fa-solid fa-download"></i>
+          {{ $t('Download') }}
+        </a>
       </div>
     </div>
     <div v-if="isCustomizable" :id="`collapse-${suffix}`" class="mb-4">
