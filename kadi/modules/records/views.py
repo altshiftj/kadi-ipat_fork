@@ -145,7 +145,9 @@ def _get_current_template(template_id):
 
 
 def _get_linked_collection(collection_id):
-    if request.method != "GET" or collection_id is None:
+    # Do not ignore POST requests here to allow combining a linked collection parameter
+    # with import data.
+    if collection_id is None:
         return None
 
     collection = Collection.query.get_active(collection_id)

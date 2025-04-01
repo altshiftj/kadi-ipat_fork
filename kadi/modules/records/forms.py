@@ -374,6 +374,10 @@ class NewRecordForm(BaseRecordForm):
                     )
                 )
                 self._prefill_collections(collections)
+            # To allow combining a predefined linked collection with (submitted) import
+            # data.
+            elif collection is not None:
+                self._prefill_collections([collection])
 
             self.record_links.set_initial_data(user=user)
             self.roles.set_initial_data(user=user)

@@ -6,6 +6,8 @@
 
 * Updated the TIB terminology service plugin to use the new API search endpoint
   by default.
+* Predefined, linked collections and import data can now be combined when
+  creating new records via the GUI.
 
 ## 1.5.1 (2025-03-24)
 
