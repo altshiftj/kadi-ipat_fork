@@ -279,7 +279,7 @@ def clean_auth_codes(inside_task=False):
 
     if inside_task and oauth2_auth_codes.count() > 0:
         current_app.logger.info(
-            f"Cleaning {oauth2_auth_codes.count()} expired authorization codes."
+            f"Cleaning {oauth2_auth_codes.count()} expired authorization code(s)."
         )
 
     for oauth2_auth_code in oauth2_auth_codes:

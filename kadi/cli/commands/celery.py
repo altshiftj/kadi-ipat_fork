@@ -36,14 +36,5 @@ def celery(ctx):
     please run "celery --help".
     """
     check_database()
-
-    args = []
-
-    if len(ctx.args) > 0 and ctx.args[0] == "worker":
-        # Temporary workaround to deal with Celery workers sometimes not consuming tasks
-        # anymore after reconnecting with Redis
-        # (https://github.com/celery/celery/issues/8030).
-        args += ["--without-gossip", "--without-mingle"]
-
     # pylint: disable=no-value-for-parameter
-    celery_cmd(["--app", "kadi.ext.celery:celery", *ctx.args, *args])
+    celery_cmd(["--app", "kadi.ext.celery:celery", *ctx.args])
