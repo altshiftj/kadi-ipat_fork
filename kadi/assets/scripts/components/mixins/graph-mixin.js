@@ -180,11 +180,13 @@ export default {
     },
 
     resizeView(containerElem, toolbarElem) {
-      if (!this.isRendered) {
+      const containerWidth = Math.round(containerElem.getBoundingClientRect().width);
+
+      if (!this.isRendered || containerWidth === 0) {
         return;
       }
 
-      this.width = Math.round(containerElem.getBoundingClientRect().width) - 2;
+      this.width = containerWidth - 2;
 
       if (kadi.utils.isFullscreen()) {
         const containerHeight = Math.round(containerElem.getBoundingClientRect().height);
