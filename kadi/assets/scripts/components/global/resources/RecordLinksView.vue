@@ -51,10 +51,11 @@
       </div>
       <card-deck :items="paginationProps.items">
         <template #default="props">
+          <div class="card-header bg-white py-2">
+            <strong class="font-italic">{{ props.item.name }}</strong>
+          </div>
           <div class="card-body py-2">
-            <a class="text-default stretched-link" :href="props.item._links.view">
-              <strong class="font-italic">{{ props.item.name }}</strong>
-              <hr class="mt-1 mb-2">
+            <a class="text-default stretched-link" :href="getLinkedRecord(props.item)._links.view">
               <resource-type class="float-right badge-mt-plus ml-3" :type="getLinkedRecord(props.item).type">
               </resource-type>
               <basic-resource-info :resource="getLinkedRecord(props.item)" :show-description="false">
@@ -68,8 +69,8 @@
           </div>
           <div class="card-footer elevated py-1">
             <div class="d-flex justify-content-between">
-              <a class="btn btn-sm btn-link text-primary p-0" :href="getLinkedRecord(props.item)._links.view">
-                <i class="fa-solid fa-eye"></i> {{ $t('View record') }}
+              <a class="btn btn-sm btn-link text-primary p-0" :href="props.item._links.view">
+                <i class="fa-solid fa-eye"></i> {{ $t('View link') }}
               </a>
               <a v-if="props.item._links.edit"
                  class="btn btn-sm btn-link text-primary p-0"

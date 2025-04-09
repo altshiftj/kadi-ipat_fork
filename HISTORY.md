@@ -8,6 +8,13 @@
   by default.
 * Predefined, linked collections and import data can now be combined when
   creating new records via the GUI.
+* Clicking on a linked record in the record link overview page now leads to the
+  record overview instead of the link overview.
+
+**Fixes**
+
+* Fixed the interactive graph visualizations not resizing correctly in some
+  cases.
 
 ## 1.5.1 (2025-03-24)
 
