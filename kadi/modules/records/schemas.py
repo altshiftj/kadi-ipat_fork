@@ -561,9 +561,6 @@ class UploadSchema(BaseSchema):
             actions["finish"] = url_for(
                 "api.finish_upload", record_id=obj.record_id, upload_id=obj.id
             )
-            actions["finish_upload"] = url_for(
-                "api.finish_upload", record_id=obj.record_id, upload_id=obj.id
-            )
 
         return actions
 
