@@ -235,17 +235,13 @@ via :confval:`SERVER_NAME` in |kadi|):
 
 .. note::
     Web browsers and other clients may issue warnings when using self-signed
-    certificates. However, note that the traffic will still be encrypted.
-
-.. tip::
-    When switching to a proper SSL/TLS certificate, the ``SSLCertificateChainFile``
-    directive might need to be added to the Apache configuration file in order to deploy
-    the full certificate chain to clients. Alternatively, a new Apache configuration
-    file may be generated using the instructions above. This is for example also the
-    case when obtaining a free certificate from `Let's Encrypt
+    certificates, however, the traffic will still be encrypted. When switching to a
+    proper SSL/TLS certificate, the ``SSLCertificate*`` directives in the Apache
+    configuration file will have to be adapted. Alternatively, a new Apache
+    configuration file may be generated using the instructions above. This is for
+    example also the case when obtaining a free certificate from `Let's Encrypt
     <https://letsencrypt.org>`__, which is easiest done by using their `Certbot
-    <https://certbot.eff.org>`__ utility. For this to work however, the server should be
-    reachable externally on port 80, once the installation process is completed.
+    <https://certbot.eff.org>`__ utility.
 
 The generated configuration should be rechecked as further customization may be
 necessary. Once the configuration is suitable, it needs to be moved to the correct
