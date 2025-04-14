@@ -132,10 +132,10 @@ with automatically activating the virtual environment:
 .. _installation-production-manual-configuration-kadi4mat-config:
 
 Shown below is an example of such a configuration file, listing the most important
-configuration options. This example can be used as a starting point after adjusting some
+configuration items. This example can be used as a starting point after adjusting some
 of the sample values. Please see the :ref:`Configuration <installation-configuration>`
-section for an explanation of all these options and more general information about the
-configuration file.
+section for an explanation of all configuration items as well as general information
+about the configuration file.
 
 .. code-block:: python3
 
@@ -146,9 +146,6 @@ configuration file.
     STORAGE_PATH = "/opt/kadi/storage"
     MISC_UPLOADS_PATH = "/opt/kadi/uploads"
     SMTP_HOST = "localhost"
-    SMTP_PORT = 25
-    SMTP_USERNAME = ""
-    SMTP_PASSWORD = ""
     MAIL_NO_REPLY = "no-reply@kadi4mat.example.edu"
 
 .. warning::

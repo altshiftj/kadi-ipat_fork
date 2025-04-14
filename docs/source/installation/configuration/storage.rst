@@ -95,4 +95,4 @@ Even if not choosing to migrate the data, |kadi| will continue to work as-is, as
 all relevant storage providers are configured correctly. In this case, storage providers
 outside of the configured main :confval:`STORAGE_PROVIDER` can be treated as
 "read-only", as all newly uploaded data will automatically end up in the storage
-provider specified via the :confval:`STORAGE_PROVIDER` configuration option.
+provider specified via the :confval:`STORAGE_PROVIDER` configuration item.

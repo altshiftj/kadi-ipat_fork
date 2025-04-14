@@ -89,7 +89,7 @@ File backups
 
 .. note::
     This section focuses on the built-in local storage provider configured via the
-    :confval:`STORAGE_PATH` configuration option (see also the complete :ref:`storage
+    :confval:`STORAGE_PATH` configuration item (see also the complete :ref:`storage
     configuration <installation-configuration-storage>`). However, note that different
     storage providers most likely require different backup and restore strategies.
 

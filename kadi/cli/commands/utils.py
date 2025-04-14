@@ -105,7 +105,7 @@ def apache(default, out):
 
     anonip_bin = None
 
-    if click.confirm(
+    if default or click.confirm(
         "Anonymize IP addresses in access logs using the 'anonip' Python package?",
         default=True,
     ):

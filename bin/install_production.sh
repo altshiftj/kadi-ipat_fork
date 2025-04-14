@@ -200,9 +200,6 @@ if [[ ! -f ${KADI_CONFIG_FILE} ]]; then
   config "STORAGE_PATH = \"${STORAGE_PATH}\""
   config "MISC_UPLOADS_PATH = \"${MISC_UPLOADS_PATH}\""
   config "SMTP_HOST = \"localhost\""
-  config "SMTP_PORT = 25"
-  config "SMTP_USERNAME = \"\""
-  config "SMTP_PASSWORD = \"\""
   config "MAIL_NO_REPLY = \"no-reply@${SERVER_NAME}\""
 
   echo "Kadi configuration file created."
