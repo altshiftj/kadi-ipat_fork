@@ -23,6 +23,7 @@
   "An IRI specifying an existing term that the link should represent.": "Ein IRI, der einen bestehenden Term angibt, den der Link repräsentieren soll.",
   "An IRI specifying an existing term that the metadatum should represent.": "Ein IRI, der einen bestehenden Term angibt, den das Metadatum repräsentieren soll.",
   "Any": "Beliebig",
+  "Append timestamp": "Zeitstempel anfügen",
   "Apply": "Übernehmen",
   "Apply to all": "Auf alle anwenden",
   "Apply to linked records": "Auf Record-Links anwenden",

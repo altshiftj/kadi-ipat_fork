@@ -1,5 +1,12 @@
 # Release history
 
+## 1.7.0 (Unreleased)
+
+**Additions**
+
+* Added a button to the resource identifier field to automatically append a
+  timestamp to the current identifier.
+
 ## 1.6.0 (2025-04-14)
 
 **Changes**

@@ -21,8 +21,10 @@ import jQuery from 'jquery';
 
 // Additional imports for Day.js.
 import 'dayjs/locale/de.js';
-import LocalizedFormat from 'dayjs/plugin/localizedFormat.js';
-import RelativeTime from 'dayjs/plugin/relativeTime.js';
+import customParseFormat from 'dayjs/plugin/customParseFormat.js';
+import localizedFormat from 'dayjs/plugin/localizedFormat.js';
+import relativeTime from 'dayjs/plugin/relativeTime.js';
+import utc from 'dayjs/plugin/utc.js';
 
 // Frontend translation bundles.
 import translations from 'translations/translations.js';
@@ -41,8 +43,10 @@ axios.defaults.paramsSerializer = {indexes: null};
 
 // Global Day.js settings.
 dayjs.locale(kadi.globals.locale);
-dayjs.extend(LocalizedFormat);
-dayjs.extend(RelativeTime);
+dayjs.extend(customParseFormat);
+dayjs.extend(localizedFormat);
+dayjs.extend(relativeTime);
+dayjs.extend(utc);
 
 // Global i18next settings.
 i18next.init({

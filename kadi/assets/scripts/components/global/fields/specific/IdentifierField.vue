@@ -23,6 +23,14 @@
                :required="field.validation.required"
                :class="['form-control', 'form-control-sm', {'has-error': props.hasError}]"
                :readonly="!editIdentifier">
+        <div v-if="identifier && !hasTimestamp" class="input-group-append">
+          <button type="button"
+                  class="input-group-text btn btn-light"
+                  :title="$t('Append timestamp')"
+                  @click="appendTimestamp">
+            <i class="fa-regular fa-clock"></i>
+          </button>
+        </div>
         <div v-if="input !== null" class="input-group-append">
           <button type="button"
                   class="input-group-text btn btn-light"
@@ -38,6 +46,9 @@
 </template>
 
 <script>
+const timestampFormat = 'YYYYMMDDHHmm';
+let checkIdentifierHandle = null;
+
 export default {
   props: {
     field: Object,
@@ -58,8 +69,13 @@ export default {
     return {
       identifier: this.field.data,
       editIdentifier: false,
-      checkIdentifierHandle: null,
     };
+  },
+  computed: {
+    hasTimestamp() {
+      const parts = this.identifier.split('-');
+      return dayjs(parts[parts.length - 1], timestampFormat, true).isValid();
+    },
   },
   watch: {
     input() {
@@ -80,8 +96,8 @@ export default {
       this.$refs.base.validate(this.identifier);
 
       if (this.checkIdentifierEndpoint) {
-        window.clearTimeout(this.checkIdentifierHandle);
-        this.checkIdentifierHandle = window.setTimeout(this.checkIdentifier, 500);
+        window.clearTimeout(checkIdentifierHandle);
+        checkIdentifierHandle = window.setTimeout(this.checkIdentifier, 500);
       }
     },
   },
@@ -101,6 +117,10 @@ export default {
     window.removeEventListener('kadi-submit-form', this.onSubmitted);
   },
   methods: {
+    appendTimestamp() {
+      this.identifier += `-${dayjs.utc().format(timestampFormat)}`;
+      this.editIdentifier = true;
+    },
     toggleEdit() {
       this.editIdentifier = !this.editIdentifier;
 
@@ -152,7 +172,7 @@ export default {
     },
     onSubmitted() {
       // Clear the timeout, as the resource might have been created already once the request is actually sent.
-      window.clearTimeout(this.checkIdentifierHandle);
+      window.clearTimeout(checkIdentifierHandle);
     },
   },
 };
