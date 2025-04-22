@@ -13,7 +13,7 @@
 # limitations under the License.
 from datetime import timedelta
 
-from elasticsearch_dsl import Q as Query
+from elasticsearch.dsl import Q as Query
 from flask import current_app
 from flask_login import current_user
 

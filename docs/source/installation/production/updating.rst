@@ -131,7 +131,7 @@ Version 0.42.0
     sudo apt install wget apt-transport-https gnupg
     wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo gpg --dearmor -o /usr/share/keyrings/elasticsearch-keyring.gpg
 
-  Afterwards, the upgrade to the next major version can be performing by using the
+  Afterwards, the upgrade to the next major version can be performed by using the
   following steps, which assume a simple, single-node setup as used in the installation
   instructions and script. It is recommended to stop the application beforehand, so no
   changes in the search index will be attempted in the meantime.

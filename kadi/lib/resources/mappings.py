@@ -11,10 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from elasticsearch_dsl import Date
-from elasticsearch_dsl import Keyword
-from elasticsearch_dsl import MetaField
-from elasticsearch_dsl import Text
+from elasticsearch.dsl import Date
+from elasticsearch.dsl import Keyword
+from elasticsearch.dsl import MetaField
+from elasticsearch.dsl import Text
 
 from kadi.lib.search.core import TRIGRAM_ANALYZER
 from kadi.lib.search.core import BaseMapping

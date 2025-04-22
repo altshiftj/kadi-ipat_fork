@@ -13,14 +13,14 @@
 # limitations under the License.
 from copy import deepcopy
 
-from elasticsearch_dsl import Boolean
-from elasticsearch_dsl import Date
-from elasticsearch_dsl import Double
-from elasticsearch_dsl import InnerDoc
-from elasticsearch_dsl import Keyword
-from elasticsearch_dsl import Long
-from elasticsearch_dsl import Nested
-from elasticsearch_dsl import Text
+from elasticsearch.dsl import Boolean
+from elasticsearch.dsl import Date
+from elasticsearch.dsl import Double
+from elasticsearch.dsl import InnerDoc
+from elasticsearch.dsl import Keyword
+from elasticsearch.dsl import Long
+from elasticsearch.dsl import Nested
+from elasticsearch.dsl import Text
 
 from kadi.lib.resources.mappings import ResourceMapping
 from kadi.lib.search.core import TRIGRAM_ANALYZER

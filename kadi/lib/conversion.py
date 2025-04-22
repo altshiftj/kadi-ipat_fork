@@ -18,8 +18,7 @@ from flask import current_app
 from flask import json
 from markdown_it import MarkdownIt
 from markupsafe import Markup
-from marshmallow import ValidationError
-from marshmallow.fields import DateTime
+from marshmallow.utils import from_iso_datetime
 from mdit_py_plugins.texmath import texmath_plugin
 
 
@@ -186,12 +185,11 @@ def parse_datetime_string(value):
         string.
     """
     try:
-        # Marshmallow's parsing is pretty robust, so we just make use of it here.
-        value = DateTime().deserialize(value)
-    except ValidationError:
+        # Marshmallow's parsing is much more robust than the standard library parsing
+        # utilities, at least for older Python versions.
+        return from_iso_datetime(value).astimezone(timezone.utc)
+    except ValueError:
         return None
-
-    return value.astimezone(timezone.utc)
 
 
 def parse_boolean_string(value):

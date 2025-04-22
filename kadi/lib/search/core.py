@@ -11,13 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from elasticsearch.dsl import Document
+from elasticsearch.dsl import Search
+from elasticsearch.dsl import analyzer
+from elasticsearch.dsl import tokenizer
 from elasticsearch.exceptions import ConnectionError as ESConnectionError
 from elasticsearch.exceptions import NotFoundError as ESNotFoundError
 from elasticsearch.exceptions import RequestError as ESRequestError
-from elasticsearch_dsl import Document
-from elasticsearch_dsl import Search
-from elasticsearch_dsl import analyzer
-from elasticsearch_dsl import tokenizer
 from flask import current_app
 
 from kadi.ext.elasticsearch import es
