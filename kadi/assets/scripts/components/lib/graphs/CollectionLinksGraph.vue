@@ -285,10 +285,22 @@ export default {
           if (collection._collapsed) {
             if (!this.excludedCollections.includes(child.id)) {
               this.excludedCollections.push(child.id);
+
+              for (const node of this.nodes) {
+                if (node._type === this.types.record && node.collection === child.id) {
+                  this.excludedRecords.push(node.id);
+                }
+              }
             }
           // Do not remove the child if it has another parent that is collapsed.
           } else if (!hasCollapsedParent(child)) {
             kadi.utils.removeFromArray(this.excludedCollections, child.id);
+
+            for (const node of this.nodes) {
+              if (node._type === this.types.record && node.collection === child.id) {
+                kadi.utils.removeFromArray(this.excludedRecords, node.id);
+              }
+            }
           }
         });
 
