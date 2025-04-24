@@ -741,7 +741,7 @@ most important XML elements that require changes:
 .. confval:: SSO
     :noindex:
 
-    This element specifies the configured single sign-on procotols within the SP and
+    This element specifies the configured single sign-on protocols within the SP and
     generally depends on the IdPs that should be used. However, as |kadi| already
     provides a selection ("discovery") of IdPs on its login page, configured via the
     :confval:`idps` authentication provider setting in |kadi|, no attributes should be

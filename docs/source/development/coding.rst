@@ -12,9 +12,6 @@ For quick prototyping or testing certain functionality, the Kadi shell can prove
 .. code-block:: bash
 
     kadi shell
-
-.. code-block:: pycon
-
     >>> app           # Imported automatically
     <Kadi 'kadi.app'>
     >>> dir()         # Get an overview of all automatically imported names

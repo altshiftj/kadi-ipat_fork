@@ -80,7 +80,7 @@ installed already when following the :ref:`installation instructions
 
 Therefore, if any package fails to build due to e.g. using a different operating system,
 please see the respective package documentation in order to identify and install any
-missing buld prerequisites.
+missing build prerequisites.
 
 The port of the Flask development server is already in use
 ----------------------------------------------------------

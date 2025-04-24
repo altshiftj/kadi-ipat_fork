@@ -7,7 +7,7 @@ Kadi CLI
 ~~~~~~~~
 
 The Kadi command line interface (CLI) contains various useful tools and utilities as
-part of mulitple subcommands and is available automatically after installing the
+part of multiple subcommands and is available automatically after installing the
 package. An overview over all commands can be obtained by simply running:
 
 .. code-block:: bash

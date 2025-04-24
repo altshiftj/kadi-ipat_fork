@@ -297,7 +297,7 @@ The following configuration values are supported by each instance:
     :noindex:
 
     A global token to use for all proxied requests to the InfluxDB instance. Takes
-    precendence over user tokens that have been configured previously.
+    precedence over user tokens that have been configured previously.
 
     Defaults to ``None``.
 
