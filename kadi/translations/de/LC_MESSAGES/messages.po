@@ -1248,7 +1248,7 @@ msgid "No applications."
 msgstr "Keine Applikationen."
 
 msgid "No authentication providers have been configured."
-msgstr "Es wurden keine Authentifizierungsprovider konfiguiert."
+msgstr "Es wurden keine Authentifizierungsprovider konfiguriert."
 
 msgid "No collections."
 msgstr "Keine Collections."
@@ -1895,7 +1895,7 @@ msgstr "Der Anzeigename kann zu einem späteren Zeitpunkt geändert werden."
 
 #, python-format
 msgid "The exported SHACL aims to be compatible with the structure supported by the %(a_open)sAIMS%(a_close)s application profile editor. Note that only the extra metadata of the template data is exported and that list values are handled using their indices as identifiers."
-msgstr "Das exportierte SHACL strebt Kombatibilität mit der vom %(a_open)sAIMS%(a_close)s-Anwendungsprofil-Editor unterstützten Struktur an. Beachten Sie, dass nur die Extra-Metadaten der Template-Daten exportiert werden und dass für Listenwerte deren Indizes als Bezeichner verwendet werden."
+msgstr "Das exportierte SHACL strebt Kompatibilität mit der vom %(a_open)sAIMS%(a_close)s-Anwendungsprofil-Editor unterstützten Struktur an. Beachten Sie, dass nur die Extra-Metadaten der Template-Daten exportiert werden und dass für Listenwerte deren Indizes als Bezeichner verwendet werden."
 
 #, python-format
 msgid "The first two items at the top right of the navigation bar right also provide quick access to create new resources and search for existing ones. The two dropdown menus on the far right can be used to quickly navigate to various informational pages and to access the current user's profile page, including their created and deleted resources (see also %(users_a_open)sUsers%(a_close)s). Furthermore, the latter makes it possible to access the %(settings_a_open)sSettings%(a_close)s and to log out."
