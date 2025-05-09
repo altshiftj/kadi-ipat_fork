@@ -7,6 +7,10 @@
 * Added a button to the resource identifier field to automatically append a
   timestamp to the current identifier.
 
+**Fixes**
+
+* Fixed the automatic initial resizing of the Markdown editor not working.
+
 ## 1.6.0 (2025-04-14)
 
 **Changes**

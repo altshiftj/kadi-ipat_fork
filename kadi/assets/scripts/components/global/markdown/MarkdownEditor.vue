@@ -387,21 +387,25 @@ export default {
       }, 500);
     },
   },
-  mounted() {
-    if (this.autosize && this.$refs.editor.scrollHeight > this.$refs.editor.clientHeight) {
-      this.$refs.editor.style.height = `${Math.min(window.innerHeight - 200, this.$refs.editor.scrollHeight + 5)}px`;
-    }
+  async mounted() {
+    const editor = this.$refs.editor;
 
     new ResizeObserver((entries) => {
       if (!this.previewActive && !kadi.utils.isFullscreen()) {
         this.prevEditorHeight = entries[0].borderBoxSize[0].blockSize;
       }
-    }).observe(this.$refs.editor);
+    }).observe(editor);
 
     this.saveCheckpoint();
 
     this.$el.addEventListener('keydown', this.keydownHandler);
     this.$el.addEventListener('fullscreenchange', this.resizeView);
+
+    await this.$nextTick();
+
+    if (this.autosize && editor.scrollHeight > editor.clientHeight) {
+      editor.style.height = `${Math.min(window.innerHeight - 200, editor.scrollHeight + 5)}px`;
+    }
   },
   methods: {
     toggleFullscreen() {

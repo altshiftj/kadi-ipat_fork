@@ -52,7 +52,7 @@ export default {
     // Customize some of the rendering rules.
     this.renderer.renderer.rules.heading_open = (tokens, idx, options, env, self) => {
       const token = tokens[idx];
-      const sizes = [1.7, 1.5, 1.4, 1.3, 1.2, 1.1];
+      const sizes = [1.8, 1.6, 1.4, 1.2, 1.1, 1.0];
       const level = token.markup.length - 1;
 
       token.attrSet('class', 'font-weight-bold');
