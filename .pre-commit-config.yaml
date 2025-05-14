@@ -64,4 +64,4 @@ repos:
           - eslint@9.26.0
           - eslint-plugin-html@8.1.2
           - eslint-plugin-vue@10.1.0
-          - globals@16.0.0
+          - globals@16.1.0
