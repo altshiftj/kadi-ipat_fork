@@ -12,41 +12,34 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {onMounted, ref, watch} from 'vue';
+
+const props = defineProps({
+  timestamp: String,
+  refreshInterval: {
+    type: Number,
+    default: 60_000,
+  },
+});
+
+const fromNow = ref('');
+const title = ref('');
+
+function updateTimestamp() {
+  const date = dayjs(props.timestamp);
+  fromNow.value = date.fromNow();
+  title.value = date.format('LL LTS');
+}
+
+watch(() => props.timestamp, updateTimestamp);
+
+onMounted(() => {
+  updateTimestamp();
+  setInterval(updateTimestamp, props.refreshInterval);
+});
+</script>
+
 <template>
   <span class="elevated" :title="title">{{ fromNow }}</span>
 </template>
-
-<script>
-export default {
-  props: {
-    timestamp: String,
-    refreshInterval: {
-      type: Number,
-      default: 60_000,
-    },
-  },
-  data() {
-    return {
-      fromNow: '',
-      title: '',
-    };
-  },
-  watch: {
-    timestamp() {
-      this.updateTimestamp();
-    },
-  },
-  mounted() {
-    this.updateTimestamp();
-    setInterval(() => this.updateTimestamp(), this.refreshInterval);
-  },
-  methods: {
-    updateTimestamp() {
-      const date = dayjs(this.timestamp);
-
-      this.fromNow = date.fromNow();
-      this.title = date.format('LL LTS');
-    },
-  },
-};
-</script>

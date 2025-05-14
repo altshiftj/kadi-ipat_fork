@@ -12,19 +12,17 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {computed} from 'vue';
+
+const props = defineProps({
+  endpoints: Object,
+  settings: Object,
+});
+
+const input = computed(() => (props.settings.text ? props.settings.text : ''));
+</script>
+
 <template>
   <markdown-renderer :input="input"></markdown-renderer>
 </template>
-
-<script>
-import dashboardPanelMixin from 'scripts/components/mixins/dashboard-panel-mixin';
-
-export default {
-  mixins: [dashboardPanelMixin],
-  computed: {
-    input() {
-      return this.settings.text ? this.settings.text : '';
-    },
-  },
-};
-</script>

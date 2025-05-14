@@ -12,19 +12,16 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {computed} from 'vue';
+
+const props = defineProps({
+  timestamp: String,
+});
+
+const localTimestamp = computed(() => dayjs(props.timestamp).format('LL LTS'));
+</script>
+
 <template>
   <span>{{ localTimestamp }}</span>
 </template>
-
-<script>
-export default {
-  props: {
-    timestamp: String,
-  },
-  computed: {
-    localTimestamp() {
-      return dayjs(this.timestamp).format('LL LTS');
-    },
-  },
-};
-</script>

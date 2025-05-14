@@ -12,13 +12,63 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {computed, onBeforeMount, watch} from 'vue';
+
+const props = defineProps({
+  endpoints: Object,
+  settings: Object,
+});
+
+const perPageParam = 'per_page';
+
+const template = computed(() => props.settings.template);
+const queryString = computed(() => props.settings.queryString);
+
+const newRecordEndpoint = computed(() => {
+  if (!template.value) {
+    return null;
+  }
+
+  const url = kadi.utils.setSearchParam('template', template.value.id, true, props.endpoints.newRecord);
+  return url.toString();
+});
+
+const recordsEndpoint = computed(() => {
+  let url = props.endpoints.records;
+  const params = new URLSearchParams(queryString.value);
+
+  for (const [key, value] of params) {
+    if ([perPageParam, 'page'].includes(key)) {
+      continue;
+    }
+
+    url = kadi.utils.setSearchParam(key, value, false, url);
+  }
+
+  return url.toString();
+});
+
+let perPage = 6;
+
+function updatePerPage() {
+  const params = new URLSearchParams(queryString.value);
+  const perPage_ = Number.parseInt(params.get(perPageParam), 10);
+
+  if (perPage_) {
+    perPage = Math.max(1, perPage_);
+  }
+}
+
+watch(queryString, updatePerPage);
+
+onBeforeMount(updatePerPage);
+</script>
+
 <template>
   <div>
     <div v-if="template" class="mt-1 mb-2">
-      <a target="_blank"
-         rel="noopener noreferrer"
-         class="btn btn-sm btn-primary"
-         :href="newRecordEndpoint">
+      <a target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" :href="newRecordEndpoint">
         {{ $t('New record') }}
       </a>
     </div>
@@ -34,65 +84,3 @@
     </div>
   </div>
 </template>
-
-<script>
-import dashboardPanelMixin from 'scripts/components/mixins/dashboard-panel-mixin';
-
-export default {
-  mixins: [dashboardPanelMixin],
-  data() {
-    return {
-      perPageParam: 'per_page',
-      perPage: 6,
-    };
-  },
-  computed: {
-    template() {
-      return this.settings.template;
-    },
-    queryString() {
-      return this.settings.queryString;
-    },
-    newRecordEndpoint() {
-      if (!this.template) {
-        return null;
-      }
-
-      const url = kadi.utils.setSearchParam('template', this.template.id, true, this.endpoints.newRecord);
-      return url.toString();
-    },
-    recordsEndpoint() {
-      let url = this.endpoints.records;
-      const params = new URLSearchParams(this.queryString);
-
-      for (const [key, value] of params) {
-        if ([this.perPageParam, 'page'].includes(key)) {
-          continue;
-        }
-
-        url = kadi.utils.setSearchParam(key, value, false, url);
-      }
-
-      return url.toString();
-    },
-  },
-  watch: {
-    queryString() {
-      this.updatePerPage();
-    },
-  },
-  created() {
-    this.updatePerPage();
-  },
-  methods: {
-    updatePerPage() {
-      const params = new URLSearchParams(this.queryString);
-      const perPage = Number.parseInt(params.get(this.perPageParam), 10);
-
-      if (perPage) {
-        this.perPage = Math.max(1, perPage);
-      }
-    },
-  },
-};
-</script>

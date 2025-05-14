@@ -12,6 +12,28 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {ref} from 'vue';
+
+const props = defineProps({
+  title: String,
+  body: String,
+  timestamp: String,
+  dismissEndpoint: String,
+});
+
+const active = ref(true);
+
+async function dismiss() {
+  try {
+    await axios.delete(props.dismissEndpoint);
+    active.value = false;
+  } catch (error) {
+    kadi.base.flashDanger($t('Error dismissing notification.'), error.request);
+  }
+}
+</script>
+
 <template>
   <div v-if="active" class="toast show mw-100">
     <div class="toast-header bg-primary">
@@ -40,29 +62,3 @@
   box-shadow: none;
 }
 </style>
-
-<script>
-export default {
-  props: {
-    title: String,
-    body: String,
-    timestamp: String,
-    dismissEndpoint: String,
-  },
-  data() {
-    return {
-      active: true,
-    };
-  },
-  methods: {
-    async dismiss() {
-      try {
-        await axios.delete(this.dismissEndpoint);
-        this.active = false;
-      } catch (error) {
-        kadi.base.flashDanger($t('Error dismissing notification.'), error.request);
-      }
-    },
-  },
-};
-</script>

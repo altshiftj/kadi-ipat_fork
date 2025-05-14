@@ -12,6 +12,21 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import Cookies from 'js-cookie';
+
+const props = defineProps({
+  cookieName: String,
+  cookieSecure: Boolean,
+  locales: Object,
+});
+
+function switchLocale(locale) {
+  Cookies.set(props.cookieName, locale, {secure: props.cookieSecure, expires: 365, sameSite: 'Lax'});
+  window.location.reload();
+}
+</script>
+
 <template>
   <div class="dropup float-lg-right">
     <a class="footer-item" href="#" data-toggle="dropdown">
@@ -40,14 +55,3 @@
   }
 }
 </style>
-
-<script>
-import localeCookieMixin from 'scripts/components/mixins/locale-cookie-mixin';
-
-export default {
-  mixins: [localeCookieMixin],
-  props: {
-    locales: Object,
-  },
-};
-</script>

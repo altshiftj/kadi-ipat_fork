@@ -12,6 +12,119 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {onBeforeMount, onMounted, ref, watch} from 'vue';
+
+const props = defineProps({
+  maxItems: {
+    type: Number,
+    default: 5,
+  },
+});
+
+const items = ref([]);
+const collapsed = ref(false);
+
+let initialized = false;
+
+const id = kadi.utils.randomAlnum();
+const itemsStorageKey = 'recently_visited_items';
+const collapseStorageKey = 'recently_visited_collapse';
+
+const itemTypes = {
+  record: $t('Record'),
+  collection: $t('Collection'),
+  template: $t('Template'),
+  group: $t('Group'),
+};
+
+function addItem(type, title, identifier, endpoint, timestamp = null) {
+  const item = {
+    id: kadi.utils.randomAlnum(),
+    timestamp: timestamp || new Date().toISOString(),
+    type,
+    title,
+    identifier,
+    endpoint,
+  };
+
+  // If an item already exists, it will be removed at first and then added again, with potentially updated values. We
+  // simply use the endpoint as a unique identification of an item.
+  const index = items.value.findIndex((el) => el.endpoint === endpoint);
+
+  if (index !== -1) {
+    items.value.splice(index, 1);
+  }
+
+  // Add items in order when initializing and to the front otherwise.
+  if (!initialized) {
+    items.value.push(item);
+  } else {
+    items.value.unshift(item);
+  }
+
+  items.value = items.value.slice(0, props.maxItems);
+
+  if (initialized) {
+    const results = [];
+
+    for (const item of items.value) {
+      const newItem = {...item};
+      delete newItem.id;
+      results.push(newItem);
+    }
+
+    window.localStorage.setItem(itemsStorageKey, JSON.stringify(results));
+  }
+}
+
+function clearItems() {
+  items.value = [];
+  window.localStorage.removeItem(itemsStorageKey);
+}
+
+watch(collapsed, () => {
+  if (collapsed.value) {
+    window.localStorage.setItem(collapseStorageKey, 'true');
+  } else {
+    window.localStorage.removeItem(collapseStorageKey);
+  }
+});
+
+onBeforeMount(() => {
+  if (kadi.globals.userActive) {
+    if (window.localStorage.getItem(collapseStorageKey)) {
+      collapsed.value = true;
+    } else {
+      collapsed.value = false;
+    }
+  }
+});
+
+onMounted(() => {
+  if (!kadi.globals.userActive) {
+    // Clear all items for non-active users.
+    clearItems();
+  } else {
+    try {
+      const items = JSON.parse(window.localStorage.getItem(itemsStorageKey));
+
+      for (const item of items) {
+        addItem(item.type, item.title, item.identifier, item.endpoint, item.timestamp);
+      }
+    } catch {
+      clearItems();
+    }
+
+    initialized = true;
+  }
+});
+
+defineExpose({
+  addItem,
+});
+</script>
+
 <template>
   <div v-show="items.length > 0" v-if="kadi.globals.userActive" class="card">
     <div class="card-header py-1" :class="{'border-bottom-0': collapsed}">
@@ -71,111 +184,3 @@
   }
 }
 </style>
-
-<script>
-export default {
-  props: {
-    maxItems: {
-      type: Number,
-      default: 5,
-    },
-  },
-  data() {
-    return {
-      items: [],
-      itemsStorageKey: 'recently_visited_items',
-      collapseStorageKey: 'recently_visited_collapse',
-      id: kadi.utils.randomAlnum(),
-      collapsed: null,
-      initialized: false,
-      itemTypes: {
-        record: $t('Record'),
-        collection: $t('Collection'),
-        template: $t('Template'),
-        group: $t('Group'),
-      },
-    };
-  },
-  watch: {
-    collapsed() {
-      if (this.collapsed) {
-        window.localStorage.setItem(this.collapseStorageKey, 'true');
-      } else {
-        window.localStorage.removeItem(this.collapseStorageKey);
-      }
-    },
-  },
-  created() {
-    if (kadi.globals.userActive) {
-      if (window.localStorage.getItem(this.collapseStorageKey)) {
-        this.collapsed = true;
-      } else {
-        this.collapsed = false;
-      }
-    }
-  },
-  mounted() {
-    if (!kadi.globals.userActive) {
-      // Clear all items for non-active users.
-      this.clearItems();
-    } else {
-      try {
-        const items = JSON.parse(window.localStorage.getItem(this.itemsStorageKey));
-
-        for (const item of items) {
-          this.addItem(item.type, item.title, item.identifier, item.endpoint, item.timestamp);
-        }
-      } catch {
-        this.clearItems();
-      }
-
-      this.initialized = true;
-    }
-  },
-  methods: {
-    addItem(type, title, identifier, endpoint, timestamp = null) {
-      const item = {
-        id: kadi.utils.randomAlnum(),
-        timestamp: timestamp || new Date().toISOString(),
-        type,
-        title,
-        identifier,
-        endpoint,
-      };
-
-      // If an item already exists, it will be removed at first and then added again, with potentially updated values.
-      // We simply use the endpoint as a unique identification of an item.
-      const index = this.items.findIndex((el) => el.endpoint === endpoint);
-
-      if (index !== -1) {
-        this.items.splice(index, 1);
-      }
-
-      // Add items in order when initializing and to the front otherwise.
-      if (!this.initialized) {
-        this.items.push(item);
-      } else {
-        this.items.unshift(item);
-      }
-
-      this.items = this.items.slice(0, this.maxItems);
-
-      if (this.initialized) {
-        const results = [];
-
-        for (const item of this.items) {
-          const newItem = {...item};
-          delete newItem.id;
-          results.push(newItem);
-        }
-
-        window.localStorage.setItem(this.itemsStorageKey, JSON.stringify(results));
-      }
-    },
-    clearItems() {
-      this.items = [];
-      window.localStorage.removeItem(this.itemsStorageKey);
-    },
-  },
-};
-</script>

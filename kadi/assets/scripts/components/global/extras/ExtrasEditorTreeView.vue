@@ -12,6 +12,21 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+defineProps({
+  extras: Array,
+});
+
+const emit = defineEmits(['focus-extra']);
+
+function focusExtra(extra, event = null) {
+  // Do not focus the extra when clicking on the collapse toggle.
+  if (event === null || !event.target.classList.contains('collapse-toggle')) {
+    emit('focus-extra', extra);
+  }
+}
+</script>
+
 <template>
   <div>
     <div v-for="(extra, index) in extras" :key="extra.id">
@@ -55,20 +70,3 @@
   }
 }
 </style>
-
-<script>
-export default {
-  props: {
-    extras: Array,
-  },
-  emits: ['focus-extra'],
-  methods: {
-    focusExtra(extra, event = null) {
-      // Do not focus the extra when clicking on the collapse toggle.
-      if (event === null || !event.target.classList.contains('collapse-toggle')) {
-        this.$emit('focus-extra', extra);
-      }
-    },
-  },
-};
-</script>

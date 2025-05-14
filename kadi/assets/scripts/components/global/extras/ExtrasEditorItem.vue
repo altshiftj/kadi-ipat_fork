@@ -13,8 +13,322 @@
    - limitations under the License. -->
 
 <!-- eslint-disable vue/no-mutating-props -->
+<script setup>
+import {computed, inject, nextTick, onMounted, useTemplateRef} from 'vue';
+
+const props = defineProps({
+  extra: Object,
+  index: Number,
+  editingMode: Boolean,
+  nestedType: String,
+  depth: Number,
+});
+
+const emit = defineEmits([
+  'add-extra',
+  'remove-extra',
+  'duplicate-extra',
+  'show-term-search',
+  'save-checkpoint',
+  'init-nested-value',
+]);
+
+const extraRef = useTemplateRef('extra-ref');
+
+const templateEndpoint = inject('templateEndpoint');
+const enableTermSearch = inject('enableTermSearch');
+
+let prevType = null;
+
+// Used for selecting the correct input when focusing an extra.
+const typeInputClass = computed(() => `type-input-${props.extra.id}`);
+const keyInputClass = computed(() => `key-input-${props.extra.id}`);
+const valueInputClass = computed(() => `value-input-${props.extra.id}`);
+
+const isNumericType = computed(() => ['int', 'float'].includes(props.extra.type.value));
+const isNestedType = computed(() => kadi.utils.isNestedType(props.extra.type.value));
+const isInList = computed(() => props.nestedType === 'list');
+const hasTemplateSelection = computed(() => templateEndpoint && isNestedType.value);
+
+const isRequired = computed(() => {
+  const validation = props.extra.validation.value;
+  return validation && validation.required;
+});
+
+const hasRange = computed(() => {
+  const validation = props.extra.validation.value;
+  return validation && validation.range && (validation.range.min !== null || validation.range.max !== null);
+});
+
+const hasOptions = computed(() => {
+  const validation = props.extra.validation.value;
+  return validation && validation.options && validation.options.length > 0;
+});
+
+const keyModel = computed({
+  get() {
+    return isInList.value ? `(${props.index + 1})` : props.extra.key.value;
+  },
+  set(value) {
+    props.extra.key.value = value;
+  },
+});
+
+const valueModel = computed(() => {
+  if (isNestedType.value) {
+    return '';
+  }
+
+  if (isNumericType.value) {
+    return kadi.utils.toExponentional(props.extra.value.value);
+  }
+
+  return props.extra.value.value;
+});
+
+const valueTooltip = computed(() => {
+  const validation = props.extra.validation.value;
+
+  if (!validation) {
+    return '';
+  }
+
+  if (validation.iri) {
+    return $t('Must be a valid IRI.');
+  }
+
+  if (hasRange.value) {
+    const ranges = [];
+
+    if (validation.range.min !== null) {
+      ranges.push(`\u2265 ${kadi.utils.toExponentional(validation.range.min)}`);
+    }
+    if (validation.range.max !== null) {
+      ranges.push(`\u2264 ${kadi.utils.toExponentional(validation.range.max)}`);
+    }
+
+    return ranges.join(', ');
+  }
+
+  return '';
+});
+
+const valueContainerClasses = computed(() => {
+  let cols = isNumericType.value ? 5 : 8;
+
+  if (!props.editingMode && props.nestedType !== 'list') {
+    cols += 4;
+  }
+
+  let classes = `custom-col-${cols}`;
+
+  if (props.nestedType) {
+    classes += ' custom-mr';
+  }
+
+  return classes;
+});
+
+function clampRangeValue(value) {
+  if (!hasRange.value) {
+    return value;
+  }
+
+  const range = props.extra.validation.value.range;
+
+  if (range.min !== null && props.extra.value.value < range.min) {
+    kadi.base.flashInfo($t('Value has been changed to the minimum allowed value.'));
+    return range.min;
+  }
+  if (range.max !== null && props.extra.value.value > range.max) {
+    kadi.base.flashInfo($t('Value has been changed to the maximum allowed value.'));
+    return range.max;
+  }
+
+  return value;
+};
+
+function convertValue(value, applyValidation = false) {
+  if (value === null) {
+    return value;
+  }
+
+  let newValue = value;
+
+  if (typeof newValue === 'string') {
+    newValue = newValue.trim();
+  }
+
+  if (props.extra.type.value === 'str') {
+    newValue = String(newValue);
+  } else if (isNumericType.value) {
+    if (newValue) {
+      newValue = Number.parseFloat(newValue, 10);
+
+      if (window.isNaN(newValue)) {
+        newValue = 0;
+      } else {
+        if (props.extra.type.value === 'int') {
+          newValue = Math.trunc(newValue);
+
+          if (newValue > Number.MAX_SAFE_INTEGER) {
+            newValue = Number.MAX_SAFE_INTEGER;
+            kadi.base.flashInfo($t('Value has been changed to the maximum integer value.'));
+          } else if (newValue < -Number.MAX_SAFE_INTEGER) {
+            newValue = -Number.MAX_SAFE_INTEGER;
+            kadi.base.flashInfo($t('Value has been changed to the minimum integer value.'));
+          }
+        } else if (newValue === Infinity) {
+          newValue = Number.MAX_VALUE;
+          kadi.base.flashInfo($t('Value has been changed to the maximum float value.'));
+        } else if (newValue === -Infinity) {
+          newValue = Number.MIN_VALUE;
+          kadi.base.flashInfo($t('Value has been changed to the minimum float value.'));
+        }
+      }
+
+      if (applyValidation) {
+        newValue = clampRangeValue(newValue);
+      }
+    }
+  } else if (props.extra.type.value === 'bool') {
+    if (newValue === 'true') {
+      newValue = true;
+    } else if (newValue === 'false') {
+      newValue = false;
+    }
+  }
+
+  if (newValue === '') {
+    newValue = null;
+  }
+
+  return newValue;
+}
+
+function changeType() {
+  props.extra.value.value = convertValue(props.extra.value.value, true);
+
+  const specialInputTypes = ['bool', 'date'];
+  if ((!isNestedType.value && kadi.utils.isNestedType(prevType))
+      || specialInputTypes.includes(props.extra.type.value)
+      || specialInputTypes.includes(prevType)) {
+    props.extra.value.value = null;
+  }
+
+  if (isNestedType.value && !kadi.utils.isNestedType(prevType)) {
+    emit('init-nested-value');
+  }
+
+  prevType = props.extra.type.value;
+
+  // No need to create a checkpoint here, since changing a type also triggers the "validate" function, which will create
+  // the checkpoint only after possible changes in the validation based on the type have occured as well.
+}
+
+async function changeString(prop, value) {
+  const oldValue = props.extra[prop].value;
+  // Set the value to the given value as is first, as otherwise the view is not updated correctly if the converted value
+  // is the same as before.
+  props.extra[prop].value = value;
+
+  await nextTick();
+
+  let newValue = value.trim();
+
+  if (newValue === '') {
+    newValue = null;
+  }
+
+  props.extra[prop].value = newValue;
+
+  if (oldValue !== newValue) {
+    emit('save-checkpoint');
+  }
+}
+
+async function changeValue(value) {
+  const oldValue = props.extra.value.value;
+  // See comment in 'changeString'.
+  props.extra.value.value = value;
+
+  await nextTick();
+
+  const newValue = convertValue(value, true);
+  props.extra.value.value = newValue;
+
+  if (oldValue !== newValue) {
+    emit('save-checkpoint');
+  }
+}
+
+function getOptionValue(value) {
+  if (isNumericType.value) {
+    return kadi.utils.toExponentional(value);
+  }
+
+  return value;
+}
+
+function validate(validation) {
+  props.extra.validation.value = validation;
+
+  // Apply the validation to the current value, if applicable.
+  if (props.extra.value.value) {
+    if (hasOptions.value) {
+      const options = props.extra.validation.value.options;
+
+      if (!options.includes(props.extra.value.value)) {
+        props.extra.value.value = null;
+      }
+    }
+
+    props.extra.value.value = clampRangeValue(props.extra.value.value);
+  }
+
+  emit('save-checkpoint');
+}
+
+function selectTemplate(template) {
+  emit('init-nested-value', template.endpoint);
+}
+
+function editDetails() {
+  props.extra.editValidation = false;
+  props.extra.editDetails = !props.extra.editDetails;
+}
+
+function editValidation() {
+  props.extra.editDetails = false;
+  props.extra.editValidation = !props.extra.editValidation;
+}
+
+onMounted(() => {
+  prevType = props.extra.type.value;
+
+  if (props.extra.description.errors.length > 0 || props.extra.term.errors.length > 0) {
+    props.extra.editDetails = true;
+  }
+  if (props.extra.validation.errors.length > 0) {
+    props.extra.editValidation = true;
+  }
+
+  extraRef.value.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'i') {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (props.editingMode || isInList.value) {
+        emit('add-extra');
+      }
+    }
+  });
+});
+</script>
+
+<!-- eslint-disable vue/no-mutating-props -->
 <template>
-  <div class="form-group" tabindex="-1">
+  <div ref="extra-ref" class="form-group" tabindex="-1">
     <div class="form-row mr-0" :class="{'drag': extra.isDragging}">
       <!-- Type selection. -->
       <div class="custom-col-4 custom-mb" :class="{'custom-mr': nestedType}">
@@ -273,8 +587,6 @@
          class="card mt-1 pl-3 py-2 extras"
          :class="{'even': depth % 2 == 0, 'nested': depth > 0}">
       <extras-editor-items :extras="extra.value.value"
-                           :template-endpoint="templateEndpoint"
-                           :enable-term-search="enableTermSearch"
                            :editing-mode="editingMode"
                            :nested-type="extra.type.value"
                            :depth="depth + 1"
@@ -347,314 +659,3 @@
   }
 }
 </style>
-
-<!-- eslint-disable vue/no-mutating-props -->
-<script>
-export default {
-  props: {
-    extra: Object,
-    index: Number,
-    templateEndpoint: String,
-    enableTermSearch: Boolean,
-    editingMode: Boolean,
-    nestedType: String,
-    depth: Number,
-  },
-  emits: [
-    'add-extra',
-    'remove-extra',
-    'duplicate-extra',
-    'show-term-search',
-    'save-checkpoint',
-    'init-nested-value',
-  ],
-  data() {
-    return {
-      prevType: null,
-    };
-  },
-  computed: {
-    typeInputClass() {
-      return `type-input-${this.extra.id}`;
-    },
-    keyInputClass() {
-      return `key-input-${this.extra.id}`;
-    },
-    valueInputClass() {
-      return `value-input-${this.extra.id}`;
-    },
-    keyModel: {
-      get() {
-        return this.isInList ? `(${this.index + 1})` : this.extra.key.value;
-      },
-      set(value) {
-        this.extra.key.value = value;
-      },
-    },
-    valueModel() {
-      if (this.isNestedType) {
-        return '';
-      }
-
-      if (this.isNumericType) {
-        return kadi.utils.toExponentional(this.extra.value.value);
-      }
-
-      return this.extra.value.value;
-    },
-    valueTooltip() {
-      const validation = this.extra.validation.value;
-
-      if (!validation) {
-        return '';
-      }
-
-      if (validation.iri) {
-        return $t('Must be a valid IRI.');
-      }
-
-      if (this.hasRange) {
-        const ranges = [];
-
-        if (validation.range.min !== null) {
-          ranges.push(`\u2265 ${kadi.utils.toExponentional(validation.range.min)}`);
-        }
-        if (validation.range.max !== null) {
-          ranges.push(`\u2264 ${kadi.utils.toExponentional(validation.range.max)}`);
-        }
-
-        return ranges.join(', ');
-      }
-
-      return '';
-    },
-    valueContainerClasses() {
-      let cols = this.isNumericType ? 5 : 8;
-
-      if (!this.editingMode && this.nestedType !== 'list') {
-        cols += 4;
-      }
-
-      let classes = `custom-col-${cols}`;
-
-      if (this.nestedType) {
-        classes += ' custom-mr';
-      }
-
-      return classes;
-    },
-    isNumericType() {
-      return ['int', 'float'].includes(this.extra.type.value);
-    },
-    isNestedType() {
-      return kadi.utils.isNestedType(this.extra.type.value);
-    },
-    isInList() {
-      return this.nestedType === 'list';
-    },
-    isRequired() {
-      const validation = this.extra.validation.value;
-      return validation && validation.required;
-    },
-    hasRange() {
-      const validation = this.extra.validation.value;
-      return validation && validation.range && (validation.range.min !== null || validation.range.max !== null);
-    },
-    hasOptions() {
-      const validation = this.extra.validation.value;
-      return validation && validation.options && validation.options.length > 0;
-    },
-    hasTemplateSelection() {
-      return this.templateEndpoint && this.isNestedType;
-    },
-  },
-  mounted() {
-    this.prevType = this.extra.type.value;
-
-    if (this.extra.description.errors.length > 0 || this.extra.term.errors.length > 0) {
-      this.extra.editDetails = true;
-    }
-    if (this.extra.validation.errors.length > 0) {
-      this.extra.editValidation = true;
-    }
-
-    this.$el.addEventListener('keydown', this.keydownHandler);
-  },
-  methods: {
-    clampRangeValue(value) {
-      if (!this.hasRange) {
-        return value;
-      }
-
-      const range = this.extra.validation.value.range;
-
-      if (range.min !== null && this.extra.value.value < range.min) {
-        kadi.base.flashInfo($t('Value has been changed to the minimum allowed value.'));
-        return range.min;
-      }
-      if (range.max !== null && this.extra.value.value > range.max) {
-        kadi.base.flashInfo($t('Value has been changed to the maximum allowed value.'));
-        return range.max;
-      }
-
-      return value;
-    },
-    convertValue(value, applyValidation = false) {
-      if (value === null) {
-        return value;
-      }
-
-      let newValue = value;
-
-      if (typeof newValue === 'string') {
-        newValue = newValue.trim();
-      }
-
-      if (this.extra.type.value === 'str') {
-        newValue = String(newValue);
-      } else if (this.isNumericType) {
-        if (newValue) {
-          newValue = Number.parseFloat(newValue, 10);
-
-          if (window.isNaN(newValue)) {
-            newValue = 0;
-          } else {
-            if (this.extra.type.value === 'int') {
-              newValue = Math.trunc(newValue);
-
-              if (newValue > Number.MAX_SAFE_INTEGER) {
-                newValue = Number.MAX_SAFE_INTEGER;
-                kadi.base.flashInfo($t('Value has been changed to the maximum integer value.'));
-              } else if (newValue < -Number.MAX_SAFE_INTEGER) {
-                newValue = -Number.MAX_SAFE_INTEGER;
-                kadi.base.flashInfo($t('Value has been changed to the minimum integer value.'));
-              }
-            } else if (newValue === Infinity) {
-              newValue = Number.MAX_VALUE;
-              kadi.base.flashInfo($t('Value has been changed to the maximum float value.'));
-            } else if (newValue === -Infinity) {
-              newValue = Number.MIN_VALUE;
-              kadi.base.flashInfo($t('Value has been changed to the minimum float value.'));
-            }
-          }
-
-          if (applyValidation) {
-            newValue = this.clampRangeValue(newValue);
-          }
-        }
-      } else if (this.extra.type.value === 'bool') {
-        if (newValue === 'true') {
-          newValue = true;
-        } else if (newValue === 'false') {
-          newValue = false;
-        }
-      }
-
-      if (newValue === '') {
-        newValue = null;
-      }
-
-      return newValue;
-    },
-    changeType() {
-      this.extra.value.value = this.convertValue(this.extra.value.value, true);
-
-      const specialInputTypes = ['bool', 'date'];
-      if ((!this.isNestedType && kadi.utils.isNestedType(this.prevType))
-          || specialInputTypes.includes(this.extra.type.value)
-          || specialInputTypes.includes(this.prevType)) {
-        this.extra.value.value = null;
-      }
-
-      if (this.isNestedType && !kadi.utils.isNestedType(this.prevType)) {
-        this.$emit('init-nested-value');
-      }
-
-      this.prevType = this.extra.type.value;
-
-      // No need to create a checkpoint here, since changing a type also triggers the "validate" function, which will
-      // create the checkpoint only after possible changes in the validation based on the type have occured as well.
-    },
-    async changeString(prop, value) {
-      const oldValue = this.extra[prop].value;
-      // Set the value to the given value as is first, as otherwise the view is not updated correctly if the converted
-      // value is the same as before.
-      this.extra[prop].value = value;
-
-      await this.$nextTick();
-
-      let newValue = value.trim();
-
-      if (newValue === '') {
-        newValue = null;
-      }
-
-      this.extra[prop].value = newValue;
-
-      if (oldValue !== newValue) {
-        this.$emit('save-checkpoint');
-      }
-    },
-    async changeValue(value) {
-      const oldValue = this.extra.value.value;
-      // See comment in 'changeString'.
-      this.extra.value.value = value;
-
-      await this.$nextTick();
-
-      const newValue = this.convertValue(value, true);
-      this.extra.value.value = newValue;
-
-      if (oldValue !== newValue) {
-        this.$emit('save-checkpoint');
-      }
-    },
-    getOptionValue(value) {
-      if (this.isNumericType) {
-        return kadi.utils.toExponentional(value);
-      }
-
-      return value;
-    },
-    validate(validation) {
-      this.extra.validation.value = validation;
-
-      // Apply the validation to the current value, if applicable.
-      if (this.extra.value.value) {
-        if (this.hasOptions) {
-          const options = this.extra.validation.value.options;
-
-          if (!options.includes(this.extra.value.value)) {
-            this.extra.value.value = null;
-          }
-        }
-
-        this.extra.value.value = this.clampRangeValue(this.extra.value.value);
-      }
-
-      this.$emit('save-checkpoint');
-    },
-    selectTemplate(template) {
-      this.$emit('init-nested-value', template.endpoint);
-    },
-    editDetails() {
-      this.extra.editValidation = false;
-      this.extra.editDetails = !this.extra.editDetails;
-    },
-    editValidation() {
-      this.extra.editDetails = false;
-      this.extra.editValidation = !this.extra.editValidation;
-    },
-    keydownHandler(e) {
-      if (e.ctrlKey && e.key === 'i') {
-        e.preventDefault();
-        e.stopPropagation();
-
-        if (this.editingMode || this.isInList) {
-          this.$emit('add-extra');
-        }
-      }
-    },
-  },
-};
-</script>

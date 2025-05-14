@@ -48,10 +48,12 @@ $bg-note: #f5ec9a;
 </style>
 
 <script>
-import workflowNodeMixin from 'scripts/components/mixins/workflow-node-mixin';
-
 export default {
-  mixins: [workflowNodeMixin],
+  props: {
+    data: Object,
+    emit: Function,
+    seed: Number,
+  },
   data() {
     return {
       text: this.data.text,
@@ -66,6 +68,14 @@ export default {
     text() {
       this.data.setText(this.text);
     },
+  },
+  mounted() {
+    const observer = new ResizeObserver((entries) => {
+      const borderBox = entries[0].borderBoxSize[0];
+      this.data.setWidth(borderBox.inlineSize);
+      this.data.setHeight(borderBox.blockSize);
+    });
+    observer.observe(this.$refs.node);
   },
 };
 </script>

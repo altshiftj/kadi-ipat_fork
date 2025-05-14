@@ -12,6 +12,184 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {computed, nextTick, onMounted, ref, watch} from 'vue';
+
+import VueDraggable from 'vuedraggable';
+
+const props = defineProps({
+  type: String,
+  convertValue: Function,
+  initialValidation: {
+    type: Object,
+    default: () => ({}),
+  },
+});
+
+const emit = defineEmits(['validate']);
+
+const required = ref(false);
+const range = ref({min: null, max: null});
+const options = ref([]);
+const iri = ref(false);
+
+const isNumericType = computed(() => ['int', 'float'].includes(props.type));
+
+let initialized = false;
+
+function updateValidation() {
+  if (!initialized) {
+    return;
+  }
+
+  if (kadi.utils.isNestedType(props.type)) {
+    emit('validate', null);
+    return;
+  }
+
+  const validation = {
+    required: required.value,
+  };
+
+  if (isNumericType.value) {
+    validation.range = {min: range.value.min, max: range.value.max};
+  }
+
+  if (['str', 'int', 'float'].includes(props.type)) {
+    validation.options = [];
+
+    for (const option of options.value) {
+      if (option.value !== null) {
+        validation.options.push(option.value);
+      }
+    }
+  }
+
+  if (props.type === 'str') {
+    validation.iri = iri.value;
+  }
+
+  emit('validate', validation);
+}
+
+async function changeRange(prop, value, updateValidation_ = true) {
+  const prevValue = range.value[prop];
+  // Set the value to the given value as is first, as otherwise the view is not updated correctly if the converted value
+  // is the same as before.
+  range.value[prop] = value;
+
+  await nextTick();
+
+  const newValue = props.convertValue(value);
+  range.value[prop] = newValue;
+
+  if (updateValidation_ && prevValue !== newValue) {
+    updateValidation();
+  }
+}
+
+function getOptionValue(option) {
+  if (isNumericType.value) {
+    return kadi.utils.toExponentional(option.value);
+  }
+
+  return option.value;
+}
+
+function addOption(option = null, index = null) {
+  const newOption = {
+    id: kadi.utils.randomAlnum(),
+    value: props.convertValue(option),
+  };
+
+  kadi.utils.addToArray(options.value, newOption, index);
+}
+
+function removeOption(index) {
+  const option = options.value.splice(index, 1)[0];
+
+  if (option.value !== null) {
+    updateValidation();
+  }
+}
+
+async function changeOption(option, value, updateValidation_ = true) {
+  const prevValue = option.value;
+  // See comment in 'changeRange'.
+  option.value = value;
+
+  await nextTick();
+
+  let newValue = props.convertValue(value);
+  // Check if this option already exists and reset the new value if so.
+  const index = options.value.findIndex((o) => o.value === newValue && o.id !== option.id);
+
+  if (index !== -1) {
+    newValue = null;
+  }
+
+  option.value = newValue;
+
+  if (updateValidation_ && prevValue !== newValue) {
+    updateValidation();
+  }
+}
+
+function endDrag(e) {
+  if (e.oldIndex !== e.newIndex) {
+    updateValidation();
+  }
+}
+
+watch(() => props.type, () => {
+  for (const option of options.value) {
+    changeOption(option, option.value, false);
+  }
+  for (const prop of ['min', 'max']) {
+    changeRange(prop, range.value[prop], false);
+  }
+
+  updateValidation();
+});
+
+watch([required, iri], () => {
+  updateValidation();
+});
+
+onMounted(async() => {
+  addOption();
+
+  // This initialization is enough, since the whole component is re-rendered anyways when e.g. using the undo/redo
+  // functionality.
+  if (props.initialValidation) {
+    required.value = props.initialValidation.required || false;
+    iri.value = props.initialValidation.iri || false;
+
+    const range_ = props.initialValidation.range;
+
+    if (range_) {
+      for (const prop of ['min', 'max']) {
+        range.value[prop] = range_[prop];
+      }
+    }
+
+    const options_ = props.initialValidation.options;
+
+    if (options_ && options_.length > 0) {
+      removeOption(0);
+
+      for (const option of props.initialValidation.options) {
+        addOption(option);
+      }
+    }
+  }
+
+  // Skip first potential change.
+  await nextTick();
+  initialized = true;
+});
+</script>
+
 <template>
   <div class="card">
     <div class="mx-2">
@@ -96,188 +274,3 @@
     </div>
   </div>
 </template>
-
-<script>
-import VueDraggable from 'vuedraggable';
-
-export default {
-  components: {
-    VueDraggable,
-  },
-  props: {
-    type: String,
-    convertValue: Function,
-    initialValidation: {
-      type: Object,
-      default: () => ({}),
-    },
-  },
-  emits: ['validate'],
-  data() {
-    return {
-      initialized: false,
-      required: false,
-      iri: false,
-      range: {
-        min: null,
-        max: null,
-      },
-      options: [],
-    };
-  },
-  computed: {
-    isNumericType() {
-      return ['int', 'float'].includes(this.type);
-    },
-  },
-  watch: {
-    type() {
-      for (const option of this.options) {
-        this.changeOption(option, option.value, false);
-      }
-      for (const prop of ['min', 'max']) {
-        this.changeRange(prop, this.range[prop], false);
-      }
-
-      this.updateValidation();
-    },
-    required() {
-      this.updateValidation();
-    },
-    iri() {
-      this.updateValidation();
-    },
-  },
-  async mounted() {
-    this.addOption();
-
-    // This initialization is enough, since the whole component is re-rendered anyways when e.g. using the undo/redo
-    // functionality.
-    if (this.initialValidation) {
-      this.required = this.initialValidation.required || false;
-      this.iri = this.initialValidation.iri || false;
-
-      const range = this.initialValidation.range;
-
-      if (range) {
-        for (const prop of ['min', 'max']) {
-          this.range[prop] = range[prop];
-        }
-      }
-
-      const options = this.initialValidation.options;
-
-      if (options && options.length > 0) {
-        this.removeOption(0);
-
-        for (const option of this.initialValidation.options) {
-          this.addOption(option);
-        }
-      }
-    }
-
-    // Skip first potential change.
-    await this.$nextTick();
-    this.initialized = true;
-  },
-  methods: {
-    updateValidation() {
-      if (!this.initialized) {
-        return;
-      }
-
-      if (kadi.utils.isNestedType(this.type)) {
-        this.$emit('validate', null);
-        return;
-      }
-
-      const validation = {
-        required: this.required,
-      };
-
-      if (this.isNumericType) {
-        validation.range = {min: this.range.min, max: this.range.max};
-      }
-
-      if (['str', 'int', 'float'].includes(this.type)) {
-        validation.options = [];
-
-        for (const option of this.options) {
-          if (option.value !== null) {
-            validation.options.push(option.value);
-          }
-        }
-      }
-
-      if (this.type === 'str') {
-        validation.iri = this.iri;
-      }
-
-      this.$emit('validate', validation);
-    },
-    async changeRange(prop, value, updateValidation = true) {
-      const prevValue = this.range[prop];
-      // Set the value to the given value as is first, as otherwise the view is not updated correctly if the converted
-      // value is the same as before.
-      this.range[prop] = value;
-
-      await this.$nextTick();
-
-      const newValue = this.convertValue(value);
-      this.range[prop] = newValue;
-
-      if (updateValidation && prevValue !== newValue) {
-        this.updateValidation();
-      }
-    },
-    getOptionValue(option) {
-      if (this.isNumericType) {
-        return kadi.utils.toExponentional(option.value);
-      }
-
-      return option.value;
-    },
-    addOption(option = null, index = null) {
-      const newOption = {
-        id: kadi.utils.randomAlnum(),
-        value: this.convertValue(option),
-      };
-
-      kadi.utils.addToArray(this.options, newOption, index);
-    },
-    removeOption(index) {
-      const option = this.options.splice(index, 1)[0];
-
-      if (option.value !== null) {
-        this.updateValidation();
-      }
-    },
-    async changeOption(option, value, updateValidation = true) {
-      const prevValue = option.value;
-      // See comment in 'changeRange'.
-      option.value = value;
-
-      await this.$nextTick();
-
-      let newValue = this.convertValue(value);
-      // Check if this option already exists and reset the new value if so.
-      const index = this.options.findIndex((o) => o.value === newValue && o.id !== option.id);
-
-      if (index !== -1) {
-        newValue = null;
-      }
-
-      option.value = newValue;
-
-      if (updateValidation && prevValue !== newValue) {
-        this.updateValidation();
-      }
-    },
-    endDrag(e) {
-      if (e.oldIndex !== e.newIndex) {
-        this.updateValidation();
-      }
-    },
-  },
-};
-</script>

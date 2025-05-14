@@ -12,6 +12,20 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {ref} from 'vue';
+
+defineProps({
+  lines: Array,
+  encoding: {
+    type: String,
+    default: null,
+  },
+});
+
+const showMarkdown = ref(true);
+</script>
+
 <template>
   <div>
     <div class="row mb-2">
@@ -39,20 +53,3 @@
     </div>
   </div>
 </template>
-
-<script>
-export default {
-  props: {
-    lines: Array,
-    encoding: {
-      type: String,
-      default: null,
-    },
-  },
-  data() {
-    return {
-      showMarkdown: true,
-    };
-  },
-};
-</script>

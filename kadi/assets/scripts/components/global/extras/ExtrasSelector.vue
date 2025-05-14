@@ -12,71 +12,70 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
-<template>
-  <extras-selector-items ref="items" :extras="extras_" :initial-selection="initialSelection"></extras-selector-items>
-</template>
+<script setup>
+import {onBeforeMount, ref, watch} from 'vue';
 
-<script>
-export default {
-  props: {
-    extras: Array,
-    initialSelection: {
-      type: Object,
-      default: () => ({}),
-    },
+const props = defineProps({
+  extras: Array,
+  initialSelection: {
+    type: Object,
+    default: () => ({}),
   },
-  emits: ['select'],
-  data() {
-    return {
-      extras_: this.extras,
-    };
-  },
-  watch: {
-    extras_: {
-      handler() {
-        this.$emit('select', this.getSelection(this.extras_));
-      },
-      deep: true,
-    },
-  },
-  created() {
-    this.initializeExtras(this.extras_);
-  },
-  methods: {
-    initializeExtras(extras) {
-      extras.forEach((extra) => {
-        extra.id = kadi.utils.randomAlnum();
-        extra.checked = false;
-        extra.disabled = false;
-        extra.collapsed = true;
+});
 
-        if (kadi.utils.isNestedType(extra.type)) {
-          this.initializeExtras(extra.value);
-        }
-      });
-    },
-    getSelection(extras) {
-      const filter = {};
+const emit = defineEmits(['select']);
 
-      for (let i = 0; i < extras.length; i++) {
-        const extra = extras[i];
-        const filterKey = extra.key || i;
+const extras_ = ref(props.extras);
 
-        if (kadi.utils.isNestedType(extra.type)) {
-          const nestedFilter = this.getSelection(extra.value);
+function getSelection(extras) {
+  const filter = {};
 
-          if (Object.keys(nestedFilter).length > 0) {
-            filter[filterKey] = nestedFilter;
-          }
-        }
+  for (let i = 0; i < extras.length; i++) {
+    const extra = extras[i];
+    const filterKey = extra.key || i;
 
-        if (extra.checked) {
-          filter[filterKey] = {};
-        }
+    if (kadi.utils.isNestedType(extra.type)) {
+      const nestedFilter = getSelection(extra.value);
+
+      if (Object.keys(nestedFilter).length > 0) {
+        filter[filterKey] = nestedFilter;
       }
+    }
 
-      return filter;
-    },
+    if (extra.checked) {
+      filter[filterKey] = {};
+    }
+  }
+
+  return filter;
+}
+
+function initializeExtras(extras) {
+  extras.forEach((extra) => {
+    extra.id = kadi.utils.randomAlnum();
+    extra.checked = false;
+    extra.disabled = false;
+    extra.collapsed = true;
+
+    if (kadi.utils.isNestedType(extra.type)) {
+      initializeExtras(extra.value);
+    }
+  });
+}
+
+watch(
+  extras_,
+  () => {
+    emit('select', getSelection(extras_.value));
   },
-};
+  {deep: true},
+);
+
+onBeforeMount(() => {
+  initializeExtras(extras_.value);
+});
 </script>
+
+<template>
+  <extras-selector-items :extras="extras_" :initial-selection="initialSelection"></extras-selector-items>
+</template>

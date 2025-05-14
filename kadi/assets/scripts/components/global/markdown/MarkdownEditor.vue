@@ -12,9 +12,759 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {nextTick, onMounted, ref, useTemplateRef, watch} from 'vue';
+
+import {useUndoRedo} from 'scripts/components/composables/undo-redo.js';
+
+const props = defineProps({
+  id: {
+    type: String,
+    default: 'markdown-editor',
+  },
+  name: {
+    type: String,
+    default: 'markdown-editor',
+  },
+  required: {
+    type: Boolean,
+    default: false,
+  },
+  initialValue: {
+    type: String,
+    default: '',
+  },
+  rows: {
+    type: Number,
+    default: 8,
+  },
+  autosize: {
+    type: Boolean,
+    default: true,
+  },
+  linkEndpoint: {
+    type: String,
+    default: null,
+  },
+  imageEndpoint: {
+    type: String,
+    default: null,
+  },
+  hasError: {
+    type: Boolean,
+    default: false,
+  },
+});
+
+const emit = defineEmits(['input']);
+
+const containerRef = useTemplateRef('container-ref');
+const toolbarRef = useTemplateRef('toolbar-ref');
+const editorRef = useTemplateRef('editor-ref');
+const previewRef = useTemplateRef('preview-ref');
+
+const input = ref(props.initialValue);
+const resizable = ref(true);
+const previewActive = ref(false);
+const linkSelectionActive = ref(false);
+const imageSelectionActive = ref(false);
+const imageWidth = ref(0);
+const imageHeight = ref(0);
+
+const containerId = kadi.utils.randomAlnum();
+const tabSize = 4;
+const toolbarBtnClasses = 'btn btn-link text-primary my-1';
+
+let prevEditorHeight = 0;
+let inputTimeoutHandle = null;
+
+async function selectRange(selectionStart, selectionEnd = null) {
+  await nextTick;
+
+  // Set a single caret first, then focus the editor to scroll to it, then apply the actual selection range, if
+  // applicable. This produces somewhat consistent results across browsers.
+  editorRef.value.selectionStart = editorRef.value.selectionEnd = selectionEnd || selectionStart;
+  editorRef.value.focus();
+  editorRef.value.selectionStart = Math.max(selectionStart, 0);
+}
+
+const {undoable, redoable, undo, redo, saveCheckpoint} = useUndoRedo(
+  () => {
+    return {
+      input: input.value,
+      selectionStart: editorRef.value.selectionStart,
+      selectionEnd: editorRef.value.selectionEnd,
+    };
+  },
+  (data) => {
+    input.value = data.input;
+    selectRange(data.selectionStart, data.selectionEnd);
+  },
+  (currentData, newData) => {
+    if (currentData.input !== newData.input) {
+      // Dispatch a regular 'change' event from the element as well.
+      containerRef.value.dispatchEvent(new Event('change', {bubbles: true}));
+      return true;
+    }
+    return false;
+  },
+  25,
+);
+
+function saveAndUndo() {
+  // Force a checkpoint of the current state before undoing.
+  window.clearTimeout(inputTimeoutHandle);
+  saveCheckpoint();
+  undo();
+}
+
+function toggleFullscreen() {
+  kadi.utils.toggleFullscreen(containerRef.value);
+};
+
+function resizeView() {
+  if (kadi.utils.isFullscreen()) {
+    const toolbarHeight = Math.round(toolbarRef.value.getBoundingClientRect().height);
+
+    editorRef.value.style.height = previewRef.value.style.height = `calc(100vh - ${toolbarHeight - 1}px)`;
+    previewRef.value.style.maxHeight = 'none';
+    previewRef.value.style.borderBottomLeftRadius = previewRef.value.style.borderBottomLeftRadius = '0';
+    toolbarRef.value.style.borderTopLeftRadius = toolbarRef.value.style.borderTopRightRadius = '0';
+
+    resizable.value = false;
+  } else {
+    editorRef.value.style.height = `${prevEditorHeight}px`;
+    previewRef.value.style.height = 'auto';
+    previewRef.value.style.maxHeight = '55vh';
+    previewRef.value.style.borderBottomLeftRadius = previewRef.value.style.borderBottomLeftRadius = '0.25rem';
+    toolbarRef.value.style.borderTopLeftRadius = toolbarRef.value.style.borderTopRightRadius = '0.25rem';
+
+    resizable.value = true;
+  }
+}
+
+function getToolTitle(tool) {
+  const title = tool.label;
+
+  if (tool.shortcut) {
+    return `${title} (${$t('Ctrl')}+${tool.shortcut.toUpperCase()})`;
+  }
+
+  return title;
+}
+
+function getSelectedRows() {
+  let firstRowStart = editorRef.value.selectionStart;
+  let prevChar = input.value[firstRowStart - 1];
+
+  while (firstRowStart > 0 && prevChar !== '\n') {
+    firstRowStart--;
+    prevChar = input.value[firstRowStart - 1];
+  }
+
+  let lastRowEnd = editorRef.value.selectionEnd;
+  let currentChar = input.value[lastRowEnd];
+
+  while (lastRowEnd < input.value.length && currentChar !== '\n') {
+    lastRowEnd++;
+    currentChar = input.value[lastRowEnd];
+  }
+
+  const currentText = input.value.substring(firstRowStart, lastRowEnd);
+  const rows = currentText.split('\n');
+
+  const selectedRows = {
+    start: firstRowStart,
+    end: lastRowEnd,
+    rows: [],
+  };
+
+  for (let i = 0; i < rows.length; i++) {
+    let row = rows[i];
+
+    if (i < (rows.length - 1)) {
+      row += '\n';
+    }
+
+    selectedRows.rows.push(row);
+  }
+
+  return selectedRows;
+}
+
+function handleTab(e) {
+  const selectionStart = editorRef.value.selectionStart;
+  const selectionEnd = editorRef.value.selectionEnd;
+  const selectedRows = getSelectedRows();
+  const spaces = ' '.repeat(tabSize);
+
+  const getAmountToRemove = (text) => {
+    const match = text.match(/^( +)([\s\S]*)/);
+    let toRemove = 0;
+
+    if (match) {
+      toRemove = Math.min(match[1].length, tabSize);
+    }
+
+    return toRemove;
+  };
+
+  if (selectedRows.rows.length === 1) {
+    if (!e.shiftKey) {
+      // Insert a normal tab at the current selection.
+      input.value = input.value.substring(0, selectionStart) + spaces + input.value.substring(selectionEnd);
+      selectRange(selectionStart + spaces.length);
+    } else {
+      // Unindent the current line.
+      const toRemove = getAmountToRemove(selectedRows.rows[0]);
+
+      input.value = input.value.substring(0, selectedRows.start) + input.value.substring(selectedRows.start + toRemove);
+      selectRange(Math.max(selectionStart - toRemove, selectedRows.start));
+    }
+  } else {
+    const endText = input.value.substring(selectedRows.end);
+    input.value = input.value.substring(0, selectedRows.start);
+
+    if (!e.shiftKey) {
+      // Indent all selected lines.
+      for (const row of selectedRows.rows) {
+        input.value += spaces + row;
+      }
+
+      input.value += endText;
+      selectRange(selectionStart + spaces.length, selectionEnd + (selectedRows.rows.length * spaces.length));
+    } else {
+      // Unindent all selected lines.
+      let toRemoveFirst = 0;
+      let toRemoveTotal = 0;
+
+      for (let i = 0; i < selectedRows.rows.length; i++) {
+        const toRemove = getAmountToRemove(selectedRows.rows[i]);
+
+        if (i === 0) {
+          toRemoveFirst = toRemove;
+        }
+
+        toRemoveTotal += toRemove;
+        input.value += selectedRows.rows[i].substring(toRemove);
+      }
+
+      input.value += endText;
+      selectRange(Math.max(selectionStart - toRemoveFirst, selectedRows.start), selectionEnd - toRemoveTotal);
+    }
+  }
+}
+
+function handleEnter() {
+  const selectionStart = editorRef.value.selectionStart;
+  const selectionEnd = editorRef.value.selectionEnd;
+  const firstRow = getSelectedRows().rows[0];
+
+  let insertText = '\n';
+
+  // Handle unordered lists, ordered lists and block quotations.
+  const match = firstRow.match(/^( *)(\* |[0-9]+\. |>+ )([\s\S]*)/);
+
+  if (match) {
+    if (match[2].includes('*')) {
+      insertText += `${match[1]}* `;
+    } else if (match[2].includes('>')) {
+      const prefix = '>'.repeat(match[2].length - 1);
+      insertText += `${match[1]}${prefix} `;
+    } else {
+      insertText += `${match[1]}${Number.parseInt(match[2], 10) + 1}. `;
+    }
+  } else {
+    // Handle spaces at the beginning.
+    const match = firstRow.match(/^( +)([\s\S]*)/);
+
+    if (match) {
+      insertText += match[1];
+    }
+  }
+
+  input.value = input.value.substring(0, selectionStart) + insertText + input.value.substring(selectionEnd);
+  selectRange(selectionStart + insertText.length);
+}
+
+function toggleBlock(startChars, endChars) {
+  const selectionStart = editorRef.value.selectionStart;
+  const selectionEnd = editorRef.value.selectionEnd;
+
+  let removeBlock = false;
+  let newSelectionStart = selectionStart + startChars.length;
+  let newSelectionEnd = selectionEnd + endChars.length;
+
+  if (selectionStart >= startChars.length && selectionEnd <= input.value.length - endChars.length) {
+    const textBlock = input.value.substring(selectionStart - startChars.length, selectionEnd + endChars.length);
+
+    let regexStart = '';
+    let regexEnd = '';
+
+    for (const char of startChars) {
+      regexStart += `\\${char}`;
+    }
+    for (const char of endChars) {
+      regexEnd += `\\${char}`;
+    }
+
+    const regex = new RegExp(`^${regexStart}[\\s\\S]*${regexEnd}$`);
+
+    if (regex.test(textBlock)) {
+      input.value = input.value.substring(0, selectionStart - startChars.length)
+                    + input.value.substring(selectionStart, selectionEnd)
+                    + input.value.substring(selectionEnd + endChars.length, input.value.length);
+      removeBlock = true;
+      newSelectionStart = selectionStart - startChars.length;
+      newSelectionEnd = selectionEnd - endChars.length;
+    }
+  }
+
+  if (!removeBlock) {
+    input.value = input.value.substring(0, selectionStart)
+                  + startChars
+                  + input.value.substring(selectionStart, selectionEnd)
+                  + endChars
+                  + input.value.substring(selectionEnd, input.value.length);
+  }
+
+  selectRange(newSelectionStart, newSelectionEnd);
+}
+
+function togglePrefix(toggleRowsFunc) {
+  const selectedRows = getSelectedRows();
+  const endText = input.value.substring(selectedRows.end);
+
+  input.value = input.value.substring(0, selectedRows.start);
+
+  const newSelections = toggleRowsFunc(
+    selectedRows,
+    editorRef.value.selectionStart,
+    editorRef.value.selectionEnd,
+  );
+
+  input.value += endText;
+
+  selectRange(Math.max(newSelections.start, selectedRows.start), newSelections.end);
+}
+
+function insertText(text) {
+  const selectionEnd = editorRef.value.selectionEnd;
+  input.value = input.value.substring(0, selectionEnd) + text + input.value.substring(selectionEnd);
+  selectRange(selectionEnd + text.length);
+}
+
+function toggleHeading() {
+  togglePrefix((selectedRows, selectionStart, selectionEnd) => {
+    let start = selectionStart;
+    let end = selectionEnd;
+
+    for (let i = 0; i < selectedRows.rows.length; i++) {
+      if ((/^#{1,5} [\s\S]*/).test(selectedRows.rows[i])) {
+        input.value += `#${selectedRows.rows[i]}`;
+
+        end += 1;
+        if (i === 0) {
+          start += 1;
+        }
+      } else if ((/^#{6} [\s\S]*/).test(selectedRows.rows[i])) {
+        input.value += selectedRows.rows[i].substring(7);
+
+        end -= 7;
+        if (i === 0) {
+          start -= 7;
+        }
+      } else {
+        input.value += `# ${selectedRows.rows[i]}`;
+
+        end += 2;
+        if (i === 0) {
+          start += 2;
+        }
+      }
+    }
+
+    return {start, end};
+  });
+}
+
+function toggleBold() {
+  toggleBlock('**', '**');
+}
+
+function toggleItalic() {
+  toggleBlock('*', '*');
+}
+
+function toggleStrikethrough() {
+  toggleBlock('~~', '~~');
+}
+
+function toggleSuperscript() {
+  toggleBlock('^', '^');
+}
+
+function toggleSubscript() {
+  toggleBlock('~', '~');
+}
+
+function toggleCode() {
+  if (getSelectedRows().rows.length === 1) {
+    toggleBlock('`', '`');
+  } else {
+    toggleBlock('```\n', '\n```');
+  }
+}
+
+function toggleMath() {
+  if (getSelectedRows().rows.length === 1) {
+    toggleBlock('$', '$');
+  } else {
+    toggleBlock('$$\n', '\n$$');
+  }
+}
+
+function toggleUnorderedList() {
+  togglePrefix((selectedRows, selectionStart, selectionEnd) => {
+    let start = selectionStart;
+    let end = selectionEnd;
+
+    for (let i = 0; i < selectedRows.rows.length; i++) {
+      const match = selectedRows.rows[i].match(/^( *)(\* )([\s\S]*)/);
+
+      if (match) {
+        input.value += match[1] + match[3];
+
+        end -= 2;
+        if (i === 0) {
+          start -= 2;
+        }
+      } else {
+        const match = selectedRows.rows[i].match(/^( *)([\s\S]*)/);
+        input.value += `${match[1]}* ${match[2]}`;
+
+        end += 2;
+        if (i === 0) {
+          start += 2;
+        }
+      }
+    }
+
+    return {start, end};
+  });
+}
+
+function toggleOrderedList() {
+  togglePrefix((selectedRows, selectionStart, selectionEnd) => {
+    let start = selectionStart;
+    let end = selectionEnd;
+
+    for (let i = 0; i < selectedRows.rows.length; i++) {
+      const match = selectedRows.rows[i].match(/^( *)([0-9]+\. )([\s\S]*)/);
+
+      if (match) {
+        input.value += match[1] + match[3];
+
+        end -= match[2].length;
+        if (i === 0) {
+          start -= match[2].length;
+        }
+      } else {
+        const match = selectedRows.rows[i].match(/^( *)([\s\S]*)/);
+        const prefix = `${i + 1}. `;
+
+        input.value += match[1] + prefix + match[2];
+
+        end += prefix.length;
+        if (i === 0) {
+          start += prefix.length;
+        }
+      }
+    }
+
+    return {start, end};
+  });
+}
+
+function toggleBlockQuotation() {
+  togglePrefix((selectedRows, selectionStart, selectionEnd) => {
+    let start = selectionStart;
+    let end = selectionEnd;
+
+    for (let i = 0; i < selectedRows.rows.length; i++) {
+      const match = selectedRows.rows[i].match(/^( *)(> )([\s\S]*)/);
+
+      if (match) {
+        input.value += match[1] + match[3];
+
+        end -= 2;
+        if (i === 0) {
+          start -= 2;
+        }
+      } else {
+        const match = selectedRows.rows[i].match(/^( *)([\s\S]*)/);
+        input.value += `${match[1]}> ${match[2]}`;
+
+        end += 2;
+        if (i === 0) {
+          start += 2;
+        }
+      }
+    }
+
+    return {start, end};
+  });
+}
+
+function insertHorizontalRule() {
+  const rule = '\n\n---\n\n';
+  insertText(rule);
+}
+
+function insertTable() {
+  let column = $t('Column');
+  let text = $t('Text');
+
+  const colSize = Math.max(column.length + 2, text.length);
+  const divider = '-'.repeat(colSize);
+
+  column += ' '.repeat(Math.max(0, colSize - column.length));
+  text += ' '.repeat(Math.max(0, colSize - text.length));
+
+  const table = `\n\n| ${column} | ${column} | ${column} |\n`
+                + `| ${divider} | ${divider} | ${divider} |\n`
+                + `| ${text} | ${text} | ${text} |\n\n`;
+  insertText(table);
+}
+
+function insertLink(toggleSelection) {
+  if (toggleSelection && props.linkEndpoint) {
+    imageSelectionActive.value = false;
+    linkSelectionActive.value = !linkSelectionActive.value;
+
+    // Resize the view again once the height of the toolbar is updated.
+    nextTick(resizeView);
+  } else {
+    const textPlaceholder = $t('Text');
+    const selectionEnd = editorRef.value.selectionEnd + textPlaceholder.length + 3;
+
+    insertText(`[${textPlaceholder}](URL)`);
+    selectRange(selectionEnd, selectionEnd + 3);
+  }
+}
+
+function selectLink(file) {
+  // Only use the path to stay domain-independent.
+  const href = new URL(file.view_endpoint).pathname;
+  insertText(`[${file.text}](${href})`);
+}
+
+function updateImageSize(ref, value) {
+  ref.value = value;
+  ref.value = Number.parseInt(value, 10);
+
+  if (window.isNaN(ref.value) || ref.value < 1) {
+    ref.value = 0;
+  }
+}
+
+function updateImageWidth(value) {
+  updateImageSize(imageWidth, value);
+}
+
+function updateImageHeight(value) {
+  updateImageSize(imageHeight, value);
+}
+
+function insertImage() {
+  if (props.imageEndpoint) {
+    linkSelectionActive.value = false;
+    imageSelectionActive.value = !imageSelectionActive.value;
+
+    // Resize the view again once the height of the toolbar is updated.
+    nextTick(resizeView);
+  } else {
+    let altPlaceholder = $t('Text');
+
+    if (imageWidth.value || imageHeight.value) {
+      altPlaceholder += `|${imageWidth.value || ''}x${imageHeight.value || ''}`;
+    }
+
+    const selectionEnd = editorRef.value.selectionEnd + altPlaceholder.length + 4;
+
+    insertText(`![${altPlaceholder}](URL)`);
+    selectRange(selectionEnd, selectionEnd + 3);
+  }
+}
+
+function selectImage(file) {
+  // Only use the path to stay domain-independent.
+  const href = new URL(file.preview_endpoint).pathname;
+  let alt = file.text;
+
+  if (imageWidth.value || imageHeight.value) {
+    alt += `|${imageWidth.value || ''}x${imageHeight.value || ''}`;
+  }
+
+  insertText(`![${alt}](${href})`);
+}
+
+const toolbar = [
+  {
+    icon: 'fa-heading',
+    label: $t('Heading'),
+    handler: toggleHeading,
+    shortcut: 'h',
+  },
+  {
+    icon: 'fa-bold',
+    label: $t('Bold'),
+    handler: toggleBold,
+    shortcut: 'b',
+  },
+  {
+    icon: 'fa-italic',
+    label: $t('Italic'),
+    handler: toggleItalic,
+    shortcut: 'i',
+  },
+  {
+    icon: 'fa-strikethrough',
+    label: $t('Strikethrough'),
+    handler: toggleStrikethrough,
+    shortcut: 's',
+  },
+  {
+    icon: 'fa-superscript',
+    label: $t('Superscript'),
+    handler: toggleSuperscript,
+    shortcut: '1',
+  },
+  {
+    icon: 'fa-subscript',
+    label: $t('Subscript'),
+    handler: toggleSubscript,
+    shortcut: '2',
+  },
+  '|',
+  {
+    icon: 'fa-code',
+    label: $t('Code'),
+    handler: toggleCode,
+    shortcut: 'd',
+  },
+  {
+    icon: 'fa-square-root-variable',
+    label: $t('Math'),
+    handler: toggleMath,
+    shortcut: 'm',
+  },
+  '|',
+  {
+    icon: 'fa-list-ul',
+    label: $t('Unordered list'),
+    handler: toggleUnorderedList,
+    shortcut: 'u',
+  },
+  {
+    icon: 'fa-list-ol',
+    label: $t('Ordered list'),
+    handler: toggleOrderedList,
+    shortcut: 'o',
+  },
+  {
+    icon: 'fa-quote-left',
+    label: $t('Block quotation'),
+    handler: toggleBlockQuotation,
+    shortcut: 'l',
+  },
+  '|',
+  {
+    icon: 'fa-minus',
+    label: $t('Horizontal rule'),
+    handler: insertHorizontalRule,
+    shortcut: null,
+  },
+  {
+    icon: 'fa-table',
+    label: $t('Table'),
+    handler: insertTable,
+    shortcut: null,
+  },
+];
+
+async function keydownHandler(e) {
+  if (e.ctrlKey) {
+    for (const button of toolbar) {
+      if (button.shortcut === e.key) {
+        e.preventDefault();
+
+        if (!previewActive.value) {
+          button.handler();
+        }
+        return;
+      }
+    }
+
+    switch (e.key) {
+      case 'p':
+        e.preventDefault();
+        previewActive.value = !previewActive.value;
+
+        await nextTick();
+
+        if (!previewActive.value) {
+          editorRef.value.focus();
+        } else {
+          previewRef.value.focus();
+        }
+        break;
+
+      case 'z':
+        e.preventDefault();
+        saveAndUndo();
+        break;
+
+      case 'y':
+        e.preventDefault();
+        redo();
+        break;
+
+      default:
+    }
+  }
+}
+
+watch(input, () => {
+  emit('input', input.value);
+
+  window.clearTimeout(inputTimeoutHandle);
+  inputTimeoutHandle = window.setTimeout(saveCheckpoint, 500);
+});
+
+onMounted(async() => {
+  new ResizeObserver((entries) => {
+    if (!previewActive.value && !kadi.utils.isFullscreen()) {
+      prevEditorHeight = entries[0].borderBoxSize[0].blockSize;
+    }
+  }).observe(editorRef.value);
+
+  saveCheckpoint();
+
+  containerRef.value.addEventListener('keydown', keydownHandler);
+  containerRef.value.addEventListener('fullscreenchange', resizeView);
+
+  await nextTick();
+
+  if (props.autosize && editorRef.value.scrollHeight > editorRef.value.clientHeight) {
+    editorRef.value.style.height = `${Math.min(window.innerHeight - 200, editorRef.value.scrollHeight + 5)}px`;
+  }
+});
+</script>
+
 <template>
-  <div :id="containerId" ref="container">
-    <div ref="toolbar" class="card toolbar">
+  <div :id="containerId" ref="container-ref">
+    <div ref="toolbar-ref" class="card toolbar">
       <div class="card-body px-1 py-0">
         <button type="button"
                 class="btn btn-link text-primary my-1"
@@ -61,7 +811,7 @@
                 :title="`${$t('Undo')} (${$t('Ctrl')}+Z)`"
                 :class="toolbarBtnClasses"
                 :disabled="!undoable"
-                @click="undo">
+                @click="saveAndUndo">
           <i class="fa-solid fa-rotate-left"></i>
         </button>
         <button type="button"
@@ -104,7 +854,7 @@
                     <input class="form-control"
                            :value="imageWidth || ''"
                            :placeholder="$t('Width')"
-                           @change="updateImageSize('imageWidth', $event.target.value)">
+                           @change="updateImageWidth($event.target.value)">
                     <div class="input-group-append">
                       <span class="input-group-text">px</span>
                     </div>
@@ -115,7 +865,7 @@
                     <input class="form-control"
                            :value="imageHeight || ''"
                            :placeholder="$t('Height')"
-                           @change="updateImageSize('imageHeight', $event.target.value)">
+                           @change="updateImageHeight($event.target.value)">
                     <div class="input-group-append">
                       <span class="input-group-text">px</span>
                     </div>
@@ -139,7 +889,7 @@
     </div>
     <div v-show="!previewActive">
       <textarea :id="id"
-                ref="editor"
+                ref="editor-ref"
                 v-model="input"
                 class="form-control editor"
                 spellcheck="false"
@@ -167,7 +917,7 @@
       </div>
     </div>
     <div v-show="previewActive">
-      <div ref="preview" class="card preview-container" tabindex="-1">
+      <div ref="preview-ref" class="card preview-container" tabindex="-1">
         <div class="card-body preview-content">
           <markdown-renderer :input="input"></markdown-renderer>
         </div>
@@ -228,759 +978,3 @@
   resize: none;
 }
 </style>
-
-<script>
-import undoRedoMixin from 'scripts/components/mixins/undo-redo-mixin';
-
-export default {
-  mixins: [undoRedoMixin],
-  props: {
-    id: {
-      type: String,
-      default: 'markdown-editor',
-    },
-    name: {
-      type: String,
-      default: 'markdown-editor',
-    },
-    required: {
-      type: Boolean,
-      default: false,
-    },
-    initialValue: {
-      type: String,
-      default: '',
-    },
-    rows: {
-      type: Number,
-      default: 8,
-    },
-    autosize: {
-      type: Boolean,
-      default: true,
-    },
-    linkEndpoint: {
-      type: String,
-      default: null,
-    },
-    imageEndpoint: {
-      type: String,
-      default: null,
-    },
-    hasError: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  emits: ['input'],
-  data() {
-    return {
-      containerId: kadi.utils.randomAlnum(),
-      input: this.initialValue,
-      tabSize: 4,
-      resizable: true,
-      previewActive: false,
-      linkSelectionActive: false,
-      imageSelectionActive: false,
-      imageWidth: 0,
-      imageHeight: 0,
-      prevEditorHeight: 0,
-      inputTimeoutHandle: null,
-      undoStackDepth: 25,
-      toolbar: [
-        {
-          icon: 'fa-heading',
-          label: $t('Heading'),
-          handler: this.toggleHeading,
-          shortcut: 'h',
-        },
-        {
-          icon: 'fa-bold',
-          label: $t('Bold'),
-          handler: this.toggleBold,
-          shortcut: 'b',
-        },
-        {
-          icon: 'fa-italic',
-          label: $t('Italic'),
-          handler: this.toggleItalic,
-          shortcut: 'i',
-        },
-        {
-          icon: 'fa-strikethrough',
-          label: $t('Strikethrough'),
-          handler: this.toggleStrikethrough,
-          shortcut: 's',
-        },
-        {
-          icon: 'fa-superscript',
-          label: $t('Superscript'),
-          handler: this.toggleSuperscript,
-          shortcut: '1',
-        },
-        {
-          icon: 'fa-subscript',
-          label: $t('Subscript'),
-          handler: this.toggleSubscript,
-          shortcut: '2',
-        },
-        '|',
-        {
-          icon: 'fa-code',
-          label: $t('Code'),
-          handler: this.toggleCode,
-          shortcut: 'd',
-        },
-        {
-          icon: 'fa-square-root-variable',
-          label: $t('Math'),
-          handler: this.toggleMath,
-          shortcut: 'm',
-        },
-        '|',
-        {
-          icon: 'fa-list-ul',
-          label: $t('Unordered list'),
-          handler: this.toggleUnorderedList,
-          shortcut: 'u',
-        },
-        {
-          icon: 'fa-list-ol',
-          label: $t('Ordered list'),
-          handler: this.toggleOrderedList,
-          shortcut: 'o',
-        },
-        {
-          icon: 'fa-quote-left',
-          label: $t('Block quotation'),
-          handler: this.toggleBlockQuotation,
-          shortcut: 'l',
-        },
-        '|',
-        {
-          icon: 'fa-minus',
-          label: $t('Horizontal rule'),
-          handler: this.insertHorizontalRule,
-          shortcut: null,
-        },
-        {
-          icon: 'fa-table',
-          label: $t('Table'),
-          handler: this.insertTable,
-          shortcut: null,
-        },
-      ],
-    };
-  },
-  computed: {
-    toolbarBtnClasses() {
-      return 'btn btn-link text-primary my-1';
-    },
-  },
-  watch: {
-    input() {
-      this.$emit('input', this.input);
-
-      window.clearTimeout(this.inputTimeoutHandle);
-      this.inputTimeoutHandle = window.setTimeout(() => {
-        this.saveCheckpoint();
-      }, 500);
-    },
-  },
-  async mounted() {
-    const editor = this.$refs.editor;
-
-    new ResizeObserver((entries) => {
-      if (!this.previewActive && !kadi.utils.isFullscreen()) {
-        this.prevEditorHeight = entries[0].borderBoxSize[0].blockSize;
-      }
-    }).observe(editor);
-
-    this.saveCheckpoint();
-
-    this.$el.addEventListener('keydown', this.keydownHandler);
-    this.$el.addEventListener('fullscreenchange', this.resizeView);
-
-    await this.$nextTick();
-
-    if (this.autosize && editor.scrollHeight > editor.clientHeight) {
-      editor.style.height = `${Math.min(window.innerHeight - 200, editor.scrollHeight + 5)}px`;
-    }
-  },
-  methods: {
-    toggleFullscreen() {
-      kadi.utils.toggleFullscreen(this.$refs.container);
-    },
-
-    resizeView() {
-      const toolbar = this.$refs.toolbar;
-      const editor = this.$refs.editor;
-      const preview = this.$refs.preview;
-
-      if (kadi.utils.isFullscreen()) {
-        const toolbarHeight = Math.round(toolbar.getBoundingClientRect().height);
-
-        editor.style.height = preview.style.height = `calc(100vh - ${toolbarHeight - 1}px)`;
-        preview.style.maxHeight = 'none';
-        preview.style.borderBottomLeftRadius = preview.style.borderBottomLeftRadius = '0';
-        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0';
-
-        this.resizable = false;
-      } else {
-        editor.style.height = `${this.prevEditorHeight}px`;
-        preview.style.height = 'auto';
-        preview.style.maxHeight = '55vh';
-        preview.style.borderBottomLeftRadius = preview.style.borderBottomLeftRadius = '0.25rem';
-        toolbar.style.borderTopLeftRadius = toolbar.style.borderTopRightRadius = '0.25rem';
-
-        this.resizable = true;
-      }
-    },
-
-    getToolTitle(tool) {
-      const title = tool.label;
-
-      if (tool.shortcut) {
-        return `${title} (${$t('Ctrl')}+${tool.shortcut.toUpperCase()})`;
-      }
-
-      return title;
-    },
-
-    async selectRange(selectionStart, selectionEnd = null) {
-      await this.$nextTick();
-
-      const editor = this.$refs.editor;
-      // Set a single caret first, then focus the editor to scroll to it, then apply the actual selection range, if
-      // applicable. This produces somewhat consistent results across browsers.
-      editor.selectionStart = editor.selectionEnd = selectionEnd || selectionStart;
-      editor.focus();
-      editor.selectionStart = Math.max(selectionStart, 0);
-    },
-
-    getSelectedRows() {
-      let firstRowStart = this.$refs.editor.selectionStart;
-      let prevChar = this.input[firstRowStart - 1];
-
-      while (firstRowStart > 0 && prevChar !== '\n') {
-        firstRowStart--;
-        prevChar = this.input[firstRowStart - 1];
-      }
-
-      let lastRowEnd = this.$refs.editor.selectionEnd;
-      let currentChar = this.input[lastRowEnd];
-
-      while (lastRowEnd < this.input.length && currentChar !== '\n') {
-        lastRowEnd++;
-        currentChar = this.input[lastRowEnd];
-      }
-
-      const currentText = this.input.substring(firstRowStart, lastRowEnd);
-      const rows = currentText.split('\n');
-
-      const selectedRows = {
-        start: firstRowStart,
-        end: lastRowEnd,
-        rows: [],
-      };
-
-      for (let i = 0; i < rows.length; i++) {
-        let row = rows[i];
-
-        if (i < (rows.length - 1)) {
-          row += '\n';
-        }
-
-        selectedRows.rows.push(row);
-      }
-
-      return selectedRows;
-    },
-
-    handleTab(e) {
-      const selectionStart = this.$refs.editor.selectionStart;
-      const selectionEnd = this.$refs.editor.selectionEnd;
-      const selectedRows = this.getSelectedRows();
-      const spaces = ' '.repeat(this.tabSize);
-
-      const getAmountToRemove = (text) => {
-        const match = text.match(/^( +)([\s\S]*)/);
-        let toRemove = 0;
-
-        if (match) {
-          toRemove = Math.min(match[1].length, this.tabSize);
-        }
-
-        return toRemove;
-      };
-
-      if (selectedRows.rows.length === 1) {
-        if (!e.shiftKey) {
-          // Insert a normal tab at the current selection.
-          this.input = this.input.substring(0, selectionStart) + spaces + this.input.substring(selectionEnd);
-          this.selectRange(selectionStart + spaces.length);
-        } else {
-          // Unindent the current line.
-          const toRemove = getAmountToRemove(selectedRows.rows[0]);
-
-          this.input = this.input.substring(0, selectedRows.start)
-                     + this.input.substring(selectedRows.start + toRemove);
-          this.selectRange(Math.max(selectionStart - toRemove, selectedRows.start));
-        }
-      } else {
-        const endText = this.input.substring(selectedRows.end);
-        this.input = this.input.substring(0, selectedRows.start);
-
-        if (!e.shiftKey) {
-          // Indent all selected lines.
-          for (const row of selectedRows.rows) {
-            this.input += spaces + row;
-          }
-
-          this.input += endText;
-          this.selectRange(selectionStart + spaces.length, selectionEnd + (selectedRows.rows.length * spaces.length));
-        } else {
-          // Unindent all selected lines.
-          let toRemoveFirst = 0;
-          let toRemoveTotal = 0;
-
-          for (let i = 0; i < selectedRows.rows.length; i++) {
-            const toRemove = getAmountToRemove(selectedRows.rows[i]);
-
-            if (i === 0) {
-              toRemoveFirst = toRemove;
-            }
-
-            toRemoveTotal += toRemove;
-            this.input += selectedRows.rows[i].substring(toRemove);
-          }
-
-          this.input += endText;
-          this.selectRange(Math.max(selectionStart - toRemoveFirst, selectedRows.start), selectionEnd - toRemoveTotal);
-        }
-      }
-    },
-
-    handleEnter() {
-      const selectionStart = this.$refs.editor.selectionStart;
-      const selectionEnd = this.$refs.editor.selectionEnd;
-      const firstRow = this.getSelectedRows().rows[0];
-
-      let insertText = '\n';
-
-      // Handle unordered lists, ordered lists and block quotations.
-      const match = firstRow.match(/^( *)(\* |[0-9]+\. |>+ )([\s\S]*)/);
-
-      if (match) {
-        if (match[2].includes('*')) {
-          insertText += `${match[1]}* `;
-        } else if (match[2].includes('>')) {
-          const prefix = '>'.repeat(match[2].length - 1);
-          insertText += `${match[1]}${prefix} `;
-        } else {
-          insertText += `${match[1]}${Number.parseInt(match[2], 10) + 1}. `;
-        }
-      } else {
-        // Handle spaces at the beginning.
-        const match = firstRow.match(/^( +)([\s\S]*)/);
-
-        if (match) {
-          insertText += match[1];
-        }
-      }
-
-      this.input = this.input.substring(0, selectionStart) + insertText + this.input.substring(selectionEnd);
-      this.selectRange(selectionStart + insertText.length);
-    },
-
-    toggleBlock(startChars, endChars) {
-      const selectionStart = this.$refs.editor.selectionStart;
-      const selectionEnd = this.$refs.editor.selectionEnd;
-
-      let removeBlock = false;
-      let newSelectionStart = selectionStart + startChars.length;
-      let newSelectionEnd = selectionEnd + endChars.length;
-
-      if (selectionStart >= startChars.length && selectionEnd <= this.input.length - endChars.length) {
-        const textBlock = this.input.substring(selectionStart - startChars.length, selectionEnd + endChars.length);
-
-        let regexStart = '';
-        let regexEnd = '';
-
-        for (const char of startChars) {
-          regexStart += `\\${char}`;
-        }
-        for (const char of endChars) {
-          regexEnd += `\\${char}`;
-        }
-
-        const regex = new RegExp(`^${regexStart}[\\s\\S]*${regexEnd}$`);
-
-        if (regex.test(textBlock)) {
-          this.input = this.input.substring(0, selectionStart - startChars.length)
-                     + this.input.substring(selectionStart, selectionEnd)
-                     + this.input.substring(selectionEnd + endChars.length, this.input.length);
-          removeBlock = true;
-          newSelectionStart = selectionStart - startChars.length;
-          newSelectionEnd = selectionEnd - endChars.length;
-        }
-      }
-
-      if (!removeBlock) {
-        this.input = this.input.substring(0, selectionStart)
-                   + startChars
-                   + this.input.substring(selectionStart, selectionEnd)
-                   + endChars
-                   + this.input.substring(selectionEnd, this.input.length);
-      }
-
-      this.selectRange(newSelectionStart, newSelectionEnd);
-    },
-
-    togglePrefix(toggleRowsFunc) {
-      const selectedRows = this.getSelectedRows();
-      const endText = this.input.substring(selectedRows.end);
-
-      this.input = this.input.substring(0, selectedRows.start);
-
-      const newSelections = toggleRowsFunc(
-        selectedRows,
-        this.$refs.editor.selectionStart,
-        this.$refs.editor.selectionEnd,
-      );
-
-      this.input += endText;
-
-      this.selectRange(Math.max(newSelections.start, selectedRows.start), newSelections.end);
-    },
-
-    insertText(text) {
-      const selectionEnd = this.$refs.editor.selectionEnd;
-      this.input = this.input.substring(0, selectionEnd) + text + this.input.substring(selectionEnd);
-      this.selectRange(selectionEnd + text.length);
-    },
-
-    toggleHeading() {
-      this.togglePrefix((selectedRows, selectionStart, selectionEnd) => {
-        let start = selectionStart;
-        let end = selectionEnd;
-
-        for (let i = 0; i < selectedRows.rows.length; i++) {
-          if ((/^#{1,5} [\s\S]*/).test(selectedRows.rows[i])) {
-            this.input += `#${selectedRows.rows[i]}`;
-
-            end += 1;
-            if (i === 0) {
-              start += 1;
-            }
-          } else if ((/^#{6} [\s\S]*/).test(selectedRows.rows[i])) {
-            this.input += selectedRows.rows[i].substring(7);
-
-            end -= 7;
-            if (i === 0) {
-              start -= 7;
-            }
-          } else {
-            this.input += `# ${selectedRows.rows[i]}`;
-
-            end += 2;
-            if (i === 0) {
-              start += 2;
-            }
-          }
-        }
-
-        return {start, end};
-      });
-    },
-
-    toggleBold() {
-      this.toggleBlock('**', '**');
-    },
-
-    toggleItalic() {
-      this.toggleBlock('*', '*');
-    },
-
-    toggleStrikethrough() {
-      this.toggleBlock('~~', '~~');
-    },
-
-    toggleSuperscript() {
-      this.toggleBlock('^', '^');
-    },
-
-    toggleSubscript() {
-      this.toggleBlock('~', '~');
-    },
-
-    toggleCode() {
-      if (this.getSelectedRows().rows.length === 1) {
-        this.toggleBlock('`', '`');
-      } else {
-        this.toggleBlock('```\n', '\n```');
-      }
-    },
-
-    toggleMath() {
-      if (this.getSelectedRows().rows.length === 1) {
-        this.toggleBlock('$', '$');
-      } else {
-        this.toggleBlock('$$\n', '\n$$');
-      }
-    },
-
-    toggleUnorderedList() {
-      this.togglePrefix((selectedRows, selectionStart, selectionEnd) => {
-        let start = selectionStart;
-        let end = selectionEnd;
-
-        for (let i = 0; i < selectedRows.rows.length; i++) {
-          const match = selectedRows.rows[i].match(/^( *)(\* )([\s\S]*)/);
-
-          if (match) {
-            this.input += match[1] + match[3];
-
-            end -= 2;
-            if (i === 0) {
-              start -= 2;
-            }
-          } else {
-            const match = selectedRows.rows[i].match(/^( *)([\s\S]*)/);
-            this.input += `${match[1]}* ${match[2]}`;
-
-            end += 2;
-            if (i === 0) {
-              start += 2;
-            }
-          }
-        }
-
-        return {start, end};
-      });
-    },
-
-    toggleOrderedList() {
-      this.togglePrefix((selectedRows, selectionStart, selectionEnd) => {
-        let start = selectionStart;
-        let end = selectionEnd;
-
-        for (let i = 0; i < selectedRows.rows.length; i++) {
-          const match = selectedRows.rows[i].match(/^( *)([0-9]+\. )([\s\S]*)/);
-
-          if (match) {
-            this.input += match[1] + match[3];
-
-            end -= match[2].length;
-            if (i === 0) {
-              start -= match[2].length;
-            }
-          } else {
-            const match = selectedRows.rows[i].match(/^( *)([\s\S]*)/);
-            const prefix = `${i + 1}. `;
-
-            this.input += match[1] + prefix + match[2];
-
-            end += prefix.length;
-            if (i === 0) {
-              start += prefix.length;
-            }
-          }
-        }
-
-        return {start, end};
-      });
-    },
-
-    toggleBlockQuotation() {
-      this.togglePrefix((selectedRows, selectionStart, selectionEnd) => {
-        let start = selectionStart;
-        let end = selectionEnd;
-
-        for (let i = 0; i < selectedRows.rows.length; i++) {
-          const match = selectedRows.rows[i].match(/^( *)(> )([\s\S]*)/);
-
-          if (match) {
-            this.input += match[1] + match[3];
-
-            end -= 2;
-            if (i === 0) {
-              start -= 2;
-            }
-          } else {
-            const match = selectedRows.rows[i].match(/^( *)([\s\S]*)/);
-            this.input += `${match[1]}> ${match[2]}`;
-
-            end += 2;
-            if (i === 0) {
-              start += 2;
-            }
-          }
-        }
-
-        return {start, end};
-      });
-    },
-
-    insertHorizontalRule() {
-      const rule = '\n---\n';
-      this.insertText(rule);
-    },
-
-    insertTable() {
-      let column = $t('Column');
-      let text = $t('Text');
-
-      const colSize = Math.max(column.length + 2, text.length);
-      const divider = '-'.repeat(colSize);
-
-      column += ' '.repeat(Math.max(0, colSize - column.length));
-      text += ' '.repeat(Math.max(0, colSize - text.length));
-
-      const table = `\n| ${column} | ${column} | ${column} |\n`
-                  + `| ${divider} | ${divider} | ${divider} |\n`
-                  + `| ${text} | ${text} | ${text} |\n`;
-      this.insertText(table);
-    },
-
-    insertLink(toggleSelection) {
-      if (toggleSelection && this.linkEndpoint) {
-        this.imageSelectionActive = false;
-        this.linkSelectionActive = !this.linkSelectionActive;
-
-        // Resize the view again once the height of the toolbar is updated.
-        this.$nextTick(this.resizeView);
-      } else {
-        const textPlaceholder = $t('Text');
-        const selectionEnd = this.$refs.editor.selectionEnd + textPlaceholder.length + 3;
-
-        this.insertText(`[${textPlaceholder}](URL)`);
-        this.selectRange(selectionEnd, selectionEnd + 3);
-      }
-    },
-
-    selectLink(file) {
-      // Only use the path to stay domain-independent.
-      const href = new URL(file.view_endpoint).pathname;
-      this.insertText(`[${file.text}](${href})`);
-    },
-
-    updateImageSize(prop, value) {
-      this[prop] = value;
-      this[prop] = Number.parseInt(value, 10);
-
-      if (window.isNaN(this[prop]) || this[prop] < 1) {
-        this[prop] = 0;
-      }
-    },
-
-    insertImage() {
-      if (this.imageEndpoint) {
-        this.linkSelectionActive = false;
-        this.imageSelectionActive = !this.imageSelectionActive;
-
-        // Resize the view again once the height of the toolbar is updated.
-        this.$nextTick(this.resizeView);
-      } else {
-        let altPlaceholder = $t('Text');
-
-        if (this.imageWidth || this.imageHeight) {
-          altPlaceholder += `|${this.imageWidth || ''}x${this.imageHeight || ''}`;
-        }
-
-        const selectionEnd = this.$refs.editor.selectionEnd + altPlaceholder.length + 4;
-
-        this.insertText(`![${altPlaceholder}](URL)`);
-        this.selectRange(selectionEnd, selectionEnd + 3);
-      }
-    },
-
-    selectImage(file) {
-      // Only use the path to stay domain-independent.
-      const href = new URL(file.preview_endpoint).pathname;
-      let alt = file.text;
-
-      if (this.imageWidth || this.imageHeight) {
-        alt += `|${this.imageWidth || ''}x${this.imageHeight || ''}`;
-      }
-
-      this.insertText(`![${alt}](${href})`);
-    },
-
-    getCheckpointData() {
-      return {
-        input: this.input,
-        selectionStart: this.$refs.editor.selectionStart,
-        selectionEnd: this.$refs.editor.selectionEnd,
-      };
-    },
-
-    verifyCheckpointData(currentData, newData) {
-      if (currentData.input !== newData.input) {
-        // Dispatch a regular 'change' event from the element as well.
-        this.$el.dispatchEvent(new Event('change', {bubbles: true}));
-        return true;
-      }
-      return false;
-    },
-
-    restoreCheckpointData(data) {
-      this.input = data.input;
-      this.selectRange(data.selectionStart, data.selectionEnd);
-    },
-
-    undo() {
-      // Force a checkpoint of the current state before undoing.
-      window.clearTimeout(this.inputTimeoutHandle);
-      this.saveCheckpoint();
-
-      if (this.undoable) {
-        this.undoStackIndex--;
-        this.restoreCheckpointData(this.undoStack[this.undoStackIndex]);
-      }
-    },
-
-    async keydownHandler(e) {
-      if (e.ctrlKey) {
-        for (const button of this.toolbar) {
-          if (button.shortcut === e.key) {
-            e.preventDefault();
-
-            if (!this.previewActive) {
-              button.handler();
-            }
-            return;
-          }
-        }
-
-        switch (e.key) {
-          case 'p':
-            e.preventDefault();
-            this.previewActive = !this.previewActive;
-
-            await this.$nextTick();
-
-            if (!this.previewActive) {
-              this.$refs.editor.focus();
-            } else {
-              this.$refs.preview.focus();
-            }
-            break;
-
-          case 'z':
-            e.preventDefault();
-            this.undo();
-            break;
-
-          case 'y':
-            e.preventDefault();
-            this.redo();
-            break;
-
-          default:
-        }
-      }
-    },
-  },
-};
-</script>

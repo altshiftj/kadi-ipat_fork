@@ -12,6 +12,46 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {onMounted, ref} from 'vue';
+
+import Cookies from 'js-cookie';
+
+const props = defineProps({
+  cookieName: String,
+  cookieSecure: Boolean,
+  preferredLocale: String,
+});
+
+const showLangPrompt = ref(false);
+
+const storageKey = 'hide_lang_prompt';
+
+function switchLocale(locale) {
+  Cookies.set(props.cookieName, locale, {secure: props.cookieSecure, expires: 365, sameSite: 'Lax'});
+  window.location.reload();
+}
+
+function dismissPrompt() {
+  showLangPrompt.value = false;
+  window.localStorage.setItem(storageKey, 'true');
+}
+
+function acceptPrompt() {
+  dismissPrompt();
+  switchLocale(props.preferredLocale);
+}
+
+onMounted(() => {
+  const hasLocaleCookie = Boolean(Cookies.get(props.cookieName));
+  const promptDismissed = Boolean(window.localStorage.getItem(storageKey));
+
+  if (!hasLocaleCookie && !promptDismissed && props.preferredLocale !== kadi.globals.locale) {
+    showLangPrompt.value = true;
+  }
+});
+</script>
+
 <template>
   <div v-if="showLangPrompt" class="card bg-light">
     <div class="card-body py-3">
@@ -30,39 +70,3 @@
     </div>
   </div>
 </template>
-
-<script>
-import Cookies from 'js-cookie';
-import localeCookieMixin from 'scripts/components/mixins/locale-cookie-mixin';
-
-export default {
-  mixins: [localeCookieMixin],
-  props: {
-    preferredLocale: String,
-  },
-  data() {
-    return {
-      storageKey: 'hide_lang_prompt',
-      showLangPrompt: false,
-    };
-  },
-  mounted() {
-    const hasLocaleCookie = Boolean(Cookies.get(this.cookieName));
-    const promptDismissed = Boolean(window.localStorage.getItem(this.storageKey));
-
-    if (!hasLocaleCookie && !promptDismissed && this.preferredLocale !== kadi.globals.locale) {
-      this.showLangPrompt = true;
-    }
-  },
-  methods: {
-    acceptPrompt() {
-      this.dismissPrompt();
-      this.switchLocale(this.preferredLocale);
-    },
-    dismissPrompt() {
-      this.showLangPrompt = false;
-      window.localStorage.setItem(this.storageKey, 'true');
-    },
-  },
-};
-</script>

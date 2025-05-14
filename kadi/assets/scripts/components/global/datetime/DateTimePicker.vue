@@ -12,8 +12,89 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {onMounted, onUnmounted, useTemplateRef} from 'vue';
+
+import flatpickr from 'flatpickr';
+
+import 'flatpickr/dist/l10n/de.js';
+
+const props = defineProps({
+  initialValue: {
+    type: String,
+    default: '',
+  },
+});
+
+const emit = defineEmits(['input']);
+
+const inputRef = useTemplateRef('input-ref');
+
+let altInput = '';
+let initialValueSet = false;
+let picker = null;
+
+function formatDate(date) {
+  return dayjs(date).format('LL LTS');
+}
+
+onMounted(() => {
+  inputRef.value.addEventListener('change', (e) => {
+    // Only let our own event through, which is more reliable.
+    if (!e.detail || !e.detail.propagate) {
+      e.stopPropagation();
+    }
+  });
+
+  picker = flatpickr(inputRef.value, {
+    animate: false,
+    closeOnSelect: true,
+    defaultHour: 0,
+    disableMobile: true,
+    enableSeconds: true,
+    enableTime: true,
+    locale: kadi.globals.locale,
+    minuteIncrement: 1,
+    monthSelectorType: 'static',
+    secondIncrement: 1,
+    formatDate,
+    onChange: (dates) => {
+      if (dates.length > 0) {
+        altInput = dates[0].toISOString();
+      } else {
+        altInput = '';
+      }
+
+      // Ignore the change event triggered by a potential initial value.
+      if (initialValueSet) {
+        emit('input', altInput);
+
+        // Dispatch a regular 'change' event from the element as well, with additional metadata whether the event should
+        // be propagated.
+        inputRef.value.dispatchEvent(new CustomEvent('change', {bubbles: true, detail: {propagate: true}}));
+      } else {
+        initialValueSet = true;
+      }
+    },
+  });
+
+  const date = dayjs(props.initialValue);
+
+  if (date.isValid()) {
+    altInput = date.toISOString();
+    picker.setDate(date.toDate(), true);
+  } else {
+    initialValueSet = true;
+  }
+});
+
+onUnmounted(() => {
+  picker.destroy();
+});
+</script>
+
 <template>
-  <input ref="input" class="form-control time-picker-input">
+  <input ref="input-ref" class="form-control time-picker-input">
 </template>
 
 <!-- Not scoped on purpose, as the new elements are attached to the body. -->
@@ -55,83 +136,3 @@
   }
 }
 </style>
-
-<script>
-import flatpickr from 'flatpickr';
-
-import 'flatpickr/dist/l10n/de.js';
-
-export default {
-  props: {
-    initialValue: {
-      type: String,
-      default: '',
-    },
-  },
-  emits: ['input'],
-  data() {
-    return {
-      altInput: '',
-      initialValueSet: false,
-      picker: null,
-    };
-  },
-  mounted() {
-    this.$el.addEventListener('change', (e) => {
-      // Only let our own event through, which should be more reliable.
-      if (!e.detail || !e.detail.propagate) {
-        e.stopPropagation();
-      }
-    });
-
-    this.picker = flatpickr(this.$refs.input, {
-      animate: false,
-      closeOnSelect: true,
-      defaultHour: 0,
-      disableMobile: true,
-      enableSeconds: true,
-      enableTime: true,
-      locale: kadi.globals.locale,
-      minuteIncrement: 1,
-      monthSelectorType: 'static',
-      secondIncrement: 1,
-      formatDate: this.formatDate,
-      onChange: (dates) => {
-        if (dates.length > 0) {
-          this.altInput = dates[0].toISOString();
-        } else {
-          this.altInput = '';
-        }
-
-        // Ignore the change event triggered by a potential initial value.
-        if (this.initialValueSet) {
-          this.$emit('input', this.altInput);
-
-          // Dispatch a regular 'change' event from the element as well, with additional metadata whether the event
-          // should be propagated.
-          this.$el.dispatchEvent(new CustomEvent('change', {bubbles: true, detail: {propagate: true}}));
-        } else {
-          this.initialValueSet = true;
-        }
-      },
-    });
-
-    const date = dayjs(this.initialValue);
-
-    if (date.isValid()) {
-      this.altInput = date.toISOString();
-      this.picker.setDate(date.toDate(), true);
-    } else {
-      this.initialValueSet = true;
-    }
-  },
-  unmounted() {
-    this.picker.destroy();
-  },
-  methods: {
-    formatDate(date) {
-      return dayjs(date).format('LL LTS');
-    },
-  },
-};
-</script>

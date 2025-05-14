@@ -12,25 +12,32 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {useDashboardSettings} from 'scripts/components/composables/dashboard-settings.js';
+
+const props = defineProps({
+  id: String,
+  settings: Object,
+  endpoints: Object,
+});
+
+const emit = defineEmits(['settings-updated']);
+
+const {currentSettings} = useDashboardSettings(props, (settings) => {
+  emit('settings-updated', settings);
+});
+
+function onInput(input) {
+  currentSettings.value.text = input;
+}
+</script>
+
 <template>
   <markdown-editor :id="`markdown-editor-${id}`"
                    :rows="16"
-                   :initial-value="settings.text"
+                   :initial-value="currentSettings.text"
                    :link-endpoint="endpoints.selectFile"
                    :image-endpoint="endpoints.selectImage"
                    @input="onInput">
   </markdown-editor>
 </template>
-
-<script>
-import dashboardSettingsMixin from 'scripts/components/mixins/dashboard-settings-mixin';
-
-export default {
-  mixins: [dashboardSettingsMixin],
-  methods: {
-    onInput(input) {
-      this.settings_.text = input;
-    },
-  },
-};
-</script>

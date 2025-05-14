@@ -12,6 +12,52 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {onMounted} from 'vue';
+
+const props = defineProps({
+  extras: Array,
+  initialSelection: {
+    type: Object,
+    default: () => ({}),
+  },
+});
+
+function checkExtras(extras, checked, disabled = false) {
+  for (const extra of kadi.utils.asArray(extras)) {
+    extra.checked = checked;
+
+    if (disabled) {
+      extra.disabled = extra.checked;
+    }
+    if (kadi.utils.isNestedType(extra.type)) {
+      checkExtras(extra.value, checked, true);
+    }
+  }
+}
+
+function initializeSelection(extras, selection) {
+  for (let i = 0; i < extras.length; i++) {
+    const extra = extras[i];
+    const key = extra.key || i;
+
+    if (key in selection) {
+      extra.collapsed = false;
+
+      if (Object.keys(selection[key]).length > 0) {
+        initializeSelection(extra.value, selection[key]);
+      } else {
+        checkExtras(extra, true);
+      }
+    }
+  }
+}
+
+onMounted(() => {
+  initializeSelection(props.extras, props.initialSelection);
+});
+</script>
+
 <template>
   <div>
     <div v-for="(extra, index) in extras" :key="extra.id">
@@ -54,48 +100,3 @@
   word-break: break-all;
 }
 </style>
-
-<script>
-export default {
-  props: {
-    extras: Array,
-    initialSelection: {
-      type: Object,
-      default: () => ({}),
-    },
-  },
-  mounted() {
-    this.initializeSelection(this.extras, this.initialSelection);
-  },
-  methods: {
-    initializeSelection(extras, selection) {
-      for (let i = 0; i < extras.length; i++) {
-        const extra = extras[i];
-        const key = extra.key || i;
-
-        if (key in selection) {
-          extra.collapsed = false;
-
-          if (Object.keys(selection[key]).length > 0) {
-            this.initializeSelection(extra.value, selection[key]);
-          } else {
-            this.checkExtras(extra, true);
-          }
-        }
-      }
-    },
-    checkExtras(extras, checked, disabled = false) {
-      for (const extra of kadi.utils.asArray(extras)) {
-        extra.checked = checked;
-
-        if (disabled) {
-          extra.disabled = extra.checked;
-        }
-        if (kadi.utils.isNestedType(extra.type)) {
-          this.checkExtras(extra.value, checked, true);
-        }
-      }
-    },
-  },
-};
-</script>

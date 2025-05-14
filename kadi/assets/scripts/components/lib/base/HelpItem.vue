@@ -12,6 +12,35 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {onMounted, ref} from 'vue';
+
+defineProps({
+  helpUrl: String,
+  aboutUrl: String,
+  newsUrl: String,
+});
+
+const showNotification = ref(false);
+
+const storageKey = 'hide_version_notification';
+
+function dismissNotification() {
+  // Store the current version in the local storage when dismissing the notification.
+  window.localStorage.setItem(storageKey, kadi.globals.version);
+  showNotification.value = false;
+}
+
+onMounted(() => {
+  // Check if the version changed since the last time the notification was dismissed. If it did, show the notification
+  // again and delete the old version from the local storage, if applicable.
+  if (window.localStorage.getItem(storageKey) !== kadi.globals.version) {
+    window.localStorage.removeItem(storageKey);
+    showNotification.value = true;
+  }
+});
+</script>
+
 <template>
   <div>
     <a class="nav-link" href="#" data-toggle="dropdown">
@@ -57,34 +86,3 @@
   width: 12px;
 }
 </style>
-
-<script>
-export default {
-  props: {
-    helpUrl: String,
-    aboutUrl: String,
-    newsUrl: String,
-  },
-  data() {
-    return {
-      storageKey: 'hide_version_notification',
-      showNotification: false,
-    };
-  },
-  mounted() {
-    // Check if the version changed since the last time the notification was dismissed. If it did, show the notification
-    // again and delete the old version from the local storage, if applicable.
-    if (window.localStorage.getItem(this.storageKey) !== kadi.globals.version) {
-      window.localStorage.removeItem(this.storageKey);
-      this.showNotification = true;
-    }
-  },
-  methods: {
-    dismissNotification() {
-      // Store the current version in the local storage when dismissing the notification.
-      window.localStorage.setItem(this.storageKey, kadi.globals.version);
-      this.showNotification = false;
-    },
-  },
-};
-</script>

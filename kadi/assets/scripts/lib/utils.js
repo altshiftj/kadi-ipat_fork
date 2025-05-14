@@ -30,6 +30,13 @@ export default {
     return value;
   },
 
+  /** Encode an arbitrary unicode string into Base64. */
+  b64EncodeUnicode(string) {
+    return window.btoa(window.encodeURIComponent(string).replace(/%([0-9A-F]{2})/g, (match, p1) => {
+      return String.fromCharCode(`0x${p1}`);
+    }));
+  },
+
   /** Capitalize a string. */
   capitalize(string) {
     if (string.length === 0) {
@@ -291,9 +298,9 @@ export default {
     return new Promise((resolve) => window.setTimeout(resolve, ms));
   },
 
-  /** Convert a value to scientific notation if it is a number above and below a certain value threshold. */
+  /** Convert a value to scientific notation if it is a number above or below a certain value threshold. */
   toExponentional(value) {
-    if (typeof value === 'number' && value !== 0 && (Math.abs(value) >= 10000 || Math.abs(value) <= 0.0001)) {
+    if (typeof value === 'number' && value !== 0 && (Math.abs(value) >= 10_000 || Math.abs(value) <= 0.0001)) {
       return value.toExponential();
     }
 

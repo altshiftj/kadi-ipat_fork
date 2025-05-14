@@ -12,9 +12,149 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {onBeforeMount, onMounted, onUnmounted, ref, useTemplateRef, watch} from 'vue';
+
+import {useResourceGraph} from 'scripts/components/composables/resource-graph.js';
+
+const props = defineProps({
+  endpoint: String,
+  startRecord: Number,
+  initialDepth: {
+    type: Number,
+    default: 1,
+  },
+  isRendered: {
+    type: Boolean,
+    default: true,
+  },
+});
+
+const emit = defineEmits(['update-depth']);
+
+const containerRef = useTemplateRef('container-ref');
+const toolbarRef = useTemplateRef('toolbar-ref');
+const graphRef = useTemplateRef('graph-ref');
+
+const depth = ref(null);
+const direction = ref('');
+const initialized = ref(false);
+const loading = ref(true);
+
+let nodes = [];
+let links = [];
+
+let nodesContainer = null;
+let linksContainer = null;
+let updateTimeoutHandle = null;
+
+const suffix = kadi.utils.randomAlnum();
+const toolbarBtnClasses = 'btn btn-link text-primary my-1';
+const minDepth = 1;
+const maxDepth = 3;
+
+function getStartNode() {
+  return nodes.find((node) => node.id === props.startRecord) || null;
+}
+
+const {
+  filter,
+  forceDisabled,
+  legendHidden,
+  labelsHidden,
+  downloadGraph,
+  resizeView,
+  resetView,
+  createContainers,
+  createSimulation,
+  drawGraph,
+} = useResourceGraph(suffix, getStartNode);
+
+function resizeCallback() {
+  resizeView(containerRef.value, toolbarRef.value, props.isRendered);
+  resetView();
+}
+
+function toggleFullscreen() {
+  kadi.utils.toggleFullscreen(containerRef.value);
+}
+
+async function updateData() {
+  loading.value = true;
+
+  try {
+    const params = {depth: depth.value, direction: direction.value};
+    const response = await axios.get(props.endpoint, {params});
+
+    const data = response.data;
+    const prevStartNode = getStartNode();
+
+    nodes = data.records;
+    links = data.record_links;
+
+    for (const node of nodes) {
+      node._type = 'record';
+    }
+
+    // Give the start node a fixed position based on its previous position or use the origin as fallback.
+    const startNode = getStartNode();
+
+    if (startNode) {
+      startNode.fx = prevStartNode ? prevStartNode.x : 0;
+      startNode.fy = prevStartNode ? prevStartNode.y : 0;
+    }
+
+    // For simplicity, we just remove the existing nodes and links each time.
+    nodesContainer.selectAll('*').remove();
+    linksContainer.selectAll('*').remove();
+
+    drawGraph(nodes, links);
+  } catch (error) {
+    kadi.base.flashDanger($t('Error loading record links.'), error.request);
+  } finally {
+    initialized.value = true;
+    loading.value = false;
+    forceDisabled.value = false;
+  }
+}
+
+watch(depth, () => {
+  if (initialized.value) {
+    window.clearTimeout(updateTimeoutHandle);
+    updateTimeoutHandle = window.setTimeout(updateData, 500);
+
+    emit('update-depth', depth.value);
+  }
+});
+watch(direction, updateData);
+watch(() => props.isRendered, () => {
+  resizeView(containerRef.value, toolbarRef.value, props.isRendered);
+});
+
+onBeforeMount(() => {
+  depth.value = kadi.utils.clamp(props.initialDepth, minDepth, maxDepth);
+});
+
+onMounted(() => {
+  [nodesContainer, linksContainer] = createContainers(graphRef.value);
+  createSimulation();
+
+  resizeCallback();
+  updateData();
+
+  window.addEventListener('resize', resizeCallback);
+  window.addEventListener('fullscreenchange', resizeCallback);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('resize', resizeCallback);
+  window.removeEventListener('fullscreenchange', resizeCallback);
+});
+</script>
+
 <template>
-  <div ref="container">
-    <div ref="toolbar" class="card toolbar">
+  <div ref="container-ref">
+    <div ref="toolbar-ref" class="card toolbar">
       <div class="card-body px-1 py-0">
         <div class="form-row align-items-center">
           <div class="col-lg-6">
@@ -29,14 +169,14 @@
                     :title="$t('Toggle legend')"
                     :class="toolbarBtnClasses + (legendHidden ? ' border-active' : '')"
                     :disabled="!initialized"
-                    @click="toggleLegend">
+                    @click="legendHidden = !legendHidden">
               <i class="fa-solid fa-tags"></i>
             </button>
             <button type="button"
                     :title="$t('Toggle labels')"
                     :class="toolbarBtnClasses + (labelsHidden ? ' border-active' : '')"
                     :disabled="!initialized"
-                    @click="toggleLabels">
+                    @click="labelsHidden = !labelsHidden">
               <i class="fa-solid fa-font"></i>
             </button>
             <button type="button"
@@ -103,7 +243,7 @@
         </div>
       </div>
     </div>
-    <div ref="graphContainer" class="card graph"></div>
+    <div ref="graph-ref" class="card graph"></div>
   </div>
 </template>
 
@@ -124,123 +264,3 @@
   margin-bottom: -1px;
 }
 </style>
-
-<script>
-import graphMixin from 'scripts/components/mixins/graph-mixin';
-
-export default {
-  mixins: [graphMixin],
-  props: {
-    startRecord: Number,
-    initialDepth: {
-      type: Number,
-      default: 1,
-    },
-  },
-  emits: ['update-depth'],
-  data() {
-    return {
-      depth: null,
-      minDepth: 1,
-      maxDepth: 3,
-      direction: '',
-      updateTimeoutHandle: null,
-    };
-  },
-  watch: {
-    depth() {
-      if (this.initialized) {
-        window.clearTimeout(this.updateTimeoutHandle);
-        this.updateTimeoutHandle = window.setTimeout(this.updateData, 500);
-
-        this.$emit('update-depth', this.depth);
-      }
-    },
-    direction() {
-      this.updateData();
-    },
-    isRendered() {
-      this.resizeView(this.$refs.container, this.$refs.toolbar);
-    },
-  },
-  created() {
-    this.depth = kadi.utils.clamp(this.initialDepth, this.minDepth, this.maxDepth);
-  },
-  mounted() {
-    this.createContainers(this.$refs.graphContainer);
-    this.createSimulation();
-
-    this.resizeCallback();
-    this.updateData();
-
-    window.addEventListener('resize', this.resizeCallback);
-    window.addEventListener('fullscreenchange', this.resizeCallback);
-  },
-  unmounted() {
-    window.removeEventListener('resize', this.resizeCallback);
-    window.removeEventListener('fullscreenchange', this.resizeCallback);
-  },
-  methods: {
-    getStartNode() {
-      return this.nodes.find((node) => node.id === this.startRecord) || null;
-    },
-    toggleFullscreen() {
-      kadi.utils.toggleFullscreen(this.$refs.container);
-    },
-    resizeCallback() {
-      this.resizeView(this.$refs.container, this.$refs.toolbar);
-      this.resetView();
-    },
-    updateGraph() {
-      // For simplicity, we just remove the existing nodes and links each time.
-      this.nodesContainer.selectAll('*').remove();
-      this.linksContainer.selectAll('*').remove();
-
-      this.simulation.nodes(this.nodes);
-      this.simulation.force(this.forces.link).links(this.links);
-
-      this.drawNodes();
-      this.drawLinks();
-      this.drawLegend();
-
-      this.filterNodes();
-
-      this.simulation.alpha(1).restart();
-    },
-    async updateData() {
-      this.loading = true;
-
-      try {
-        const params = {depth: this.depth, direction: this.direction};
-        const response = await axios.get(this.endpoint, {params});
-
-        const data = response.data;
-        const prevStartNode = this.getStartNode();
-
-        this.nodes = data.records;
-        this.links = data.record_links;
-
-        for (const node of this.nodes) {
-          node._type = this.types.record;
-        }
-
-        // Give the start node a fixed position based on its previous position or use the origin as fallback.
-        const startNode = this.getStartNode();
-
-        if (startNode) {
-          startNode.fx = prevStartNode ? prevStartNode.x : 0;
-          startNode.fy = prevStartNode ? prevStartNode.y : 0;
-        }
-
-        this.updateGraph();
-      } catch (error) {
-        kadi.base.flashDanger($t('Error loading record links.'), error.request);
-      } finally {
-        this.initialized = true;
-        this.loading = false;
-        this.forceDisabled = false;
-      }
-    },
-  },
-};
-</script>

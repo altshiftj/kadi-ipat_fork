@@ -12,98 +12,98 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
-<template>
-  <div ref="plot"></div>
-</template>
+<script setup>
+import {onMounted, useTemplateRef, watch} from 'vue';
 
-<script>
 import Plotly from 'plotly.js-dist-min';
-import dashboardPanelMixin from 'scripts/components/mixins/dashboard-panel-mixin';
 import locale from 'plotly.js-locales/de';
 
-export default {
-  mixins: [dashboardPanelMixin],
-  watch: {
-    settings: {
-      async handler() {
-        await this.createPlot();
-      },
-      deep: true,
-    },
-  },
-  async mounted() {
-    Plotly.register(locale);
-    Plotly.setPlotConfig({
-      displaylogo: false,
-      locale: kadi.globals.locale,
-      showTips: false,
-    });
+const props = defineProps({
+  endpoints: Object,
+  settings: Object,
+});
 
-    await this.createPlot();
-  },
-  methods: {
-    async createPlot() {
-      let data = [];
-      const layout = {};
-      const config = {};
+const plotRef = useTemplateRef('plot-ref');
 
-      const tasks = [];
+function searchForKey(object, searchedKey, depth = 0) {
+  if (depth >= 4) {
+    return null;
+  }
 
-      for (const file of this.settings.files) {
-        tasks.push(this.loadFile(file));
+  for (const key of Object.keys(object)) {
+    if (key === searchedKey) {
+      return object[key];
+    } else if (kadi.utils.isObject(object[key])) {
+      const result = searchForKey(object[key], searchedKey, depth + 1);
+      if (result) {
+        return result;
       }
+    }
+  }
 
-      const plots = (await Promise.all(tasks)).filter((value) => value !== null);
+  return null;
+}
 
-      for (const plot of plots) {
-        data = data.concat(plot.data);
-        Object.assign(layout, plot.layout);
-        Object.assign(config, plot.config);
-      }
+async function loadFile(file) {
+  try {
+    const response = await axios.get(file.downloadEndpoint);
+    const fileContent = response.data;
 
-      config.responsive = true;
-
-      Plotly.newPlot(this.$refs.plot, data, layout, config);
-    },
-    async loadFile(file) {
-      try {
-        const response = await axios.get(file.downloadEndpoint);
-        const fileContent = response.data;
-
-        const data = this.searchForKey(fileContent, 'data');
-        if (!data) {
-          return null;
-        }
-
-        return {
-          data,
-          layout: this.searchForKey(fileContent, 'layout'),
-          config: this.searchForKey(fileContent, 'config'),
-        };
-      } catch (error) {
-        kadi.base.flashDanger($t('Error loading file.'), error.request || null);
-      }
-
+    const data = searchForKey(fileContent, 'data');
+    if (!data) {
       return null;
-    },
-    searchForKey(object, searchedKey, depth = 0) {
-      if (depth >= 4) {
-        return null;
-      }
+    }
 
-      for (const key of Object.keys(object)) {
-        if (key === searchedKey) {
-          return object[key];
-        } else if (kadi.utils.isObject(object[key])) {
-          const result = this.searchForKey(object[key], searchedKey, depth + 1);
-          if (result) {
-            return result;
-          }
-        }
-      }
+    return {
+      data,
+      layout: searchForKey(fileContent, 'layout'),
+      config: searchForKey(fileContent, 'config'),
+    };
+  } catch (error) {
+    kadi.base.flashDanger($t('Error loading file.'), error.request || null);
+  }
 
-      return null;
-    },
-  },
-};
+  return null;
+}
+
+async function createPlot() {
+  let data = [];
+  const layout = {};
+  const config = {};
+
+  const tasks = [];
+
+  for (const file of props.settings.files) {
+    tasks.push(loadFile(file));
+  }
+
+  const plots = (await Promise.all(tasks)).filter((value) => value !== null);
+
+  for (const plot of plots) {
+    data = data.concat(plot.data);
+    Object.assign(layout, plot.layout);
+    Object.assign(config, plot.config);
+  }
+
+  config.responsive = true;
+
+  Plotly.newPlot(plotRef.value, data, layout, config);
+}
+
+watch(() => props.settings, createPlot, {deep: true});
+
+onMounted(() => {
+  Plotly.register(locale);
+  Plotly.setPlotConfig({
+    displaylogo: false,
+    locale: kadi.globals.locale,
+    showTips: false,
+  });
+
+  createPlot();
+});
 </script>
+
+<template>
+  <div ref="plot-ref"></div>
+</template>

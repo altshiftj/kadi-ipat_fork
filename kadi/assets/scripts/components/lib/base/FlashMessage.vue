@@ -12,39 +12,39 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {onMounted, ref, useTemplateRef} from 'vue';
+
+const props = defineProps({
+  message: String,
+  type: {
+    type: String,
+    default: 'info',
+  },
+});
+
+const icon = ref(null);
+
+const alertRef = useTemplateRef('alert-ref');
+
+onMounted(() => {
+  if (props.type === 'info') {
+    icon.value = 'circle-info';
+  } else if (props.type === 'danger') {
+    icon.value = 'circle-xmark';
+  } else if (props.type === 'warning') {
+    icon.value = 'triangle-exclamation';
+  } else if (props.type === 'success') {
+    icon.value = 'circle-check';
+  }
+
+  const timeout = Math.min(Math.max(props.message.length * 75, 2500), 7000);
+  window.setTimeout(() => $(alertRef.value).alert('close'), timeout);
+});
+</script>
+
 <template>
-  <div ref="alert" class="alert fade show" :class="`alert-${type}`">
+  <div ref="alert-ref" class="alert fade show" :class="`alert-${type}`">
     <i v-if="icon" class="fa" :class="`fa-${icon}`"></i> {{ message }}
   </div>
 </template>
-
-<script>
-export default {
-  props: {
-    message: String,
-    type: {
-      type: String,
-      default: 'info',
-    },
-  },
-  data() {
-    return {
-      icon: null,
-    };
-  },
-  mounted() {
-    if (this.type === 'info') {
-      this.icon = 'circle-info';
-    } else if (this.type === 'danger') {
-      this.icon = 'circle-xmark';
-    } else if (this.type === 'warning') {
-      this.icon = 'triangle-exclamation';
-    } else if (this.type === 'success') {
-      this.icon = 'circle-check';
-    }
-
-    const timeout = Math.min(Math.max(this.message.length * 75, 2500), 7000);
-    window.setTimeout(() => $(this.$refs.alert).alert('close'), timeout);
-  },
-};
-</script>

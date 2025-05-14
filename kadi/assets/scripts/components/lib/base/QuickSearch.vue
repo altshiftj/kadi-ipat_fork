@@ -12,6 +12,76 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {onMounted, onUnmounted, ref, useTemplateRef, watch} from 'vue';
+
+const props = defineProps({
+  endpoint: String,
+});
+
+const input = ref('');
+const items = ref([]);
+const dropdownActive = ref(false);
+const initialized = ref(false);
+
+const inputRef = useTemplateRef('input-ref');
+
+let searchTimeoutHandle = null;
+
+const id = kadi.utils.randomAlnum();
+
+function search() {
+  window.clearTimeout(searchTimeoutHandle);
+
+  const _search = async() => {
+    try {
+      const params = {query: input.value};
+      const response = await axios.get(props.endpoint, {params});
+
+      items.value = response.data;
+      initialized.value = true;
+    } catch (error) {
+      kadi.base.flashDanger($t('Error loading search results.'), error.request);
+    }
+  };
+
+  searchTimeoutHandle = window.setTimeout(_search, 300);
+}
+
+function showDropdown() {
+  if (!dropdownActive.value) {
+    dropdownActive.value = true;
+    inputRef.value.focus();
+
+    if (!initialized.value) {
+      search();
+    }
+  }
+}
+
+function clearInput() {
+  input.value = '';
+  dropdownActive.value = true;
+  inputRef.value.focus();
+}
+
+function outsideClickHandler(event) {
+  if (event.target.closest(`#dropdown-${id}`) === null) {
+    dropdownActive.value = false;
+  }
+}
+
+watch(input, search);
+
+onMounted(() => {
+  document.addEventListener('click', outsideClickHandler);
+});
+
+onUnmounted(() => {
+  document.removeEventListener('click', outsideClickHandler);
+});
+</script>
+
 <template>
   <div :id="`dropdown-${id}`" class="dropdown mx-3" :class="{'active': dropdownActive}">
     <div class="input-group input-group-sm responsive-width my-2" @click="showDropdown">
@@ -20,7 +90,7 @@
           <i class="fa-solid fa-magnifying-glass fa-sm"></i>
         </span>
       </div>
-      <input ref="input" v-model.trim="input" class="form-control custom-input" :placeholder="$t('Quick search')">
+      <input ref="input-ref" v-model.trim="input" class="form-control custom-input" :placeholder="$t('Quick search')">
       <div v-if="input" class="input-group-append">
         <button type="button"
                 class="btn btn-sm clear-btn"
@@ -132,71 +202,3 @@
   }
 }
 </style>
-
-<script>
-export default {
-  props: {
-    endpoint: String,
-  },
-  data() {
-    return {
-      id: kadi.utils.randomAlnum(),
-      input: '',
-      items: [],
-      dropdownActive: false,
-      initialized: false,
-      searchTimeoutHandle: null,
-    };
-  },
-  watch: {
-    input() {
-      this.search();
-    },
-  },
-  mounted() {
-    document.addEventListener('click', this.outsideClickHandler);
-  },
-  unmounted() {
-    document.removeEventListener('click', this.outsideClickHandler);
-  },
-  methods: {
-    outsideClickHandler(event) {
-      if (event.target.closest(`#dropdown-${this.id}`) === null) {
-        this.dropdownActive = false;
-      }
-    },
-    showDropdown() {
-      if (!this.dropdownActive) {
-        this.dropdownActive = true;
-        this.$refs.input.focus();
-
-        if (!this.initialized) {
-          this.search();
-        }
-      }
-    },
-    clearInput() {
-      this.input = '';
-      this.dropdownActive = true;
-      this.$refs.input.focus();
-    },
-    search() {
-      window.clearTimeout(this.searchTimeoutHandle);
-
-      const _search = async() => {
-        try {
-          const params = {query: this.input};
-          const response = await axios.get(this.endpoint, {params});
-
-          this.items = response.data;
-          this.initialized = true;
-        } catch (error) {
-          kadi.base.flashDanger($t('Error loading search results.'), error.request);
-        }
-      };
-
-      this.searchTimeoutHandle = window.setTimeout(_search, 300);
-    },
-  },
-};
-</script>

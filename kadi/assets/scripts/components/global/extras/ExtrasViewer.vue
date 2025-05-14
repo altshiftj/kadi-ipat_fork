@@ -12,9 +12,187 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {computed, onBeforeMount, ref, watch} from 'vue';
+
+const props = defineProps({
+  extras: Array,
+  editEndpoint: {
+    type: String,
+    default: null,
+  },
+  editQueryParam: {
+    type: String,
+    default: 'key',
+  },
+  showToolbar: {
+    type: Boolean,
+    default: true,
+  },
+  showInfoToggles: {
+    type: Boolean,
+    default: false,
+  },
+  showNullValues: {
+    type: Boolean,
+    default: true,
+  },
+  nestedKeys: {
+    type: Array,
+    default: () => [],
+  },
+  depth: {
+    type: Number,
+    default: 0,
+  },
+});
+
+const extras_ = ref(props.extras);
+const serializedExtras = ref('');
+const showInfoToggles_ = ref(props.showInfoToggles);
+const showNullValues_ = ref(props.showNullValues);
+const hasNullValues = ref(false);
+
+const hasNestedType = computed(() => {
+  for (const extra of extras_.value) {
+    if (kadi.utils.isNestedType(extra.type)) {
+      return true;
+    }
+  }
+  return false;
+});
+
+const filteredExtras = computed(() => {
+  const extras = [];
+
+  for (const extra of extras_.value) {
+    if (!extra.isNull || showNullValues_.value) {
+      extras.push(extra);
+    }
+  }
+
+  return extras;
+});
+
+const toggleClasses = 'btn btn-sm text-primary py-0 px-0 px-md-2 mx-1';
+const validationKeys = {
+  required: $t('Required'),
+  range: $t('Range'),
+  options: $t('Options'),
+  iri: 'IRI',
+};
+
+function visitExtras(extras, callback) {
+  extras.forEach((extra) => {
+    callback(extra);
+
+    if (kadi.utils.isNestedType(extra.type)) {
+      visitExtras(extra.value, callback);
+    }
+  });
+}
+
+function collapseExtras(collapse) {
+  visitExtras(extras_.value, (extra) => extra.isCollapsed = collapse);
+}
+
+function getExtraValue(extra) {
+  if (['int', 'float'].includes(extra.type)) {
+    return kadi.utils.toExponentional(extra.value);
+  }
+
+  return extra.value;
+}
+
+function getValidationValue(extra, key, value) {
+  if (['required', 'iri'].includes(key)) {
+    return $t('Yes');
+  }
+
+  if (key === 'range') {
+    const ranges = [];
+
+    if (value.min !== null) {
+      ranges.push(`\u2265 ${kadi.utils.toExponentional(value.min)}`);
+    }
+    if (value.max !== null) {
+      ranges.push(`\u2264 ${kadi.utils.toExponentional(value.max)}`);
+    }
+
+    return ranges.join(', ');
+  }
+
+  if (key === 'options') {
+    const options = [];
+
+    for (const option of value) {
+      if (extra.type === 'str') {
+        options.push(`"${option}"`);
+      } else {
+        options.push(kadi.utils.toExponentional(option));
+      }
+    }
+
+    return options.join(', ');
+  }
+
+  return value;
+}
+
+function getEditLink(extra, index) {
+  let url = props.editEndpoint;
+
+  for (const key of [...props.nestedKeys, extra.key || index]) {
+    url = kadi.utils.setSearchParam(props.editQueryParam, key, false, url);
+  }
+
+  return url.toString();
+}
+
+function isNull(extra) {
+  if (kadi.utils.isNestedType(extra.type)) {
+    for (const _extra of extra.value) {
+      if (!isNull(_extra)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  return extra.value === null;
+}
+
+watch(() => props.showNullValues, () => {
+  showNullValues_.value = props.showNullValues;
+});
+
+onBeforeMount(() => {
+  if (!props.nestedKeys.length > 0) {
+    // Only perform a deep copy on the top component level.
+    extras_.value = kadi.utils.deepClone(props.extras);
+
+    visitExtras(extras_.value, (extra) => {
+      extra.id = kadi.utils.randomAlnum();
+      extra.isNull = isNull(extra);
+      extra.showDetails = false;
+      extra.isCollapsed = false;
+
+      if (extra.isNull) {
+        hasNullValues.value = true;
+      }
+      if (extra.validation) {
+        showInfoToggles_.value = true;
+      }
+    });
+  }
+
+  serializedExtras.value = JSON.stringify(props.extras, null, 2);
+});
+</script>
+
 <template>
   <div>
-    <div v-if="!isNested" class="row align-items-center" :class="{'mb-2': showToolbar}">
+    <div v-if="nestedKeys.length === 0" class="row align-items-center" :class="{'mb-2': showToolbar}">
       <div class="col-sm-4 mb-2 mb-sm-0">
         <slot></slot>
       </div>
@@ -198,184 +376,3 @@
   }
 }
 </style>
-
-<script>
-export default {
-  props: {
-    extras: Array,
-    editEndpoint: {
-      type: String,
-      default: null,
-    },
-    editQueryParam: {
-      type: String,
-      default: 'key',
-    },
-    showToolbar: {
-      type: Boolean,
-      default: true,
-    },
-    showInfoToggles: {
-      type: Boolean,
-      default: false,
-    },
-    showNullValues: {
-      type: Boolean,
-      default: true,
-    },
-    nestedKeys: {
-      type: Array,
-      default: () => [],
-    },
-    depth: {
-      type: Number,
-      default: 0,
-    },
-  },
-  data() {
-    return {
-      extras_: this.extras,
-      serializedExtras: '',
-      showInfoToggles_: this.showInfoToggles,
-      showNullValues_: this.showNullValues,
-      hasNullValues: false,
-      validationKeys: {
-        required: $t('Required'),
-        range: $t('Range'),
-        options: $t('Options'),
-        iri: 'IRI',
-      },
-    };
-  },
-  computed: {
-    toggleClasses() {
-      return 'btn btn-sm text-primary py-0 px-0 px-md-2 mx-1';
-    },
-    isNested() {
-      return this.nestedKeys.length > 0;
-    },
-    hasNestedType() {
-      for (const extra of this.extras_) {
-        if (kadi.utils.isNestedType(extra.type)) {
-          return true;
-        }
-      }
-      return false;
-    },
-    filteredExtras() {
-      const extras = [];
-
-      for (const extra of this.extras_) {
-        if (!extra.isNull || this.showNullValues_) {
-          extras.push(extra);
-        }
-      }
-
-      return extras;
-    },
-  },
-  watch: {
-    showNullValues() {
-      this.showNullValues_ = this.showNullValues;
-    },
-  },
-  created() {
-    if (!this.isNested) {
-      // Only perform a deep copy on the top component level.
-      this.extras_ = kadi.utils.deepClone(this.extras);
-
-      this.visitExtras(this.extras_, (extra) => {
-        extra.id = kadi.utils.randomAlnum();
-        extra.isNull = this.isNull(extra);
-        extra.showDetails = false;
-        extra.isCollapsed = false;
-
-        if (extra.isNull) {
-          this.hasNullValues = true;
-        }
-        if (extra.validation) {
-          this.showInfoToggles_ = true;
-        }
-      });
-    }
-
-    this.serializedExtras = JSON.stringify(this.extras, null, 2);
-  },
-  methods: {
-    visitExtras(extras, callback) {
-      extras.forEach((extra) => {
-        callback(extra);
-
-        if (kadi.utils.isNestedType(extra.type)) {
-          this.visitExtras(extra.value, callback);
-        }
-      });
-    },
-    collapseExtras(collapse) {
-      this.visitExtras(this.extras_, (extra) => extra.isCollapsed = collapse);
-    },
-    getExtraValue(extra) {
-      if (['int', 'float'].includes(extra.type)) {
-        return kadi.utils.toExponentional(extra.value);
-      }
-
-      return extra.value;
-    },
-    getValidationValue(extra, key, value) {
-      if (['required', 'iri'].includes(key)) {
-        return $t('Yes');
-      }
-
-      if (key === 'range') {
-        const ranges = [];
-
-        if (value.min !== null) {
-          ranges.push(`\u2265 ${kadi.utils.toExponentional(value.min)}`);
-        }
-        if (value.max !== null) {
-          ranges.push(`\u2264 ${kadi.utils.toExponentional(value.max)}`);
-        }
-
-        return ranges.join(', ');
-      }
-
-      if (key === 'options') {
-        const options = [];
-
-        for (const option of value) {
-          if (extra.type === 'str') {
-            options.push(`"${option}"`);
-          } else {
-            options.push(kadi.utils.toExponentional(option));
-          }
-        }
-
-        return options.join(', ');
-      }
-
-      return value;
-    },
-    getEditLink(extra, index) {
-      let url = this.editEndpoint;
-
-      for (const key of [...this.nestedKeys, extra.key || index]) {
-        url = kadi.utils.setSearchParam(this.editQueryParam, key, false, url);
-      }
-
-      return url.toString();
-    },
-    isNull(extra) {
-      if (kadi.utils.isNestedType(extra.type)) {
-        for (const _extra of extra.value) {
-          if (!this.isNull(_extra)) {
-            return false;
-          }
-        }
-        return true;
-      }
-
-      return extra.value === null;
-    },
-  },
-};
-</script>

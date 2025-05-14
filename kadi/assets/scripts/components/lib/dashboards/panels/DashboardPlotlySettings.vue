@@ -12,6 +12,38 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {useDashboardSettings} from 'scripts/components/composables/dashboard-settings.js';
+
+const props = defineProps({
+  id: String,
+  settings: Object,
+  endpoints: Object,
+});
+
+const emit = defineEmits(['settings-updated']);
+
+const {currentSettings} = useDashboardSettings(props, (settings) => {
+  emit('settings-updated', settings);
+});
+
+function selectFile(file) {
+  if (currentSettings.value.files.find((f) => f.id === file.id)) {
+    return;
+  }
+
+  currentSettings.value.files.push({
+    id: file.id,
+    name: file.text,
+    downloadEndpoint: new URL(file.download_endpoint).pathname,
+  });
+}
+
+function removeFile(index) {
+  currentSettings.value.files.splice(index, 1);
+}
+</script>
+
 <template>
   <div>
     <div :id="`select-file-${id}`">
@@ -24,9 +56,8 @@
       </dynamic-selection>
     </div>
 
-    <div v-for="(file, index) in settings_.files" :key="file.id" class="input-group input-group-sm mt-2">
+    <div v-for="(file, index) in currentSettings.files" :key="file.id" class="input-group input-group-sm mt-2">
       <input class="form-control" :value="file.name" disabled>
-
       <div class="input-group-append">
         <button type="button"
                 class="input-group-text btn btn-sm btn-light"
@@ -38,27 +69,3 @@
     </div>
   </div>
 </template>
-
-<script>
-import dashboardSettingsMixin from 'scripts/components/mixins/dashboard-settings-mixin';
-
-export default {
-  mixins: [dashboardSettingsMixin],
-  methods: {
-    selectFile(file) {
-      if (this.settings_.files.find((f) => f.id === file.id)) {
-        return;
-      }
-
-      this.settings_.files.push({
-        id: file.id,
-        name: file.text,
-        downloadEndpoint: new URL(file.download_endpoint).pathname,
-      });
-    },
-    removeFile(index) {
-      this.settings_.files.splice(index, 1);
-    },
-  },
-};
-</script>

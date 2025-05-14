@@ -192,13 +192,16 @@ $opacity-hover: 0.8;
 
 <script>
 import {Ref as NodeComponent} from 'rete-vue-plugin';
-import workflowNodeMixin from 'scripts/components/mixins/workflow-node-mixin';
 
 export default {
   components: {
     NodeComponent,
   },
-  mixins: [workflowNodeMixin],
+  props: {
+    data: Object,
+    emit: Function,
+    seed: Number,
+  },
   data() {
     return {
       executionProfile: this.data.executionProfile,
@@ -213,6 +216,14 @@ export default {
     nodeLabel() {
       return kadi.utils.truncate(this.data.label, 50);
     },
+  },
+  mounted() {
+    const observer = new ResizeObserver((entries) => {
+      const borderBox = entries[0].borderBoxSize[0];
+      this.data.setWidth(borderBox.inlineSize);
+      this.data.setHeight(borderBox.blockSize);
+    });
+    observer.observe(this.$refs.node);
   },
   methods: {
     getExecutionProfileIcon(profile) {

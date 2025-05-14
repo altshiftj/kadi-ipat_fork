@@ -12,6 +12,36 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {onMounted, ref} from 'vue';
+
+const props = defineProps({
+  message: String,
+  hash: String,
+});
+
+const showBroadcastMsg = ref(false);
+
+const storageKey = 'hide_broadcast_msg';
+
+function dismissBroadcast() {
+  // Store the hash of the broadcast message in the local storage when dismissing it.
+  window.localStorage.setItem(storageKey, props.hash);
+  showBroadcastMsg.value = false;
+}
+
+onMounted(() => {
+  // If the broadcast message is not empty, check if it changed since the last time it was dismissed based on its hash.
+  // If it did, show it and delete the old hash from the local storage, if applicable.
+  if (props.message === '') {
+    window.localStorage.removeItem(storageKey);
+  } else if (window.localStorage.getItem(storageKey) !== props.hash) {
+    window.localStorage.removeItem(storageKey);
+    showBroadcastMsg.value = true;
+  }
+});
+</script>
+
 <template>
   <div v-if="showBroadcastMsg" class="card bg-info text-white">
     <div class="card-body">
@@ -22,35 +52,3 @@
     </div>
   </div>
 </template>
-
-<script>
-export default {
-  props: {
-    message: String,
-    hash: String,
-  },
-  data() {
-    return {
-      storageKey: 'hide_broadcast_msg',
-      showBroadcastMsg: false,
-    };
-  },
-  mounted() {
-    // If the broadcast message is not empty, check if it changed since the last time it was dismissed based on its
-    // hash. If it did, show it and delete the old hash from the local storage, if applicable.
-    if (this.message === '') {
-      window.localStorage.removeItem(this.storageKey);
-    } else if (window.localStorage.getItem(this.storageKey) !== this.hash) {
-      window.localStorage.removeItem(this.storageKey);
-      this.showBroadcastMsg = true;
-    }
-  },
-  methods: {
-    dismissBroadcast() {
-      // Store the hash of the broadcast message in the local storage when dismissing it.
-      window.localStorage.setItem(this.storageKey, this.hash);
-      this.showBroadcastMsg = false;
-    },
-  },
-};
-</script>

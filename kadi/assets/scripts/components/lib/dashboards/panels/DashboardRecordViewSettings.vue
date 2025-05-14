@@ -12,6 +12,59 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {useDashboardSettings} from 'scripts/components/composables/dashboard-settings.js';
+
+const props = defineProps({
+  id: String,
+  settings: Object,
+  endpoints: Object,
+});
+
+const emit = defineEmits(['settings-updated']);
+
+const {currentSettings} = useDashboardSettings(props, (settings) => {
+  emit('settings-updated', settings);
+});
+
+async function selectTemplate(template = null) {
+  if (template === null) {
+    currentSettings.value.template = null;
+    return;
+  }
+
+  try {
+    const response = await axios.get(template.endpoint);
+    const data = response.data;
+
+    currentSettings.value.template = {
+      id: data.id,
+      title: data.title,
+      viewEndpoint: data._links.view,
+    };
+  } catch (error) {
+    kadi.base.flashDanger($t('Error loading template.'), error.request);
+  }
+}
+
+async function loadSearch(id) {
+  const errorMsg = $t('Error loading saved search.');
+
+  try {
+    const response = await axios.get(`${props.endpoints.loadSearch}/${id}`);
+    const data = response.data;
+
+    if (data.object !== 'record') {
+      kadi.base.flashDanger(errorMsg);
+    } else {
+      currentSettings.value.queryString = data.query_string;
+    }
+  } catch (error) {
+    kadi.base.flashDanger(errorMsg, error.request);
+  }
+}
+</script>
+
 <template>
   <div>
     <div :id="`select-template-${id}`">
@@ -25,15 +78,15 @@
                          @select="selectTemplate">
       </dynamic-selection>
 
-      <div v-if="settings_.template" class="input-group input-group-sm mt-2">
-        <input class="form-control" :value="settings_.template.title" disabled>
+      <div v-if="currentSettings.template" class="input-group input-group-sm mt-2">
+        <input class="form-control" :value="currentSettings.template.title" disabled>
 
         <div class="input-group-append">
           <a class="btn btn-sm btn-light"
              target="_blank"
              rel="noopener noreferrer"
              :title="$t('View template')"
-             :href="settings_.template.viewEndpoint">
+             :href="currentSettings.template.viewEndpoint">
             <i class="fa-solid fa-eye"></i>
           </a>
         </div>
@@ -60,54 +113,9 @@
                          @select="loadSearch($event.id)">
       </dynamic-selection>
 
-      <input v-model="settings_.queryString"
+      <input v-model="currentSettings.queryString"
              class="form-control form-control-sm mt-2"
              :placeholder="$t('Current search')">
     </div>
   </div>
 </template>
-
-<script>
-import dashboardSettingsMixin from 'scripts/components/mixins/dashboard-settings-mixin';
-
-export default {
-  mixins: [dashboardSettingsMixin],
-  methods: {
-    async selectTemplate(template = null) {
-      if (template === null) {
-        this.settings_.template = null;
-        return;
-      }
-
-      try {
-        const response = await axios.get(template.endpoint);
-        const data = response.data;
-
-        this.settings_.template = {
-          id: data.id,
-          title: data.title,
-          viewEndpoint: data._links.view,
-        };
-      } catch (error) {
-        kadi.base.flashDanger($t('Error loading template.'), error.request);
-      }
-    },
-    async loadSearch(id) {
-      const errorMsg = $t('Error loading saved search.');
-
-      try {
-        const response = await axios.get(`${this.endpoints.loadSearch}/${id}`);
-        const data = response.data;
-
-        if (data.object !== 'record') {
-          kadi.base.flashDanger(errorMsg);
-        } else {
-          this.settings_.queryString = data.query_string;
-        }
-      } catch (error) {
-        kadi.base.flashDanger(errorMsg, error.request);
-      }
-    },
-  },
-};
-</script>

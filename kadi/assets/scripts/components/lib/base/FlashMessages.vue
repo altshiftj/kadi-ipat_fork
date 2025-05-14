@@ -12,6 +12,56 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {ref} from 'vue';
+
+import FlashMessage from 'scripts/components/lib/base/FlashMessage.vue';
+
+const messages = ref([]);
+
+function addMessage(type, message, request = null) {
+  let _message = message;
+
+  if (request !== null) {
+    // Do nothing if the error originates from a canceled request.
+    if (request.status === 0) {
+      return;
+    }
+
+    _message = `${message} (${request.status})`;
+  }
+
+  messages.value.push({
+    id: kadi.utils.randomAlnum(),
+    message: _message,
+    type,
+  });
+}
+
+function flashDanger(message, request = null) {
+  addMessage('danger', message, request);
+}
+
+function flashInfo(message, request = null) {
+  addMessage('info', message, request);
+}
+
+function flashSuccess(message, request = null) {
+  addMessage('success', message, request);
+}
+
+function flashWarning(message, request = null) {
+  addMessage('warning', message, request);
+}
+
+defineExpose({
+  flashDanger,
+  flashInfo,
+  flashSuccess,
+  flashWarning,
+});
+</script>
+
 <template>
   <div>
     <div v-for="message in messages" :key="message.id">
@@ -19,46 +69,3 @@
     </div>
   </div>
 </template>
-
-<script>
-import FlashMessage from 'scripts/components/lib/base/FlashMessage.vue';
-
-export default {
-  components: {
-    FlashMessage,
-  },
-  data() {
-    return {
-      messages: [],
-    };
-  },
-  methods: {
-    addMessage(type, message, request = null) {
-      let _message = message;
-
-      if (request !== null) {
-        // Do nothing if the error originates from a canceled request.
-        if (request.status === 0) {
-          return;
-        }
-
-        _message = `${message} (${request.status})`;
-      }
-
-      this.messages.push({id: kadi.utils.randomAlnum(), message: _message, type});
-    },
-    flashDanger(message, request = null) {
-      this.addMessage('danger', message, request);
-    },
-    flashInfo(message, request = null) {
-      this.addMessage('info', message, request);
-    },
-    flashSuccess(message, request = null) {
-      this.addMessage('success', message, request);
-    },
-    flashWarning(message, request = null) {
-      this.addMessage('warning', message, request);
-    },
-  },
-};
-</script>

@@ -12,9 +12,309 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {onMounted, onUnmounted, ref, useTemplateRef, watch} from 'vue';
+
+import * as d3 from 'd3';
+
+import {useResourceGraph} from 'scripts/components/composables/resource-graph.js';
+
+const props = defineProps({
+  endpoint: String,
+  isRendered: {
+    type: Boolean,
+    default: true,
+  },
+});
+
+const containerRef = useTemplateRef('container-ref');
+const toolbarRef = useTemplateRef('toolbar-ref');
+const graphRef = useTemplateRef('graph-ref');
+
+const initialized = ref(false);
+const loading = ref(true);
+
+let data = null;
+let simulation = null;
+
+const nodes = [];
+const links = [];
+const excludedRecords = [];
+const excludedCollections = [];
+
+const suffix = kadi.utils.randomAlnum();
+const toolbarBtnClasses = 'btn btn-link text-primary my-1';
+const coordinateStrength = 0.1;
+
+function getStartNode() {
+  return nodes.find((node) => node.id === data.id) || null;
+}
+
+const {
+  filter,
+  forceDisabled,
+  legendHidden,
+  labelsHidden,
+  createContainers,
+  createSimulation,
+  drawGraph,
+  downloadGraph,
+  resizeView,
+  resetView,
+  filterNodes,
+} = useResourceGraph(
+  suffix,
+  getStartNode,
+  () => {
+    simulation.force('x').strength(coordinateStrength);
+    simulation.force('y').strength(coordinateStrength);
+  },
+  () => {
+    simulation.force('x').strength(0);
+    simulation.force('y').strength(0);
+  },
+);
+
+function resizeCallback() {
+  resizeView(containerRef.value, toolbarRef.value, props.isRendered);
+  resetView();
+}
+
+function toggleFullscreen() {
+  kadi.utils.toggleFullscreen(containerRef.value);
+}
+
+function updateRecordNodes(collection) {
+  for (const record of collection.records) {
+    nodes.push({...record, collection: collection.id, _type: 'record'});
+  }
+  for (const recordLink of collection.record_links) {
+    links.push({...recordLink});
+  }
+}
+
+function findCollection(id, _collection = null) {
+  let collection = _collection;
+
+  if (collection === null) {
+    collection = data;
+  }
+  if (collection.id === id) {
+    return collection;
+  }
+  if (collection.children === null) {
+    return null;
+  }
+
+  for (const child of collection.children) {
+    const result = findCollection(id, child);
+
+    if (result !== null) {
+      return result;
+    }
+  }
+
+  return null;
+}
+
+function iterateChildCollections(collection, callback, isCollapsed = false) {
+  if (collection.children === null) {
+    return;
+  }
+
+  const isCollapsed_ = isCollapsed || collection._collapsed;
+
+  for (const child of collection.children) {
+    callback(child, isCollapsed_);
+    iterateChildCollections(child, callback, isCollapsed_);
+  }
+}
+
+async function updateData(endpoint) {
+  loading.value = true;
+
+  try {
+    const response = await axios.get(endpoint);
+    const responseData = response.data;
+
+    if (!initialized.value) {
+      data = responseData;
+      nodes.push({...responseData, _type: 'collection'});
+      updateRecordNodes(responseData);
+    } else {
+      const collection = findCollection(responseData.id);
+
+      // Initialize the records of the collection, if applicable.
+      if (responseData.records !== null) {
+        collection.records = responseData.records;
+        collection.record_links = responseData.record_links;
+
+        updateRecordNodes(collection);
+      }
+
+      // Initialize the children of the collection, if applicable.
+      if (responseData.children !== null) {
+        collection.children = responseData.children;
+
+        for (const child of collection.children) {
+          child.parent = collection;
+
+          nodes.push({...child, _type: 'collection'});
+          links.push({
+            id: `${collection.id}-${child.id}`,
+            source: collection.id,
+            target: child.id,
+          });
+        }
+      }
+    }
+
+    // eslint-disable-next-line no-use-before-define
+    updateGraph();
+  } catch (error) {
+    kadi.base.flashDanger($t('Error loading collection links.'), error.request);
+  } finally {
+    initialized.value = true;
+    loading.value = false;
+    forceDisabled.value = false;
+  }
+}
+
+function updateGraph() {
+  // Determine a (new) tree layout for the collection hierarchy.
+  const root = d3.hierarchy(data);
+
+  const treeLayout = d3
+    .tree()
+    .nodeSize([750, 500])
+    .separation(() => 1);
+
+  treeLayout(root);
+
+  for (const node of nodes) {
+    // If the node was never moved, use the coordinates of the tree layout.
+    if (node._type === 'collection' && !node._moved) {
+      const treeNode = root.find((d) => d.data.id === node.id);
+
+      node.fx = treeNode.x;
+      node.fy = treeNode.y;
+    }
+  }
+
+  const recordsCallback = (d) => {
+    const collection = findCollection(d.id);
+    collection._showRecords = !collection._showRecords;
+
+    // Only update the data if the records are still uninitialized.
+    if (collection.records === null) {
+      updateData(collection.records_endpoint);
+      return;
+    }
+
+    // Toggle the records.
+    for (const node of nodes) {
+      if (node._type === 'record' && node.collection === collection.id) {
+        if (!excludedRecords.includes(node.id)) {
+          excludedRecords.push(node.id);
+        } else {
+          kadi.utils.removeFromArray(excludedRecords, node.id);
+        }
+      }
+    }
+
+    filterNodes(excludedRecords);
+  };
+
+  const childrenCallback = (d) => {
+    const collection = findCollection(d.id);
+
+    // Only update the data if the children are still uninitialized.
+    if (collection.children === null) {
+      updateData(collection.children_endpoint);
+      return;
+    }
+
+    collection._collapsed = !collection._collapsed;
+
+    // Toggle the child collections.
+    iterateChildCollections(collection, (child, isCollapsed) => {
+      if (isCollapsed) {
+        if (!excludedCollections.includes(child.id)) {
+          excludedCollections.push(child.id);
+
+          for (const node of nodes) {
+            if (node._type === 'record' && node.collection === child.id) {
+              excludedRecords.push(node.id);
+            }
+          }
+        }
+      } else {
+        kadi.utils.removeFromArray(excludedCollections, child.id);
+
+        if (child._showRecords) {
+          for (const node of nodes) {
+            if (node._type === 'record' && node.collection === child.id) {
+              kadi.utils.removeFromArray(excludedRecords, node.id);
+            }
+          }
+        }
+      }
+    });
+
+    filterNodes(excludedRecords, excludedCollections);
+  };
+
+  drawGraph(nodes, links, true, recordsCallback, childrenCallback);
+}
+
+watch(() => props.isRendered, () => {
+  resizeView(containerRef.value, toolbarRef.value, props.isRendered);
+});
+
+onMounted(() => {
+  createContainers(graphRef.value);
+  simulation = createSimulation();
+
+  // Force the position of records to their collection coordinates.
+  const foorceCoordinate = (d, coordinate) => {
+    let result = 0;
+
+    if (d._type === 'record') {
+      const node = nodes.find((node) => node.id === d.collection);
+      result = node[`f${coordinate}`];
+    }
+
+    return result || 0;
+  };
+
+  const forceX = d3
+    .forceX()
+    .strength(coordinateStrength)
+    .x((d) => foorceCoordinate(d, 'x'));
+
+  const forceY = d3
+    .forceY()
+    .strength(coordinateStrength)
+    .y((d) => foorceCoordinate(d, 'y'));
+
+  simulation.force('x', forceX).force('y', forceY);
+
+  resizeCallback();
+  updateData(props.endpoint);
+
+  window.addEventListener('resize', resizeCallback);
+  window.addEventListener('fullscreenchange', resizeCallback);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('resize', resizeCallback);
+  window.removeEventListener('fullscreenchange', resizeCallback);
+});
+</script>
+
 <template>
-  <div ref="container">
-    <div ref="toolbar" class="card toolbar">
+  <div ref="container-ref">
+    <div ref="toolbar-ref" class="card toolbar">
       <div class="card-body px-1 py-0">
         <div class="form-row align-items-center">
           <div class="col-md-6">
@@ -29,14 +329,14 @@
                     :title="$t('Toggle legend')"
                     :class="toolbarBtnClasses + (legendHidden ? ' border-active' : '')"
                     :disabled="!initialized"
-                    @click="toggleLegend">
+                    @click="legendHidden = !legendHidden">
               <i class="fa-solid fa-tags"></i>
             </button>
             <button type="button"
                     :title="$t('Toggle labels')"
                     :class="toolbarBtnClasses + (labelsHidden ? ' border-active' : '')"
                     :disabled="!initialized"
-                    @click="toggleLabels">
+                    @click="labelsHidden = !labelsHidden">
               <i class="fa-solid fa-font"></i>
             </button>
             <button type="button"
@@ -74,7 +374,7 @@
         </div>
       </div>
     </div>
-    <div ref="graphContainer" class="card graph"></div>
+    <div ref="graph-ref" class="card graph"></div>
   </div>
 </template>
 
@@ -95,277 +395,3 @@
   margin-bottom: -1px;
 }
 </style>
-
-<script>
-import * as d3 from 'd3';
-
-import graphMixin from 'scripts/components/mixins/graph-mixin';
-
-export default {
-  mixins: [graphMixin],
-  data() {
-    return {
-      data: null,
-      coordinateStrength: 0.1,
-    };
-  },
-  watch: {
-    isRendered() {
-      this.resizeView(this.$refs.container, this.$refs.toolbar);
-    },
-  },
-  mounted() {
-    this.createContainers(this.$refs.graphContainer);
-    this.createSimulation();
-
-    // Force the position of records to their collection coordinates.
-    const foorceCoordinate = (d, coordinate) => {
-      let result = 0;
-
-      if (d._type === this.types.record) {
-        const node = this.nodes.find((node) => node.id === d.collection);
-        result = node[`f${coordinate}`];
-      }
-
-      return result || 0;
-    };
-
-    const forceX = d3
-      .forceX()
-      .strength(this.coordinateStrength)
-      .x((d) => foorceCoordinate(d, this.forces.x));
-
-    const forceY = d3
-      .forceY()
-      .strength(this.coordinateStrength)
-      .y((d) => foorceCoordinate(d, this.forces.y));
-
-    this.simulation.force(this.forces.x, forceX).force(this.forces.y, forceY);
-
-    this.resizeCallback();
-    this.updateData(this.endpoint);
-
-    window.addEventListener('resize', this.resizeCallback);
-    window.addEventListener('fullscreenchange', this.resizeCallback);
-  },
-  unmounted() {
-    window.removeEventListener('resize', this.resizeCallback);
-    window.removeEventListener('fullscreenchange', this.resizeCallback);
-  },
-  methods: {
-    getStartNode() {
-      return this.nodes.find((node) => node.id === this.data.id) || null;
-    },
-    disableForces() {
-      this.simulation.force(this.forces.x).strength(0);
-      this.simulation.force(this.forces.y).strength(0);
-    },
-    enableForces() {
-      this.simulation.force(this.forces.x).strength(this.coordinateStrength);
-      this.simulation.force(this.forces.y).strength(this.coordinateStrength);
-    },
-    toggleFullscreen() {
-      kadi.utils.toggleFullscreen(this.$refs.container);
-    },
-    resizeCallback() {
-      this.resizeView(this.$refs.container, this.$refs.toolbar);
-      this.resetView();
-    },
-    findCollection(id, _collection = null) {
-      let collection = _collection;
-
-      if (collection === null) {
-        collection = this.data;
-      }
-      if (collection.id === id) {
-        return collection;
-      }
-      if (collection.children === null) {
-        return null;
-      }
-
-      for (const child of collection.children) {
-        const result = this.findCollection(id, child);
-
-        if (result !== null) {
-          return result;
-        }
-      }
-
-      return null;
-    },
-    iterateChildCollections(collection, callback) {
-      if (collection.children === null) {
-        return;
-      }
-
-      for (const child of collection.children) {
-        callback(child);
-        this.iterateChildCollections(child, callback);
-      }
-    },
-    updateRecordNodes(collection) {
-      for (const record of collection.records) {
-        this.nodes.push({...record, collection: collection.id, _type: this.types.record});
-      }
-      for (const recordLink of collection.record_links) {
-        this.links.push({...recordLink});
-      }
-    },
-    updateGraph() {
-      // Determine a (new) tree layout for the collection hierarchy.
-      const root = d3.hierarchy(this.data);
-
-      const treeLayout = d3
-        .tree()
-        .nodeSize([750, 500])
-        .separation(() => 1);
-
-      treeLayout(root);
-
-      for (const node of this.nodes) {
-        // If the node was never moved, use the coordinates of the tree layout.
-        if (node._type === this.types.collection && !node._moved) {
-          const treeNode = root.find((d) => d.data.id === node.id);
-
-          node.fx = treeNode.x;
-          node.fy = treeNode.y;
-        }
-      }
-
-      const recordsCallback = (d) => {
-        const collection = this.findCollection(d.id);
-
-        // Only update the data if the records are still uninitialized.
-        if (collection.records === null) {
-          this.updateData(collection.records_endpoint);
-          return;
-        }
-
-        for (const node of this.nodes) {
-          if (node._type === this.types.record && node.collection === collection.id) {
-            if (!this.excludedRecords.includes(node.id)) {
-              this.excludedRecords.push(node.id);
-            } else {
-              kadi.utils.removeFromArray(this.excludedRecords, node.id);
-            }
-          }
-        }
-
-        this.filterNodes();
-      };
-
-      const childrenCallback = (d) => {
-        const collection = this.findCollection(d.id);
-
-        // Only update the data if the children are still uninitialized.
-        if (collection.children === null) {
-          this.updateData(collection.children_endpoint);
-          return;
-        }
-
-        // Toggle the children.
-        collection._collapsed = !collection._collapsed;
-
-        const hasCollapsedParent = (child) => {
-          let parent = child.parent;
-
-          while (parent) {
-            if (parent._collapsed) {
-              return true;
-            }
-
-            parent = parent.parent;
-          }
-
-          return false;
-        };
-
-        this.iterateChildCollections(collection, (child) => {
-          if (collection._collapsed) {
-            if (!this.excludedCollections.includes(child.id)) {
-              this.excludedCollections.push(child.id);
-
-              for (const node of this.nodes) {
-                if (node._type === this.types.record && node.collection === child.id) {
-                  this.excludedRecords.push(node.id);
-                }
-              }
-            }
-          // Do not remove the child if it has another parent that is collapsed.
-          } else if (!hasCollapsedParent(child)) {
-            kadi.utils.removeFromArray(this.excludedCollections, child.id);
-
-            for (const node of this.nodes) {
-              if (node._type === this.types.record && node.collection === child.id) {
-                kadi.utils.removeFromArray(this.excludedRecords, node.id);
-              }
-            }
-          }
-        });
-
-        this.filterNodes();
-      };
-
-      this.simulation.nodes(this.nodes);
-      this.simulation.force(this.forces.link).links(this.links);
-
-      this.drawNodes(true, recordsCallback, childrenCallback);
-      this.drawLinks();
-      this.drawLegend();
-
-      this.filterNodes();
-
-      this.simulation.alpha(1).restart();
-    },
-    async updateData(endpoint) {
-      this.loading = true;
-
-      try {
-        const response = await axios.get(endpoint);
-        const data = response.data;
-
-        if (!this.initialized) {
-          this.data = data;
-          this.nodes.push({...data, _type: this.types.collection});
-          this.updateRecordNodes(data);
-        } else {
-          const collection = this.findCollection(data.id);
-
-          // Initialize the records of the collection, if applicable.
-          if (data.records !== null) {
-            collection.records = data.records;
-            collection.record_links = data.record_links;
-
-            this.updateRecordNodes(collection);
-          }
-
-          // Initialize the children of the collection, if applicable.
-          if (data.children !== null) {
-            collection.children = data.children;
-
-            for (const child of collection.children) {
-              child.parent = collection;
-
-              this.nodes.push({...child, _type: this.types.collection});
-              this.links.push({
-                id: `${collection.id}-${child.id}`,
-                source: collection.id,
-                target: child.id,
-              });
-            }
-          }
-        }
-
-        this.updateGraph();
-      } catch (error) {
-        kadi.base.flashDanger($t('Error loading collection links.'), error.request);
-      } finally {
-        this.initialized = true;
-        this.loading = false;
-        this.forceDisabled = false;
-      }
-    },
-  },
-};
-</script>

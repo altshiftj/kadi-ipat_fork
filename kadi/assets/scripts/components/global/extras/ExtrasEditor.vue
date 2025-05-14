@@ -12,8 +12,325 @@
    - See the License for the specific language governing permissions and
    - limitations under the License. -->
 
+<script setup>
+import {computed, onMounted, provide, ref, useTemplateRef} from 'vue';
+
+import {useUndoRedo} from 'scripts/components/composables/undo-redo.js';
+
+const props = defineProps({
+  id: {
+    type: String,
+    default: 'extras-editor',
+  },
+  name: {
+    type: String,
+    default: 'extras-editor',
+  },
+  label: {
+    type: String,
+    default: 'Extra metadata',
+  },
+  initialValues: {
+    type: Array,
+    default: () => [],
+  },
+  editExtraKeys: {
+    type: Array,
+    default: () => [],
+  },
+  templateEndpoint: {
+    type: String,
+    default: null,
+  },
+  termsEndpoint: {
+    type: String,
+    default: null,
+  },
+  editingMode: {
+    type: Boolean,
+    default: true,
+  },
+  isCollapsed: {
+    type: Boolean,
+    default: false,
+  },
+});
+
+provide('templateEndpoint', props.templateEndpoint);
+provide('enableTermSearch', Boolean(props.termsEndpoint));
+
+const editorRef = useTemplateRef('editor-ref');
+const extrasRef = useTemplateRef('extras-ref');
+const pasteDialogRef = useTemplateRef('paste-dialog-ref');
+const termSearchRef = useTemplateRef('term-search-ref');
+
+const extras = ref([]);
+const pastedExtras = ref('');
+const pastedExtrasError = ref('');
+const treeView = ref(false);
+const editingMode_ = ref(props.editingMode);
+const isCollapsed_ = ref(props.isCollapsed);
+
+const numInitialFields = 3;
+
+let currentExtra = null;
+
+function extraIsEmpty(extra, nestedType = null) {
+  if (nestedType === 'list') {
+    return false;
+  }
+
+  for (const prop of ['key', 'value', 'unit', 'description', 'term', 'validation']) {
+    if (extra[prop].value !== null) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function serializeExtras(extras, nestedType = null) {
+  const newExtras = [];
+
+  for (const extra of extras) {
+    if (extraIsEmpty(extra, nestedType)) {
+      continue;
+    }
+
+    const newExtra = {
+      type: extra.type.value,
+      value: extra.value.value,
+    };
+
+    if (nestedType !== 'list') {
+      newExtra.key = extra.key.value;
+    }
+    if (['int', 'float'].includes(newExtra.type)) {
+      newExtra.unit = extra.unit.value;
+    }
+
+    for (const prop of ['description', 'term', 'validation']) {
+      if (extra[prop].value) {
+        newExtra[prop] = extra[prop].value;
+      }
+    }
+
+    if (kadi.utils.isNestedType(newExtra.type)) {
+      newExtra.value = serializeExtras(newExtra.value, newExtra.type);
+    }
+
+    newExtras.push(newExtra);
+  }
+
+  return newExtras;
+}
+
+const serializedExtras = computed(() => JSON.stringify(serializeExtras(extras.value)));
+
+const {undoable, redoable, undo, redo, saveCheckpoint} = useUndoRedo(
+  (triggerChange = true) => {
+    if (triggerChange) {
+      // Dispatch a regular 'change' event from the element as well.
+      editorRef.value.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+
+    const checkpointData = [];
+    // Save a deep copy of the extra metadata.
+    extras.value.forEach((extra) => checkpointData.push(extrasRef.value.newExtra(extra)));
+    return checkpointData;
+  },
+  (data) => {
+    extrasRef.value.removeExtras(false);
+    extrasRef.value.addExtras(data, false);
+  },
+);
+
+function removeEmptyExtras() {
+  extras.value.slice().forEach((extra) => {
+    if (extraIsEmpty(extra)) {
+      extrasRef.value.removeExtra(extra, false);
+    }
+  });
+}
+
+function initializeFields() {
+  for (let i = 0; i < numInitialFields; i++) {
+    extrasRef.value.addExtra(null, null, false, false);
+  }
+}
+
+function showPasteDialog() {
+  pasteDialogRef.value.open();
+}
+
+function pasteExtras() {
+  let parsedExtras = null;
+
+  try {
+    parsedExtras = JSON.parse(pastedExtras.value);
+  } catch {
+    pastedExtrasError.value = $t('Invalid JSON data.');
+    return;
+  }
+
+  try {
+    if (!kadi.utils.isArray(parsedExtras)) {
+      throw new Error();
+    }
+
+    extrasRef.value.addExtras(parsedExtras, false);
+    removeEmptyExtras();
+  } catch {
+    pastedExtrasError.value = $t('Invalid extras format.');
+    return;
+  }
+
+  saveCheckpoint();
+
+  pastedExtras.value = '';
+  pastedExtrasError.value = '';
+  pasteDialogRef.value.hide();
+}
+
+function formatExtras() {
+  try {
+    const parsedExtras = JSON.parse(pastedExtras.value);
+    pastedExtras.value = JSON.stringify(parsedExtras, null, 2);
+    pastedExtrasError.value = '';
+  } catch {
+    pastedExtrasError.value = $t('Invalid JSON data.');
+  }
+}
+
+function resetEditor() {
+  const reset = () => {
+    extrasRef.value.removeExtras(false);
+    initializeFields();
+    saveCheckpoint();
+  };
+
+  // Only reset the editor if it is not in initial state already.
+  if (extras.value.length === numInitialFields) {
+    for (const extra of extras.value) {
+      if (!extraIsEmpty(extra)) {
+        reset();
+        return;
+      }
+    }
+  } else {
+    reset();
+  }
+}
+
+async function selectTemplate(template) {
+  const data = await extrasRef.value.loadTemplate(template.endpoint);
+  removeEmptyExtras();
+  extrasRef.value.addExtras(data);
+}
+
+function focusExtra(extra) {
+  treeView.value = false;
+  extrasRef.value.focusExtra(extra);
+}
+
+function showTermSearch(extra) {
+  currentExtra = extra;
+  termSearchRef.value.open(extra.key.value || '');
+}
+
+function selectTerm(term) {
+  currentExtra.term.value = term;
+  saveCheckpoint();
+}
+
+onMounted(() => {
+  if (props.initialValues.length > 0) {
+    extrasRef.value.addExtras(props.initialValues, false);
+  } else {
+    initializeFields();
+  }
+
+  saveCheckpoint(false);
+
+  if (props.editExtraKeys.length > 0) {
+    let extra = null;
+    let previousType = null;
+    let currentExtras = extras.value;
+
+    for (const key of props.editExtraKeys) {
+      // Try to use the key as an index instead for list values.
+      if (previousType === 'list') {
+        const index = Number.parseInt(key, 10);
+
+        if (window.isNaN(index) || index < 0 || index >= currentExtras.length) {
+          break;
+        }
+
+        extra = currentExtras[index];
+      } else {
+        const result = currentExtras.find((extra) => extra.key.value === key);
+
+        if (!result) {
+          break;
+        }
+
+        extra = result;
+      }
+
+      previousType = extra.type.value;
+      currentExtras = extra.value.value;
+
+      // In case we can't continue with any nested values, just break out of the loop, even if not all keys were
+      // processed yet.
+      if (!kadi.utils.isArray(currentExtras)) {
+        break;
+      }
+    }
+
+    if (extra) {
+      focusExtra(extra);
+    }
+  }
+
+  editorRef.value.addEventListener('keydown', (e) => {
+    if (e.ctrlKey) {
+      switch (e.key) {
+        case 'z':
+          e.preventDefault();
+          // Aside from keeping focus, this also forces a change event in case the shortcut is pressed while an input
+          // field is still being edited. This in turn triggers the checkpoint creation before the undo function is
+          // actually called.
+          editorRef.value.focus();
+          undo();
+          break;
+
+        case 'y':
+          e.preventDefault();
+          editorRef.value.focus();
+          redo();
+          break;
+
+        case 'm':
+          e.preventDefault();
+          editingMode_.value = !editingMode_.value;
+          editorRef.value.focus();
+          break;
+
+        case 'e':
+          e.preventDefault();
+          treeView.value = !treeView.value;
+          editorRef.value.focus();
+          break;
+
+        default:
+      }
+    }
+  });
+});
+</script>
+
 <template>
-  <div ref="editor" tabindex="-1">
+  <div ref="editor-ref" tabindex="-1">
     <div class="form-row align-items-center">
       <div class="col-md-3 mb-2" :class="{'mb-md-0': isCollapsed_}">
         <collapse-item :id="id"
@@ -85,10 +402,8 @@
     </div>
     <div :id="id" class="mt-2">
       <div v-show="!treeView" class="pt-1">
-        <extras-editor-items ref="extras"
+        <extras-editor-items ref="extras-ref"
                              :extras="extras"
-                             :template-endpoint="templateEndpoint"
-                             :enable-term-search="Boolean(termsEndpoint)"
                              :editing-mode="editingMode_"
                              @show-term-search="showTermSearch($event)"
                              @save-checkpoint="saveCheckpoint">
@@ -113,9 +428,9 @@
       </div>
     </div>
     <input type="hidden" :name="name" :value="serializedExtras">
-    <term-search v-if="termsEndpoint" ref="termSearch" :endpoint="termsEndpoint" @select-term="selectTerm">
+    <term-search v-if="termsEndpoint" ref="term-search-ref" :endpoint="termsEndpoint" @select-term="selectTerm">
     </term-search>
-    <modal-dialog ref="pasteDialog" :title="$t('Add metadata as JSON')">
+    <modal-dialog ref="paste-dialog-ref" :title="$t('Add metadata as JSON')">
       <template #body>
         <textarea v-model.trim="pastedExtras"
                   class="form-control form-control-sm paste-area-body"
@@ -163,300 +478,3 @@
   padding: 2px 10px 2px 10px;
 }
 </style>
-
-<script>
-import undoRedoMixin from 'scripts/components/mixins/undo-redo-mixin';
-
-export default {
-  mixins: [undoRedoMixin],
-  props: {
-    id: {
-      type: String,
-      default: 'extras-editor',
-    },
-    name: {
-      type: String,
-      default: 'extras-editor',
-    },
-    label: {
-      type: String,
-      default: 'Extra metadata',
-    },
-    initialValues: {
-      type: Array,
-      default: () => [],
-    },
-    editExtraKeys: {
-      type: Array,
-      default: () => [],
-    },
-    templateEndpoint: {
-      type: String,
-      default: null,
-    },
-    termsEndpoint: {
-      type: String,
-      default: null,
-    },
-    editingMode: {
-      type: Boolean,
-      default: true,
-    },
-    isCollapsed: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  data() {
-    return {
-      extras: [],
-      numInitialFields: 3,
-      currentExtra: null,
-      pastedExtras: '',
-      pastedExtrasError: '',
-      treeView: false,
-      editingMode_: this.editingMode,
-      isCollapsed_: this.isCollapsed,
-    };
-  },
-  computed: {
-    serializedExtras() {
-      return JSON.stringify(this.serializeExtras(this.extras));
-    },
-  },
-  mounted() {
-    if (this.initialValues.length > 0) {
-      this.$refs.extras.addExtras(this.initialValues, false);
-    } else {
-      this.initializeFields();
-    }
-
-    this.saveCheckpoint(false);
-
-    if (this.editExtraKeys.length > 0) {
-      let extra = null;
-      let previousType = null;
-      let currentExtras = this.extras;
-
-      for (const key of this.editExtraKeys) {
-        // Try to use the key as an index instead for list values.
-        if (previousType === 'list') {
-          const index = Number.parseInt(key, 10);
-          if (window.isNaN(index) || index < 0 || index >= currentExtras.length) {
-            break;
-          }
-          extra = currentExtras[index];
-        } else {
-          const result = currentExtras.find((extra) => extra.key.value === key);
-          if (!result) {
-            break;
-          }
-          extra = result;
-        }
-
-        previousType = extra.type.value;
-        currentExtras = extra.value.value;
-
-        // In case we can't continue with any nested values, just break out of the loop, even if not all keys were
-        // processed yet.
-        if (!kadi.utils.isArray(currentExtras)) {
-          break;
-        }
-      }
-
-      if (extra) {
-        this.focusExtra(extra);
-      }
-    }
-
-    this.$el.addEventListener('keydown', this.keydownHandler);
-  },
-  methods: {
-    serializeExtras(extras, nestedType = null) {
-      const newExtras = [];
-
-      for (const extra of extras) {
-        if (this.extraIsEmpty(extra, nestedType)) {
-          continue;
-        }
-
-        const newExtra = {
-          type: extra.type.value,
-          value: extra.value.value,
-        };
-
-        if (nestedType !== 'list') {
-          newExtra.key = extra.key.value;
-        }
-        if (['int', 'float'].includes(newExtra.type)) {
-          newExtra.unit = extra.unit.value;
-        }
-
-        for (const prop of ['description', 'term', 'validation']) {
-          if (extra[prop].value) {
-            newExtra[prop] = extra[prop].value;
-          }
-        }
-
-        if (kadi.utils.isNestedType(newExtra.type)) {
-          newExtra.value = this.serializeExtras(newExtra.value, newExtra.type);
-        }
-
-        newExtras.push(newExtra);
-      }
-
-      return newExtras;
-    },
-    extraIsEmpty(extra, nestedType = null) {
-      if (nestedType === 'list') {
-        return false;
-      }
-
-      for (const prop of ['key', 'value', 'unit', 'description', 'term', 'validation']) {
-        if (extra[prop].value !== null) {
-          return false;
-        }
-      }
-
-      return true;
-    },
-    removeEmptyExtras() {
-      this.extras.slice().forEach((extra) => {
-        if (this.extraIsEmpty(extra)) {
-          this.$refs.extras.removeExtra(extra, false);
-        }
-      });
-    },
-    initializeFields() {
-      for (let i = 0; i < this.numInitialFields; i++) {
-        this.$refs.extras.addExtra(null, null, false, false);
-      }
-    },
-    showPasteDialog() {
-      this.$refs.pasteDialog.open();
-    },
-    pasteExtras() {
-      let extras = null;
-
-      try {
-        extras = JSON.parse(this.pastedExtras);
-      } catch {
-        this.pastedExtrasError = $t('Invalid JSON data.');
-        return;
-      }
-
-      try {
-        if (!kadi.utils.isArray(extras)) {
-          throw new Error();
-        }
-
-        this.$refs.extras.addExtras(extras, false);
-        this.removeEmptyExtras();
-      } catch {
-        this.pastedExtrasError = $t('Invalid extras format.');
-        return;
-      }
-
-      this.saveCheckpoint();
-
-      this.pastedExtras = '';
-      this.pastedExtrasError = '';
-      this.$refs.pasteDialog.hide();
-    },
-    formatExtras() {
-      try {
-        const extras = JSON.parse(this.pastedExtras);
-        this.pastedExtras = JSON.stringify(extras, null, 2);
-        this.pastedExtrasError = '';
-      } catch {
-        this.pastedExtrasError = $t('Invalid JSON data.');
-      }
-    },
-    resetEditor() {
-      const reset = () => {
-        this.$refs.extras.removeExtras(false);
-        this.initializeFields();
-        this.saveCheckpoint();
-      };
-
-      // Only reset the editor if it is not in initial state already.
-      if (this.extras.length === this.numInitialFields) {
-        for (const extra of this.extras) {
-          if (!this.extraIsEmpty(extra)) {
-            reset();
-            return;
-          }
-        }
-      } else {
-        reset();
-      }
-    },
-    async selectTemplate(template) {
-      const extras = await this.$refs.extras.loadTemplate(template.endpoint);
-      this.removeEmptyExtras();
-      this.$refs.extras.addExtras(extras);
-    },
-    focusExtra(extra) {
-      this.treeView = false;
-      this.$refs.extras.focusExtra(extra);
-    },
-    showTermSearch(extra) {
-      this.currentExtra = extra;
-      this.$refs.termSearch.open(extra.key.value || '');
-    },
-    selectTerm(term) {
-      this.currentExtra.term.value = term;
-      this.saveCheckpoint();
-    },
-    keydownHandler(e) {
-      if (e.ctrlKey) {
-        switch (e.key) {
-          case 'z':
-            e.preventDefault();
-            // Aside from keeping focus, this also forces a change event in case the shortcut is pressed while an input
-            // field is still being edited. This in turn triggers the checkpoint creation before the undo function is
-            // actually called.
-            this.$refs.editor.focus();
-            this.undo();
-            break;
-
-          case 'y':
-            e.preventDefault();
-            this.$refs.editor.focus();
-            this.redo();
-            break;
-
-          case 'm':
-            e.preventDefault();
-            this.editingMode_ = !this.editingMode_;
-            this.$refs.editor.focus();
-            break;
-
-          case 'e':
-            e.preventDefault();
-            this.treeView = !this.treeView;
-            this.$refs.editor.focus();
-            break;
-
-          default:
-        }
-      }
-    },
-    getCheckpointData(triggerChange = true) {
-      if (triggerChange) {
-        // Dispatch a regular 'change' event from the element as well.
-        this.$el.dispatchEvent(new Event('change', {bubbles: true}));
-      }
-
-      const checkpointData = [];
-      // Save a deep copy of the extra metadata.
-      this.extras.forEach((extra) => checkpointData.push(this.$refs.extras.newExtra(extra)));
-      return checkpointData;
-    },
-    restoreCheckpointData(data) {
-      this.$refs.extras.removeExtras(false);
-      this.$refs.extras.addExtras(data, false);
-    },
-  },
-};
-</script>

@@ -1,4 +1,4 @@
-/* Copyright 2024 Karlsruhe Institute of Technology
+/* Copyright 2025 Karlsruhe Institute of Technology
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -12,19 +12,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-/** Mixin to add common functionality to workflow node components. */
-export default {
-  props: {
-    data: Object,
-    emit: Function,
-    seed: Number,
-  },
-  mounted() {
-    const observer = new ResizeObserver((entries) => {
-      const borderBox = entries[0].borderBoxSize[0];
-      this.data.setWidth(borderBox.inlineSize);
-      this.data.setHeight(borderBox.blockSize);
-    });
-    observer.observe(this.$refs.node);
-  },
-};
+import {onBeforeMount, ref, watch} from 'vue';
+
+export function useDashboardSettings(props, onSettingsUpdated) {
+  const currentSettings = ref({});
+
+  function copySettings() {
+    currentSettings.value = kadi.utils.deepClone(props.settings);
+  }
+
+  watch(() => props.id, copySettings);
+  watch(
+    currentSettings,
+    () => {
+      onSettingsUpdated(currentSettings.value);
+    },
+    {deep: true},
+  );
+
+  onBeforeMount(copySettings);
+
+  return {currentSettings};
+}

@@ -276,7 +276,7 @@ export default [
       'vue/block-order': [
         'error',
         {
-          'order': ['template', 'style', 'script'],
+          'order': ['script[setup]', 'template', 'style', 'script:not([setup])'],
         },
       ],
       'vue/block-tag-newline': 'error',
