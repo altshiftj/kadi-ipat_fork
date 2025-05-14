@@ -50,6 +50,10 @@ to date version **>=13** should work, which can be installed like this:
 
     sudo apt install postgresql
 
+.. note::
+    In case of firewall-related errors, ensure that PostgreSQL is able to listen on port
+    5432, unless configured otherwise.
+
 Redis
 ~~~~~
 
@@ -62,3 +66,7 @@ should work, which can be installed like this:
 .. code-block:: bash
 
     sudo apt install redis-server
+
+.. note::
+    In case of firewall-related errors, ensure that Redis is able to listen on port
+    6379, unless configured otherwise.

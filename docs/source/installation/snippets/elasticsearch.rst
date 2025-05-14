@@ -26,3 +26,7 @@ boots, the following commands can be used:
 
     sudo systemctl enable elasticsearch.service
     sudo systemctl start elasticsearch.service
+
+.. note::
+    In case of firewall-related errors, ensure that Elasticsearch is able to listen on
+    port 9200, unless configured otherwise.
