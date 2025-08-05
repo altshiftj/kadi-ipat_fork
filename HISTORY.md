@@ -1,5 +1,11 @@
 # Release history
 
+## 1.7.1 (2025-08-05)
+
+**Changes**
+
+* Update dependencies.
+
 ## 1.7.0 (2025-05-14)
 
 **Additions**
