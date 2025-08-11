@@ -68,6 +68,9 @@ pylint:
     - pylint kadi tests
 
 test-assets:
+  rules:
+    - if: $DAILYRUN # skip if daily run
+      when: never
   stage: test
   image: node:22-bookworm
   extends: .node
@@ -75,18 +78,30 @@ test-assets:
     - npm run build
 
 test-docs:
+  rules:
+    - if: $DAILYRUN # skip if daily run
+      when: never
+    - when: on_success
   stage: test
   extends: .python
   script:
     - sphinx-build -W -b html -d docs/build/doctrees docs/source docs/build/html
 
 test-i18n:
+  rules:
+    - if: $DAILYRUN # skip if daily run
+      when: never
+    - when: on_success
   stage: test
   extends: .python
   script:
     - kadi i18n compile
 
 test-py39:
+  rules:
+    - if: $DAILYRUN # skip if daily run
+      when: never
+    - when: on_success
   stage: test
   image: python:3.9-bookworm
   extends: .python
@@ -97,6 +112,10 @@ test-py39:
   coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-py310:
+  rules:
+    - if: $DAILYRUN # skip if daily run
+      when: never
+    - when: on_success
   stage: test
   image: python:3.10-bookworm
   extends: .python
@@ -107,6 +126,10 @@ test-py310:
   coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-py311:
+  rules:
+    - if: $DAILYRUN # skip if daily run
+      when: never
+    - when: on_success
   stage: test
   image: python:3.11-bookworm
   extends: .python
@@ -117,6 +140,10 @@ test-py311:
   coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-py312:
+  rules:
+    - if: $DAILYRUN # skip if daily run
+      when: never
+    - when: on_success
   stage: test
   image: python:3.12-bookworm
   extends: .python
@@ -127,6 +154,10 @@ test-py312:
   coverage: '/TOTAL.*\s+(\d+%)/'
 
 test-py313:
+  rules:
+    - if: '$DAILYRUN' # skip if daily run
+      when: never
+    - when: on_success
   stage: test
   extends: .python
   services:
@@ -138,6 +169,8 @@ test-py313:
 release-pypi:
   stage: deploy
   rules:
+    - if: $DAILYRUN # skip if daily run
+      when: never
     - if: '$CI_PROJECT_NAMESPACE == "iam-cms" && $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/'
   script:
     - ./bin/make_release.sh
@@ -146,6 +179,8 @@ deploy2zenodo:
   stage: deploy
   image: alpine:3
   rules:
+    - if: $DAILYRUN # skip if daily run
+      when: never
     - if: '$CI_PROJECT_NAMESPACE == "iam-cms" && $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/'
   variables:
     CODE_ARCHIVE: "kadi-$CI_COMMIT_TAG.zip"
