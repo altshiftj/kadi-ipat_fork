@@ -13,7 +13,7 @@
    - limitations under the License. -->
 
 <template>
-  <div>
+  <div ref="dashboardViewerRoot" class="fullscreen-bg">
     <confirm-dialog ref="dialog"></confirm-dialog>
 
     <dashboard-panel-settings ref="panelSettings"
@@ -42,12 +42,22 @@
                 @click="deleteDashboard">
           <i class="fa-solid fa-trash"></i> {{ $t('Delete') }}
         </button>
+        <button v-if="dashboard"
+                type="button"
+                class="btn btn-sm btn-light"
+                :disabled="!isEditable"
+                @click="toggleFullscreen">
+          <i class="fa-solid fa-expand"></i>
+          {{ $t('Toggle fullscreen') }}
+        </button>
       </div>
 
       <div class="col-lg-4 d-flex align-items-center">
         <dynamic-selection container-classes="select2-single-sm"
+                           :dropdown-parent="'.fullscreen-bg'"
                            :placeholder="$t('Select a dashboard')"
                            :endpoint="selectEndpoint"
+                           :initial-values="dashboardFiles"
                            :reset-on-select="false"
                            @select="selectDashboard"
                            @unselect="resetDashboard">
@@ -137,6 +147,13 @@
   border-radius: 0.5em;
   max-height: 10em;
 }
+.fullscreen-bg:fullscreen {
+  background: #fff;
+  border-radius: 0.5em;
+  min-height: 100vh;
+  padding: 2rem;
+  box-sizing: border-box;
+}
 </style>
 
 <script>
@@ -148,6 +165,8 @@ import DashboardPanelSettings from 'scripts/components/lib/dashboards/DashboardP
 import Grid from 'scripts/components/lib/grid/Grid.vue';
 import GridColumn from 'scripts/components/lib/grid/GridColumn.vue';
 import GridRow from 'scripts/components/lib/grid/GridRow.vue';
+
+const DASHBOARD_FILE_KEY = 'dashboardFile';
 
 export default {
   components: {
@@ -186,6 +205,7 @@ export default {
       uploadProvider: null,
       dashboardFile: null,
       unsavedChanges_: false,
+      dashboardFiles: [],
       availablePanels: {
         markdown: {
           title: 'Markdown',
@@ -249,8 +269,16 @@ export default {
       deep: true,
     },
   },
+  created() {
+    const lastDashboardFile = localStorage.getItem(DASHBOARD_FILE_KEY);
+    if (lastDashboardFile) {
+      const json = JSON.parse(lastDashboardFile);
+      this.dashboardFiles = [[json.id, json.text]];
+    }
+  },
   mounted() {
     this.initUploadProvider();
+    this.loadLastUsedDashboard();
     window.addEventListener('beforeunload', this.beforeUnload);
   },
   unmounted() {
@@ -288,6 +316,7 @@ export default {
     },
     newDashboard() {
       this.dashboardFile = null;
+      this.dashboardFiles = [];
       this.dashboard = new Dashboard(`dashboard_${kadi.utils.randomAlnum(10)}`);
       this.enterEditMode();
     },
@@ -297,6 +326,7 @@ export default {
       this.dashboard = null;
       this.editableDashboard = null;
       this.dashboardFile = null;
+      localStorage.removeItem(DASHBOARD_FILE_KEY);
     },
     saveDashboard() {
       if (!this.isEditable || !this.dashboard.name) {
@@ -345,6 +375,8 @@ export default {
 
         this.resetDashboard();
         this.selectDashboard(null);
+        localStorage.removeItem(DASHBOARD_FILE_KEY);
+        this.dashboardFiles = [];
       } catch (error) {
         kadi.base.flashDanger($t('Error deleting dashboard.'), error.request);
       }
@@ -355,6 +387,7 @@ export default {
           downloadEndpoint: file.download_endpoint,
           deleteEndpoint: file.delete_endpoint,
         };
+        localStorage.setItem(DASHBOARD_FILE_KEY, JSON.stringify(file));
         this.loadDashboard(this.dashboardFile.downloadEndpoint);
       } else {
         this.dashboardFile = null;
@@ -427,6 +460,16 @@ export default {
         return '';
       }
       return null;
+    },
+    toggleFullscreen(event) {
+      kadi.utils.toggleFullscreen(this.$refs.dashboardViewerRoot);
+      event.currentTarget.blur();
+    },
+    loadLastUsedDashboard() {
+      const lastDashboardFile = localStorage.getItem(DASHBOARD_FILE_KEY);
+      if (lastDashboardFile) {
+        this.selectDashboard(JSON.parse(lastDashboardFile));
+      }
     },
   },
 };

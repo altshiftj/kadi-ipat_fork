@@ -1,5 +1,12 @@
 # Release history
 
+## unreleased
+
+**Additions**
+
+* Introduced a fullscreen mode for the experimental dashboards.
+* Dashboards will now automatically open the last one used.
+
 ## 1.7.2 (2025-09-15)
 
 **Changes**
