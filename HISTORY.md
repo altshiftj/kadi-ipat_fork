@@ -1,6 +1,6 @@
 # Release history
 
-## Unreleased
+## 1.7.2 (2025-09-15)
 
 **Changes**
 
