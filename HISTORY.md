@@ -1,5 +1,12 @@
 # Release history
 
+## Unreleased
+
+**Changes**
+
+* Update dependencies.
+* Add User-Agent `KADI` to the TIB terminology service request.
+
 ## 1.7.1 (2025-08-05)
 
 **Changes**

@@ -32,7 +32,10 @@ def search_terms(endpoint, query, page, per_page):
         "rows": per_page,
         "start": (page - 1) * per_page,
     }
-    response = requests.get(endpoint, params=params, timeout=10)
+
+    headers = {"User-Agent": "KADI"}
+
+    response = requests.get(endpoint, params=params, headers=headers, timeout=10)
 
     if not response.ok:
         current_app.logger.debug(
