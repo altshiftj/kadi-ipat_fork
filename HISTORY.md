@@ -7,6 +7,10 @@
 * Introduced a fullscreen mode for the experimental dashboards.
 * Dashboards will now automatically open the last one used.
 
+**Changes**
+
+* Changed TIB terminology service request header from `User-Agent` to `caller`.
+
 ## 1.7.2 (2025-09-15)
 
 **Changes**

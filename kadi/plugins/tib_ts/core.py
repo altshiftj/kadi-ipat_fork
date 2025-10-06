@@ -33,7 +33,7 @@ def search_terms(endpoint, query, page, per_page):
         "start": (page - 1) * per_page,
     }
 
-    headers = {"User-Agent": "KADI"}
+    headers = {"caller": "KADI"}
 
     response = requests.get(endpoint, params=params, headers=headers, timeout=10)
 
