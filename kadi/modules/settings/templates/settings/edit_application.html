@@ -58,7 +58,11 @@
             {% endtrans %}
           </div>
         </div>
-        <scopes-field :field="{{ form.scope }}" :scopes="kadi.context.scopes"></scopes-field>
+
+        <scopes-field :field="{{ form.scope }}" :scopes="kadi.context.scopes"
+          :get-display-name="(object_name) => object_name == 'oidc' ? 'OpenID Connect' : object_name">
+        </scopes-field>
+
         <div class="d-flex justify-content-between">
           <submit-field :field="{{ form.submit }}"></submit-field>
           <button type="button" class="btn btn-danger" @click="deleteApplication">

@@ -6,6 +6,8 @@
 
 * Introduced a fullscreen mode for the experimental dashboards.
 * Dashboards will now automatically open the last one used.
+* Can now act as an `OpenID Connect` (OIDC) provider, allowing external
+  clients to authenticate users through Kadi4Mat.
 
 **Changes**
 

@@ -32,6 +32,10 @@ class BaseConfig:
         const.OAUTH_GRANT_AUTH_CODE: const.ONE_HOUR,
     }
 
+    OIDC_ID_TOKEN_EXPIRES_IN = const.ONE_HOUR
+
+    OIDC_SIGNING_KEYS = []
+
     ##########
     # Celery #
     ##########

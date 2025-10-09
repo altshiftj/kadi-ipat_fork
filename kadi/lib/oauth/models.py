@@ -334,6 +334,14 @@ class OAuth2ServerToken(SimpleReprMixin, AccessTokenMixin, OAuth2TokenMixin, db.
         # "AccessTokenMixin".
         return OAuth2TokenMixin.is_expired(self)
 
+    def get_client(self):
+        """Get the client for which the token was issued."""
+        return self.client
+
+    def get_user(self):
+        """Get user the token belongs to."""
+        return self.user
+
     @staticmethod
     def new_access_token(include_prefix=True):
         """Create a new random access token value.
@@ -485,6 +493,7 @@ class OAuth2ServerAuthCode(SimpleReprMixin, OAuth2AuthorizationCodeMixin, db.Mod
         scope="",
         code_challenge=None,
         code_challenge_method=None,
+        nonce=None,
     ):
         """Create a new OAuth2 authorization code and add it to the database session.
 
@@ -497,6 +506,7 @@ class OAuth2ServerAuthCode(SimpleReprMixin, OAuth2AuthorizationCodeMixin, db.Mod
             used for PKCE.
         :param code_challenge_method: (optional) The code challenge method of the
             authorization code used for PKCE.
+        :param nonce: (optional) The nonce of the authorization code.
         :return: The new :class:`.OAuth2ServerAuthCode` object.
         """
         oauth2_auth_code = cls(
@@ -508,6 +518,7 @@ class OAuth2ServerAuthCode(SimpleReprMixin, OAuth2AuthorizationCodeMixin, db.Mod
             code_challenge=code_challenge,
             code_challenge_method=code_challenge_method,
             response_type=const.OAUTH_RESPONSE_TYPE,
+            nonce=nonce,
         )
         db.session.add(oauth2_auth_code)
 

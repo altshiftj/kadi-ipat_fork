@@ -421,3 +421,49 @@ Plugins
     <installation-plugins>` section for more information.
 
     Defaults to ``[]`` and ``{}``.
+
+.. _installation-configuration-settings-oidc:
+
+OpenID Connect
+--------------
+
+These settings are used when |kadi| is to be used as an OpenID Connect provider.
+
+.. confval:: OIDC_SIGNING_KEYS
+
+    Specifies an ordered list of paths to private RSA keys (minimum 3072 bits) used for RS256 signing.
+    The first entry represents the current active signing key.
+    All subsequent keys are retained to support token validation during key rotation,
+    preventing existing tokens from becoming invalid.
+
+    To create a signing key, the following command can be used:
+
+    .. code-block:: bash
+
+        # The name "oidc.key" of the key should be adjusted to
+        # prevent existing keys from being overwritten.
+        openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out oidc.key
+
+    The keys can be stored in any location, provided that access to them is properly controlled.
+    The absolute path to each key should be specified in the configuration.
+
+    The keys do not expire automatically. It is recommended to generate a new key every 3–6 months
+    (or more frequently) and place it at the top of the list so that it becomes the active signing key.
+    Old keys can be removed from the list after some time, as tokens signed with them will have
+    expired by then.
+
+    Defaults to ``[]``.
+
+    .. note::
+        OpenID Connect scopes are only displayed during client registration if at least one
+        signing key is defined.
+
+    .. warning::
+        The private keys must be kept strictly confidential, as anyone with access
+        to them could issue valid tokens.
+
+.. confval:: OIDC_ID_TOKEN_EXPIRES_IN
+
+    Defines how long an ID token remains valid before it must be renewed.
+
+    Defaults to ``3600``.

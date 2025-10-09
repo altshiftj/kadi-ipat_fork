@@ -18,6 +18,7 @@ from flask_login import login_required
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
+from kadi.ext.oauth import oauth_server
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import json_response
 from kadi.lib.api.core import scopes_required
@@ -188,3 +189,9 @@ def get_trash(page, per_page, qparams):
     }
 
     return json_response(200, data)
+
+
+@bp.route("/oauth/userinfo", methods=["GET", "POST"])
+def openid_userinfo():
+    """Get the user info provided by OpenID connect."""
+    return oauth_server.create_endpoint_response("userinfo")

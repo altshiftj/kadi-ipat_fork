@@ -46,6 +46,7 @@ from kadi.lib.forms import PasswordField
 from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.forms import UTCDateTimeField
+from kadi.lib.oidc.core import get_oidc_scopes
 from kadi.lib.schemas import BaseSchema
 from kadi.lib.utils import utcnow
 from kadi.modules.accounts.models import LocalIdentity
@@ -120,9 +121,10 @@ class HomeLayoutField(JSONField):
 class ScopesField(StringField):
     """Custom field to process and validate access token scopes."""
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, additional_scopes=None, **kwargs):
         kwargs["default"] = ""
         super().__init__(*args, **kwargs)
+        self.additional_scopes = additional_scopes if additional_scopes else {}
 
     def process_formdata(self, valuelist):
         super().process_formdata(valuelist)
@@ -131,7 +133,7 @@ class ScopesField(StringField):
             scopes = []
 
             error_msg = _("One or more scopes are invalid.")
-            access_token_scopes = get_access_token_scopes()
+            access_token_scopes = get_access_token_scopes() | self.additional_scopes
 
             for scope in self.data.split():
                 parts = scope.split(".", 1)
@@ -410,6 +412,7 @@ class BaseApplicationForm(BaseForm):
             "Scopes allow an application to access certain resources or actions. If"
             " no scopes are selected, only some basic API endpoints can be used."
         ),
+        additional_scopes=get_oidc_scopes(),
     )
 
 

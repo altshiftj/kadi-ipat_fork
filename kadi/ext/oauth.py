@@ -15,14 +15,19 @@ from authlib.integrations.flask_client import OAuth
 from authlib.integrations.flask_oauth2 import (
     AuthorizationServer as _AuthorizationServer,
 )
+from authlib.integrations.flask_oauth2 import ResourceProtector
 from authlib.oauth2.rfc7636 import CodeChallenge
 
 import kadi.lib.constants as const
+from kadi.ext.oidc import BearerTokenValidator
+from kadi.ext.oidc import OpenIDCode
+from kadi.ext.oidc import UserInfoEndpoint
 from kadi.lib.oauth.core import AuthorizationCodeGrant
 from kadi.lib.oauth.core import RefreshTokenGrant
 from kadi.lib.oauth.core import RevocationEndpoint
 from kadi.lib.oauth.models import OAuth2ServerClient
 from kadi.lib.oauth.models import OAuth2ServerToken
+from kadi.lib.oidc.core import normalize_oidc_scopes
 
 from .db import db
 
@@ -32,7 +37,15 @@ class AuthorizationServer(_AuthorizationServer):
 
     def query_client(self, client_id):
         """Retrieve a registered OAuth2 client."""
-        return OAuth2ServerClient.query.filter_by(client_id=client_id).first()
+        client = OAuth2ServerClient.query.filter_by(client_id=client_id).first()
+
+        # Scopes are stored in Kadi notation (with an oidc prefix e.g. oidc.openid).
+        # The prefix must be removed to comply with the OIDC standard.
+        client.client_metadata["scope"] = normalize_oidc_scopes(
+            client.client_metadata["scope"]
+        )
+
+        return client
 
     def save_token(self, token, request):
         """Save an OAuth2 server token in the database."""
@@ -55,11 +68,11 @@ class AuthorizationServer(_AuthorizationServer):
 
         # Make sure we use the correct scope, depending on the grant type. The requested
         # scope is currently always ignored.
-        if request.grant_type == const.OAUTH_GRANT_AUTH_CODE:
+        if request.payload.grant_type == const.OAUTH_GRANT_AUTH_CODE:
             # Use the scope of the authorization code, which in turn uses the scope of
             # the client at creation time of the authorization code.
             scope = request.authorization_code.scope
-        elif request.grant_type == const.OAUTH_GRANT_REFRESH_TOKEN:
+        elif request.payload.grant_type == const.OAUTH_GRANT_REFRESH_TOKEN:
             # Use the scope of the client. If the scope of the client changed, the
             # refresh token grant implementation ensures that the refresh token won't
             # authenticate in the first place.
@@ -81,10 +94,15 @@ class AuthorizationServer(_AuthorizationServer):
 # Extension instance for the OAuth2 server and corresponding grants.
 oauth_server = AuthorizationServer()
 
-oauth_server.register_grant(AuthorizationCodeGrant, extensions=[CodeChallenge()])
+oauth_server.register_grant(
+    AuthorizationCodeGrant, extensions=[CodeChallenge(), OpenIDCode()]
+)
 oauth_server.register_grant(RefreshTokenGrant)
 oauth_server.register_endpoint(RevocationEndpoint)
 
+resource_protector = ResourceProtector()
+resource_protector.register_token_validator(BearerTokenValidator())
+oauth_server.register_endpoint(UserInfoEndpoint(resource_protector=resource_protector))
 
 # Extension instance for registering OAuth2 providers via plugins.
 oauth_registry = OAuth()

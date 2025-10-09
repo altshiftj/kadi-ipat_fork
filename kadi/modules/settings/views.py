@@ -31,6 +31,10 @@ from kadi.lib.oauth.utils import get_oauth2_client_token
 from kadi.lib.oauth.utils import get_oauth2_provider
 from kadi.lib.oauth.utils import get_oauth2_providers
 from kadi.lib.oauth.utils import has_oauth2_providers
+from kadi.lib.oidc.core import contains_oidc_scopes
+from kadi.lib.oidc.core import get_oidc_scopes
+from kadi.lib.oidc.core import get_oidc_scopes_if_enabled
+from kadi.lib.oidc.core import oidc_enabled
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_success
 from kadi.lib.web import html_error_response
@@ -255,7 +259,7 @@ def manage_applications():
         form=form,
         client_secret=client_secret,
         client=oauth2_server_client,
-        js_context={"scopes": get_access_token_scopes()},
+        js_context={"scopes": get_access_token_scopes() | get_oidc_scopes_if_enabled()},
     )
 
 
@@ -284,12 +288,20 @@ def edit_application(id):
 
         flash_danger(_("Error editing application."))
 
+    # If an application has been registered with OpenID Connect, the scopes must be
+    # deletable even if OIDC is currently disabled.
+    oidc_scopes = (
+        get_oidc_scopes()
+        if oidc_enabled() or contains_oidc_scopes(form.scope.data)
+        else {}
+    )
+
     return render_template(
         "settings/edit_application.html",
         title=_("Edit application"),
         form=form,
         application=oauth2_server_client,
-        js_context={"scopes": get_access_token_scopes()},
+        js_context={"scopes": get_access_token_scopes() | oidc_scopes},
     )
 
 

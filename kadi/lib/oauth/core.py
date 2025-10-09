@@ -48,17 +48,18 @@ class AuthorizationCodeGrant(_AuthorizationCodeGrant):
         scope = oauth2_server_client.scope
 
         # Optional parameters used for PKCE.
-        code_challenge = request.data.get("code_challenge")
-        code_challenge_method = request.data.get("code_challenge_method")
+        code_challenge = request.payload.data.get("code_challenge")
+        code_challenge_method = request.payload.data.get("code_challenge_method")
 
         oauth2_auth_code = OAuth2ServerAuthCode.create(
             user=request.user,
             client=oauth2_server_client,
             code=code,
-            redirect_uri=request.redirect_uri,
+            redirect_uri=request.payload.redirect_uri,
             scope=scope,
             code_challenge=code_challenge,
             code_challenge_method=code_challenge_method,
+            nonce=request.payload.data.get("nonce"),
         )
         db.session.commit()
 

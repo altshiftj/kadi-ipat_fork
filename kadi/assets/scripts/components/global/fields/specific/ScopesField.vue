@@ -36,7 +36,7 @@
                      :checked="scopesChecked(object)"
                      @click="checkScopes($event.target.checked, object)">
               <label class="form-check-label" :for="`scope-${object}-${id}`">
-                <strong>{{ kadi.utils.capitalize(object) }}</strong>
+                <strong>{{ kadi.utils.capitalize(getDisplayName(object)) }}</strong>
               </label>
             </div>
             <div v-for="action in actions" :key="getScopeValue(object, action)" class="form-check mb-1">
@@ -60,6 +60,10 @@ export default {
   props: {
     field: Object,
     scopes: Object,
+    getDisplayName: {
+      type: Function,
+      default: (objectName) => objectName,
+    },
   },
   data() {
     return {

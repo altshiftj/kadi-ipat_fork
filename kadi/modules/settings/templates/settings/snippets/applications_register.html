@@ -65,6 +65,10 @@
     <text-field class="col-lg" :field="{{ form.client_uri }}"></text-field>
   </div>
   <textarea-field :field="{{ form.redirect_uris }}" :rows="3"></textarea-field>
-  <scopes-field :field="{{ form.scope }}" :scopes="kadi.context.scopes"></scopes-field>
+
+  <scopes-field :field="{{ form.scope }}" :scopes="kadi.context.scopes"
+    :get-display-name="(object_name) => object_name == 'oidc' ? 'OpenID Connect' : object_name">
+  </scopes-field>
+
   <submit-field :field="{{ form.submit }}"></submit-field>
 </submission-form>

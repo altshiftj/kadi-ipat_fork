@@ -168,6 +168,37 @@ endpoint:
     * **token_type_hint** (*Optional*) - A hint about the token type submitted for
       revocation. One of ``access_token`` or ``refresh_token``.
 
+Authentication
+--------------
+
+Authentication determines which user is accessing the API.
+
+OpenID Connect
+~~~~~~~~~~~~~~
+
+OpenID Connect (OIDC) extends OAuth 2.0 with an identity layer that provides authenticated user information.
+To use OIDC, a registered application must have at least the ``openid`` scope activated.
+
+.. warning::
+  OpenID Connect (OIDC) cannot be used without a configured signing key, as ID tokens must be signed.
+  See the :ref:`configuration <installation-configuration-settings-oidc>` section for details on how to add signing keys.
+
+The following endpoints can be used to perform the supported OpenID Connect actions:
+
+.. http:get:: /.well-known/openid-configuration
+
+  Provides the OpenID Connect Discovery Document, a standardized endpoint used by OIDC clients to
+  automatically obtain configuration information.
+
+.. http:get:: /oauth/jwks.json
+
+  Returns the JSON Web Key Set (JWKS) containing the public keys used to sign ID tokens.
+
+.. http:get:: /api/oauth/userinfo
+
+  Returns user information defined by the selected scopes in JSON format.
+  The request must include a valid OAuth 2.0 access token in the ``Authorization`` header.
+
 Common request/response formats
 -------------------------------
 
