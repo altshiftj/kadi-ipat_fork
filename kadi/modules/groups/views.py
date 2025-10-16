@@ -15,10 +15,12 @@ from flask import redirect
 from flask import render_template
 from flask import request
 from flask_babel import gettext as _
+from flask_login import current_user
 from flask_login import login_required
 
 import kadi.lib.constants as const
 from kadi.ext.db import db
+from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.tasks import start_apply_role_rules_task
 from kadi.lib.permissions.utils import create_username_role_rule
 from kadi.lib.permissions.utils import permission_required
@@ -26,9 +28,11 @@ from kadi.lib.resources.views import update_roles
 from kadi.lib.revisions.models import Revision
 from kadi.lib.web import flash_danger
 from kadi.lib.web import flash_success
+from kadi.lib.web import html_error_response
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
+from kadi.modules.groups.models import GroupState
 
 from .blueprint import bp
 from .core import create_group
@@ -137,16 +141,35 @@ def edit_group(id):
     )
 
 
-@bp.get("/<int:id>")
-@permission_required("read", "group", "id")
-def view_group(id):
-    """Page to view a group."""
-    group = Group.query.get_active_or_404(id)
+def _view_group(group):
     schema = GroupSchema(only=["id", "title", "identifier"])
 
     return render_template(
         "groups/view_group.html", group=group, js_context={"group": schema.dump(group)}
     )
+
+
+@bp.get("/<int:id>")
+@permission_required("read", "group", "id")
+def view_group(id):
+    """Page to view a group."""
+    group = Group.query.get_active_or_404(id)
+
+    return _view_group(group)
+
+
+@bp.get("/identifier/<identifier:identifier>")
+@login_required
+def view_group_by_identifier(identifier):
+    """Page to view a group."""
+    group = Group.query.filter_by(
+        identifier=identifier, state=GroupState.ACTIVE
+    ).first_or_404()
+
+    if not has_permission(current_user, "read", "group", group.id):
+        return html_error_response(403)
+
+    return _view_group(group)
 
 
 @bp.route("/<int:id>/members", methods=["GET", "POST"])

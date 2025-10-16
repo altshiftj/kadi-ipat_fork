@@ -32,6 +32,7 @@ from kadi.lib.web import qparam
 from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.records.models import Record
+from kadi.modules.templates.models import TemplateState
 from kadi.modules.templates.models import TemplateType
 
 from .blueprint import bp
@@ -220,11 +221,7 @@ def edit_template(id, qparams):
     )
 
 
-@bp.get("/<int:id>")
-@permission_required("read", "template", "id")
-def view_template(id):
-    """Page to view a template."""
-    template = Template.query.get_active_or_404(id)
+def _view_template(template):
     schema = TemplateSchema(only=["id", "title", "identifier"])
 
     return render_template(
@@ -232,6 +229,29 @@ def view_template(id):
         template=template,
         js_context={"template": schema.dump(template)},
     )
+
+
+@bp.get("/<int:id>")
+@permission_required("read", "template", "id")
+def view_template(id):
+    """Page to view a template."""
+    template = Template.query.get_active_or_404(id)
+
+    return _view_template(template)
+
+
+@bp.get("/identifier/<identifier:identifier>")
+@login_required
+def view_template_by_identifier(identifier):
+    """Page to view a template."""
+    template = Template.query.filter_by(
+        identifier=identifier, state=TemplateState.ACTIVE
+    ).first_or_404()
+
+    if not has_permission(current_user, "read", "template", template.id):
+        return html_error_response(403)
+
+    return _view_template(template)
 
 
 @bp.get("/<int:id>/export/<export_type>")

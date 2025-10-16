@@ -48,6 +48,7 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
+from kadi.modules.records.models import RecordState
 from kadi.modules.templates.models import Template
 from kadi.modules.templates.models import TemplateType
 
@@ -279,12 +280,7 @@ def edit_record(id, qparams):
     )
 
 
-@bp.get("/<int:id>")
-@permission_required("read", "record", "id")
-@qparam("collection", type=const.QPARAM_TYPE_INT, default=None)
-def view_record(id, qparams):
-    """Page to view a record."""
-    record = Record.query.get_active_or_404(id)
+def _view_record(record, qparams):
     schema = RecordSchema(only=["id", "title", "identifier"])
 
     current_collection = None
@@ -333,6 +329,31 @@ def view_record(id, qparams):
         publication_providers=get_publication_providers(record),
         js_context={"record": schema.dump(record)},
     )
+
+
+@bp.get("/<int:id>")
+@permission_required("read", "record", "id")
+@qparam("collection", type=const.QPARAM_TYPE_INT, default=None)
+def view_record(id, qparams):
+    """Page to view a record."""
+    record = Record.query.get_active_or_404(id)
+
+    return _view_record(record, qparams)
+
+
+@bp.get("/identifier/<identifier:identifier>")
+@login_required
+@qparam("collection", type=const.QPARAM_TYPE_INT, default=None)
+def view_record_by_identifier(identifier, qparams):
+    """Page to view a record."""
+    record = Record.query.filter_by(
+        identifier=identifier, state=RecordState.ACTIVE
+    ).first_or_404()
+
+    if not has_permission(current_user, "read", "record", record.id):
+        return html_error_response(403)
+
+    return _view_record(record, qparams)
 
 
 def _export_data(record_id, export_type, resource_type, export_endpoint):

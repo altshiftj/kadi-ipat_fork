@@ -204,11 +204,7 @@ def edit_collection(id):
     )
 
 
-@bp.get("/<int:id>")
-@permission_required("read", "collection", "id")
-def view_collection(id):
-    """Page to view a collection."""
-    collection = Collection.query.get_active_or_404(id)
+def _view_collection(collection):
     schema = CollectionSchema(only=["id", "title", "identifier"])
 
     record_template = collection.record_template
@@ -235,6 +231,29 @@ def view_collection(id):
             ),
         },
     )
+
+
+@bp.get("/<int:id>")
+@permission_required("read", "collection", "id")
+def view_collection(id):
+    """Page to view a collection."""
+    collection = Collection.query.get_active_or_404(id)
+
+    return _view_collection(collection)
+
+
+@bp.get("/identifier/<identifier:identifier>")
+@login_required
+def view_collection_by_identifier(identifier):
+    """Page to view a collection."""
+    collection = Collection.query.filter_by(
+        identifier=identifier, state=CollectionState.ACTIVE
+    ).first_or_404()
+
+    if not has_permission(current_user, "read", "collection", collection.id):
+        return html_error_response(403)
+
+    return _view_collection(collection)
 
 
 @bp.get("/<int:id>/export/<export_type>")
