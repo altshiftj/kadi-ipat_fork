@@ -130,7 +130,7 @@ export default {
     loadSheet(name) {
       if (!this.sheets[name]) {
         this.sheets[name] = xlsx.utils.sheet_to_json(this.workbook.Sheets[name], {
-          blankrows: true,
+          blankrows: false,
           dateNF: 'dd mmm yyyy hh:mm:ss',
           defval: '',
           header: 'A',

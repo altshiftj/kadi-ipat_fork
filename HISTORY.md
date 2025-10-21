@@ -1,5 +1,12 @@
 # Release history
 
+## Unreleased
+
+**Fixes**
+
+* Fixed an issue where thousands of empty rows were generated when parsing
+  Excel sheets: blank rows are now skipped.
+
 ## 1.8.0 (2025-10-16)
 
 **Additions**
