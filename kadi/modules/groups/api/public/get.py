@@ -53,6 +53,11 @@ from kadi.modules.groups.utils import search_groups
     " surrounded by double quotes.",
 )
 @qparam(
+    "identifier_contains",
+    parse=strip,
+    description="A substring to search group identifiers with.",
+)
+@qparam(
     "sort",
     parse=strip,
     default="_score",
@@ -95,6 +100,7 @@ def get_groups(page, per_page, qparams):
     """Search and filter for groups."""
     groups, total_groups = search_groups(
         search_query=qparams["query"],
+        identifier_contains=qparams["identifier_contains"],
         page=page,
         per_page=per_page,
         sort=qparams["sort"],

@@ -34,7 +34,11 @@
                     @click="toggleQuotation">
               <i class="fa-solid fa-quote-left"></i>
             </button>
-            <button type="button" class="btn btn-light" :title="$t('Execute search')" @click="search">
+            <button type="button"
+                    class="btn btn-light"
+                    :title="$t('Execute search')"
+                    :disabled="!query"
+                    @click="search">
               <i class="fa-solid fa-magnifying-glass"></i> {{ $t('Search') }}
             </button>
           </div>

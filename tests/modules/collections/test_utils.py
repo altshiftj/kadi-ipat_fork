@@ -20,6 +20,7 @@ from kadi.modules.collections.utils import get_child_collection_records
 from kadi.modules.collections.utils import get_child_collections
 from kadi.modules.collections.utils import get_collection_links_graph
 from kadi.modules.collections.utils import get_parent_collections
+from kadi.modules.collections.utils import search_collections
 from kadi.modules.records.links import create_record_link
 
 
@@ -135,3 +136,22 @@ def test_get_collection_links_graph(
 
     assert len(record_links) == 1
     assert record_links[0]["id"] == f"{dummy_collection.id}-{record_link.id}"
+
+
+def test_search_collections_passes_identifier_contains(
+    monkeypatch, dummy_collection, dummy_user
+):
+    """Test identifier-only query is passed through to search_resources."""
+    captured = {}
+
+    def fake_search_resources(model, **kwargs):
+        captured.update(kwargs)
+        return [], 0
+
+    monkeypatch.setattr(
+        "kadi.modules.collections.utils.search_resources", fake_search_resources
+    )
+
+    search_collections(identifier_contains="dummy", user=dummy_user)
+
+    assert captured["identifier_contains"] == "dummy"

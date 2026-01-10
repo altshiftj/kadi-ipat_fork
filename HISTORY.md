@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+**Changes**
+
+* Moved the identifier-only search input into the advanced filters on resource
+  overview pages.
+
 **Fixes**
 
 * Fixed an issue where thousands of empty rows were generated when parsing

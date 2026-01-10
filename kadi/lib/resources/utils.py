@@ -75,6 +75,7 @@ def get_filtered_resources(
 def search_resources(
     model,
     search_query=None,
+    identifier_contains=None,
     page=1,
     per_page=10,
     sort="_score",
@@ -88,6 +89,8 @@ def search_resources(
     :param model: The model to search. One of :class:`.Record`, :class:`.Collection`,
         :class:`.Template` or :class:`.Group`.
     :param search_query: (optional) The search query string.
+    :param identifier_contains: (optional) Identifier-only substring query. When set,
+        the search is restricted to identifier matches only.
     :param page: (optional) The current page.
     :param per_page: (optional) The amount of search results per page.
     :param sort: (optional) The name of a field to sort on. One of ``"_score"``,
@@ -103,7 +106,20 @@ def search_resources(
     """
     es_query = None
 
-    if search_query:
+    if identifier_contains:
+        if len(identifier_contains) < 3:
+            # For very short queries (i.e. smaller than the indexed trigrams),
+            # perform a match phrase prefix query on the identifier field.
+            es_query = Query(
+                "match_phrase_prefix",
+                **{"identifier.text": identifier_contains},
+            )
+        else:
+            es_query = Query(
+                "match",
+                identifier={"query": identifier_contains},
+            )
+    elif search_query:
         if is_quoted(search_query):
             # For quoted queries, run a multi match phrase query on all regularly
             # indexed text fields. The quotes in the query are already ignored by
@@ -157,7 +173,7 @@ def search_resources(
     # Combine the basic Elasticsearch DSL query object with the given one using an AND
     # operation, if applicable.
     if extra_es_query is not None:
-        if search_query:
+        if es_query is not None:
             es_query = Query("bool", must=[es_query, extra_es_query])
         else:
             es_query = extra_es_query
@@ -200,11 +216,24 @@ def search_resources(
             return [], 0
 
         # Use a regular query as fallback that just applies the filtered resource IDs.
-        paginated_resources = (
-            model.query.filter(model.id.in_(filter_ids))
-            .order_by(model.last_modified.desc())
-            .paginate(page=page, per_page=per_page, error_out=False)
-        )
+        fallback_query = model.query
+
+        if filter_ids is not None:
+            fallback_query = fallback_query.filter(model.id.in_(filter_ids))
+
+        if identifier_contains:
+            if len(identifier_contains) < 3:
+                fallback_query = fallback_query.filter(
+                    model.identifier.ilike(f"{identifier_contains}%")
+                )
+            else:
+                fallback_query = fallback_query.filter(
+                    model.identifier.ilike(f"%{identifier_contains}%")
+                )
+
+        paginated_resources = fallback_query.order_by(
+            model.last_modified.desc()
+        ).paginate(page=page, per_page=per_page, error_out=False)
         return paginated_resources.items, paginated_resources.total
 
 

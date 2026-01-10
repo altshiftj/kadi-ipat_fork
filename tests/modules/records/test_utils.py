@@ -20,6 +20,7 @@ from kadi.modules.records.models import Upload
 from kadi.modules.records.uploads import delete_upload
 from kadi.modules.records.utils import clean_files
 from kadi.modules.records.utils import get_user_quota
+from kadi.modules.records.utils import search_records
 
 
 def test_get_user_quota(dummy_user, new_file, new_upload):
@@ -85,3 +86,22 @@ def test_clean_files(
     assert not Upload.query.all()
     assert File.query.one() == dummy_file
     assert dummy_file.state == FileState.DELETED
+
+
+def test_search_records_passes_identifier_contains(
+    monkeypatch, dummy_record, dummy_user
+):
+    """Test identifier-only query is passed through to search_resources."""
+    captured = {}
+
+    def fake_search_resources(model, **kwargs):
+        captured.update(kwargs)
+        return [], 0
+
+    monkeypatch.setattr(
+        "kadi.modules.records.utils.search_resources", fake_search_resources
+    )
+
+    search_records(identifier_contains="dummy", user=dummy_user)
+
+    assert captured["identifier_contains"] == "dummy"

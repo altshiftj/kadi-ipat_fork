@@ -27,6 +27,7 @@ from .models import GroupState
 
 def search_groups(
     search_query=None,
+    identifier_contains=None,
     page=1,
     per_page=10,
     sort="_score",
@@ -41,6 +42,8 @@ def search_groups(
     :func:`kadi.lib.resources.utils.search_resources`.
 
     :param search_query: (optional) See
+        :func:`kadi.lib.resources.utils.search_resources`.
+    :param identifier_contains: (optional) See
         :func:`kadi.lib.resources.utils.search_resources`.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
@@ -70,6 +73,7 @@ def search_groups(
     return search_resources(
         Group,
         search_query=search_query,
+        identifier_contains=identifier_contains,
         page=page,
         per_page=per_page,
         sort=sort,

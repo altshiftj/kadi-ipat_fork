@@ -52,6 +52,12 @@
             </search-toggle>
           </div>
         </search-selection>
+        <search-text-filter class="mb-4"
+                            param="identifier_contains"
+                            title="{% trans %}Filter by identifier{% endtrans %}"
+                            placeholder="{% trans %}Enter identifier substring{% endtrans %}"
+                            @search="search">
+        </search-text-filter>
         <search-filter class="mb-4"
                        param="user"
                        endpoint="{{ url_for('api.select_users') }}"

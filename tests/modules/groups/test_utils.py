@@ -18,6 +18,7 @@ from kadi.lib.storage.misc import MiscStorage
 from kadi.modules.groups.utils import delete_group_image
 from kadi.modules.groups.utils import get_user_groups
 from kadi.modules.groups.utils import save_group_image
+from kadi.modules.groups.utils import search_groups
 
 
 def test_get_user_groups(dummy_group, dummy_user, new_user):
@@ -58,3 +59,20 @@ def test_delete_group_image(dummy_image, dummy_group):
 
     assert dummy_group.image_name is None
     assert not os.listdir(MiscStorage().root_directory)
+
+
+def test_search_groups_passes_identifier_contains(monkeypatch, dummy_group, dummy_user):
+    """Test identifier-only query is passed through to search_resources."""
+    captured = {}
+
+    def fake_search_resources(model, **kwargs):
+        captured.update(kwargs)
+        return [], 0
+
+    monkeypatch.setattr(
+        "kadi.modules.groups.utils.search_resources", fake_search_resources
+    )
+
+    search_groups(identifier_contains="dummy", user=dummy_user)
+
+    assert captured["identifier_contains"] == "dummy"

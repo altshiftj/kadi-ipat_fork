@@ -64,6 +64,11 @@ from kadi.modules.records.schemas import RecordSchema
     " surrounded by double quotes.",
 )
 @qparam(
+    "identifier_contains",
+    parse=strip,
+    description="A substring to search collection identifiers with.",
+)
+@qparam(
     "sort",
     parse=strip,
     default="_score",
@@ -138,6 +143,7 @@ def get_collections(page, per_page, qparams):
 
     collections, total_collections = search_collections(
         search_query=qparams["query"],
+        identifier_contains=qparams["identifier_contains"],
         page=page,
         per_page=per_page,
         sort=qparams["sort"],

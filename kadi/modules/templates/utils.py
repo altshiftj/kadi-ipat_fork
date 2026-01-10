@@ -23,6 +23,7 @@ from .models import TemplateType
 
 def search_templates(
     search_query=None,
+    identifier_contains=None,
     page=1,
     per_page=10,
     sort="_score",
@@ -38,6 +39,8 @@ def search_templates(
     :func:`kadi.lib.resources.utils.search_resources`.
 
     :param search_query: (optional) See
+        :func:`kadi.lib.resources.utils.search_resources`.
+    :param identifier_contains: (optional) See
         :func:`kadi.lib.resources.utils.search_resources`.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
@@ -72,6 +75,7 @@ def search_templates(
     return search_resources(
         Template,
         search_query=search_query,
+        identifier_contains=identifier_contains,
         page=page,
         per_page=per_page,
         sort=sort,

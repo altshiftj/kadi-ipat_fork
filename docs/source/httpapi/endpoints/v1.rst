@@ -5,6 +5,13 @@ This section documents the endpoints of the stable version ``v1`` of the HTTP AP
 |kadi|. This version also marks the current default API version, whenever no explicit
 version is requested.
 
+.. note::
+    The resource listing/search endpoints (records, collections, groups, templates)
+    accept the query parameter ``identifier_contains`` for identifier-only searches.
+    For values shorter than 3 characters, the search uses prefix semantics; for values
+    of length 3 or greater, substring matching is used via the identifier trigram
+    analyzer.
+
 Records
 -------
 

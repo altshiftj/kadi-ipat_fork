@@ -95,6 +95,11 @@ def _parse_extra_search_queries(extras_str):
     " surrounded by double quotes.",
 )
 @qparam(
+    "identifier_contains",
+    parse=strip,
+    description="A substring to search record identifiers with.",
+)
+@qparam(
     "extras",
     parse=_parse_extra_search_queries,
     default=lambda: [],
@@ -206,6 +211,7 @@ def get_records(page, per_page, qparams):
 
     records, total_records = search_records(
         search_query=qparams["query"],
+        identifier_contains=qparams["identifier_contains"],
         page=page,
         per_page=per_page,
         sort=qparams["sort"],

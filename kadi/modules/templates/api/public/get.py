@@ -54,6 +54,11 @@ from kadi.modules.templates.utils import search_templates
     " surrounded by double quotes.",
 )
 @qparam(
+    "identifier_contains",
+    parse=strip,
+    description="A substring to search template identifiers with.",
+)
+@qparam(
     "sort",
     parse=strip,
     default="_score",
@@ -120,6 +125,7 @@ def get_templates(page, per_page, qparams):
 
     templates, total_templates = search_templates(
         search_query=qparams["query"],
+        identifier_contains=qparams["identifier_contains"],
         page=page,
         per_page=per_page,
         sort=qparams["sort"],

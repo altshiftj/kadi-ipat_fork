@@ -32,6 +32,7 @@ from .models import CollectionState
 
 def search_collections(
     search_query=None,
+    identifier_contains=None,
     page=1,
     per_page=10,
     sort="_score",
@@ -48,6 +49,8 @@ def search_collections(
     :func:`kadi.lib.resources.utils.search_resources`.
 
     :param search_query: (optional) See
+        :func:`kadi.lib.resources.utils.search_resources`.
+    :param identifier_contains: (optional) See
         :func:`kadi.lib.resources.utils.search_resources`.
     :param page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
     :param per_page: (optional) See :func:`kadi.lib.resources.utils.search_resources`.
@@ -95,6 +98,7 @@ def search_collections(
     return search_resources(
         Collection,
         search_query=search_query,
+        identifier_contains=identifier_contains,
         page=page,
         per_page=per_page,
         sort=sort,

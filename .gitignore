@@ -35,3 +35,6 @@ __pycache__/
 # Testing
 .coverage
 .pytest_cache/
+
+# virtual environments
+.venv*/

@@ -21,6 +21,7 @@ from kadi.lib.resources.utils import get_filtered_resources
 from kadi.lib.resources.utils import get_linked_resources
 from kadi.lib.resources.utils import purge_resources
 from kadi.lib.resources.utils import remove_link
+from kadi.lib.resources.utils import search_resources
 from kadi.lib.utils import utcnow
 from kadi.modules.collections.core import delete_collection
 from kadi.modules.collections.models import Collection
@@ -30,6 +31,19 @@ from kadi.modules.records.core import delete_record
 from kadi.modules.records.models import Record
 from kadi.modules.templates.core import delete_template
 from kadi.modules.templates.models import Template
+
+
+class _SearchCaptureModel:
+    last_query = None
+    last_sort = None
+    last_filter_ids = None
+
+    @classmethod
+    def search(cls, query=None, sort=None, filter_ids=None, start=0, end=10):
+        cls.last_query = query
+        cls.last_sort = sort
+        cls.last_filter_ids = filter_ids
+        return [], 0
 
 
 def test_get_filtered_resources(dummy_record, dummy_user):
@@ -164,3 +178,33 @@ def test_purge_resources(
     purge_resources(user=dummy_user)
 
     assert not Template.query.all()
+
+
+def test_search_resources_identifier_contains_only_identifier():
+    """Test identifier-only substring search query construction."""
+    _SearchCaptureModel.last_query = None
+
+    search_resources(_SearchCaptureModel, identifier_contains="dummy")
+
+    query_dict = _SearchCaptureModel.last_query.to_dict()
+    query_str = str(query_dict)
+
+    assert "match" in query_dict
+    assert "identifier" in query_str
+    assert "title" not in query_str
+    assert "plain_description" not in query_str
+
+
+def test_search_resources_identifier_contains_short_query_prefix():
+    """Test identifier-only short query uses prefix semantics."""
+    _SearchCaptureModel.last_query = None
+
+    search_resources(_SearchCaptureModel, identifier_contains="ab")
+
+    query_dict = _SearchCaptureModel.last_query.to_dict()
+    query_str = str(query_dict)
+
+    assert "match_phrase_prefix" in query_dict
+    assert "identifier" in query_str
+    assert "title" not in query_str
+    assert "plain_description" not in query_str

@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from uuid import uuid4
 
 import pytest
 
@@ -31,7 +30,13 @@ def _validate_value(validator, value, is_valid):
             validator(value)
 
 
-@pytest.mark.parametrize("value,is_valid", [(str(uuid4()), True), ("test", False)])
+@pytest.mark.parametrize(
+    "value,is_valid",
+    [
+        ("274f0014-841f-4623-81bc-ad1fe6815eed", True),
+        ("test", False),
+    ],
+)
 def test_validate_uuid(value, is_valid):
     """Test if UUIDs are validated correctly."""
     _validate_value(validate_uuid, value, is_valid)
