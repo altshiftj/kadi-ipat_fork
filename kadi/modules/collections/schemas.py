@@ -20,6 +20,7 @@ from marshmallow.validate import ValidationError
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.resources.schemas import BaseResourceSchema
 from kadi.lib.resources.schemas import check_duplicate_identifier
+from kadi.lib.schemas import BaseSchema
 from kadi.lib.schemas import CustomPluck
 from kadi.lib.tags.schemas import TagSchema
 from kadi.lib.web import url_for
@@ -134,6 +135,34 @@ class CollectionSchema(BaseResourceSchema):
             )
 
         return actions
+
+
+class CollectionRecordRuleSchema(BaseSchema):
+    """Schema to represent collection record permission rules."""
+
+    id = fields.Integer(dump_only=True)
+
+    type = fields.String(dump_only=True)
+
+    condition = fields.Raw(dump_only=True)
+
+    role = fields.Method("_get_role")
+
+    created_at = fields.DateTime(dump_only=True)
+
+    _actions = fields.Method("_generate_actions")
+
+    def _get_role(self, obj):
+        return {"name": obj.role_name}
+
+    def _generate_actions(self, obj):
+        return {
+            "remove": url_for(
+                "api.remove_collection_record_rule",
+                collection_id=obj.collection_id,
+                rule_id=obj.id,
+            )
+        }
 
 
 class CollectionRevisionSchema(CollectionSchema):

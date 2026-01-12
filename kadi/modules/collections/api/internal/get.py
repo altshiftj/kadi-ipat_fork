@@ -18,16 +18,20 @@ import kadi.lib.constants as const
 from kadi.lib.api.blueprint import bp
 from kadi.lib.api.core import internal
 from kadi.lib.api.core import json_response
+from kadi.lib.api.utils import create_pagination_data
 from kadi.lib.conversion import normalize
 from kadi.lib.conversion import parse_json_object
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import get_internal_resource_export
 from kadi.lib.resources.api import get_selected_resources
+from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.modules.collections.export import get_export_data
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
+from kadi.modules.collections.permissions import CollectionRecordRule
+from kadi.modules.collections.schemas import CollectionRecordRuleSchema
 from kadi.modules.collections.utils import (
     get_collection_links_graph as _get_collection_links_graph,
 )
@@ -64,6 +68,26 @@ def get_collection_links_graph(id, qparams):
         records=qparams["links"] == "records",
         children=qparams["links"] == "children",
     )
+    return json_response(200, data)
+
+
+@bp.get("/collections/<int:id>/record-rules")
+@permission_required("permissions", "collection", "id")
+@internal
+@paginated
+def get_collection_record_rules(id, page, per_page):
+    """Get record permission rules of a collection."""
+    collection = Collection.query.get_active_or_404(id)
+    rules = (
+        CollectionRecordRule.query.filter_by(collection_id=collection.id)
+        .order_by(CollectionRecordRule.created_at.desc())
+        .paginate(page=page, per_page=per_page, error_out=False)
+    )
+
+    data = {
+        "items": CollectionRecordRuleSchema(many=True).dump(rules),
+        **create_pagination_data(rules.total, page, per_page, id=collection.id),
+    }
     return json_response(200, data)
 
 

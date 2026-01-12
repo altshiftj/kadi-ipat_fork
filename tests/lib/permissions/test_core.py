@@ -26,6 +26,7 @@ from kadi.lib.permissions.core import set_system_role
 from kadi.lib.permissions.models import Role
 from kadi.lib.permissions.models import RoleRule
 from kadi.lib.permissions.models import RoleRuleType
+from kadi.lib.resources.utils import add_link
 from kadi.modules.records.models import RecordVisibility
 
 
@@ -152,6 +153,23 @@ def test_get_permitted_objects(
     assert (
         get_permitted_objects(user_2, action, object_name, check_groups=False).one()
         == dummy_record
+    )
+
+
+def test_get_permitted_objects_with_collection_derived_record_access(
+    dummy_user, new_collection, new_record, new_user
+):
+    """Test record access via collection membership in permitted objects."""
+    collection = new_collection()
+    record = new_record(creator=dummy_user)
+    member = new_user()
+
+    add_link(collection.records, record, user=dummy_user)
+    add_role(member, "collection", collection.id, "member")
+
+    assert (
+        get_permitted_objects(member, "read", "record").filter_by(id=record.id).one()
+        == record
     )
 
 

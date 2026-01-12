@@ -159,10 +159,28 @@ def purge_collection(collection):
 
     :param collection: The collection to purge.
     """
+    from kadi.lib.permissions.core import remove_role
+    from kadi.lib.permissions.utils import get_group_roles
+    from kadi.lib.permissions.utils import get_user_roles
 
     # Avoid possible race conditions when purging linked records and collections
     # simultaneously.
     try:
+        users = {
+            user
+            for user, _role in get_user_roles("collection", object_id=collection.id)
+        }
+        groups = {
+            group
+            for group, _role in get_group_roles("collection", object_id=collection.id)
+        }
+
+        for user in users:
+            remove_role(user, "collection", collection.id)
+
+        for group in groups:
+            remove_role(group, "collection", collection.id)
+
         collection.records = []
         db.session.commit()
     except StaleDataError:

@@ -32,6 +32,8 @@ from kadi.lib.db import escape_like
 from kadi.lib.federation import federated_request
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
+from kadi.lib.permissions.models import Role
+from kadi.lib.permissions.models import RoleRuleType
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.resources.api import filter_qparam
 from kadi.lib.resources.api import get_resource_group_roles
@@ -49,8 +51,13 @@ from kadi.lib.web import download_bytes
 from kadi.lib.web import paginated
 from kadi.lib.web import qparam
 from kadi.lib.web import url_for
+from kadi.modules.accounts.models import User
 from kadi.modules.collections.models import Collection
+from kadi.modules.collections.models import CollectionState
+from kadi.modules.collections.permissions import CollectionRecordRule
+from kadi.modules.collections.permissions import collection_record_rule_matches_user
 from kadi.modules.collections.schemas import CollectionSchema
+from kadi.modules.groups.models import Group
 from kadi.modules.records.export import get_extras_export_data
 from kadi.modules.records.export import get_record_export_data
 from kadi.modules.records.files import stream_files
@@ -68,6 +75,142 @@ from kadi.modules.records.schemas import RecordRevisionSchema
 from kadi.modules.records.schemas import RecordSchema
 from kadi.modules.records.schemas import UploadSchema
 from kadi.modules.records.utils import search_records
+
+
+def _get_active_collection_map(record):
+    collections = record.collections.filter(
+        Collection.state == CollectionState.ACTIVE
+    ).with_entities(Collection.id, Collection.identifier)
+    return {row.id: row.identifier for row in collections}
+
+
+def _serialize_collection_sources(collection_map, collection_ids):
+    sources = []
+
+    for collection_id in sorted(collection_ids):
+        identifier = collection_map.get(collection_id)
+        if identifier is not None:
+            sources.append({"id": collection_id, "identifier": identifier})
+
+    return sources
+
+
+def _mark_record_user_roles_inherited(items, record, collection_map):
+    collection_ids = list(collection_map.keys())
+
+    if not collection_ids:
+        for item in items:
+            item["inherited"] = False
+        return
+
+    user_ids = [item["user"]["id"] for item in items if item.get("user")]
+
+    if not user_ids:
+        return
+
+    member_roles = (
+        Role.query.join(Role.users)
+        .filter(
+            Role.object == "collection",
+            Role.object_id.in_(collection_ids),
+            User.id.in_(user_ids),
+        )
+        .with_entities(User.id, Role.object_id)
+        .all()
+    )
+    member_map = {}
+
+    for user_id, collection_id in member_roles:
+        member_map.setdefault(user_id, set()).add(collection_id)
+
+    rules_by_role = {}
+    rules = CollectionRecordRule.query.filter(
+        CollectionRecordRule.collection_id.in_(collection_ids),
+        CollectionRecordRule.owner_id == record.user_id,
+        CollectionRecordRule.type == RoleRuleType.USERNAME,
+    ).all()
+
+    for rule in rules:
+        rules_by_role.setdefault(rule.role_name, []).append(rule)
+
+    users = User.query.filter(User.id.in_(user_ids)).all()
+    users_by_id = {user.id: user for user in users}
+
+    for item in items:
+        user = item.get("user")
+        if user is None:
+            continue
+
+        role_name = item["role"]["name"]
+        sources = set()
+        user_id = user["id"]
+
+        if role_name == "member":
+            sources.update(member_map.get(user_id, set()))
+
+        for rule in rules_by_role.get(role_name, []):
+            match_user = users_by_id.get(user_id)
+            if match_user is not None and collection_record_rule_matches_user(
+                rule, match_user
+            ):
+                sources.add(rule.collection_id)
+
+        if sources:
+            item["inherited"] = True
+            item["inherited_from"] = _serialize_collection_sources(
+                collection_map, sources
+            )
+        else:
+            item["inherited"] = False
+
+
+def _mark_record_group_roles_inherited(items, collection_map):
+    collection_ids = list(collection_map.keys())
+
+    if not collection_ids:
+        for item in items:
+            item["inherited"] = False
+        return
+
+    group_ids = [item["group"]["id"] for item in items if item.get("group")]
+
+    if not group_ids:
+        return
+
+    member_roles = (
+        Role.query.join(Role.groups)
+        .filter(
+            Role.object == "collection",
+            Role.object_id.in_(collection_ids),
+            Group.id.in_(group_ids),
+        )
+        .with_entities(Group.id, Role.object_id)
+        .all()
+    )
+    member_map = {}
+
+    for group_id, collection_id in member_roles:
+        member_map.setdefault(group_id, set()).add(collection_id)
+
+    for item in items:
+        group = item.get("group")
+        if group is None:
+            continue
+
+        role_name = item["role"]["name"]
+        sources = set()
+        group_id = group["id"]
+
+        if role_name == "member":
+            sources.update(member_map.get(group_id, set()))
+
+        if sources:
+            item["inherited"] = True
+            item["inherited_from"] = _serialize_collection_sources(
+                collection_map, sources
+            )
+        else:
+            item["inherited"] = False
 
 
 def _parse_extra_search_queries(extras_str):
@@ -499,6 +642,8 @@ def get_record_user_roles(id, page, per_page, qparams):
         filter_term=qparams["filter"],
         exclude=qparams["exclude"],
     )
+    collection_map = _get_active_collection_map(record)
+    _mark_record_user_roles_inherited(items, record, collection_map)
     data = {
         "items": items,
         **create_pagination_data(total, page, per_page, id=record.id),
@@ -533,6 +678,8 @@ def get_record_group_roles(id, page, per_page, qparams):
     items, total = get_resource_group_roles(
         record, page=page, per_page=per_page, filter_term=qparams["filter"]
     )
+    collection_map = _get_active_collection_map(record)
+    _mark_record_group_roles_inherited(items, collection_map)
     data = {
         "items": items,
         **create_pagination_data(total, page, per_page, id=record.id),

@@ -13,6 +13,7 @@
 # limitations under the License.
 from functools import partial
 
+from flask import current_app
 from flask_babel import lazy_gettext as _l
 from flask_login import current_user
 from wtforms.validators import DataRequired
@@ -20,8 +21,11 @@ from wtforms.validators import DataRequired
 import kadi.lib.constants as const
 from kadi.ext.db import db
 from kadi.lib.forms import BaseForm
+from kadi.lib.forms import BooleanField
 from kadi.lib.forms import DynamicMultiSelectField
 from kadi.lib.forms import DynamicSelectField
+from kadi.lib.forms import SelectField
+from kadi.lib.forms import StringField
 from kadi.lib.forms import SubmitField
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
@@ -282,3 +286,39 @@ class UpdateRecordsRolesForm(BaseForm):
     )
 
     submit = SubmitField(_l("Apply permissions"))
+
+
+class AddRecordPermissionRulesForm(BaseForm):
+    """A form for use in adding collection record permission rules."""
+
+    role = SelectField(
+        _l("Role"),
+        choices=[(r, r.capitalize()) for r in Record.Meta.permissions["roles"]],
+    )
+
+    identity_type = SelectField(_l("Account type"), choices=[])
+
+    username = StringField(
+        _l("Username"),
+        validators=[DataRequired()],
+        description=_l("Supports wildcards (e.g. *@*.example.edu)."),
+    )
+
+    retroactive = BooleanField(_l("Apply retroactively"))
+
+    submit = SubmitField(_l("Add rule"))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        choices = []
+
+        for provider_type, provider_config in current_app.config[
+            "AUTH_PROVIDERS"
+        ].items():
+            identity_name = str(
+                provider_config["identity_class"].Meta.identity_type["name"]
+            )
+            choices.append((provider_type, identity_name))
+
+        self.identity_type.choices = choices

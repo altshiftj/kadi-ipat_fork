@@ -56,6 +56,11 @@
                     </option>
                   </select>
                 </div>
+                <span v-if="subject.inherited"
+                      class="badge badge-info font-weight-normal mt-1"
+                      :title="getInheritedTitle(subject)">
+                  {{ $t('Inherited') }}
+                </span>
               </div>
               <div class="col-md-1 mb-2 mb-lg-0 d-md-flex justify-content-end">
                 <button type="button"
@@ -122,6 +127,14 @@ export default {
         kadi.base.flashDanger($t('Error removing role.'), error.request);
         subject.disabled = false;
       }
+    },
+    getInheritedTitle(subject) {
+      if (!subject.inherited_from || subject.inherited_from.length === 0) {
+        return this.$t('Inherited from collection membership or rules.');
+      }
+
+      const sources = subject.inherited_from.map((source) => `@${source.identifier}`).join(', ');
+      return `${this.$t('Inherited from')}: ${sources}`;
     },
   },
 };

@@ -25,6 +25,7 @@ from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.federation import get_federated_instances
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
+from kadi.lib.permissions.models import Role
 from kadi.lib.permissions.utils import permission_required
 from kadi.lib.plugins.core import run_hook
 from kadi.lib.publication import get_publication_provider
@@ -50,6 +51,7 @@ from .core import delete_collection as _delete_collection
 from .core import link_collections
 from .core import update_collection
 from .forms import AddCollectionRolesForm
+from .forms import AddRecordPermissionRulesForm
 from .forms import EditCollectionForm
 from .forms import LinkCollectionsForm
 from .forms import LinkRecordsForm
@@ -58,6 +60,7 @@ from .forms import UpdateRecordsRolesForm
 from .imports import parse_import_data
 from .models import Collection
 from .models import CollectionState
+from .permissions import create_collection_record_rule
 from .schemas import CollectionSchema
 from .utils import get_parent_collections
 
@@ -365,14 +368,28 @@ def manage_links(id, qparams):
 
 
 @bp.route("/<int:id>/permissions", methods=["GET", "POST"])
-@permission_required("permissions", "collection", "id")
+@permission_required("read", "collection", "id")
 @qparam("tab", default="collection")
 def manage_permissions(id, qparams):
     """Page to manage access permissions of a collection."""
     collection = Collection.query.get_active_or_404(id)
+    is_admin = has_permission(current_user, "permissions", "collection", collection.id)
+    is_member = (
+        current_user.roles.filter(
+            Role.object == "collection", Role.object_id == collection.id
+        ).first()
+        is not None
+    )
+
+    if qparams["tab"] == "rules":
+        if not (is_admin or is_member):
+            return html_error_response(403)
+    elif not is_admin:
+        return html_error_response(403)
 
     collection_form = AddCollectionRolesForm(suffix="collection")
     records_form = UpdateRecordsRolesForm(suffix="records")
+    rules_form = AddRecordPermissionRulesForm(suffix="rules")
 
     if qparams["tab"] == "collection" and collection_form.validate_on_submit():
         update_roles(collection, collection_form.roles.data)
@@ -399,11 +416,32 @@ def manage_permissions(id, qparams):
             url_for("collections.manage_permissions", id=collection.id, tab="records")
         )
 
+    if qparams["tab"] == "rules" and rules_form.validate_on_submit():
+        rule = create_collection_record_rule(
+            collection=collection,
+            member=current_user,
+            role_name=rules_form.role.data,
+            identity_type=rules_form.identity_type.data,
+            pattern=rules_form.username.data,
+            retroactive=rules_form.retroactive.data,
+        )
+
+        if rule is not None:
+            db.session.commit()
+            flash_success(_("Changes saved successfully."))
+        else:
+            flash_danger(_("Error saving changes."))
+
+        return redirect(
+            url_for("collections.manage_permissions", id=collection.id, tab="rules")
+        )
+
     return render_template(
         "collections/manage_permissions.html",
         title=_("Manage permissions"),
         collection_form=collection_form,
         records_form=records_form,
+        rules_form=rules_form,
         collection=collection,
     )
 

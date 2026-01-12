@@ -18,12 +18,14 @@ from flask import get_flashed_messages
 from flask import json
 
 import kadi.lib.constants as const
+from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.models import Role
 from kadi.lib.resources.utils import add_link
 from kadi.lib.web import url_for
 from kadi.modules.collections.models import Collection
 from kadi.modules.collections.models import CollectionState
 from kadi.modules.collections.models import CollectionVisibility
+from kadi.modules.collections.permissions import CollectionRecordRule
 from tests.utils import check_view_response
 
 
@@ -234,6 +236,7 @@ def test_manage_permissions_records(
     with user_session():
         response = client.get(endpoint)
         check_view_response(response)
+        assert b"Collection membership also grants member-level access" in response.data
 
         response = client.post(
             endpoint,
@@ -278,6 +281,82 @@ def test_manage_permissions_records(
             ).first()
             is None
         )
+
+
+def test_manage_permissions_rules(
+    client,
+    dummy_collection,
+    dummy_user,
+    new_record,
+    new_user,
+    user_session,
+):
+    """Test the "rules" tab of the "collections.manage_permissions" endpoint."""
+    endpoint = url_for(
+        "collections.manage_permissions", id=dummy_collection.id, tab="rules"
+    )
+    new_role = "member"
+
+    record = new_record(creator=dummy_user)
+    add_link(dummy_collection.records, record, user=dummy_user)
+
+    user = new_user()
+
+    with user_session():
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        response = client.post(
+            endpoint,
+            data={
+                "identity_type": const.AUTH_PROVIDER_TYPE_LOCAL,
+                "username": "*",
+                "role": new_role,
+                "retroactive": True,
+            },
+        )
+
+        check_view_response(response, status_code=302)
+        assert user.roles.filter(
+            Role.object == "record",
+            Role.object_id == record.id,
+            Role.name == new_role,
+        ).one()
+
+
+def test_manage_permissions_rules_allows_member_rule_creation(
+    client, dummy_collection, new_user, user_session
+):
+    """Test that a collection member can create a record rule for their records."""
+    endpoint = url_for(
+        "collections.manage_permissions", id=dummy_collection.id, tab="rules"
+    )
+    member = new_user()
+
+    add_role(member, "collection", dummy_collection.id, "member")
+
+    with user_session(
+        username=member.identity.username, password=member.identity.username
+    ):
+        response = client.get(endpoint)
+        check_view_response(response)
+
+        response = client.post(
+            endpoint,
+            data={
+                "identity_type": const.AUTH_PROVIDER_TYPE_LOCAL,
+                "username": "*",
+                "role": "member",
+                "retroactive": False,
+            },
+        )
+
+        check_view_response(response, status_code=302)
+
+    rule = CollectionRecordRule.query.filter_by(
+        collection_id=dummy_collection.id, owner_id=member.id
+    ).one()
+    assert rule.role_name == "member"
 
 
 def test_view_revision(client, dummy_collection, user_session):

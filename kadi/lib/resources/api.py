@@ -23,6 +23,7 @@ from kadi.lib.conversion import strip
 from kadi.lib.db import escape_like
 from kadi.lib.exceptions import KadiPermissionError
 from kadi.lib.favorites.core import toggle_favorite
+from kadi.lib.permissions.core import _reapply_collection_record_access
 from kadi.lib.permissions.core import add_role as _add_role
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
@@ -40,6 +41,7 @@ from kadi.lib.web import url_for
 from kadi.modules.accounts.models import User
 from kadi.modules.accounts.utils import get_filtered_user_ids
 from kadi.modules.groups.models import Group
+from kadi.modules.records.models import Record
 
 from .utils import add_link as _add_link
 from .utils import remove_link as _remove_link
@@ -150,6 +152,8 @@ def remove_role(subject, resource):
 
     try:
         if _remove_role(subject, resource.__tablename__, resource.id):
+            if isinstance(resource, Record):
+                _reapply_collection_record_access(subject, resource)
             db.session.commit()
             return json_response(204)
 

@@ -147,7 +147,13 @@ def test_new_record_form_record(
         (dummy_collection.id, f"@{dummy_collection.identifier}")
     ]
     assert form.record_links.initial == []
-    assert form.roles.initial == []
+    assert form.roles.initial == [
+        {
+            "subject_type": "user",
+            "subject": [user.id, f"@{user.identity.username}"],
+            "role": "member",
+        }
+    ]
 
 
 def test_new_record_form_template(

@@ -277,6 +277,7 @@ def test_manage_permissions(client, dummy_group, dummy_record, new_user, user_se
     with user_session():
         response = client.get(endpoint)
         check_view_response(response)
+        assert b"Collection-based access is unioned with these roles" in response.data
 
         response = client.post(
             endpoint,

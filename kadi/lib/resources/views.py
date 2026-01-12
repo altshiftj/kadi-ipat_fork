@@ -15,11 +15,13 @@ from flask_login import current_user
 
 import kadi.lib.constants as const
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.permissions.core import _reapply_collection_record_access
 from kadi.lib.permissions.core import add_role
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.permissions.core import remove_role
 from kadi.modules.accounts.models import User
 from kadi.modules.groups.models import Group
+from kadi.modules.records.models import Record
 
 from .utils import add_link
 
@@ -90,7 +92,10 @@ def update_roles(resource, role_data, user=None):
                 # existing roles, if applicable.
                 remove_role(subject, resource.__tablename__, resource.id)
 
-                if role_meta["role"] is not None:
+                if role_meta["role"] is None:
+                    if isinstance(resource, Record):
+                        _reapply_collection_record_access(subject, resource)
+                else:
                     add_role(
                         subject, resource.__tablename__, resource.id, role_meta["role"]
                     )

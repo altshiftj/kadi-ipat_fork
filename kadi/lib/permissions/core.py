@@ -240,14 +240,179 @@ def add_role(subject, object_name, object_id, role_name, update_timestamp=True):
     with NestedTransaction(exc=IntegrityError) as t:
         subject.roles.append(role)
 
-    if (
-        t.success
-        and update_timestamp
-        and isinstance(object_instance, BaseTimestampMixin)
-    ):
-        object_instance.update_timestamp()
+    if t.success:
+        if object_name == "collection":
+            _propagate_collection_member_default_to_records(subject, object_instance)
+
+        if update_timestamp and isinstance(object_instance, BaseTimestampMixin):
+            object_instance.update_timestamp()
 
     return t.success
+
+
+def _get_role_ranks(object_name):
+    model = get_class_by_tablename(object_name)
+    permissions_meta = rgetattr(model, "Meta.permissions", {})
+    role_names = list(permissions_meta.get("roles", {}).keys())
+    return {name: index for index, name in enumerate(role_names)}
+
+
+def _ensure_record_role(subject, record, role_name):
+    existing_role = subject.roles.filter(
+        Role.object == "record", Role.object_id == record.id
+    ).first()
+
+    if existing_role is None:
+        add_role(subject, "record", record.id, role_name)
+        return
+
+    role_ranks = _get_role_ranks("record")
+
+    if role_ranks.get(role_name, -1) > role_ranks.get(existing_role.name, -1):
+        remove_role(subject, "record", record.id)
+        add_role(subject, "record", record.id, role_name)
+
+
+def _reapply_collection_record_access(subject, record):
+    from kadi.modules.collections.models import Collection
+    from kadi.modules.collections.models import CollectionState
+    from kadi.modules.collections.permissions import (
+        apply_collection_record_rules_for_subject,
+    )
+    from kadi.modules.records.models import RecordState
+
+    if record.state != RecordState.ACTIVE:
+        return
+
+    collection_ids = [
+        row.id
+        for row in record.collections.filter(
+            Collection.state == CollectionState.ACTIVE
+        ).with_entities(Collection.id)
+    ]
+
+    if not collection_ids:
+        return
+
+    if subject.__tablename__ == "user":
+        apply_collection_record_rules_for_subject(
+            record, subject, collection_ids=collection_ids
+        )
+
+    is_member = (
+        subject.roles.filter(
+            Role.object == "collection", Role.object_id.in_(collection_ids)
+        ).first()
+        is not None
+    )
+
+    if is_member:
+        _ensure_record_role(subject, record, "member")
+
+
+def _propagate_collection_member_default_to_records(subject, collection):
+    from kadi.modules.records.models import Record
+    from kadi.modules.records.models import RecordState
+
+    for record in collection.records.filter(Record.state == RecordState.ACTIVE):
+        _ensure_record_role(subject, record, "member")
+
+
+def _propagate_collection_record_link(collection, record):
+    from kadi.lib.permissions.utils import get_group_roles
+    from kadi.lib.permissions.utils import get_user_roles
+    from kadi.modules.collections.models import CollectionState
+    from kadi.modules.records.models import RecordState
+
+    if collection.state != CollectionState.ACTIVE:
+        return
+
+    if record.state != RecordState.ACTIVE:
+        return
+
+    for user, role in get_user_roles("collection", object_id=collection.id):
+        _ensure_record_role(user, record, "member")
+
+    for group, role in get_group_roles("collection", object_id=collection.id):
+        _ensure_record_role(group, record, "member")
+
+
+def _revoke_collection_record_link(collection, record):
+    from kadi.lib.permissions.utils import get_group_roles
+    from kadi.lib.permissions.utils import get_user_roles
+    from kadi.modules.collections.models import Collection
+    from kadi.modules.collections.models import CollectionState
+
+    def _maybe_remove(subject):
+        record_roles = subject.roles.filter(
+            Role.object == "record", Role.object_id == record.id
+        ).all()
+
+        if not record_roles:
+            return
+
+        if any(role.name != "member" for role in record_roles):
+            return
+
+        remaining_collection_ids = {
+            row.object_id
+            for row in subject.roles.filter(Role.object == "collection").with_entities(
+                Role.object_id
+            )
+        }
+
+        if remaining_collection_ids:
+            record_collection_ids = {
+                row.id
+                for row in record.collections.filter(
+                    Collection.state == CollectionState.ACTIVE
+                ).with_entities(Collection.id)
+            }
+            if record_collection_ids & remaining_collection_ids:
+                return
+
+        remove_role(subject, "record", record.id)
+
+    for user, _role in get_user_roles("collection", object_id=collection.id):
+        _maybe_remove(user)
+
+    for group, _role in get_group_roles("collection", object_id=collection.id):
+        _maybe_remove(group)
+
+
+def _revoke_collection_member_default_from_records(subject, collection):
+    from kadi.modules.collections.models import Collection
+    from kadi.modules.collections.models import CollectionState
+
+    remaining_collection_ids = {
+        row.object_id
+        for row in subject.roles.filter(Role.object == "collection").with_entities(
+            Role.object_id
+        )
+    }
+
+    for record in collection.records:
+        record_roles = subject.roles.filter(
+            Role.object == "record", Role.object_id == record.id
+        ).all()
+
+        if not record_roles:
+            continue
+
+        if any(role.name != "member" for role in record_roles):
+            continue
+
+        if remaining_collection_ids:
+            record_collection_ids = {
+                row.id
+                for row in record.collections.filter(
+                    Collection.state == CollectionState.ACTIVE
+                ).with_entities(Collection.id)
+            }
+            if record_collection_ids & remaining_collection_ids:
+                continue
+
+        remove_role(subject, "record", record.id)
 
 
 def remove_role(subject, object_name, object_id, update_timestamp=True):
@@ -287,12 +452,12 @@ def remove_role(subject, object_name, object_id, update_timestamp=True):
         for role in roles:
             subject.roles.remove(role)
 
-    if (
-        t.success
-        and update_timestamp
-        and isinstance(object_instance, BaseTimestampMixin)
-    ):
-        object_instance.update_timestamp()
+    if t.success:
+        if object_name == "collection":
+            _revoke_collection_member_default_from_records(subject, object_instance)
+
+        if update_timestamp and isinstance(object_instance, BaseTimestampMixin):
+            object_instance.update_timestamp()
 
     return t.success
 

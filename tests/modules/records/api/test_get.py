@@ -14,8 +14,11 @@
 from io import BytesIO
 
 import pytest
+from flask import json
 
 import kadi.lib.constants as const
+from kadi.lib.permissions.core import add_role
+from kadi.lib.resources.utils import add_link
 from kadi.lib.tasks.models import TaskState
 from kadi.lib.web import url_for
 from kadi.modules.records.links import create_record_link
@@ -223,6 +226,27 @@ def test_get_record_endpoints(
         url_for(f"api.{endpoint}", id=dummy_record.id, **args)
     )
     check_api_response(response)
+
+
+def test_get_record_user_roles_marks_inherited(
+    api_client, dummy_personal_token, dummy_user, new_collection, new_record, new_user
+):
+    """Test that inherited record roles are labeled in the API."""
+    collection = new_collection()
+    record = new_record(creator=dummy_user)
+    member = new_user()
+
+    add_link(collection.records, record, user=dummy_user)
+    add_role(member, "collection", collection.id, "member")
+
+    response = api_client(dummy_personal_token).get(
+        url_for("api.get_record_user_roles", id=record.id)
+    )
+    check_api_response(response)
+    data = json.loads(response.data)
+
+    role_item = next(item for item in data["items"] if item["user"]["id"] == member.id)
+    assert role_item.get("inherited") is True
 
 
 def test_get_files(api_client, dummy_personal_token, dummy_record):

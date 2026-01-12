@@ -23,6 +23,7 @@ from sqlalchemy.orm.exc import StaleDataError
 import kadi.lib.constants as const
 from kadi.lib.db import NestedTransaction
 from kadi.lib.exceptions import KadiPermissionError
+from kadi.lib.permissions.core import _propagate_collection_record_link
 from kadi.lib.permissions.core import get_permitted_objects
 from kadi.lib.permissions.core import has_permission
 from kadi.lib.utils import is_quoted
@@ -291,6 +292,19 @@ def add_link(relationship, resource, user=None):
         with NestedTransaction(exc=IntegrityError) as t:
             relationship.append(resource)
 
+        if t.success:
+            parent = getattr(relationship, "instance", None)
+            from kadi.modules.collections.permissions import (
+                apply_collection_record_rules_for_link,
+            )
+
+            if isinstance(parent, Collection) and isinstance(resource, Record):
+                _propagate_collection_record_link(parent, resource)
+                apply_collection_record_rules_for_link(parent, resource)
+            elif isinstance(parent, Record) and isinstance(resource, Collection):
+                _propagate_collection_record_link(resource, parent)
+                apply_collection_record_rules_for_link(resource, parent)
+
         return t.success
 
     return False
@@ -319,6 +333,15 @@ def remove_link(relationship, resource, user=None):
     if resource in relationship:
         with NestedTransaction(exc=StaleDataError) as t:
             relationship.remove(resource)
+
+        if t.success:
+            parent = getattr(relationship, "instance", None)
+            from kadi.lib.permissions.core import _revoke_collection_record_link
+
+            if isinstance(parent, Collection) and isinstance(resource, Record):
+                _revoke_collection_record_link(parent, resource)
+            elif isinstance(parent, Record) and isinstance(resource, Collection):
+                _revoke_collection_record_link(resource, parent)
 
         return t.success
 

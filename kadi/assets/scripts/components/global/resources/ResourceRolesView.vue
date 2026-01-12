@@ -55,10 +55,17 @@
           </div>
           <div class="card-footer d-flex justify-content-between align-items-center py-1">
             <strong class="text-primary">{{ kadi.utils.capitalize(props.item.role.name) }}</strong>
-            <span v-if="props.item.user && creator === props.item.user.id"
-                  class="badge badge-light border font-weight-normal">
-              {{ $t('Creator') }}
-            </span>
+            <div class="d-flex align-items-center">
+              <span v-if="props.item.inherited"
+                    class="badge badge-info font-weight-normal mr-2"
+                    :title="getInheritedTitle(props.item)">
+                {{ $t('Inherited') }}
+              </span>
+              <span v-if="props.item.user && creator === props.item.user.id"
+                    class="badge badge-light border font-weight-normal">
+                {{ $t('Creator') }}
+              </span>
+            </div>
           </div>
         </template>
       </card-deck>
@@ -97,6 +104,14 @@ export default {
         return Boolean(item.user._links.image);
       }
       return Boolean(item.group._links && item.group._links.image);
+    },
+    getInheritedTitle(item) {
+      if (!item.inherited_from || item.inherited_from.length === 0) {
+        return this.$t('Inherited from collection membership or rules.');
+      }
+
+      const sources = item.inherited_from.map((source) => `@${source.identifier}`).join(', ');
+      return `${this.$t('Inherited from')}: ${sources}`;
     },
   },
 };

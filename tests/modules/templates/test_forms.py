@@ -114,7 +114,13 @@ def test_new_record_template_form_record(
         (dummy_collection.id, f"@{dummy_collection.identifier}")
     ]
     assert form.record_links.initial == []
-    assert form.record_roles.initial == []
+    assert form.record_roles.initial == [
+        {
+            "subject_type": "user",
+            "subject": [user.id, f"@{user.identity.username}"],
+            "role": "member",
+        }
+    ]
 
 
 def test_new_extras_template_form_import_data(dummy_license, dummy_user):

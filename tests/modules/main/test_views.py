@@ -54,6 +54,13 @@ def test_help(client):
     check_view_response(response)
 
 
+def test_help_mentions_collection_record_inheritance(client):
+    """Test that collection help mentions record permission inheritance."""
+    response = client.get(url_for("main.help"))
+    check_view_response(response)
+    assert b"collection permissions are inherited by linked records" in response.data
+
+
 @pytest.mark.parametrize(
     "endpoint,config_item",
     [

@@ -129,6 +129,25 @@ def test_get_linked_resources(dummy_collection, dummy_record, dummy_user, new_us
     assert not linked_resources.all()
 
 
+def test_get_linked_resources_with_collection_derived_record_access(
+    dummy_user, new_collection, new_record, new_user
+):
+    """Test linked records are returned via collection-derived access."""
+    collection = new_collection()
+    record = new_record(creator=dummy_user)
+    member = new_user()
+
+    add_link(collection.records, record, user=dummy_user)
+
+    linked_resources = get_linked_resources(Record, collection.records, user=member)
+    assert not linked_resources.all()
+
+    add_role(member, "collection", collection.id, "member")
+
+    linked_resources = get_linked_resources(Record, collection.records, user=member)
+    assert linked_resources.one() == record
+
+
 def test_clean_resources(
     monkeypatch, dummy_collection, dummy_group, dummy_record, dummy_template, dummy_user
 ):
